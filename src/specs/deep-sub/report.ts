@@ -26,8 +26,7 @@ export interface PullCtx {
 
 function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules: Rules, cp: CpWalk) {
   const events = pullEvents(facts, enc)
-  // Refused (plan 003 D6): without the player the oracle crashes; without COMBATANT_INFO it
-  // reports a meaningless `rank 1 of 0` and no avoidable hits.
+  // Refused, as the oracle does (plan 003 D6): raid rank and avoidable hits need the members.
   const raid = raidMembers(events)
   if (raid.length === 0) throw new LogError('no-combatant-info', { pull: n })
   if (!raid.includes(guid)) throw new LogError('player-not-in-pull', { pull: n })

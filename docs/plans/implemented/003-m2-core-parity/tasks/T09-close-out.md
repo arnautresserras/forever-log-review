@@ -68,8 +68,8 @@ none
 ## As built
 
 - `npm run bench` median 880 ms (runs 880, 883, 774 ms; 87,260 kept events).
-- The oracle does not crash on `errors/no-combatant-info.txt` (plan Found while working); the TS
-  still raises the D6 error there.
+- The oracle did not refuse `errors/no-combatant-info.txt`; it now exits naming the pull, as the
+  TS does (plan Changes).
 
 ## Verification log
 

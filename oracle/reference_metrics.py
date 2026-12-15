@@ -80,6 +80,8 @@ for n, e in enumerate(encs, 1):
     segs = alive_segments(ev, st, en); alive = sum(b - a for a, b in segs)
     first_death = next((t for t, r in ev if r[0] == 'UNIT_DIED' and r[5] == ME), None)
     raid = raid_members(ev)
+    # Refused, as the app does (plan 003 D6): without members, raid rank and avoidable hits mean nothing.
+    if not raid: sys.exit(f"pull {n} ({e['name']}): no COMBATANT_INFO")
     avoidable = {sid: a['name'] for sid, a in RULES.get(e['id'], {}).items() if a['tag'] == 'avoidable'}
 
     dmg_boss = 0.0; by_ability = Counter()
