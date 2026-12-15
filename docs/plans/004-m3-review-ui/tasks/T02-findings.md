@@ -1,7 +1,7 @@
 ---
 id: T02
 title: Findings rules and buildFindings
-status: in-progress
+status: done
 size: M
 depends_on: [T01, T08]
 ---
@@ -80,4 +80,12 @@ none
 
 ## As built
 
+- `shank-late` and `ghostly-strike-late` take their spell name from a `spell` field in the rule, so no spell name for a finding is written in TS.
+- `late-first-dm` has no null branch: the report's `first_death_mark_s` is a number, the pull end when Death Mark is never cast.
+- `energy-capped` and `shank-late` compare the 1-decimal value they report against the threshold, so the shown number agrees with whether the finding fired.
+- `count` is 1 for kinds whose table entry gives none; `bleed-uptime` counts the auras below `min_pct`.
+- `early-death` gained a Snowdrift hit and `no-death` a late Ghostly Strike and Shank, so every kind fires on some log.
+
 ## Verification log
+
+- 2026-12-15, task-verifier vs 6fd6d6d: PASS (criteria 1–5).
