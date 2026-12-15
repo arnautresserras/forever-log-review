@@ -1,7 +1,7 @@
 ---
 id: T05
 title: Night summary per boss
-status: agent-verified
+status: done
 size: M
 depends_on: [T04]
 ---
@@ -94,3 +94,4 @@ and the unclassified-abilities panel. Every caveat sits next to its number.
 ## Verification log
 
 - 2026-12-15, task-verifier vs 0909298: PASS (criteria 1–5). It flagged a footer padding clash, which was fixed afterwards.
+- 2026-12-15, Arnau: human checks PASS.
