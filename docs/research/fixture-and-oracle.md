@@ -22,7 +22,10 @@ Fixture: `fixtures/WoWCombatLog-121426_211114.txt` (gitignored). Oracle:
 | `AVOIDABLE` includes `Rime Slam`, which HANDOFF.md §5 calls the tank hit | Constant in script | verified |
 | Death recap ignores creature melee (`SWING_DAMAGE`), so a melee killing blow is missing | `taken` filled from SPELL_* only | verified |
 | CP rebuild starts at 0 at `ENCOUNTER_START`; rebuilt CP equals CP spent on 260/271 finishers. All 11 misses are the pull's first Rupture, rebuilt 2 short | Self-check script run on fixture | verified |
-| Cause of the 11 misses is Premeditation (2 CP) cast before `ENCOUNTER_START` | Inferred from the pattern; not confirmed event by event | secondary |
+| Cause of the 11 misses is CP gained before `ENCOUNTER_START`: Premeditation is cast 1.3–8.9 s before the pull in 13 of 14 pulls | Scratch script, 2026-12-15 | verified |
+| Carrying CP across the whole log, reset to 0 on any finisher and on the player's `UNIT_DIED`, matches 271/271 finishers (197/197 inside encounters). Without the death reset, 1 miss remains (pull 10, stale CP from the previous wipe) | Scratch script, 2026-12-15 | verified |
+| Chillhowl = encounter 3491, instance 3052. Creature abilities hitting players, by spell ID: Blizzard 1311628, Stalagmite Upheaval 1302989 and 1305105, Rime Slam 1302623, Snowlder Toss 1302846, Furious Smash 1304936, Snowdrift 1305338 | Scratch script, 2026-12-15 | verified |
+| `COMBATANT_INFO`: 10 lines right after each `ENCOUNTER_START`, none outside encounters. `RANGE_DAMAGE` (991) and `DAMAGE_SHIELD` (741) occur besides SPELL/SWING damage | Scratch script, 2026-12-15 | verified |
 
 The CP self-check: walk the player's events; on `SPELL_ENERGIZE` with powerType 4 add the
 amount (cap 5); on a `SPELL_CAST_SUCCESS` whose power types are `3|4`, compare the running CP
