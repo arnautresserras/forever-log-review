@@ -97,7 +97,7 @@ Routing and storage (incidental):
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
 | T01 | [Oracle keys: encounter_id, alive_segments, ready_4cp_s](tasks/T01-oracle-keys.md) | M | agent-verified | — | yes |
-| T08 | [Oracle key: tank_hits](tasks/T08-tank-hits.md) | M | in-progress | T01 | yes |
+| T08 | [Oracle key: tank_hits](tasks/T08-tank-hits.md) | M | agent-verified | T01 | yes |
 | T02 | [Findings rules and buildFindings](tasks/T02-findings.md) | M | todo | T01, T08 | no |
 | T03 | [Unclassified abilities](tasks/T03-unclassified.md) | S | todo | — | no |
 | T04 | [Worker, drop zone, picker and errors](tasks/T04-worker-shell.md) | M | todo | T02, T03 | yes |

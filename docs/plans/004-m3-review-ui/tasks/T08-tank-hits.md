@@ -1,7 +1,7 @@
 ---
 id: T08
 title: "Oracle key: tank_hits"
-status: in-progress
+status: agent-verified
 size: M
 depends_on: [T01]
 ---
@@ -86,3 +86,5 @@ on the fixture and on every synthetic log.
 - TS: `tankMetrics` sits in `src/specs/deep-sub/damage.ts`, next to the avoidable hits, and is spread into the pull in `report.ts`.
 
 ## Verification log
+
+- 2026-12-15, task-verifier vs 716f429: PASS (criteria 1–4). Human check pending.
