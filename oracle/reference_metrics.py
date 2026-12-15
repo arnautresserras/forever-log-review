@@ -9,6 +9,7 @@ reference for the web app's metrics, not production code.
 import csv, sys, json, statistics as S
 from datetime import datetime
 from collections import defaultdict, Counter
+from pathlib import Path
 
 LOG, PLAYER_NAME = sys.argv[1], sys.argv[2]
 FINISHERS_POWER_SEP = '|'
@@ -16,7 +17,12 @@ ADV_LEN = 19          # advanced-log block length
 SPELL_ADV = 12        # advanced block starts here for SPELL_* events
 SWING_ADV = 9         # ... and here for SWING_* events
 DM_CD, SHANK_CD, GS_CD = 10, 10, 20
-AVOIDABLE = ['Stalagmite Upheaval', 'Furious Smash', 'Snowdrift', 'Blizzard', 'Snowlder Toss', 'Rime Slam']
+
+# Encounter rules (plan D3): encounter ID -> spell ID -> {name, tag}. Resolved from the script, not the cwd.
+RULES = {}
+for f in sorted((Path(__file__).resolve().parent.parent / 'rules' / 'encounters').glob('*.json')):
+    for enc_id, enc in json.load(open(f, encoding='utf-8'))['encounters'].items():
+        RULES[enc_id] = enc['abilities']
 
 def ts(s): return datetime.strptime(s, "%m/%d/%Y %H:%M:%S.%f").timestamp()
 
@@ -58,12 +64,16 @@ def alive_segments(ev, st, en):
 
 def overlap(a, b, segs): return sum(max(0, min(b, y) - max(a, x)) for x, y in segs)
 
+def raid_members(ev): return list(dict.fromkeys(r[1] for t, r in ev if r[0] == 'COMBATANT_INFO'))
+
 report = []
 for n, e in enumerate(encs, 1):
     ev = events[e['si']:e['ei'] + 1]; st, en = e['st'], e['en']
     boss = next(r[5] for t, r in ev if len(r) > 6 and r[6] == e['name'])
     segs = alive_segments(ev, st, en); alive = sum(b - a for a, b in segs)
     first_death = next((t for t, r in ev if r[0] == 'UNIT_DIED' and r[5] == ME), None)
+    raid = raid_members(ev)
+    avoidable = {sid: a['name'] for sid, a in RULES.get(e['id'], {}).items() if a['tag'] == 'avoidable'}
 
     dmg_boss = 0.0; by_ability = Counter()
     aura_on = {}; aura_up = defaultdict(float)
@@ -71,7 +81,7 @@ for n, e in enumerate(encs, 1):
     cp_waste = Counter(); energy_waste = 0.0; energy_samples = []
     swings = []
     dp_stacks, dp_last, dp_area, dp5, dp_removed_at, dp_drops = 0, st, 0.0, 0.0, None, []
-    taken = []; avoid = Counter()
+    taken = []; avoid = defaultdict(Counter)
 
     for t, r in ev:
         k = r[0]
@@ -79,9 +89,9 @@ for n, e in enumerate(encs, 1):
             adv = SWING_ADV if k == 'SWING_DAMAGE' else SPELL_ADV
             amt = float(r[adv + ADV_LEN]); dmg_boss += amt
             by_ability['Melee' if k == 'SWING_DAMAGE' else r[10]] += amt
-        if k in ('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE') and r[5] == ME and r[1].startswith('Creature'):
-            taken.append((t, r[10], float(r[SPELL_ADV + ADV_LEN])))
-            if r[10] in AVOIDABLE: avoid[r[10]] += 1
+        if k in ('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE') and r[1].startswith('Creature'):
+            if r[5] == ME: taken.append((t, r[10], float(r[SPELL_ADV + ADV_LEN])))
+            if r[5] in raid and r[9] in avoidable: avoid[avoidable[r[9]]][r[5]] += 1
         if k == 'UNIT_DIED' and r[5] == ME: cp = 0; cp_timeline.append((t, cp))
         if r[1] != ME: continue
         if k in ('SWING_DAMAGE', 'SWING_MISSED') and r[5] == boss: swings.append(t)
@@ -169,7 +179,8 @@ for n, e in enumerate(encs, 1):
         first_death_mark_s=round(next((c['t'] for c in casts if c['spell'] == 'Death Mark'), en) - st, 1),
         energy_capped_s=round(capped, 1), energy_wasted=round(energy_waste), cp_wasted=dict(cp_waste),
         deadly=dict(avg_stacks=round(dp_area / alive, 2), pct_at_5=round(dp5 / alive * 100, 1), drops=dp_drops),
-        avoidable_hits=dict(avoid),
+        avoidable_hits={name: dict(me=c[ME], raid_median=float(S.median([c[g] for g in raid])),
+                                   raid_max=max(c[g] for g in raid)) for name, c in sorted(avoid.items())},
     ))
 
 json.dump(dict(player=PLAYER_NAME, guid=ME, pulls=report), sys.stdout, indent=1)

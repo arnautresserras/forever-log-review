@@ -79,7 +79,7 @@ Per pull, for the selected player:
 7. **First Death Mark time** (opener check; the guide target is ≈4 s).
 8. **Resources**: time energy-capped (consecutive samples ≥ max), wasted energy, wasted CP by source spell.
 9. **Deadly Poison**: average stacks, % time at 5 stacks, drops with cause (`movement` if the longest gap between the player's swings in the 12 s before the drop is >4 s, else `in_melee`).
-10. **Avoidable damage**: hit counts per encounter ability, compared across raid members. Needs a per-boss ability list; Chillhowl = Stalagmite Upheaval, Furious Smash, Snowdrift, Blizzard, Snowlder Toss; Rime Slam is the tank hit.
+10. **Avoidable damage**: hit counts per encounter ability, compared across raid members. Abilities come from `rules/encounters/<instance>.json`, keyed by encounter ID then spell ID, each tagged `avoidable`, `tank` or `unavoidable`; matching is by spell ID only, and an unlisted spell is unclassified, not avoidable. Raid members of a pull are the player GUIDs of its `COMBATANT_INFO` lines. Each pull reports `avoidable_hits: {<ability name>: {me, raid_median, raid_max}}`, counting creature `SPELL_DAMAGE` and `SPELL_PERIODIC_DAMAGE` events (each tick counts) on members for spells tagged `avoidable` for that encounter; median (float) and max are over all members including zeros, spell IDs sharing a name merge into one key, and a key appears only if some member was hit. Chillhowl: Stalagmite Upheaval (two IDs), Furious Smash, Snowdrift, Blizzard, Snowlder Toss are avoidable; Rime Slam is tagged `tank`.
 11. Raid context: player's rank by boss damage among raid members (pets folded into owners).
 
 ## 6. Verification oracle

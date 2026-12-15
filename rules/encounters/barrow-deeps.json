@@ -1,0 +1,17 @@
+{
+  "instance": { "id": 3052, "name": "The Barrow Deeps" },
+  "encounters": {
+    "3491": {
+      "name": "Chillhowl",
+      "abilities": {
+        "1302989": { "name": "Stalagmite Upheaval", "tag": "avoidable" },
+        "1305105": { "name": "Stalagmite Upheaval", "tag": "avoidable" },
+        "1304936": { "name": "Furious Smash", "tag": "avoidable" },
+        "1305338": { "name": "Snowdrift", "tag": "avoidable" },
+        "1311628": { "name": "Blizzard", "tag": "avoidable" },
+        "1302846": { "name": "Snowlder Toss", "tag": "avoidable" },
+        "1302623": { "name": "Rime Slam", "tag": "tank" }
+      }
+    }
+  }
+}

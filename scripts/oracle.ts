@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { createReadStream, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline'
 import { buildReport } from '../src/core/report.ts'
 import { compare } from './compare.ts'
@@ -8,6 +8,7 @@ const fixture = process.env.FIXTURE ?? 'fixtures/WoWCombatLog-121426_211114.txt'
 const player = process.env.PLAYER ?? 'Karg-Threepeaks-PvP-EU'
 const python = process.env.PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3')
 const script = 'oracle/reference_metrics.py'
+const rulesDir = 'rules/encounters'
 const oracleJson = 'fixtures/oracle.json'
 const strict = process.argv.includes('--strict')
 
@@ -17,7 +18,8 @@ if (!existsSync(fixture)) {
 }
 
 const mtime = (p: string) => statSync(p).mtimeMs
-if (!existsSync(oracleJson) || mtime(oracleJson) < Math.max(mtime(fixture), mtime(script))) {
+const rules = readdirSync(rulesDir).map((f) => `${rulesDir}/${f}`)
+if (!existsSync(oracleJson) || mtime(oracleJson) < Math.max(mtime(fixture), mtime(script), ...rules.map(mtime))) {
   console.log(`Regenerating ${oracleJson} with ${python}...`)
   const run = spawnSync(python, ['-I', script, fixture, player], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
   if (run.status !== 0) {

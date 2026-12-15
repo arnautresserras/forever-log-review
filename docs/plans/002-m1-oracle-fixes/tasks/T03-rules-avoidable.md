@@ -1,7 +1,7 @@
 ---
 id: T03
 title: Encounter rules file and cross-raid avoidable hits
-status: todo
+status: done
 size: M
 depends_on: [T01]
 ---
@@ -77,3 +77,5 @@ none (reviewed in T06)
 ## As built
 
 ## Verification log
+
+- 2026-12-15 task-verifier vs main: PASS, 8/8 agent criteria; scope clean.
