@@ -1,5 +1,6 @@
 import type { Encounter, Ev, Facts } from '../../core/parse.ts'
-import { aliveSegments, aliveTime, pullEvents, type Segment } from '../../core/pull.ts'
+import { aliveSegments, aliveTime, bossGuid, pullEvents, type Segment } from '../../core/pull.ts'
+import { auraMetrics } from './auras.ts'
 import { castMetrics, playerCasts, type Cast } from './casts.ts'
 import { cpMetrics, cpWalk, type CpWalk } from './cp.ts'
 import { lives } from './lives.ts'
@@ -11,6 +12,7 @@ export interface PullCtx {
   enc: Encounter
   events: Ev[]
   guid: string
+  boss: string | undefined
   segs: Segment[]
   alive: number
   casts: Cast[]
@@ -21,13 +23,14 @@ export interface PullCtx {
 function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules: Rules, cp: CpWalk) {
   const events = pullEvents(facts, enc)
   const segs = aliveSegments(events, enc, guid)
-  const ctx: PullCtx = { enc, events, guid, segs, alive: aliveTime(segs), casts: playerCasts(events, guid), cp, spec: rules.spec }
+  const ctx: PullCtx = { enc, events, guid, boss: bossGuid(events, enc), segs, alive: aliveTime(segs), casts: playerCasts(events, guid), cp, spec: rules.spec }
   return {
     pull: n,
     encounter: enc.name,
     kill: enc.success,
     duration_s: round1(enc.end - enc.start),
     ...lives(ctx),
+    ...auraMetrics(ctx),
     ...castMetrics(ctx),
     ...cpMetrics(ctx),
   }

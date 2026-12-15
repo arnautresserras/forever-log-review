@@ -1,7 +1,7 @@
 ---
 id: T06
 title: Aura uptimes, Deadly Poison and bleed context
-status: todo
+status: done
 size: M
 depends_on: [T04]
 ---
@@ -65,3 +65,5 @@ none
 ## As built
 
 ## Verification log
+
+- 2026-12-15 task-verifier: PASS (5/5).

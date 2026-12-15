@@ -4,6 +4,9 @@ export type Segment = [start: number, end: number]
 
 export const pullEvents = (facts: Facts, enc: Encounter): Ev[] => facts.events.slice(enc.first, enc.last + 1)
 
+// The destination of the pull's first event aimed at a unit named like the encounter, as the oracle.
+export const bossGuid = (events: Ev[], enc: Encounter): string | undefined => events.find((e) => e.dstName === enc.name)?.dst
+
 // As the oracle: a death closes a segment and a res opens one. Only a segment still open at
 // pull end starts at the player's first cast after the res (or at pull end).
 export function aliveSegments(events: Ev[], enc: Encounter, guid: string): Segment[] {

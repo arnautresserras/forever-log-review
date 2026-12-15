@@ -2,8 +2,8 @@
 // oracle output next to them; both are committed and compared in CI.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import {
-  cast, CHILLHOWL, combatant, damage, died, encounterEnd, encounterStart, energize, header, res, swing, type Spell,
-  type Unit,
+  aura, cast, CHILLHOWL, combatant, damage, died, encounterEnd, encounterStart, energize, header, res, swing, swingMissed,
+  type Spell, type Unit,
 } from './testlog.ts'
 
 const ROGUE: Unit = { guid: 'Player-1-0000000A', name: 'Testrogue-Realm-EU' }
@@ -24,9 +24,15 @@ const S = {
   premeditation: { id: 14183, name: 'Premeditation' },
   bootKnife: { id: 1000003, name: 'Boot Knife' },
   initiative: { id: 1000004, name: 'Initiative' },
+  deadly: { id: 11355, name: 'Deadly Poison IV' },
 } satisfies Record<string, Spell>
 
 const FINISHER = (cp: number, energy = 100) => ({ types: '3|4', cur: `${energy - 25}|0`, cost: `25|${cp}` })
+
+// Lines in time order (stable for equal times), so a scenario can be written per mechanic.
+const chrono = (lines: string[]) => lines.map((l, i) => [l.slice(0, 24), i, l] as const)
+  .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]))
+  .map(([, , l]) => l)
 
 const scenarios: Record<string, string[]> = {
   basic: [
@@ -147,6 +153,52 @@ const scenarios: Record<string, string[]> = {
     cast(41, ROGUE, BOSS, S.deathMark, FINISHER(0)),
     encounterEnd(50, 10, true),
   ],
+  // No Deadly Poison events at all.
+  'deadly-never': [
+    header(0),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    cast(11, ROGUE, BOSS, S.garrote),
+    aura(11, 'SPELL_AURA_APPLIED', ROGUE, BOSS, S.garrote),
+    swing(12, ROGUE, BOSS, 150),
+    cast(14, ROGUE, BOSS, S.deathMark, FINISHER(4)),
+    aura(14, 'SPELL_AURA_APPLIED', ROGUE, BOSS, S.deathMark),
+    aura(20, 'SPELL_AURA_REMOVED', ROGUE, BOSS, S.deathMark),
+    swing(21, ROGUE, BOSS, 160),
+    encounterEnd(40, 10, true),
+  ],
+  // Deadly stacks to 5, drops once while swinging steadily (in_melee) and once after a 6 s swing
+  // gap (movement). A Death Mark is cast with Garrote and Rupture up and Hemorrhage down.
+  'deadly-drops': chrono([
+    header(0),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    ...[11, 12.5, 14, 15.5, 17, 18.5, 20, 21.5, 23, 24.5, 26, 27.5, 29].map((t) => swing(t, ROGUE, BOSS, 150)),
+    swingMissed(19.2, ROGUE, BOSS),
+    ...[37, 38.5, 40, 41.5, 43].map((t) => swing(t, ROGUE, BOSS, 155)),
+    cast(11, ROGUE, BOSS, S.garrote),
+    aura(11, 'SPELL_AURA_APPLIED', ROGUE, BOSS, S.garrote),
+    cast(13, ROGUE, BOSS, S.rupture, FINISHER(2)),
+    aura(13, 'SPELL_AURA_APPLIED', ROGUE, BOSS, S.rupture),
+    aura(12, 'SPELL_AURA_APPLIED', ROGUE, BOSS, S.deadly),
+    ...[2, 3, 4, 5].map((n, i) => aura(13.5 + 1.5 * i, 'SPELL_AURA_APPLIED_DOSE', ROGUE, BOSS, S.deadly, n)),
+    cast(20, ROGUE, BOSS, S.deathMark, FINISHER(4)),
+    aura(20, 'SPELL_AURA_APPLIED', ROGUE, BOSS, S.deathMark),
+    aura(26, 'SPELL_AURA_REMOVED', ROGUE, BOSS, S.deathMark),
+    cast(21, ROGUE, BOSS, S.hemorrhage),
+    aura(21, 'SPELL_AURA_APPLIED', ROGUE, BOSS, S.hemorrhage),
+    aura(27, 'SPELL_AURA_REMOVED', ROGUE, BOSS, S.hemorrhage),
+    aura(24, 'SPELL_AURA_REMOVED', ROGUE, BOSS, S.deadly),
+    aura(25, 'SPELL_AURA_APPLIED', ROGUE, BOSS, S.deadly),
+    ...[2, 3, 4, 5].map((n, i) => aura(26.5 + 1.5 * i, 'SPELL_AURA_APPLIED_DOSE', ROGUE, BOSS, S.deadly, n)),
+    aura(35, 'SPELL_AURA_REMOVED', ROGUE, BOSS, S.deadly),
+    aura(38, 'SPELL_AURA_APPLIED', ROGUE, BOSS, S.deadly),
+    aura(40, 'SPELL_AURA_APPLIED_DOSE', ROGUE, BOSS, S.deadly, 2),
+    aura(45, 'SPELL_AURA_REMOVED', ROGUE, BOSS, S.garrote),
+    encounterEnd(50, 10, true),
+  ]),
 }
 
 // The file name is the LogError code the log must raise.
