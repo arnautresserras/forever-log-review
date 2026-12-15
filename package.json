@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "test": "vitest run --root .",
     "typecheck": "tsc -b",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "oracle": "node scripts/oracle.ts"
   },
   "dependencies": {
     "preact": "^11.3.0"

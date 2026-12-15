@@ -1,7 +1,7 @@
 ---
 id: T03
 title: "Oracle gate: npm run oracle compares TS core with the Python oracle"
-status: todo
+status: done
 size: M
 depends_on: [T02]
 ---
@@ -70,4 +70,12 @@ none
 
 ## As built
 
+- `compare()` also returns `ok`: the listed shape had no field for `strict` to affect.
+- `tsconfig.node.json` `include` gained `scripts`, so `npm run typecheck` covers them.
+- `oracle.ts` collects all fixture lines before `buildReport` (it is synchronous); M2 streaming
+  needs an incremental form.
+
 ## Verification log
+
+- 2026-12-15 task-verifier: PASS — 7/7 agent criteria; checked 58, mismatches 0, strict exit 1,
+  missing fixture exit 2, 8 compare tests.

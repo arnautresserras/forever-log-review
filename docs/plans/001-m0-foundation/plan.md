@@ -56,7 +56,7 @@ Roadmap decisions D1–D12 apply; the ones this plan builds on:
 |---|---|---|---|---|---|
 | T01 | [Git repo and trimmed Vite/Preact scaffold showing build info](tasks/T01-scaffold.md) | S | done | — | no |
 | T02 | [Test, typecheck and lint commands with a real core test](tasks/T02-commands.md) | S | done | T01 | no |
-| T03 | [Oracle gate: `npm run oracle` compares TS core with the Python oracle](tasks/T03-oracle-gate.md) | M | todo | T02 | no |
+| T03 | [Oracle gate: `npm run oracle` compares TS core with the Python oracle](tasks/T03-oracle-gate.md) | M | done | T02 | no |
 | T04 | [CI workflow running checks on push and PR](tasks/T04-ci.md) | S | todo | T02 | no |
 | T05 | [GitHub repo, Pages deploy, live page shows its commit](tasks/T05-pages-deploy.md) | S | todo | T04 | yes |
 | T06 | [CLAUDE.md with commands, layout and rules](tasks/T06-claude-md.md) | S | todo | T03, T05 | no |
