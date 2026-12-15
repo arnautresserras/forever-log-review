@@ -13,7 +13,8 @@
     "test": "vitest run --root .",
     "typecheck": "tsc -b",
     "lint": "eslint .",
-    "oracle": "node scripts/oracle.ts"
+    "oracle": "node scripts/oracle.ts",
+    "test-logs": "node scripts/make-test-logs.ts"
   },
   "dependencies": {
     "preact": "^11.3.0"

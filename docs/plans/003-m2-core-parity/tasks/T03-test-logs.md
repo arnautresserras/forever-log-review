@@ -1,7 +1,7 @@
 ---
 id: T03
 title: Synthetic test logs and the gate over them
-status: todo
+status: done
 size: M
 depends_on: [T02]
 ---
@@ -67,4 +67,8 @@ none
 
 ## As built
 
+- `scripts/oracle.ts` writes all oracle output with `\n` line endings (Python writes `\r\n` on Windows).
+
 ## Verification log
+
+- 2026-12-15 task-verifier: PASS (5/5).

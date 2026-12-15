@@ -73,7 +73,7 @@ per-pull helpers: boss GUID, raid members, pet owners). `src/specs/deep-sub/` = 
 |---|---|---|---|---|---|
 | T01 | [Deep Sub rules file read by the oracle](tasks/T01-rules-file.md) | S | done | — | no |
 | T02 | [Streaming parser, facts and typed errors](tasks/T02-parser-facts.md) | M | done | T01 | no |
-| T03 | [Synthetic test logs and the gate over them](tasks/T03-test-logs.md) | M | todo | T02 | no |
+| T03 | [Synthetic test logs and the gate over them](tasks/T03-test-logs.md) | M | done | T02 | no |
 | T04 | [Lives and casts](tasks/T04-lives-casts.md) | M | todo | T03 | no |
 | T05 | [CP model, cp_check and Death Mark waits](tasks/T05-cp-waits.md) | M | todo | T04 | no |
 | T06 | [Aura uptimes, Deadly Poison and bleed context](tasks/T06-auras.md) | M | todo | T04 | no |
