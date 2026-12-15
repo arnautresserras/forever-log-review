@@ -13,6 +13,28 @@ export interface SpecRules {
   death_mark_ready_cp: number
   death_recap_s: number
   deadly: { aura: string; max_stacks: number; swing_window_s: number; movement_gap_s: number }
+  findings: FindingRules
+}
+
+export type Tier = 'FIX' | 'WATCH' | 'INFO'
+
+interface Kind { tier: Tier; label: string }
+
+// Keyed by finding kind, in the order findings are listed (plan 004 D1).
+export interface FindingRules {
+  'dm-wait': Kind & { min_s: number }
+  'rupture-while-dm-ready': Kind
+  'late-first-dm': Kind & { max_s: number; guide_s: number }
+  'avoidable-death': Kind
+  'tank-hit-while-tank-alive': Kind
+  'deadly-drop-in-melee': Kind
+  'energy-capped': Kind & { max_pct: number }
+  'bleed-uptime': Kind & { auras: string[]; min_pct: number }
+  'dm-wait-near': Kind & { min_s: number; max_s: number }
+  'wasted-cp': Kind
+  'shank-late': Kind & { spell: string; max_mean_s: number }
+  'ghostly-strike-late': Kind & { spell: string }
+  'casts-vs-possible': Kind
 }
 
 export interface EncounterRules {

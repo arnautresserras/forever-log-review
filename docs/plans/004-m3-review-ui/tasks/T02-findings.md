@@ -1,7 +1,7 @@
 ---
 id: T02
 title: Findings rules and buildFindings
-status: todo
+status: in-progress
 size: M
 depends_on: [T01, T08]
 ---

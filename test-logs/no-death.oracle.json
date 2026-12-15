@@ -47,10 +47,10 @@
     ],
     "Shank": [
      0.0,
-     3.0
+     4.6
     ],
     "Ghostly Strike": [
-     0.0
+     1.0
     ]
    },
    "finisher_cp": {
@@ -71,7 +71,9 @@
      "wait_s": 1.6,
      "cp_when_ready": 0,
      "rupture_while_ready": false,
-     "casts_while_ready": [],
+     "casts_while_ready": [
+      "Ghostly Strike"
+     ],
      "ready_4cp_s": 0.0
     }
    ],
@@ -112,7 +114,7 @@
     ]
    },
    "first_death_mark_s": 1.0,
-   "energy_capped_s": 10.4,
+   "energy_capped_s": 11.4,
    "energy_wasted": 0,
    "cp_wasted": {},
    "deadly": {

@@ -1,0 +1,136 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { buildFindings } from '../src/specs/deep-sub/findings.ts'
+import type { Report } from '../src/specs/deep-sub/report.ts'
+import { loadRules } from './rules.ts'
+
+const rules = loadRules()
+const oracle = (name: string): Report => JSON.parse(readFileSync(`test-logs/${name}.oracle.json`, 'utf8'))
+const pairs = (r: Report) => buildFindings(r, rules).map((f) => [f.pull, f.kind])
+const one = (r: Report, kind: string) => buildFindings(r, rules).find((f) => f.kind === kind)
+
+// Derived by hand from each committed oracle output and the thresholds in rules.json.
+const expected: Record<string, [number, string][]> = {
+  basic: [[1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'casts-vs-possible']],
+  'battle-rez': [[1, 'tank-hit-while-tank-alive'], [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'casts-vs-possible']],
+  'cp-carry': [
+    [1, 'rupture-while-dm-ready'], [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'wasted-cp'], [1, 'casts-vs-possible'],
+  ],
+  'deadly-drops': [
+    [1, 'late-first-dm'], [1, 'deadly-drop-in-melee'], [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'casts-vs-possible'],
+  ],
+  'deadly-never': [[1, 'bleed-uptime'], [1, 'casts-vs-possible']],
+  'dm-ready-cp': [
+    [1, 'dm-wait'], [1, 'rupture-while-dm-ready'], [1, 'bleed-uptime'], [1, 'dm-wait-near'], [1, 'casts-vs-possible'],
+  ],
+  'early-death': [
+    [1, 'late-first-dm'], [1, 'avoidable-death'], [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'casts-vs-possible'],
+  ],
+  'no-death': [
+    [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'shank-late'], [1, 'ghostly-strike-late'], [1, 'casts-vs-possible'],
+  ],
+  'pet-and-avoidable': [
+    [1, 'late-first-dm'], [1, 'tank-hit-while-tank-alive'], [1, 'energy-capped'], [1, 'bleed-uptime'],
+    [1, 'casts-vs-possible'],
+  ],
+  // Energy capped for exactly 5.0 % of alive time, which is not over the threshold.
+  resources: [[1, 'late-first-dm'], [1, 'bleed-uptime'], [1, 'wasted-cp'], [1, 'casts-vs-possible']],
+  'tank-hits': [
+    [1, 'late-first-dm'], [1, 'tank-hit-while-tank-alive'], [1, 'energy-capped'], [1, 'bleed-uptime'],
+    [1, 'casts-vs-possible'],
+    [2, 'late-first-dm'], [2, 'tank-hit-while-tank-alive'], [2, 'bleed-uptime'], [2, 'casts-vs-possible'],
+  ],
+}
+
+describe('findings on the synthetic logs', () => {
+  it.each(Object.keys(expected))('%s', (name) => {
+    expect(pairs(oracle(name))).toEqual(expected[name])
+  })
+
+  it('every kind in the rules fires on some log', () => {
+    const fired = new Set(Object.values(expected).flat().map(([, k]) => k))
+    expect([...fired].sort()).toEqual(Object.keys(rules.spec.findings).sort())
+  })
+
+  it('counts and values', () => {
+    expect(one(oracle('dm-ready-cp'), 'dm-wait')).toEqual({ kind: 'dm-wait', tier: 'FIX', pull: 1, count: 2, value: 3 })
+    expect(one(oracle('dm-ready-cp'), 'dm-wait-near')).toMatchObject({ tier: 'WATCH', count: 1 })
+    expect(one(oracle('deadly-drops'), 'bleed-uptime')).toMatchObject({ count: 1, value: 85 })
+    expect(one(oracle('deadly-drops'), 'late-first-dm')).toMatchObject({ value: 10 })
+    expect(one(oracle('pet-and-avoidable'), 'energy-capped')).toMatchObject({ value: 6.7 })
+    expect(one(oracle('resources'), 'wasted-cp')).toMatchObject({ count: 1, value: 2 })
+    expect(one(oracle('no-death'), 'shank-late')).toMatchObject({ tier: 'WATCH', value: 2.3 })
+    expect(one(oracle('no-death'), 'ghostly-strike-late')).toMatchObject({ tier: 'INFO', count: 1 })
+    expect(one(oracle('early-death'), 'avoidable-death')).toMatchObject({ count: 1 })
+    expect(one(oracle('deadly-drops'), 'deadly-drop-in-melee')).toMatchObject({ count: 1 })
+    expect(one(oracle('cp-carry'), 'rupture-while-dm-ready')).toMatchObject({ count: 1 })
+    expect(one(oracle('tank-hits'), 'tank-hit-while-tank-alive')).toMatchObject({ pull: 1, count: 2 })
+    expect(one(oracle('basic'), 'casts-vs-possible')).toEqual({ kind: 'casts-vs-possible', tier: 'INFO', pull: 1, count: 1 })
+  })
+})
+
+describe('boundaries on an edited report', () => {
+  // basic's one pull with no waits, no tank hits and no deaths.
+  const base = () => oracle('basic')
+  const wait = (ready_4cp_s: number) => ({
+    wait_s: 6, cp_when_ready: 2, rupture_while_ready: false, casts_while_ready: [], ready_4cp_s,
+  })
+  const tankHit = (tank_alive: boolean | null) => ({ at_s: 5, ability: 'Rime Slam', spell_id: 1302623, tank_alive })
+  const kinds = (r: Report) => buildFindings(r, rules).map((f) => f.kind)
+
+  it('a wait of exactly 1.5 s at 4+ CP is dm-wait-near, not dm-wait', () => {
+    const r = base()
+    r.pulls[0].death_mark_waits = [wait(1.5)]
+    expect(kinds(r)).toContain('dm-wait-near')
+    expect(kinds(r)).not.toContain('dm-wait')
+  })
+
+  it('a wait of exactly 3 s at 4+ CP is dm-wait, not dm-wait-near', () => {
+    const r = base()
+    r.pulls[0].death_mark_waits = [wait(3)]
+    expect(kinds(r)).toContain('dm-wait')
+    expect(kinds(r)).not.toContain('dm-wait-near')
+  })
+
+  it('a wait just under 1.5 s at 4+ CP is no finding', () => {
+    const r = base()
+    r.pulls[0].death_mark_waits = [wait(1.4)]
+    expect(kinds(r)).not.toContain('dm-wait')
+    expect(kinds(r)).not.toContain('dm-wait-near')
+  })
+
+  it('tank hits count when a tank is alive or unknown, not when every tank is dead', () => {
+    const r = base()
+    r.pulls[0].tank_hits = [tankHit(true), tankHit(false), tankHit(null)]
+    expect(one(r, 'tank-hit-while-tank-alive')).toMatchObject({ tier: 'FIX', count: 2 })
+    r.pulls[0].tank_hits = [tankHit(false)]
+    expect(kinds(r)).not.toContain('tank-hit-while-tank-alive')
+  })
+
+  it('a death to a tank ability is not an avoidable death', () => {
+    const r = base()
+    const recap = [{ dt: -1, ability: 'Rime Slam', spell_id: 1302623, amount: 900 }]
+    r.pulls[0].deaths = [{ at_s: 10, killing_blow: recap[0], recap }]
+    expect(kinds(r)).not.toContain('avoidable-death')
+  })
+
+  it('a pull with zero alive time has no rate-based findings', () => {
+    const r = base()
+    r.pulls[0].alive_s = 0
+    expect(kinds(r)).not.toContain('energy-capped')
+    expect(kinds(r)).not.toContain('bleed-uptime')
+    expect(kinds(r)).not.toContain('casts-vs-possible')
+  })
+
+  it('a first Death Mark exactly at the threshold is not late', () => {
+    const r = base()
+    r.pulls[0].first_death_mark_s = rules.spec.findings['late-first-dm'].max_s
+    expect(kinds(r)).not.toContain('late-first-dm')
+  })
+
+  it('the tier comes from the rules', () => {
+    const edited = structuredClone(rules)
+    edited.spec.findings['casts-vs-possible'].tier = 'WATCH'
+    expect(buildFindings(base(), edited).find((f) => f.kind === 'casts-vs-possible')?.tier).toBe('WATCH')
+  })
+})

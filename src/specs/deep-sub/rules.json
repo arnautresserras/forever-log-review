@@ -14,5 +14,20 @@
   "death_mark_wait_min_s": 1.5,
   "death_mark_ready_cp": 4,
   "death_recap_s": 6,
-  "deadly": { "aura": "Deadly Poison IV", "max_stacks": 5, "swing_window_s": 12, "movement_gap_s": 4 }
+  "deadly": { "aura": "Deadly Poison IV", "max_stacks": 5, "swing_window_s": 12, "movement_gap_s": 4 },
+  "findings": {
+    "dm-wait": { "tier": "FIX", "label": "Death Mark held at 4+ CP", "min_s": 3 },
+    "rupture-while-dm-ready": { "tier": "FIX", "label": "Rupture while Death Mark was ready" },
+    "late-first-dm": { "tier": "FIX", "label": "Late first Death Mark", "max_s": 6, "guide_s": 4 },
+    "avoidable-death": { "tier": "FIX", "label": "Death to an avoidable ability" },
+    "tank-hit-while-tank-alive": { "tier": "FIX", "label": "Hit by a tank ability while a tank was up" },
+    "deadly-drop-in-melee": { "tier": "FIX", "label": "Deadly Poison dropped in melee" },
+    "energy-capped": { "tier": "FIX", "label": "Energy capped", "max_pct": 5 },
+    "bleed-uptime": { "tier": "FIX", "label": "Low bleed uptime", "auras": ["Garrote", "Rupture"], "min_pct": 90 },
+    "dm-wait-near": { "tier": "WATCH", "label": "Death Mark held at 4+ CP, briefly", "min_s": 1.5, "max_s": 3 },
+    "wasted-cp": { "tier": "WATCH", "label": "Wasted combo points" },
+    "shank-late": { "tier": "WATCH", "label": "Late Shank", "spell": "Shank", "max_mean_s": 2 },
+    "ghostly-strike-late": { "tier": "INFO", "label": "Late Ghostly Strike", "spell": "Ghostly Strike" },
+    "casts-vs-possible": { "tier": "INFO", "label": "Casts vs possible" }
+  }
 }

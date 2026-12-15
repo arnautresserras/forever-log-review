@@ -32,6 +32,12 @@
        "amount": 600
       },
       {
+       "dt": -1.0,
+       "ability": "Snowdrift",
+       "spell_id": 1305338,
+       "amount": 200
+      },
+      {
        "dt": -0.5,
        "ability": "Frost Breath",
        "spell_id": 1300001,
@@ -85,7 +91,13 @@
     "pct_at_5": 0.0,
     "drops": []
    },
-   "avoidable_hits": {},
+   "avoidable_hits": {
+    "Snowdrift": {
+     "me": 1,
+     "raid_median": 0.5,
+     "raid_max": 1
+    }
+   },
    "raid_rank": {
     "rank": 1,
     "of": 2

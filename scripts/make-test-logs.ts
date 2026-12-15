@@ -87,7 +87,8 @@ const scenarios: Record<string, string[]> = {
     swing(54, ROGUE, BOSS, 190),
     encounterEnd(60, 10, false),
   ],
-  // Alive for exactly 40 s, so `possible` sits on a cooldown multiple.
+  // Alive for exactly 40 s, so `possible` sits on a cooldown multiple. The second Ghostly Strike
+  // and the third Shank come back late.
   'no-death': [
     header(0),
     encounterStart(10),
@@ -102,14 +103,15 @@ const scenarios: Record<string, string[]> = {
     cast(22, ROGUE, BOSS, S.shank),
     swing(23, ROGUE, BOSS, 175),
     swing(25, BOSS, ROGUE, 300),
-    cast(31.5, ROGUE, BOSS, S.ghostlyStrike),
+    cast(32.5, ROGUE, BOSS, S.ghostlyStrike),
     cast(33.1, ROGUE, BOSS, S.deathMark, FINISHER(4)),
-    cast(35, ROGUE, BOSS, S.shank),
+    cast(36.6, ROGUE, BOSS, S.shank),
     cast(40, ROGUE, BOSS, S.rupture, FINISHER(4)),
     swing(41, ROGUE, BOSS, 185),
     encounterEnd(50, 10, true),
   ],
-  // A creature hit lands 1 s before the pull; the death 3 s in must not show it.
+  // A creature hit lands 1 s before the pull; the death 3 s in must not show it. A Snowdrift
+  // (avoidable) hit sits in the recap.
   'early-death': [
     header(0),
     damage(9, BOSS, ROGUE, S.frostBreath, 400),
@@ -119,6 +121,7 @@ const scenarios: Record<string, string[]> = {
     cast(10.5, ROGUE, BOSS, S.garrote),
     swing(10.8, ROGUE, BOSS, 150),
     swing(11, BOSS, ROGUE, 600),
+    damage(12, BOSS, ROGUE, S.snowdrift, 200),
     damage(12.5, BOSS, ROGUE, S.frostBreath, 800),
     died(13, ROGUE),
     encounterEnd(30, 10, false),
