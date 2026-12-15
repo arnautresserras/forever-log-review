@@ -17,6 +17,7 @@
    ],
    "died_at_s": null,
    "deaths": [],
+   "tank_hits": [],
    "boss_dps_alive": 10.3,
    "damage_share": {
     "Melee": 100.0

@@ -3,7 +3,7 @@ import { aliveSegments, aliveTime, bossGuid, pullEvents, raidMembers, type Segme
 import { auraMetrics } from './auras.ts'
 import { castMetrics, playerCasts, type Cast } from './casts.ts'
 import { cpMetrics, cpWalk, type CpWalk } from './cp.ts'
-import { damageMetrics } from './damage.ts'
+import { damageMetrics, tankMetrics } from './damage.ts'
 import { lives } from './lives.ts'
 import { round1 } from './num.ts'
 import { resourceMetrics } from './resources.ts'
@@ -51,6 +51,7 @@ function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules:
     kill: enc.success,
     duration_s: round1(enc.end - enc.start),
     ...lives(ctx),
+    ...tankMetrics(ctx),
     ...damageMetrics(ctx),
     ...auraMetrics(ctx),
     ...castMetrics(ctx),

@@ -73,6 +73,22 @@ def overlap(a, b, segs): return sum(max(0, min(b, y) - max(a, x)) for x, y in se
 
 def raid_members(ev): return list(dict.fromkeys(r[1] for t, r in ev if r[0] == 'COMBATANT_INFO'))
 
+def tank_hits(ev, st, raid, tank_spells):
+    # Plan 004 D6: tanks are the other members hit by a tank ability until the first of them dies;
+    # freezing the set then keeps out whoever the boss turns to next.
+    tanks, frozen, dead, hits = [], False, set(), []
+    for t, r in ev:
+        k = r[0]
+        if k == 'UNIT_DIED':
+            if r[5] in tanks: frozen = True
+            dead.add(r[5])
+        elif k == 'SPELL_RESURRECT': dead.discard(r[5])
+        elif k in ('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE') and r[1].startswith('Creature') and r[9] in tank_spells:
+            if r[5] == ME: hits.append((t, r[10], int(r[9]), set(dead)))
+            elif r[5] in raid and not frozen and r[5] not in tanks: tanks.append(r[5])
+    return [dict(at_s=round(t - st, 1), ability=a, spell_id=sid,
+                 tank_alive=any(g not in d for g in tanks) if tanks else None) for t, a, sid, d in hits]
+
 report = []
 for n, e in enumerate(encs, 1):
     ev = events[e['si']:e['ei'] + 1]; st, en = e['st'], e['en']
@@ -200,6 +216,7 @@ for n, e in enumerate(encs, 1):
         pull=n, encounter=e['name'], encounter_id=e['id'], kill=e['success'], duration_s=round(en - st, 1),
         alive_s=round(alive, 1), alive_segments=[[round(a - st, 1), round(b - st, 1)] for a, b in segs],
         died_at_s=round(first_death - st, 1) if first_death else None, deaths=deaths,
+        tank_hits=tank_hits(ev, st, raid, {sid for sid, a in RULES.get(e['id'], {}).items() if a['tag'] == 'tank'}),
         boss_dps_alive=round(dmg_boss / alive, 1),
         damage_share={k: round(v / dmg_boss * 100, 1) for k, v in by_ability.most_common()},
         uptime_pct={k: round(aura_up[k] / alive * 100, 1) for k in SPEC['uptime_auras']},

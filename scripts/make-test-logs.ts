@@ -253,6 +253,33 @@ const scenarios: Record<string, string[]> = {
     damage(17.5, BOSS, MAGE, S.rimeSlam, 2500),
     encounterEnd(40, 10, true),
   ]),
+  // The druid takes the first Rime Slam, so it is the tank. The mage's hit comes after the druid
+  // died, so the mage is not a tank. The rogue's hits fall before the druid's death, after it and
+  // after its res; in pull 2 nobody else is hit, so no tank is known.
+  'tank-hits': [
+    header(0),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    combatant(10, DRUID),
+    combatant(10, MAGE),
+    swing(11, ROGUE, BOSS, 150),
+    damage(12, BOSS, DRUID, S.rimeSlam, 2500),
+    damage(13, BOSS, ROGUE, S.rimeSlam, 2500),
+    died(14, DRUID),
+    damage(15, BOSS, MAGE, S.rimeSlam, 2500),
+    damage(16, BOSS, ROGUE, S.rimeSlam, 2500),
+    res(18, MAGE, DRUID),
+    damage(20, BOSS, ROGUE, S.rimeSlam, 2500),
+    swing(21, ROGUE, BOSS, 160),
+    encounterEnd(30, 10, false),
+    encounterStart(40),
+    combatant(40, ROGUE),
+    combatant(40, DRUID),
+    combatant(40, MAGE),
+    swing(41, ROGUE, BOSS, 150),
+    damage(42, BOSS, ROGUE, S.rimeSlam, 2500, 'SPELL_PERIODIC_DAMAGE'),
+    encounterEnd(50, 40, true),
+  ],
   // Three casts in a row at full energy, Thistle Tea over-energizing (the total over is 52.5, so
   // energy_wasted rounds half to even), and CP energizes past the cap.
   resources: [

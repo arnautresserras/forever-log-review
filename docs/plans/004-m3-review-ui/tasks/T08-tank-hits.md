@@ -1,7 +1,7 @@
 ---
 id: T08
 title: "Oracle key: tank_hits"
-status: todo
+status: in-progress
 size: M
 depends_on: [T01]
 ---
@@ -81,5 +81,8 @@ on the fixture and on every synthetic log.
   the list has no such entry.
 
 ## As built
+
+- `diff_oracle.py` on the fixture, before vs after: `0 changed · 14 added · 0 removed`.
+- TS: `tankMetrics` sits in `src/specs/deep-sub/damage.ts`, next to the avoidable hits, and is spread into the pull in `report.ts`.
 
 ## Verification log

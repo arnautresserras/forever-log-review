@@ -76,6 +76,14 @@
      ]
     }
    ],
+   "tank_hits": [
+    {
+     "at_s": 26.0,
+     "ability": "Rime Slam",
+     "spell_id": 1302623,
+     "tank_alive": null
+    }
+   ],
    "boss_dps_alive": 20.3,
    "damage_share": {
     "Melee": 100.0

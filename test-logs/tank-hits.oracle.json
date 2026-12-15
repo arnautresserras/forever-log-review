@@ -1,0 +1,160 @@
+{
+ "player": "Testrogue-Realm-EU",
+ "guid": "Player-1-0000000A",
+ "pulls": [
+  {
+   "pull": 1,
+   "encounter": "Chillhowl",
+   "encounter_id": "3491",
+   "kill": false,
+   "duration_s": 20.0,
+   "alive_s": 20.0,
+   "alive_segments": [
+    [
+     0.0,
+     20.0
+    ]
+   ],
+   "died_at_s": null,
+   "deaths": [],
+   "tank_hits": [
+    {
+     "at_s": 3.0,
+     "ability": "Rime Slam",
+     "spell_id": 1302623,
+     "tank_alive": true
+    },
+    {
+     "at_s": 6.0,
+     "ability": "Rime Slam",
+     "spell_id": 1302623,
+     "tank_alive": false
+    },
+    {
+     "at_s": 10.0,
+     "ability": "Rime Slam",
+     "spell_id": 1302623,
+     "tank_alive": true
+    }
+   ],
+   "boss_dps_alive": 15.5,
+   "damage_share": {
+    "Melee": 100.0
+   },
+   "uptime_pct": {
+    "Garrote": 0.0,
+    "Rupture": 0.0,
+    "Hemorrhage": 0.0,
+    "Death Mark": 0.0,
+    "Deadly Poison IV": 0.0
+   },
+   "casts": {},
+   "possible": {
+    "Death Mark": 3,
+    "Shank": 3,
+    "Ghostly Strike": 2
+   },
+   "lateness_s": {
+    "Death Mark": [],
+    "Shank": [],
+    "Ghostly Strike": []
+   },
+   "finisher_cp": {
+    "Death Mark": {},
+    "Rupture": {}
+   },
+   "death_mark_bleed_ctx": {},
+   "death_mark_waits": [],
+   "cp_check": {
+    "matched": 0,
+    "total": 0,
+    "misses": []
+   },
+   "first_death_mark_s": 20.0,
+   "energy_capped_s": 10.0,
+   "energy_wasted": 0,
+   "cp_wasted": {},
+   "deadly": {
+    "avg_stacks": 0.0,
+    "pct_at_5": 0.0,
+    "drops": []
+   },
+   "avoidable_hits": {},
+   "raid_rank": {
+    "rank": 1,
+    "of": 3
+   }
+  },
+  {
+   "pull": 2,
+   "encounter": "Chillhowl",
+   "encounter_id": "3491",
+   "kill": true,
+   "duration_s": 10.0,
+   "alive_s": 10.0,
+   "alive_segments": [
+    [
+     0.0,
+     10.0
+    ]
+   ],
+   "died_at_s": null,
+   "deaths": [],
+   "tank_hits": [
+    {
+     "at_s": 2.0,
+     "ability": "Rime Slam",
+     "spell_id": 1302623,
+     "tank_alive": null
+    }
+   ],
+   "boss_dps_alive": 15.0,
+   "damage_share": {
+    "Melee": 100.0
+   },
+   "uptime_pct": {
+    "Garrote": 0.0,
+    "Rupture": 0.0,
+    "Hemorrhage": 0.0,
+    "Death Mark": 0.0,
+    "Deadly Poison IV": 0.0
+   },
+   "casts": {},
+   "possible": {
+    "Death Mark": 2,
+    "Shank": 2,
+    "Ghostly Strike": 1
+   },
+   "lateness_s": {
+    "Death Mark": [],
+    "Shank": [],
+    "Ghostly Strike": []
+   },
+   "finisher_cp": {
+    "Death Mark": {},
+    "Rupture": {}
+   },
+   "death_mark_bleed_ctx": {},
+   "death_mark_waits": [],
+   "cp_check": {
+    "matched": 0,
+    "total": 0,
+    "misses": []
+   },
+   "first_death_mark_s": 10.0,
+   "energy_capped_s": 0,
+   "energy_wasted": 0,
+   "cp_wasted": {},
+   "deadly": {
+    "avg_stacks": 0.0,
+    "pct_at_5": 0.0,
+    "drops": []
+   },
+   "avoidable_hits": {},
+   "raid_rank": {
+    "rank": 1,
+    "of": 3
+   }
+  }
+ ]
+}

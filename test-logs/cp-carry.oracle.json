@@ -27,6 +27,7 @@
      "recap": []
     }
    ],
+   "tank_hits": [],
    "boss_dps_alive": 9.9,
    "damage_share": {
     "Melee": 100.0

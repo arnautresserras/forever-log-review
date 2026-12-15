@@ -58,5 +58,40 @@ export function damageMetrics({ events, guid, boss, alive, raid, encounterRules 
   }
 }
 
+export interface TankHit {
+  at_s: number
+  ability: string
+  spell_id: number
+  tank_alive: boolean | null
+}
+
+// Plan 004 D6: tanks are the other members hit by a tank ability until the first of them dies;
+// freezing the set then keeps out whoever the boss turns to next.
+export function tankMetrics({ events, guid, enc, raid, encounterRules }: PullCtx) {
+  const tankSpells = new Set<string>()
+  for (const [id, a] of Object.entries(encounterRules?.abilities ?? {})) if (a.tag === 'tank') tankSpells.add(id)
+  const tanks: string[] = []
+  const dead = new Set<string>()
+  const hits: { t: number; ability: string; spellId: number; dead: Set<string> }[] = []
+  let frozen = false
+  for (const e of events) {
+    if (e.kind === 'UNIT_DIED') {
+      if (tanks.includes(e.dst)) frozen = true
+      dead.add(e.dst)
+    } else if (e.kind === 'SPELL_RESURRECT') dead.delete(e.dst)
+    else if (isCreatureSpellHit(e) && tankSpells.has(String(e.spellId))) {
+      if (e.dst === guid) hits.push({ t: e.t, ability: e.spell as string, spellId: e.spellId as number, dead: new Set(dead) })
+      else if (raid.includes(e.dst) && !frozen && !tanks.includes(e.dst)) tanks.push(e.dst)
+    }
+  }
+  const tank_hits: TankHit[] = hits.map((h) => ({
+    at_s: round1(h.t - enc.start),
+    ability: h.ability,
+    spell_id: h.spellId,
+    tank_alive: tanks.length ? tanks.some((g) => !h.dead.has(g)) : null,
+  }))
+  return { tank_hits }
+}
+
 const isCreatureSpellHit = (e: Ev) =>
   (e.kind === 'SPELL_DAMAGE' || e.kind === 'SPELL_PERIODIC_DAMAGE') && e.src.startsWith('Creature')

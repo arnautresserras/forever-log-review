@@ -17,6 +17,14 @@
    ],
    "died_at_s": null,
    "deaths": [],
+   "tank_hits": [
+    {
+     "at_s": 7.0,
+     "ability": "Rime Slam",
+     "spell_id": 1302623,
+     "tank_alive": true
+    }
+   ],
    "boss_dps_alive": 100.0,
    "damage_share": {
     "Hemorrhage": 40.0,
