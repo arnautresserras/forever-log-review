@@ -120,6 +120,7 @@ This table is unchanged after M1 (2026-12-15): the oracle fixes added and reshap
 - The guides disagree on some points (Icy Veins: Ghostly Strike on cooldown; ConquestCapped: refresh Garrote on expiry). The rules config should name its source.
 - Warcraft Logs percentiles exist only for kills. This app doesn't compute parses.
 - The CP rebuild (§5 metric 5) matches the CP spent on 271/271 finishers in the fixture log (197 inside encounters), Ruthlessness procs included. Limit: the check sees CP only at finishers, so the 5-CP cap can mask an error in the middle of a builder sequence.
+- The death recap uses the pull's events only: a death less than 6 s after the pull starts shows only the hits since the pull started.
 
 ## 8. Open questions — grill me on these
 

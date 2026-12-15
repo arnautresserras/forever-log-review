@@ -1,0 +1,97 @@
+{
+ "player": "Testrogue-Realm-EU",
+ "guid": "Player-1-0000000A",
+ "pulls": [
+  {
+   "pull": 1,
+   "encounter": "Chillhowl",
+   "kill": true,
+   "duration_s": 40.0,
+   "alive_s": 40.0,
+   "died_at_s": null,
+   "deaths": [],
+   "boss_dps_alive": 68.1,
+   "damage_share": {
+    "Melee": 100.0
+   },
+   "uptime_pct": {
+    "Garrote": 85.0,
+    "Rupture": 92.5,
+    "Hemorrhage": 15.0,
+    "Death Mark": 15.0,
+    "Deadly Poison IV": 85.0
+   },
+   "casts": {
+    "Garrote": 1,
+    "Rupture": 1,
+    "Death Mark": 1,
+    "Hemorrhage": 1
+   },
+   "possible": {
+    "Death Mark": 5,
+    "Shank": 5,
+    "Ghostly Strike": 3
+   },
+   "lateness_s": {
+    "Death Mark": [],
+    "Shank": [],
+    "Ghostly Strike": []
+   },
+   "finisher_cp": {
+    "Death Mark": {
+     "4": 1
+    },
+    "Rupture": {
+     "2": 1
+    }
+   },
+   "death_mark_bleed_ctx": {
+    "Garrote+Rupture": 1
+   },
+   "death_mark_waits": [],
+   "cp_check": {
+    "matched": 0,
+    "total": 2,
+    "misses": [
+     {
+      "t_s": 3.0,
+      "spell": "Rupture",
+      "rebuilt": 0,
+      "spent": 2
+     },
+     {
+      "t_s": 10.0,
+      "spell": "Death Mark",
+      "rebuilt": 0,
+      "spent": 4
+     }
+    ]
+   },
+   "first_death_mark_s": 10.0,
+   "energy_capped_s": 29.5,
+   "energy_wasted": 0,
+   "cp_wasted": {},
+   "deadly": {
+    "avg_stacks": 2.55,
+    "pct_at_5": 25.0,
+    "drops": [
+     {
+      "at": 14.0,
+      "off_s": 1.0,
+      "cause": "in_melee"
+     },
+     {
+      "at": 25.0,
+      "off_s": 3.0,
+      "cause": "movement"
+     }
+    ]
+   },
+   "avoidable_hits": {},
+   "raid_rank": {
+    "rank": 1,
+    "of": 2
+   }
+  }
+ ]
+}

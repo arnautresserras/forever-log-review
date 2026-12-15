@@ -59,7 +59,7 @@ wrong the review produces confident false findings.
 |---|---|---|---|---|---|
 | M0 | Foundation | Test/typecheck/lint/oracle commands work, CI green, page live on Pages showing its commit, CLAUDE.md in place | done | [001](implemented/001-m0-foundation/) | — |
 | M1 | Oracle fixes | Corrected oracle covers all 11 metrics, per-pull CP self-check 197/197 (or explained), Arnau has checked the changed numbers | done | [002](implemented/002-m1-oracle-fixes/) | M0 |
-| M2 | Core parity | `npm run oracle -- --strict` green on the fixture; advanced-logging detection; budget D10 met | outline | — | M1 |
+| M2 | Core parity | `npm run oracle -- --strict` green on the fixture; advanced-logging detection; budget D10 met | done | [003](implemented/003-m2-core-parity/) | M1 |
 | M3 | Review UI (v1) | Drop a log on the live site, pick the rogue, read summary + pull cards with tiered findings and caveats | outline | — | M2 |
 | M4 | History | Nights persist in IndexedDB and the summary compares weeks; export/import works | outline | — | M3 |
 | M5 | Cast timeline | Per-pull SVG timeline with Death Mark ready windows and bleed uptimes | outline | — | M3 |
@@ -132,3 +132,11 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
   checked against WCL. No headline value in HANDOFF §6 moved.
 - 2026-12-15: Five open questions added from a design mock of the M3 night summary and pull
   card, built from the fixture's oracle output with D7 applied as written.
+- 2026-12-15: M2 planned as [003](implemented/003-m2-core-parity/). Added to the outline: synthetic logs in
+  `test-logs/` with committed oracle output, compared in CI; the Deep Sub constants move to
+  `src/specs/deep-sub/rules.json`, read by the oracle too.
+- 2026-12-15: M2 done; [003](implemented/003-m2-core-parity/) moved to `implemented/`.
+  `npm run oracle -- --strict` matches every key on the fixture and 9 synthetic logs;
+  `npm run bench` median 880 ms on the fixture (budget 3000 ms). Line times are now Python's
+  `timestamp()` floats and rounding is CPython's, so values match the oracle exactly, not
+  only within the gate's tolerance.

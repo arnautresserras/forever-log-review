@@ -1,0 +1,292 @@
+// Writes the synthetic logs in test-logs/ (plan 003 D5). `npm run oracle` then writes their
+// oracle output next to them; both are committed and compared in CI.
+import { mkdirSync, writeFileSync } from 'node:fs'
+import {
+  aura, cast, CHILLHOWL, combatant, damage, died, encounterEnd, encounterStart, energize, header, res, swing, swingMissed,
+  type Spell, type Unit,
+} from './testlog.ts'
+
+const ROGUE: Unit = { guid: 'Player-1-0000000A', name: 'Testrogue-Realm-EU' }
+const MAGE: Unit = { guid: 'Player-1-0000000B', name: 'Testmage-Realm-EU' }
+const DRUID: Unit = { guid: 'Player-1-0000000C', name: 'Testdruid-Realm-EU' }
+const HUNTER: Unit = { guid: 'Player-1-0000000D', name: 'Testhunter-Realm-EU' }
+const PET: Unit = { guid: 'Pet-0-1-3052-1-99-0000000009', name: 'Testwolf' }
+const BOSS: Unit = { guid: 'Creature-0-1-3052-1-1-0000000001', name: CHILLHOWL.name }
+
+const S = {
+  garrote: { id: 703, name: 'Garrote' },
+  hemorrhage: { id: 16511, name: 'Hemorrhage' },
+  deathMark: { id: 1000001, name: 'Death Mark' },
+  fireball: { id: 133, name: 'Fireball' },
+  shank: { id: 1000002, name: 'Shank' },
+  ghostlyStrike: { id: 14278, name: 'Ghostly Strike' },
+  rupture: { id: 1943, name: 'Rupture' },
+  frostBreath: { id: 1300001, name: 'Frost Breath' },
+  rimeSlam: { id: 1302623, name: 'Rime Slam' },
+  premeditation: { id: 14183, name: 'Premeditation' },
+  bootKnife: { id: 1000003, name: 'Boot Knife' },
+  initiative: { id: 1000004, name: 'Initiative' },
+  deadly: { id: 11355, name: 'Deadly Poison IV' },
+  autoShot: { id: 75, name: 'Auto Shot' },
+  snowdrift: { id: 1305338, name: 'Snowdrift' },
+  thistleTea: { id: 7676, name: 'Thistle Tea' },
+  restoreEnergy: { id: 9512, name: 'Restore Energy' },
+} satisfies Record<string, Spell>
+
+const FINISHER = (cp: number, energy = 100) => ({ types: '3|4', cur: `${energy - 25}|0`, cost: `25|${cp}` })
+
+// Lines in time order (stable for equal times), so a scenario can be written per mechanic.
+const chrono = (lines: string[]) => lines.map((l, i) => [l.slice(0, 24), i, l] as const)
+  .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]))
+  .map(([, , l]) => l)
+
+const scenarios: Record<string, string[]> = {
+  basic: [
+    header(0),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    cast(11, ROGUE, BOSS, S.garrote),
+    damage(11.5, ROGUE, BOSS, S.garrote, 300, 'SPELL_PERIODIC_DAMAGE'),
+    swing(12, ROGUE, BOSS, 150),
+    cast(13, MAGE, BOSS, S.fireball),
+    damage(13, MAGE, BOSS, S.fireball, 800),
+    cast(14, ROGUE, BOSS, S.hemorrhage),
+    damage(14, ROGUE, BOSS, S.hemorrhage, 400),
+    cast(16, ROGUE, BOSS, S.deathMark, FINISHER(2)),
+    swing(17.2, ROGUE, BOSS, 160),
+    encounterEnd(40, 10, true),
+  ],
+  // Two deaths, each with creature melee and spell hits before it; a hit exactly 6 s before the
+  // second death sits on the recap boundary. The second res stays open, so that life starts at
+  // the next cast.
+  'battle-rez': [
+    header(0),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    combatant(10, DRUID),
+    cast(11, ROGUE, BOSS, S.garrote),
+    cast(12, ROGUE, BOSS, S.deathMark, FINISHER(4)),
+    swing(12.5, ROGUE, BOSS, 200),
+    cast(13, ROGUE, BOSS, S.shank),
+    swing(14, BOSS, ROGUE, 500),
+    damage(15.2, BOSS, ROGUE, S.frostBreath, 700, 'SPELL_PERIODIC_DAMAGE'),
+    died(16, ROGUE),
+    res(25, DRUID, ROGUE),
+    cast(28.3, ROGUE, BOSS, S.shank),
+    cast(29, ROGUE, BOSS, S.deathMark, FINISHER(5)),
+    swing(30, ROGUE, BOSS, 210),
+    damage(36, BOSS, ROGUE, S.rimeSlam, 900),
+    cast(39.5, ROGUE, BOSS, S.shank),
+    cast(39.9, ROGUE, BOSS, S.deathMark, FINISHER(4)),
+    swing(40, BOSS, ROGUE, 450),
+    damage(41.5, BOSS, ROGUE, S.frostBreath, 650),
+    died(42, ROGUE),
+    res(50, DRUID, ROGUE),
+    cast(53.5, ROGUE, BOSS, S.shank),
+    swing(54, ROGUE, BOSS, 190),
+    encounterEnd(60, 10, false),
+  ],
+  // Alive for exactly 40 s, so `possible` sits on a cooldown multiple.
+  'no-death': [
+    header(0),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    cast(11, ROGUE, BOSS, S.deathMark, FINISHER(4)),
+    cast(11.5, ROGUE, BOSS, S.ghostlyStrike),
+    cast(12, ROGUE, BOSS, S.shank),
+    swing(12.4, ROGUE, BOSS, 180),
+    cast(16, ROGUE, BOSS, S.rupture, FINISHER(5)),
+    cast(21.5, ROGUE, BOSS, S.deathMark, FINISHER(5)),
+    cast(22, ROGUE, BOSS, S.shank),
+    swing(23, ROGUE, BOSS, 175),
+    swing(25, BOSS, ROGUE, 300),
+    cast(31.5, ROGUE, BOSS, S.ghostlyStrike),
+    cast(33.1, ROGUE, BOSS, S.deathMark, FINISHER(4)),
+    cast(35, ROGUE, BOSS, S.shank),
+    cast(40, ROGUE, BOSS, S.rupture, FINISHER(4)),
+    swing(41, ROGUE, BOSS, 185),
+    encounterEnd(50, 10, true),
+  ],
+  // A creature hit lands 1 s before the pull; the death 3 s in must not show it.
+  'early-death': [
+    header(0),
+    damage(9, BOSS, ROGUE, S.frostBreath, 400),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    cast(10.5, ROGUE, BOSS, S.garrote),
+    swing(10.8, ROGUE, BOSS, 150),
+    swing(11, BOSS, ROGUE, 600),
+    damage(12.5, BOSS, ROGUE, S.frostBreath, 800),
+    died(13, ROGUE),
+    encounterEnd(30, 10, false),
+  ],
+  // CP carried in from a pre-pull Premeditation, an energize past the cap, one finisher whose
+  // powerCost disagrees with the rebuild, a Death Mark wait with a Rupture inside it, and a
+  // death that resets CP.
+  'cp-carry': [
+    header(0),
+    energize(5, ROGUE, S.premeditation, 2, 0, 4),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    cast(11, ROGUE, BOSS, S.rupture, FINISHER(2)),
+    cast(12, ROGUE, BOSS, S.hemorrhage),
+    energize(12, ROGUE, S.hemorrhage, 1, 0, 4),
+    swing(12.5, ROGUE, BOSS, 170),
+    energize(13, ROGUE, S.bootKnife, 2, 0, 4),
+    energize(14, ROGUE, S.initiative, 2, 0, 4),
+    cast(15, ROGUE, BOSS, S.deathMark, FINISHER(5)),
+    cast(16, ROGUE, BOSS, S.hemorrhage),
+    energize(16, ROGUE, S.hemorrhage, 1, 0, 4),
+    energize(17, ROGUE, S.bootKnife, 2, 0, 4),
+    energize(18, ROGUE, S.initiative, 3, 1, 4),
+    cast(20, ROGUE, BOSS, S.rupture, FINISHER(4)),
+    energize(22, ROGUE, S.hemorrhage, 1, 0, 4),
+    energize(24, ROGUE, S.bootKnife, 2, 0, 4),
+    cast(26, ROGUE, BOSS, S.shank),
+    cast(27, ROGUE, BOSS, S.rupture, FINISHER(3)),
+    cast(28, ROGUE, BOSS, S.deathMark, FINISHER(0)),
+    swing(29, ROGUE, BOSS, 165),
+    energize(30, ROGUE, S.bootKnife, 2, 0, 4),
+    died(32, ROGUE),
+    res(36, MAGE, ROGUE),
+    cast(38, ROGUE, BOSS, S.hemorrhage),
+    energize(38, ROGUE, S.hemorrhage, 1, 0, 4),
+    cast(40, ROGUE, BOSS, S.rupture, FINISHER(1)),
+    cast(41, ROGUE, BOSS, S.deathMark, FINISHER(0)),
+    encounterEnd(50, 10, true),
+  ],
+  // No Deadly Poison events at all.
+  'deadly-never': [
+    header(0),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    cast(11, ROGUE, BOSS, S.garrote),
+    aura(11, 'SPELL_AURA_APPLIED', ROGUE, BOSS, S.garrote),
+    swing(12, ROGUE, BOSS, 150),
+    cast(14, ROGUE, BOSS, S.deathMark, FINISHER(4)),
+    aura(14, 'SPELL_AURA_APPLIED', ROGUE, BOSS, S.deathMark),
+    aura(20, 'SPELL_AURA_REMOVED', ROGUE, BOSS, S.deathMark),
+    swing(21, ROGUE, BOSS, 160),
+    encounterEnd(40, 10, true),
+  ],
+  // Deadly stacks to 5, drops once while swinging steadily (in_melee) and once after a 6 s swing
+  // gap (movement). A Death Mark is cast with Garrote and Rupture up and Hemorrhage down.
+  'deadly-drops': chrono([
+    header(0),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    ...[11, 12.5, 14, 15.5, 17, 18.5, 20, 21.5, 23, 24.5, 26, 27.5, 29].map((t) => swing(t, ROGUE, BOSS, 150)),
+    swingMissed(19.2, ROGUE, BOSS),
+    ...[37, 38.5, 40, 41.5, 43].map((t) => swing(t, ROGUE, BOSS, 155)),
+    cast(11, ROGUE, BOSS, S.garrote),
+    aura(11, 'SPELL_AURA_APPLIED', ROGUE, BOSS, S.garrote),
+    cast(13, ROGUE, BOSS, S.rupture, FINISHER(2)),
+    aura(13, 'SPELL_AURA_APPLIED', ROGUE, BOSS, S.rupture),
+    aura(12, 'SPELL_AURA_APPLIED', ROGUE, BOSS, S.deadly),
+    ...[2, 3, 4, 5].map((n, i) => aura(13.5 + 1.5 * i, 'SPELL_AURA_APPLIED_DOSE', ROGUE, BOSS, S.deadly, n)),
+    cast(20, ROGUE, BOSS, S.deathMark, FINISHER(4)),
+    aura(20, 'SPELL_AURA_APPLIED', ROGUE, BOSS, S.deathMark),
+    aura(26, 'SPELL_AURA_REMOVED', ROGUE, BOSS, S.deathMark),
+    cast(21, ROGUE, BOSS, S.hemorrhage),
+    aura(21, 'SPELL_AURA_APPLIED', ROGUE, BOSS, S.hemorrhage),
+    aura(27, 'SPELL_AURA_REMOVED', ROGUE, BOSS, S.hemorrhage),
+    aura(24, 'SPELL_AURA_REMOVED', ROGUE, BOSS, S.deadly),
+    aura(25, 'SPELL_AURA_APPLIED', ROGUE, BOSS, S.deadly),
+    ...[2, 3, 4, 5].map((n, i) => aura(26.5 + 1.5 * i, 'SPELL_AURA_APPLIED_DOSE', ROGUE, BOSS, S.deadly, n)),
+    aura(35, 'SPELL_AURA_REMOVED', ROGUE, BOSS, S.deadly),
+    aura(38, 'SPELL_AURA_APPLIED', ROGUE, BOSS, S.deadly),
+    aura(40, 'SPELL_AURA_APPLIED_DOSE', ROGUE, BOSS, S.deadly, 2),
+    aura(45, 'SPELL_AURA_REMOVED', ROGUE, BOSS, S.garrote),
+    encounterEnd(50, 10, true),
+  ]),
+  // The hunter outranks the rogue only with the pet's damage folded in. The rogue takes two
+  // Snowdrift hits, the hunter one and the mage none; Rime Slam is tagged tank and never counts.
+  'pet-and-avoidable': chrono([
+    header(0),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    combatant(10, HUNTER),
+    combatant(10, MAGE),
+    cast(11, ROGUE, BOSS, S.garrote),
+    damage(12, ROGUE, BOSS, S.garrote, 800, 'SPELL_PERIODIC_DAMAGE'),
+    swing(12.5, ROGUE, BOSS, 1000),
+    cast(13, ROGUE, BOSS, S.hemorrhage),
+    damage(13, ROGUE, BOSS, S.hemorrhage, 1200),
+    cast(11.5, HUNTER, BOSS, S.autoShot),
+    damage(11.5, HUNTER, BOSS, S.autoShot, 2000, 'RANGE_DAMAGE'),
+    swing(12, PET, BOSS, 900, { owner: HUNTER }),
+    swing(14, PET, BOSS, 600, { owner: HUNTER }),
+    damage(13.5, MAGE, BOSS, S.fireball, 1000),
+    damage(15, BOSS, ROGUE, S.snowdrift, 300),
+    damage(16, BOSS, ROGUE, S.snowdrift, 150, 'SPELL_PERIODIC_DAMAGE'),
+    damage(15.5, BOSS, HUNTER, S.snowdrift, 300),
+    damage(17, BOSS, ROGUE, S.rimeSlam, 2500),
+    damage(17.5, BOSS, MAGE, S.rimeSlam, 2500),
+    encounterEnd(40, 10, true),
+  ]),
+  // Three casts in a row at full energy, Thistle Tea over-energizing (the total over is 52.5, so
+  // energy_wasted rounds half to even), and CP energizes past the cap.
+  resources: [
+    header(0),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    cast(11, ROGUE, BOSS, S.garrote, { cur: '100' }),
+    cast(12, ROGUE, BOSS, S.hemorrhage, { cur: '100' }),
+    energize(12, ROGUE, S.hemorrhage, 1, 0, 4),
+    cast(12.5, ROGUE, BOSS, S.shank, { cur: '100' }),
+    cast(13.5, ROGUE, BOSS, S.hemorrhage, { cur: '70' }),
+    energize(13.5, ROGUE, S.hemorrhage, 1, 0, 4),
+    cast(15, ROGUE, BOSS, S.thistleTea, { cur: '40' }),
+    energize(15, ROGUE, S.restoreEnergy, 100, 40, 3),
+    cast(16, ROGUE, BOSS, S.hemorrhage, { cur: '100' }),
+    energize(16, ROGUE, S.hemorrhage, 1, 0, 4),
+    energize(17, ROGUE, S.bootKnife, 2, 0, 4),
+    energize(18, ROGUE, S.initiative, 2, 1, 4),
+    energize(18.5, ROGUE, S.shank, 25, 12.5, 3),
+    energize(19, ROGUE, S.hemorrhage, 1, 1, 4),
+    cast(20, ROGUE, BOSS, S.deathMark, { ...FINISHER(5), cur: '75|0' }),
+    swing(21, ROGUE, BOSS, 170, { cur: '85' }),
+    encounterEnd(40, 10, true),
+  ],
+}
+
+// The file name is the LogError code the log must raise.
+const errors: Record<string, string[]> = {
+  'advanced-logging-off': [
+    header(0, 0),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    cast(11, ROGUE, BOSS, S.garrote),
+    encounterEnd(40, 10, true),
+  ],
+  'no-combatant-info': [
+    header(0),
+    encounterStart(10),
+    cast(11, ROGUE, BOSS, S.garrote),
+    swing(12, ROGUE, BOSS, 150),
+    encounterEnd(40, 10, true),
+  ],
+  'player-not-in-pull': [
+    header(0),
+    encounterStart(10),
+    combatant(10, MAGE),
+    cast(11, ROGUE, BOSS, S.garrote),
+    swing(12, ROGUE, BOSS, 150),
+    damage(13, MAGE, BOSS, S.fireball, 800),
+    encounterEnd(40, 10, true),
+  ],
+}
+
+const write = (path: string, lines: string[]) => writeFileSync(path, lines.join('\n') + '\n')
+
+mkdirSync('test-logs/errors', { recursive: true })
+for (const [name, lines] of Object.entries(scenarios)) write(`test-logs/${name}.txt`, lines)
+for (const [code, lines] of Object.entries(errors)) write(`test-logs/errors/${code}.txt`, lines)
+console.log(`wrote ${Object.keys(scenarios).length} logs and ${Object.keys(errors).length} error logs to test-logs/`)
