@@ -46,7 +46,7 @@ wrong the review produces confident false findings.
 | D4 | Pure TS core under `src/core/` (no DOM, runs in Node). The Web Worker and the UI import it; nothing in the core imports from them | Logic in UI or Worker code | The oracle gate and unit tests run the core headless | **No** — retrofitting purity means untangling every metric |
 | D5 | Spec modules: core emits generic per-unit facts (casts, auras, resources, damage, deaths); each spec = `src/specs/<spec>/` with one rules config + checks. Deep Sub is the only module in v1 | Deep Sub hard-wired; a rule DSL | A second build is a new folder, without building generality now | Partly — the facts interface is shared by every spec |
 | D6 | Preact + TypeScript + Vite + Vitest; ESLint (flat config, typescript-eslint); hand-rolled SVG for charts | Vanilla TS; Svelte/React + chart library | Small, enough state handling for picker/history; chart libs fit cast lanes poorly | Yes while the core stays pure (D4) |
-| D7 | Severity in the Deep Sub rules config. FIX: Death Mark wait ≥3 s with ≥4 CP at ready; Rupture cast while Death Mark ready; first Death Mark >6 s; death with avoidable damage in the 6 s before; Deadly drop `in_melee`; energy-capped >5% of alive time; Garrote or Rupture uptime <90%. WATCH: Death Mark wait 1.5–3 s; any wasted CP; mean Shank lateness >2 s. INFO: Ghostly Strike lateness, possible casts | Two tiers | Agreed in interview; tuned in the config only | Yes |
+| D7 | Severity in the Deep Sub rules config. FIX: Death Mark ready ≥3 s while at ≥4 CP (`ready_4cp_s`, plan 004 D3); Rupture cast while Death Mark ready; first Death Mark >6 s; death with avoidable damage in the 6 s before; Deadly drop `in_melee`; energy-capped >5% of alive time; Garrote or Rupture uptime <90%. WATCH: Death Mark ready 1.5–3 s while at ≥4 CP; any wasted CP; mean Shank lateness >2 s. INFO: Ghostly Strike lateness, possible casts | Two tiers | Agreed in interview; tuned in the config only | Yes |
 | D8 | History (M4) in IndexedDB stores per-pull metrics, not findings; pull key = player GUID + encounter start timestamp; stored format carries a version number from the first write; JSON export/import | Multi-log drop; no history | Week-to-week comparison without keeping old logs | **No** after first release with history — format changes need migrations |
 | D9 | Boss knowledge in `rules/encounters/<instance>.json`, keyed by encounter ID, abilities by spell ID with name and tag (`avoidable` / `tank` / `unavoidable`); UI lists unclassified creature abilities with a paste-ready snippet | UI tagging in IndexedDB; hand-editing from WCL | Shared, reviewable, grows as progression goes | Yes |
 | D10 | Performance budget for the fixture: core ≤3 s in a Node benchmark; ≤5 s in the browser with a progress bar; file read as a stream, never as one string | No budget | Python takes 2.3 s; a slower app gets skipped | Yes |
@@ -60,7 +60,7 @@ wrong the review produces confident false findings.
 | M0 | Foundation | Test/typecheck/lint/oracle commands work, CI green, page live on Pages showing its commit, CLAUDE.md in place | done | [001](implemented/001-m0-foundation/) | — |
 | M1 | Oracle fixes | Corrected oracle covers all 11 metrics, per-pull CP self-check 197/197 (or explained), Arnau has checked the changed numbers | done | [002](implemented/002-m1-oracle-fixes/) | M0 |
 | M2 | Core parity | `npm run oracle -- --strict` green on the fixture; advanced-logging detection; budget D10 met | done | [003](implemented/003-m2-core-parity/) | M1 |
-| M3 | Review UI (v1) | Drop a log on the live site, pick the rogue, read summary + pull cards with tiered findings and caveats | outline | — | M2 |
+| M3 | Review UI (v1) | Drop a log on the live site, pick the rogue, read summary + pull cards with tiered findings and caveats | planned | [004](004-m3-review-ui/) | M2 |
 | M4 | History | Nights persist in IndexedDB and the summary compares weeks; export/import works | outline | — | M3 |
 | M5 | Cast timeline | Per-pull SVG timeline with Death Mark ready windows and bleed uptimes | outline | — | M3 |
 
@@ -111,13 +111,7 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 
 | Question | Owner | Needed by |
 |---|---|---|
-| Which Barrow Deeps bosses' abilities count as avoidable beyond Chillhowl? | user | M3 (panel handles unknowns) |
-| Show a guild-facing "how to enable Advanced Combat Logging" note? | user | M3 |
-| Where are findings built? M2 computes oracle keys and M3 shows D7 findings, but no milestone plans the rules config, the checks, or the finding objects and the evidence they carry | user | M2 (before the D5 facts interface is fixed) |
-| Should the oracle report battle-rez times? Today the app can only work them out from alive time (fixture pull 14: died 66.1 s, rez ≈91.8 s) | user | M2 |
-| Death Mark waits of ≥3 s with <4 CP are not flagged by D7 (fixture pull 10: 25.1 s at 1 CP). WATCH, or fine because CP was being built? | user | M3 |
-| A death to a `tank`-tagged hit (fixture pull 1: Rime Slam) is not an avoidable death under D7. Correct, or a positioning finding? | user | M3 |
-| With D7 as written every fixture pull has 3–7 FIX kinds (median 5), so the per-pull tally barely separates pulls. Count occurrences instead of kinds, or tune thresholds first? | user | M3 |
+| Which Barrow Deeps bosses' abilities count as avoidable beyond Chillhowl? | user | after M3 (the unclassified panel lists unknowns) |
 
 ## Changes
 
@@ -140,3 +134,13 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
   `npm run bench` median 880 ms on the fixture (budget 3000 ms). Line times are now Python's
   `timestamp()` floats and rounding is CPython's, so values match the oracle exactly, not
   only within the gate's tolerance.
+- 2026-12-15: M3 planned as [004](004-m3-review-ui/), with the M3 design canvas as UI reference.
+  D7's Death Mark rules were "FIX: Death Mark wait ≥3 s with ≥4 CP at ready; WATCH: Death Mark
+  wait 1.5–3 s". They now use the new oracle key `ready_4cp_s` (seconds of the wait at ≥4 CP),
+  because CP at the ready moment missed long waits that crossed 4 CP later (fixture: 25.1 s at
+  1 CP). Open questions answered in plan 004:
+  - findings are built in TS from the report (D1);
+  - the oracle gains `alive_segments` and `encounter_id` (D2);
+  - the tally counts kinds, with D7 otherwise unchanged (D5);
+  - a death to a `tank` ability is no finding (D6);
+  - the advanced-logging error includes the how-to (D11).
