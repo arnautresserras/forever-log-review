@@ -1,7 +1,7 @@
 ---
 id: T06
 title: Pull card
-status: todo
+status: agent-verified
 size: M
 depends_on: [T05]
 ---
@@ -80,4 +80,11 @@ damage share and passed checks. Prev/next and back links move around the night.
 
 ## As built
 
+- The card's copy lives in a pure `src/card.ts` (like `summary.ts`). `src/pull.tsx` renders it and reads `alive_segments` and `ready_4cp_s` from the pull directly. `summary.ts` now exports its `sum`, `f1`, `plural`, `range` and `and` helpers.
+- The `avoidable-death` article also shows each qualifying death's recap as a table (time before death, ability, damage, tag).
+- When `dm-wait-near` fires but neither FIX wait finding does, its article carries the wait table.
+- The canvas's Passed line "Every Death Mark at 5 CP with bleeds up" is left out because it is not a finding rule.
+
 ## Verification log
+
+- 2026-12-15 task-verifier against c3fc91d (uncommitted working tree): PASS, criteria 1–4. Human checks pending.
