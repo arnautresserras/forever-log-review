@@ -52,7 +52,7 @@ wrong the review produces confident false findings.
 
 | ID | Milestone | Outcome | Status | Plan | Depends on |
 |---|---|---|---|---|---|
-| M0 | Foundation | Test/typecheck/lint/oracle commands work, CI green, page live on Pages showing its commit, CLAUDE.md in place | planned | [001](001-m0-foundation/) | — |
+| M0 | Foundation | Test/typecheck/lint/oracle commands work, CI green, page live on Pages showing its commit, CLAUDE.md in place | done | [001](implemented/001-m0-foundation/) | — |
 | M1 | Oracle fixes | Corrected oracle covers all 11 metrics, CP self-check 271/271 (or explained), Arnau has checked the changed numbers | outline | — | M0 |
 | M2 | Core parity | `npm run oracle -- --strict` green on the fixture; advanced-logging detection; budget D10 met | outline | — | M1 |
 | M3 | Review UI (v1) | Drop a log on the live site, pick the rogue, read summary + pull cards with tiered findings and caveats | outline | — | M2 |

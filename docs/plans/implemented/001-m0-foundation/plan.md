@@ -1,6 +1,6 @@
 # 001 M0 Foundation — commands, CI and a live page before any metric exists
 
-Links: [ROADMAP.md](../ROADMAP.md) (M0) · [BRIEF.md](../../BRIEF.md) · [HANDOFF.md](../../HANDOFF.md)
+Links: [ROADMAP.md](../../ROADMAP.md) (M0) · [BRIEF.md](../../../BRIEF.md) · [HANDOFF.md](../../../HANDOFF.md)
 
 ## Goal and done means
 
