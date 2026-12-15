@@ -1,7 +1,7 @@
 ---
 id: T06
 title: Pull card
-status: agent-verified
+status: done
 size: M
 depends_on: [T05]
 ---
@@ -16,7 +16,7 @@ damage share and passed checks. Prev/next and back links move around the night.
 
 ## Context files
 
-- `docs/plans/004-m3-review-ui/reference/design-pull-card.html`: the layout to follow.
+- `docs/plans/implemented/004-m3-review-ui/reference/design-pull-card.html`: the layout to follow.
 - `src/app.tsx`, the stylesheet, `src/summary.ts` (T05).
 - `src/specs/deep-sub/report.ts` (`Pull`), `src/specs/deep-sub/findings.ts`,
   `src/specs/deep-sub/rules.json`.
@@ -88,3 +88,4 @@ damage share and passed checks. Prev/next and back links move around the night.
 ## Verification log
 
 - 2026-12-15 task-verifier against c3fc91d (uncommitted working tree): PASS, criteria 1–4. Human checks pending.
+- 2026-12-15, human (Arnau): PASS on the live site at f1254b8. Pull 14 layout and numbers, pulls 6 and 1, navigation.

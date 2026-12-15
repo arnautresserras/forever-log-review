@@ -1,7 +1,7 @@
 ---
 id: T01
 title: "Oracle keys: encounter_id, alive_segments, ready_4cp_s"
-status: agent-verified
+status: done
 size: M
 depends_on: []
 ---
@@ -86,3 +86,4 @@ wait, `ready_4cp_s`. The gate matches them on the fixture and on every synthetic
 ## Verification log
 
 - 2026-12-15, task-verifier vs 90867b6: PASS (criteria 1–5). Human check pending.
+- 2026-12-15, human (Arnau): PASS. Pull 14 rez and three ready_4cp_s values match WCL.

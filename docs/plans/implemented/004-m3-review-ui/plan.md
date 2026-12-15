@@ -1,7 +1,7 @@
 # 004 M3 Review UI — drop a log on the live site and read a tiered review of the night
 
-Links: [ROADMAP.md](../ROADMAP.md) (M3) · [BRIEF.md](../../BRIEF.md) · [HANDOFF.md](../../HANDOFF.md) ·
-M2: [003](../implemented/003-m2-core-parity/plan.md)
+Links: [ROADMAP.md](../../ROADMAP.md) (M3) · [BRIEF.md](../../../BRIEF.md) · [HANDOFF.md](../../../HANDOFF.md) ·
+M2: [003](../003-m2-core-parity/plan.md)
 
 Design reference: [reference/design-night-summary.html](reference/design-night-summary.html) and
 [reference/design-pull-card.html](reference/design-pull-card.html). Both are copied from the
@@ -96,14 +96,14 @@ Routing and storage (incidental):
 
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
-| T01 | [Oracle keys: encounter_id, alive_segments, ready_4cp_s](tasks/T01-oracle-keys.md) | M | agent-verified | — | yes |
+| T01 | [Oracle keys: encounter_id, alive_segments, ready_4cp_s](tasks/T01-oracle-keys.md) | M | done | — | yes |
 | T08 | [Oracle key: tank_hits](tasks/T08-tank-hits.md) | M | done | T01 | yes |
 | T02 | [Findings rules and buildFindings](tasks/T02-findings.md) | M | done | T01, T08 | no |
 | T03 | [Unclassified abilities](tasks/T03-unclassified.md) | S | done | — | no |
 | T04 | [Worker, drop zone, picker and errors](tasks/T04-worker-shell.md) | M | done | T02, T03 | yes |
 | T05 | [Night summary per boss](tasks/T05-night-summary.md) | M | done | T04 | yes |
-| T06 | [Pull card](tasks/T06-pull-card.md) | M | agent-verified | T05 | yes |
-| T07 | [Live-site close-out](tasks/T07-close-out.md) | S | todo | T06 | yes |
+| T06 | [Pull card](tasks/T06-pull-card.md) | M | done | T05 | yes |
+| T07 | [Live-site close-out](tasks/T07-close-out.md) | S | in-progress | T06 | yes |
 
 Status values: `todo`, `in-progress`, `agent-verified` (agent checks pass, human
 checks pending), `done`, `dropped`.

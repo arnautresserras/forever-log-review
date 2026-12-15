@@ -16,7 +16,7 @@ and the unclassified-abilities panel. Every caveat sits next to its number.
 
 ## Context files
 
-- `docs/plans/004-m3-review-ui/reference/design-night-summary.html`: the layout to follow.
+- `docs/plans/implemented/004-m3-review-ui/reference/design-night-summary.html`: the layout to follow.
 - `src/app.tsx` and the stylesheet from T04.
 - `src/specs/deep-sub/report.ts` (`Report`, `Pull`), `src/specs/deep-sub/findings.ts`
   (`Finding`), `src/specs/deep-sub/rules.json` (`findings` labels and thresholds, `sources`),

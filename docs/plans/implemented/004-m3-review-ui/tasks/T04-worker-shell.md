@@ -23,7 +23,7 @@ instead.
   `src/core/unclassified.ts` (T03).
 - `scripts/rules.ts`: how Node loads the rules; the Worker does the same with Vite imports.
 - `test-logs/errors/*.txt`: one log per refusal, for checking the error screens.
-- `docs/plans/004-m3-review-ui/reference/design-night-summary.html`: the header bar (file
+- `docs/plans/implemented/004-m3-review-ui/reference/design-night-summary.html`: the header bar (file
   name, size, "read locally, nothing uploaded", player button, "Open another log") and the visual
   language: colours, chips, cards and the Google Fonts link.
 

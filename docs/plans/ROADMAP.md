@@ -60,7 +60,7 @@ wrong the review produces confident false findings.
 | M0 | Foundation | Test/typecheck/lint/oracle commands work, CI green, page live on Pages showing its commit, CLAUDE.md in place | done | [001](implemented/001-m0-foundation/) | — |
 | M1 | Oracle fixes | Corrected oracle covers all 11 metrics, per-pull CP self-check 197/197 (or explained), Arnau has checked the changed numbers | done | [002](implemented/002-m1-oracle-fixes/) | M0 |
 | M2 | Core parity | `npm run oracle -- --strict` green on the fixture; advanced-logging detection; budget D10 met | done | [003](implemented/003-m2-core-parity/) | M1 |
-| M3 | Review UI (v1) | Drop a log on the live site, pick the rogue, read summary + pull cards with tiered findings and caveats | planned | [004](004-m3-review-ui/) | M2 |
+| M3 | Review UI (v1) | Drop a log on the live site, pick the rogue, read summary + pull cards with tiered findings and caveats | done | [004](implemented/004-m3-review-ui/) | M2 |
 | M4 | History | Nights persist in IndexedDB and the summary compares weeks; export/import works | outline | — | M3 |
 | M5 | Cast timeline | Per-pull SVG timeline with Death Mark ready windows and bleed uptimes | outline | — | M3 |
 
@@ -134,7 +134,7 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
   `npm run bench` median 880 ms on the fixture (budget 3000 ms). Line times are now Python's
   `timestamp()` floats and rounding is CPython's, so values match the oracle exactly, not
   only within the gate's tolerance.
-- 2026-12-15: M3 planned as [004](004-m3-review-ui/), with the M3 design canvas as UI reference.
+- 2026-12-15: M3 planned as [004](implemented/004-m3-review-ui/), with the M3 design canvas as UI reference.
   D7's Death Mark rules were "FIX: Death Mark wait ≥3 s with ≥4 CP at ready; WATCH: Death Mark
   wait 1.5–3 s". They now use the new oracle key `ready_4cp_s` (seconds of the wait at ≥4 CP),
   because CP at the ready moment missed long waits that crossed 4 CP later (fixture: 25.1 s at
@@ -147,3 +147,7 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 - 2026-12-15: Plan 004 D6 revised. A hit from a `tank` ability is a FIX while a tank is alive,
   and no finding once every tank is dead. A new oracle key, `tank_hits`, carries that state
   (plan 004 T08).
+- 2026-12-15: M3 done; [004](implemented/004-m3-review-ui/) moved to `implemented/`. On the live
+  site the fixture reviews in 0.8 s in the browser (budget 5 s); `npm run bench` median 860 ms.
+  Every FIX finding on the fixture read as actionable, so no threshold went to open questions.
+  No open question closed: Barrow Deeps avoidables beyond Chillhowl wait on real nights.
