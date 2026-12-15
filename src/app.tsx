@@ -1,6 +1,9 @@
 import type { ComponentChildren } from 'preact'
-import { useRef, useState } from 'preact/hooks'
+import { useMemo, useRef, useState } from 'preact/hooks'
 import type { LogErrorCode } from './core/parse.ts'
+import { Night } from './night.tsx'
+import { encounterSource, rules } from './rules.ts'
+import { buildSummary } from './summary.ts'
 import type { FromWorker, ToWorker } from './worker.ts'
 
 type Rogue = { guid: string; name: string }
@@ -9,7 +12,6 @@ type Failure = Extract<FromWorker, { type: 'error' }>
 type Step = 'empty' | 'reading' | 'picking' | 'reviewed' | 'error'
 
 const PLAYER_KEY = 'flr.player'
-const TIERS = ['FIX', 'WATCH', 'INFO'] as const
 
 const mb = (bytes: number) => `${(bytes / 1e6).toFixed(1)} MB`
 const where = (e: Failure) => (e.line !== undefined ? `line ${e.line}` : e.pull !== undefined ? `pull ${e.pull}` : '')
@@ -88,6 +90,11 @@ export function App() {
   const [review, setReview] = useState<Review>()
   const [elapsedMs, setElapsedMs] = useState(0)
   const [failure, setFailure] = useState<Failure>()
+  const [startedAt, setStartedAt] = useState<number>()
+  const summary = useMemo(
+    () => review && buildSummary({ ...review, rules, source: encounterSource, startedAt }),
+    [review, startedAt],
+  )
 
   const send = (msg: ToWorker) => worker.current?.postMessage(msg)
 
@@ -106,6 +113,7 @@ export function App() {
       setProgress(msg.bytes / msg.total)
     } else if (msg.type === 'rogues') {
       timing.current.readMs = performance.now() - timing.current.drop
+      setStartedAt(msg.startedAt)
       if (msg.startedAt !== undefined) {
         const date = new Date(msg.startedAt * 1000).toLocaleDateString('en-GB', {
           day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
@@ -244,22 +252,7 @@ export function App() {
           </div>
         )}
 
-        {step === 'reviewed' && review && (
-          <div class="card">
-            <h2>{review.report.player}</h2>
-            <ul class="tally">
-              {review.report.pulls.map((p) => {
-                const fired = review.findings.filter((f) => f.pull === p.pull)
-                return (
-                  <li key={p.pull}>
-                    Pull {p.pull} · {p.encounter}{' '}
-                    <span class="num">{TIERS.map((t) => fired.filter((f) => f.tier === t).length).join('·')}</span>
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-        )}
+        {step === 'reviewed' && summary && <Night summary={summary} />}
 
         {step === 'error' && failure && <div class="card error">{messages[failure.code](failure, player?.name)}</div>}
       </main>

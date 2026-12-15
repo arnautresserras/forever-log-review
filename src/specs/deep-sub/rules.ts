@@ -34,7 +34,7 @@ export interface FindingRules {
   'wasted-cp': Kind
   'shank-late': Kind & { spell: string; max_mean_s: number }
   'ghostly-strike-late': Kind & { spell: string }
-  'casts-vs-possible': Kind
+  'casts-vs-possible': Kind & { spell: string }
 }
 
 export interface EncounterRules {

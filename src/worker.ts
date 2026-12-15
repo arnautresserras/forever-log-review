@@ -1,9 +1,8 @@
 import { createParser, detectRogues, LogError, type Facts, type LogErrorCode } from './core/parse.ts'
 import { unclassifiedAbilities, type UnclassifiedEncounter } from './core/unclassified.ts'
 import { buildFindings, type Finding } from './specs/deep-sub/findings.ts'
+import { rules } from './rules.ts'
 import { buildReport, type Report } from './specs/deep-sub/report.ts'
-import spec from './specs/deep-sub/rules.json'
-import type { EncounterRules, Rules, SpecRules } from './specs/deep-sub/rules.ts'
 
 export type ToWorker = { type: 'open'; file: File } | { type: 'review'; guid: string }
 
@@ -12,15 +11,6 @@ export type FromWorker =
   | { type: 'rogues'; rogues: { guid: string; name: string }[]; startedAt?: number }
   | { type: 'review'; report: Report; findings: Finding[]; unclassified: UnclassifiedEncounter[]; ms: number }
   | { type: 'error'; code: LogErrorCode | 'unexpected'; line?: number; pull?: number; message: string }
-
-// Sorted like the oracle's glob, so a later file wins for a repeated encounter ID (plan 003 D7).
-const files = import.meta.glob<{ encounters: Record<string, EncounterRules> }>('../rules/encounters/*.json', {
-  eager: true,
-  import: 'default',
-})
-const encounters: Record<string, EncounterRules> = {}
-for (const path of Object.keys(files).sort()) Object.assign(encounters, files[path].encounters)
-const rules: Rules = { spec: spec as SpecRules, encounters }
 
 const post = (msg: FromWorker) => postMessage(msg)
 

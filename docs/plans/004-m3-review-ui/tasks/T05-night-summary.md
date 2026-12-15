@@ -1,7 +1,7 @@
 ---
 id: T05
 title: Night summary per boss
-status: todo
+status: in-progress
 size: M
 depends_on: [T04]
 ---

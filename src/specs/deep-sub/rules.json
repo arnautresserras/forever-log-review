@@ -28,6 +28,6 @@
     "wasted-cp": { "tier": "WATCH", "label": "Wasted combo points" },
     "shank-late": { "tier": "WATCH", "label": "Late Shank", "spell": "Shank", "max_mean_s": 2 },
     "ghostly-strike-late": { "tier": "INFO", "label": "Late Ghostly Strike", "spell": "Ghostly Strike" },
-    "casts-vs-possible": { "tier": "INFO", "label": "Casts vs possible" }
+    "casts-vs-possible": { "tier": "INFO", "label": "Casts vs possible", "spell": "Death Mark" }
   }
 }

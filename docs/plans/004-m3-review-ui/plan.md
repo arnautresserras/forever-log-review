@@ -101,7 +101,7 @@ Routing and storage (incidental):
 | T02 | [Findings rules and buildFindings](tasks/T02-findings.md) | M | done | T01, T08 | no |
 | T03 | [Unclassified abilities](tasks/T03-unclassified.md) | S | done | — | no |
 | T04 | [Worker, drop zone, picker and errors](tasks/T04-worker-shell.md) | M | done | T02, T03 | yes |
-| T05 | [Night summary per boss](tasks/T05-night-summary.md) | M | todo | T04 | yes |
+| T05 | [Night summary per boss](tasks/T05-night-summary.md) | M | in-progress | T04 | yes |
 | T06 | [Pull card](tasks/T06-pull-card.md) | M | todo | T05 | yes |
 | T07 | [Live-site close-out](tasks/T07-close-out.md) | S | todo | T06 | yes |
 

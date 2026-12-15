@@ -1,0 +1,446 @@
+// What the night summary shows, from the report, the findings and the rules (plan 004 D7).
+// Pure: no Preact, no DOM.
+import { snippetLine, type UnclassifiedEncounter, type UnclassifiedSpell } from './core/unclassified.ts'
+import type { Finding, FindingKind } from './specs/deep-sub/findings.ts'
+import type { Pull, Report } from './specs/deep-sub/report.ts'
+import type { FindingRules, Rules, Tier } from './specs/deep-sub/rules.ts'
+
+export const TIERS: Tier[] = ['FIX', 'WATCH', 'INFO']
+
+export type Source = { path: string; instance?: string } | undefined
+
+export interface SummaryInput {
+  report: Report
+  findings: Finding[]
+  unclassified: UnclassifiedEncounter[]
+  rules: Rules
+  source: (encounterId: string) => Source
+  startedAt?: number
+}
+
+export interface Kpi { label: string; value: string; sub: string }
+export interface Trend { from: string; to: string; arrow: '↑' | '↓' | '='; worse: boolean }
+
+export interface FindingRow {
+  kind: FindingKind
+  label: string
+  sub: string
+  strip: { pull: number; hit: boolean }[]
+  fired: number
+  evidence: string
+  trend: Trend | undefined
+}
+
+export interface TierTable { tier: Tier; fired: number; rows: FindingRow[] }
+
+export interface PullRow {
+  pull: number
+  segments: { left: number; width: number }[]
+  alive: string
+  dps: string
+  rank: string
+  uptimes: { value: string; bad: boolean }[]
+  casts: string
+  possible: string
+  diedTo: string | undefined
+  tiers: Record<Tier, number>
+}
+
+export interface Unclassified { spells: UnclassifiedSpell[]; snippet: string; target: string }
+
+export interface BossSection {
+  encounterId: string
+  encounter: string
+  note: string
+  pulls: number[]
+  span: string
+  axis: number[]
+  halves: string | undefined
+  kpis: Kpi[]
+  chart: { pull: number; tiers: Record<Tier, number> }[]
+  chartNote: string
+  tables: TierTable[]
+  uptimeAuras: string[]
+  castsSpell: string
+  uptimeNote: string
+  rows: PullRow[]
+  unclassified: Unclassified | undefined
+}
+
+export interface Summary {
+  eyebrow: string
+  title: string
+  sub: string
+  sections: BossSection[]
+  footer: string[]
+}
+
+const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
+const mean = (xs: number[]) => sum(xs) / xs.length
+const median = (xs: number[]) => {
+  const s = [...xs].sort((a, b) => a - b)
+  const m = s.length >> 1
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2
+}
+const f1 = (x: number) => x.toFixed(1)
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+const range = (xs: number[]) => {
+  const lo = Math.min(...xs)
+  const hi = Math.max(...xs)
+  return lo === hi ? f1(lo) : `${f1(lo)}–${f1(hi)}`
+}
+const span = (ns: number[]) => (ns.length === 1 ? `${ns[0]}` : `${ns[0]}–${ns.at(-1)}`)
+const pullRange = (ns: number[]) => `${ns.length === 1 ? 'Pull' : 'Pulls'} ${span(ns)}`
+const and = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`)
+
+// The pull holding the extreme of a per-pull value, first one on ties.
+function extreme(pulls: Pull[], of: (p: Pull) => number | undefined, pick: (a: number, b: number) => boolean) {
+  let best: { pull: number; value: number } | undefined
+  for (const p of pulls) {
+    const v = of(p)
+    if (v !== undefined && (!best || pick(v, best.value))) best = { pull: p.pull, value: v }
+  }
+  return best
+}
+
+const capPct = (p: Pull) => (p.alive_s > 0 ? (p.energy_capped_s / p.alive_s) * 100 : undefined)
+const lowBleed = (p: Pull, r: FindingRules['bleed-uptime']) => {
+  if (p.alive_s === 0) return undefined
+  const ups = r.auras.map((a) => p.uptime_pct[a]).filter((u) => u !== undefined)
+  return ups.length ? Math.min(...ups) : undefined
+}
+const meanLate = (p: Pull, spell: string) => {
+  const late = p.lateness_s[spell] ?? []
+  return late.length ? mean(late) : undefined
+}
+const avoidableAbility = (p: Pull, rules: Rules) => {
+  const abilities = rules.encounters[p.encounter_id]?.abilities ?? {}
+  return (d: Pull['deaths'][number]) =>
+    d.recap.findLast((h) => h.spell_id !== null && abilities[h.spell_id]?.tag === 'avoidable')?.ability
+}
+const mostOften = (names: string[]) => {
+  const counts = new Map<string, number>()
+  for (const n of names) counts.set(n, (counts.get(n) ?? 0) + 1)
+  return [...counts].sort((a, b) => b[1] - a[1])
+}
+
+interface KindView<K extends FindingKind> {
+  sub: (r: FindingRules[K], ctx: Ctx) => string
+  evidence: (pulls: Pull[], r: FindingRules[K], ctx: Ctx) => string
+  // The per-pull value the trend compares; higher means worse unless `better` is 'up'.
+  trend: { of: (p: Pull, r: FindingRules[K], ctx: Ctx) => number | undefined; unit: string; better?: 'up' }
+}
+
+interface Ctx { rules: Rules; source: Source }
+
+const views: { [K in FindingKind]: KindView<K> } = {
+  'dm-wait': {
+    sub: (r, { rules }) => `Ready, ${rules.spec.death_mark_ready_cp}+ CP, not pressed for ≥${r.min_s} s`,
+    evidence: (pulls, r) => {
+      const held = pulls.flatMap((p) => p.death_mark_waits.filter((w) => w.ready_4cp_s >= r.min_s).map((w) => ({ p, w })))
+      if (!held.length) return 'no waits'
+      const top = held.reduce((a, b) => (b.w.ready_4cp_s > a.w.ready_4cp_s ? b : a))
+      return `${plural(held.length, 'wait')}; longest ${f1(top.w.ready_4cp_s)} s (pull ${top.p.pull})`
+    },
+    trend: { of: (p, r) => p.death_mark_waits.filter((w) => w.ready_4cp_s >= r.min_s).length, unit: '' },
+  },
+  'rupture-while-dm-ready': {
+    sub: (_r, { rules }) => `Spends the CP ${rules.spec.findings['casts-vs-possible'].spell} needed`,
+    evidence: (pulls) => {
+      const waits = pulls.flatMap((p) => p.death_mark_waits)
+      return `${waits.filter((w) => w.rupture_while_ready).length} of ${plural(waits.length, 'wait')}`
+    },
+    trend: { of: (p) => p.death_mark_waits.filter((w) => w.rupture_while_ready).length, unit: '' },
+  },
+  'late-first-dm': {
+    sub: (r) => `Later than ${r.max_s} s; guide target ≈${r.guide_s} s`,
+    evidence: (pulls) => {
+      const best = extreme(pulls, (p) => p.first_death_mark_s, (a, b) => a < b)
+      if (!best) return '—'
+      return `${range(pulls.map((p) => p.first_death_mark_s))} s, best ${f1(best.value)} s (pull ${best.pull})`
+    },
+    trend: { of: (p) => p.first_death_mark_s, unit: ' s' },
+  },
+  'avoidable-death': {
+    sub: (_r, { rules, source }) =>
+      `Avoidable hit in the ${rules.spec.death_recap_s} s before; tags from ${source?.path ?? 'the encounter rules'}`,
+    evidence: (pulls, _r, { rules }) => {
+      const deaths = pulls.flatMap((p) => p.deaths.map(avoidableAbility(p, rules)))
+      const avoidable = deaths.filter((a) => a !== undefined)
+      const top = mostOften(avoidable)[0]
+      return `${avoidable.length} of ${plural(deaths.length, 'death')}${top ? `; most often ${top[0]}` : ''}`
+    },
+    trend: { of: (p, _r, { rules }) => p.deaths.filter((d) => avoidableAbility(p, rules)(d) !== undefined).length, unit: '' },
+  },
+  'tank-hit-while-tank-alive': {
+    sub: () => 'Aggro pulled or wrong spot; tanks inferred from who the ability hits',
+    evidence: (pulls) => {
+      const hits = pulls.flatMap((p) => p.tank_hits.filter((h) => h.tank_alive !== false).map((h) => h.ability))
+      if (!hits.length) return 'no hits'
+      return `${plural(hits.length, 'hit')}: ${mostOften(hits).map(([a, n]) => `${a} ${n}`).join(', ')}`
+    },
+    trend: { of: (p) => p.tank_hits.filter((h) => h.tank_alive !== false).length, unit: '' },
+  },
+  'deadly-drop-in-melee': {
+    sub: (_r, { rules }) =>
+      `No swing gap >${rules.spec.deadly.movement_gap_s} s in the ${rules.spec.deadly.swing_window_s} s before`,
+    evidence: (pulls) => {
+      const drops = pulls.flatMap((p) => p.deadly.drops)
+      return `${drops.filter((d) => d.cause === 'in_melee').length} of ${plural(drops.length, 'drop')}`
+    },
+    trend: { of: (p) => p.deadly.drops.filter((d) => d.cause === 'in_melee').length, unit: '' },
+  },
+  'energy-capped': {
+    sub: (r) => `Above ${r.max_pct}% of alive time`,
+    evidence: (pulls) => {
+      const worst = extreme(pulls, capPct, (a, b) => a > b)
+      return worst ? `worst ${f1(worst.value)}% (pull ${worst.pull})` : '—'
+    },
+    trend: { of: capPct, unit: '%' },
+  },
+  'bleed-uptime': {
+    sub: (r) => `${r.auras.join(' or ')} below ${r.min_pct}%, clipped to alive time`,
+    evidence: (pulls, r) => {
+      const low = extreme(pulls, (p) => lowBleed(p, r), (a, b) => a < b)
+      if (!low) return '—'
+      const p = pulls.find((x) => x.pull === low.pull) as Pull
+      const aura = r.auras.find((a) => p.uptime_pct[a] === low.value)
+      return `lowest ${f1(low.value)}% (${aura}, pull ${low.pull})`
+    },
+    trend: { of: lowBleed, unit: '%', better: 'up' },
+  },
+  'dm-wait-near': {
+    sub: (r) => `Held ${r.min_s}–${r.max_s} s; near-miss of the FIX rule`,
+    evidence: (pulls, r) => {
+      const n = sum(pulls.map((p) => p.death_mark_waits.filter((w) => w.ready_4cp_s >= r.min_s && w.ready_4cp_s < r.max_s).length))
+      return plural(n, 'wait')
+    },
+    trend: { of: (p, r) => p.death_mark_waits.filter((w) => w.ready_4cp_s >= r.min_s && w.ready_4cp_s < r.max_s).length, unit: '' },
+  },
+  'wasted-cp': {
+    sub: () => 'Any source, procs included',
+    evidence: (pulls) => {
+      const by = new Map<string, number>()
+      for (const p of pulls) for (const [s, n] of Object.entries(p.cp_wasted)) by.set(s, (by.get(s) ?? 0) + n)
+      const total = sum([...by.values()])
+      if (!total) return 'none'
+      const parts = [...by].sort((a, b) => b[1] - a[1]).map(([s, n]) => `${s} ${Math.round(n)}`)
+      return `${Math.round(total)} CP: ${parts.join(', ')}`
+    },
+    trend: { of: (p) => sum(Object.values(p.cp_wasted)), unit: ' CP' },
+  },
+  'shank-late': {
+    sub: (r) => `Mean over ${r.max_mean_s} s; gap minus cooldown, within one life`,
+    evidence: (pulls, r) => {
+      const means = pulls.map((p) => meanLate(p, r.spell)).filter((m) => m !== undefined)
+      return means.length ? `means ${range(means)} s per pull` : `no repeated ${r.spell} casts`
+    },
+    trend: { of: (p, r) => meanLate(p, r.spell), unit: ' s' },
+  },
+  'ghostly-strike-late': {
+    sub: () => 'Not a mistake on its own',
+    evidence: (pulls, r, { rules }) => {
+      const late = pulls.flatMap((p) => (p.lateness_s[r.spell] ?? []).filter((s) => s > 0))
+      const head = late.length ? `${plural(late.length, 'late cast')}, median ${f1(median(late))} s` : 'no late casts'
+      const dm = rules.spec.findings['casts-vs-possible'].spell
+      return `${head}. Pressing it late to refresh a bleed on expiry, or early to reach ${rules.spec.death_mark_ready_cp} CP for ${dm}, is fine.`
+    },
+    trend: { of: (p, r) => (p.lateness_s[r.spell] ?? []).filter((s) => s > 0).length, unit: '' },
+  },
+  'casts-vs-possible': {
+    sub: (r) => `${r.spell}; "possible" is an upper bound`,
+    evidence: (pulls, r) => {
+      const alive = pulls.filter((p) => p.alive_s > 0)
+      const casts = sum(alive.map((p) => p.casts[r.spell] ?? 0))
+      const possible = sum(alive.map((p) => p.possible[r.spell] ?? 0))
+      return `${casts} of ${possible} possible. "Possible" ignores forced movement, so treat it as a ceiling, not a target.`
+    },
+    trend: {
+      of: (p, r) => (p.alive_s > 0 && p.possible[r.spell] ? ((p.casts[r.spell] ?? 0) / p.possible[r.spell]) * 100 : undefined),
+      unit: '%',
+      better: 'up',
+    },
+  },
+}
+
+const kinds = Object.keys(views) as FindingKind[]
+
+function halvesOf<T>(xs: T[]): [T[], T[]] {
+  const cut = Math.ceil(xs.length / 2)
+  return [xs.slice(0, cut), xs.slice(cut)]
+}
+
+function trendOf<K extends FindingKind>(kind: K, tier: Tier, pulls: Pull[], ctx: Ctx): Trend | undefined {
+  if (pulls.length < 2) return undefined
+  const view = views[kind]
+  const rule = ctx.rules.spec.findings[kind]
+  const [a, b] = halvesOf(pulls).map((h) => h.map((p) => view.trend.of(p, rule, ctx)).filter((v) => v !== undefined))
+  if (!a.length || !b.length) return undefined
+  const from = mean(a)
+  const to = mean(b)
+  const fmt = (x: number) => `${f1(x)}${view.trend.unit}`
+  const arrow = fmt(to) === fmt(from) ? '=' : to > from ? '↑' : '↓'
+  const worse = tier !== 'INFO' && arrow !== '=' && (arrow === '↑') !== (view.trend.better === 'up')
+  return { from: fmt(from), to: fmt(to), arrow, worse }
+}
+
+function row<K extends FindingKind>(kind: K, pulls: Pull[], fired: Set<string>, ctx: Ctx): FindingRow {
+  const rule = ctx.rules.spec.findings[kind]
+  const view = views[kind]
+  const strip = pulls.map((p) => ({ pull: p.pull, hit: fired.has(`${p.pull}:${kind}`) }))
+  return {
+    kind,
+    label: rule.label,
+    sub: view.sub(rule, ctx),
+    strip,
+    fired: strip.filter((s) => s.hit).length,
+    evidence: view.evidence(pulls, rule, ctx),
+    trend: trendOf(kind, rule.tier, pulls, ctx),
+  }
+}
+
+function tierCounts(findings: Finding[]): Record<Tier, number> {
+  return Object.fromEntries(TIERS.map((t) => [t, findings.filter((f) => f.tier === t).length])) as Record<Tier, number>
+}
+
+function pullRow(p: Pull, findings: Finding[], rules: Rules): PullRow {
+  const bleed = rules.spec.findings['bleed-uptime']
+  const spell = rules.spec.findings['casts-vs-possible'].spell
+  const dead = p.alive_s === 0
+  const kb = p.deaths[0]?.killing_blow?.ability ?? 'unknown'
+  return {
+    pull: p.pull,
+    segments: p.alive_segments.map(([a, b]) => ({ left: (a / p.duration_s) * 100, width: ((b - a) / p.duration_s) * 100 })),
+    alive: `${f1(p.alive_s)}/${f1(p.duration_s)} s`,
+    dps: dead ? '—' : f1(p.boss_dps_alive),
+    rank: `${p.raid_rank.rank}/${p.raid_rank.of}`,
+    uptimes: bleed.auras.map((a) => {
+      const u = p.uptime_pct[a]
+      return dead || u === undefined ? { value: '—', bad: false } : { value: f1(u), bad: u < bleed.min_pct }
+    }),
+    casts: String(p.casts[spell] ?? 0),
+    possible: String(p.possible[spell] ?? 0),
+    diedTo: p.died_at_s === null ? undefined : `${kb} · ${f1(p.died_at_s)} s`,
+    tiers: tierCounts(findings.filter((f) => f.pull === p.pull)),
+  }
+}
+
+function unclassifiedOf(u: UnclassifiedEncounter | undefined, id: string, source: Source): Unclassified | undefined {
+  if (!u?.spells.length) return undefined
+  const where = `under "encounters" → "${id}" → "abilities"`
+  return {
+    spells: u.spells,
+    snippet: u.spells.map(snippetLine).join(',\n'),
+    target: source ? `${source.path}, ${where}` : `a new file in rules/encounters/, ${where}`,
+  }
+}
+
+function outcome(pulls: Pull[]): string {
+  const kills = pulls.filter((p) => p.kill).length
+  const wipes = pulls.length - kills
+  return [plural(pulls.length, 'pull'), kills && plural(kills, 'kill'), wipes && plural(wipes, 'wipe')]
+    .filter(Boolean)
+    .join(', ')
+}
+
+function section(id: string, pulls: Pull[], input: SummaryInput): BossSection {
+  const { findings, rules } = input
+  const source = input.source(id)
+  const ctx: Ctx = { rules, source }
+  const nums = pulls.map((p) => p.pull)
+  const mine = findings.filter((f) => nums.includes(f.pull))
+  const fired = new Set(mine.map((f) => `${f.pull}:${f.kind}`))
+  const byPull = (n: number) => mine.filter((f) => f.pull === n)
+  const fixKinds = nums.map((n) => byPull(n).filter((f) => f.tier === 'FIX').length)
+
+  const bleed = rules.spec.findings['bleed-uptime']
+  const spell = rules.spec.findings['casts-vs-possible'].spell
+  const alive = sum(pulls.map((p) => p.alive_s))
+  const duration = sum(pulls.map((p) => p.duration_s))
+  const died = pulls.filter((p) => p.died_at_s !== null)
+  const waits = pulls.flatMap((p) => p.death_mark_waits)
+  const kpis: Kpi[] = [
+    {
+      label: 'Pulls with a FIX',
+      value: `${fixKinds.filter((n) => n > 0).length}/${pulls.length}`,
+      sub: `median ${median(fixKinds)} FIX kinds per pull`,
+    },
+    {
+      label: 'Alive',
+      value: `${duration ? Math.round((alive / duration) * 100) : 0}%`,
+      sub: `${Math.round(alive)} of ${Math.round(duration)} s in combat`,
+    },
+    {
+      label: 'Died',
+      value: `${died.length}/${plural(pulls.length, 'pull')}`,
+      sub: `${died.filter((p) => fired.has(`${p.pull}:avoidable-death`)).length} with an avoidable death`,
+    },
+    {
+      label: `${spell} waits`,
+      value: String(waits.length),
+      sub: `${waits.filter((w) => w.rupture_while_ready).length} with Rupture cast meanwhile`,
+    },
+    {
+      label: 'Raid rank',
+      value: `#1 in ${pulls.filter((p) => p.raid_rank.rank === 1).length}`,
+      sub: `of ${plural(pulls.length, 'pull')}, by boss damage`,
+    },
+  ]
+
+  const halves = halvesOf(nums)
+  const fixHalves = halvesOf(fixKinds).map((h) => f1(mean(h)))
+  const chartNote =
+    'One block per finding kind that fired.' +
+    (nums.length >= 2
+      ? ` ${pullRange(halves[0])} average ${fixHalves[0]} FIX, ${pullRange(halves[1]).toLowerCase()} average ${fixHalves[1]}.`
+      : '')
+
+  return {
+    encounterId: id,
+    encounter: pulls[0].encounter,
+    note: outcome(pulls),
+    pulls: nums,
+    span: pullRange(nums),
+    axis: [...new Set([nums[0], nums[(nums.length - 1) >> 1], nums.at(-1) as number])],
+    halves: nums.length >= 2 ? `${pullRange(halves[0])} → ${span(halves[1])}` : undefined,
+    kpis,
+    chart: nums.map((n) => ({ pull: n, tiers: tierCounts(byPull(n)) })),
+    chartNote,
+    tables: TIERS.map((tier) => {
+      const rows = kinds.filter((k) => rules.spec.findings[k].tier === tier).map((k) => row(k, pulls, fired, ctx))
+      return { tier, fired: rows.filter((r) => r.fired > 0).length, rows }
+    }),
+    uptimeAuras: bleed.auras,
+    castsSpell: spell,
+    uptimeNote: `Uptimes below ${bleed.min_pct}% are flagged. ${spell} casts shows casts / possible (upper bound).`,
+    rows: pulls.map((p) => pullRow(p, mine, rules)),
+    unclassified: unclassifiedOf(input.unclassified.find((u) => u.encounterId === id), id, source),
+  }
+}
+
+export function buildSummary(input: SummaryInput): Summary {
+  const { report, rules } = input
+  const groups = new Map<string, Pull[]>()
+  for (const p of report.pulls) groups.set(p.encounter_id, [...(groups.get(p.encounter_id) ?? []), p])
+  const sections = [...groups].map(([id, pulls]) => section(id, pulls, input))
+
+  const instances = [...new Set(sections.map((s) => input.source(s.encounterId)?.instance).filter((i) => i !== undefined))]
+  const date =
+    input.startedAt === undefined
+      ? undefined
+      : new Date(input.startedAt * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+  const check = report.pulls.map((p) => p.cp_check)
+  const ghostly = rules.spec.findings['ghostly-strike-late'].spell
+
+  return {
+    eyebrow: `Night summary · ${rules.spec.spec}`,
+    title: [and(sections.map((s) => s.encounter)), ...instances].join(', '),
+    sub: [date, outcome(report.pulls), 'Advanced Combat Logging on'].filter(Boolean).join(' · '),
+    sections,
+    footer: [
+      `Rules: ${rules.spec.spec} rules config, from ${and(rules.spec.sources)}. The guides disagree on ${ghostly} timing, so its lateness is INFO.`,
+      'Warcraft Logs percentiles exist only for kills; this page computes no parses.',
+      `CP rebuild matched ${sum(check.map((c) => c.matched))}/${sum(check.map((c) => c.total))} finishers tonight.`,
+    ],
+  }
+}
