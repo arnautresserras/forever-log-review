@@ -1,7 +1,7 @@
 ---
 id: T04
 title: Lives and casts
-status: todo
+status: done
 size: M
 depends_on: [T03]
 ---
@@ -69,4 +69,11 @@ none
 
 ## As built
 
+- `splitLine` now gives `t` in seconds as Python computes it (whole seconds + µs / 1e6), so time
+  differences equal the oracle's floats bit for bit (plan Changes, 2026-12-15).
+- `aliveTime` and `sameLife` joined `src/core/pull.ts`; Python number helpers are in
+  `src/specs/deep-sub/num.ts`.
+
 ## Verification log
+
+- 2026-12-15 task-verifier: PASS (6/6).

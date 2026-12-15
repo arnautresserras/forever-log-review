@@ -74,7 +74,7 @@ per-pull helpers: boss GUID, raid members, pet owners). `src/specs/deep-sub/` = 
 | T01 | [Deep Sub rules file read by the oracle](tasks/T01-rules-file.md) | S | done | — | no |
 | T02 | [Streaming parser, facts and typed errors](tasks/T02-parser-facts.md) | M | done | T01 | no |
 | T03 | [Synthetic test logs and the gate over them](tasks/T03-test-logs.md) | M | done | T02 | no |
-| T04 | [Lives and casts](tasks/T04-lives-casts.md) | M | todo | T03 | no |
+| T04 | [Lives and casts](tasks/T04-lives-casts.md) | M | done | T03 | no |
 | T05 | [CP model, cp_check and Death Mark waits](tasks/T05-cp-waits.md) | M | todo | T04 | no |
 | T06 | [Aura uptimes, Deadly Poison and bleed context](tasks/T06-auras.md) | M | todo | T04 | no |
 | T07 | [Boss damage, raid rank and avoidable hits](tasks/T07-damage-raid.md) | M | todo | T04 | no |
@@ -120,6 +120,9 @@ at a time.
   `death_mark_bleed_ctx`); moving them to rules.json would not make the keys configurable.
 - (T02, won't fix) `findPlayer` searches kept event kinds only; the oracle's `ME` matches a source
   name on any line. Same GUID unless a player's name appears only on dropped kinds.
+- (T04, fixed in T05) `round1`/`round2` used `Math.round(x * 10) / 10`, which differs from Python's
+  `round(x, 1)` on ties (12.25 → 12.3 vs 12.2); the gate's 0.5 float tolerance hid it.
+  `num.ts` now rounds as CPython does: half to even on the exact binary value.
 
 ## Changes
 
@@ -127,3 +130,7 @@ at a time.
   interview's `rules/specs/deep-sub.json` to `src/specs/deep-sub/rules.json` to match roadmap
   D5. D5 commits the synthetic logs' oracle output so CI compares all keys, not only a few
   pinned values.
+- 2026-12-15 (T04): `Ev.t` and `splitLine`'s `t` are seconds computed as Python's
+  `datetime.timestamp()` (whole seconds + microseconds / 1e6), not milliseconds. With ms, a
+  7.2 s gap is `7.2` in TS but `7.200000047683716` in the oracle, which can flip threshold
+  checks (`< 1.5`, `d - 6 <= t`, `> 4`, `alive // cd`). T02 previously said "`t` (ms)".

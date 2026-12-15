@@ -35,7 +35,7 @@ matches the pull identity keys on the fixture.
   - Each `COMBAT_LOG_VERSION` line is checked: unless field 2 is `ADVANCED_LOG_ENABLED` and
     field 3 is `1`, throw `LogError('advanced-logging-off', line)` (plan D2).
   - `Facts = { events: Ev[], encounters: Encounter[], players: Map<guid, name> }`. `Ev` is a
-    typed record with `t` (ms), `kind`, `src`, `srcName`, `dst`, `dstName`, and per kind the
+    typed record with `t` (seconds, computed as Python's `timestamp()`), `kind`, `src`, `srcName`, `dst`, `dstName`, and per kind the
     values the oracle reads: `spellId`, `spell`; `owner`, `powerTypes`, `curPower`,
     `powerCost` (advanced block on `SPELL_CAST_SUCCESS` and `SWING_DAMAGE`); `amount`
     (damage kinds, index 31 / 28 as in the oracle; `SPELL_ENERGIZE` `r[-4]`); `over` and

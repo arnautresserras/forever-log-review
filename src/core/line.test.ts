@@ -27,10 +27,16 @@ describe('splitLine', () => {
     expect(fields[6]).toBe('Kéth-Naköa-EU')
   })
 
-  it('gives timestamps in milliseconds', () => {
+  it('gives timestamps in seconds', () => {
     const a = splitLine('12/14/2026 23:59:59.2500  SWING_DAMAGE,x')
     const b = splitLine('12/15/2026 00:00:00.7500  SWING_DAMAGE,x')
-    expect(b.t - a.t).toBe(1500)
+    expect(b.t - a.t).toBe(1.5)
+  })
+
+  it('computes times as Python does, so differences are the same floats', () => {
+    const a = splitLine('12/14/2026 20:00:10.0000  SWING_DAMAGE,x')
+    const b = splitLine('12/14/2026 20:00:17.2000  SWING_DAMAGE,x')
+    expect(b.t - a.t).toBe(7.200000047683716)
   })
 
   it('keeps pipe-joined power fields as one field', () => {

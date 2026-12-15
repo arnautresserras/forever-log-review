@@ -1,12 +1,36 @@
-import type { Facts } from '../../core/parse.ts'
-import type { Rules } from './rules.ts'
+import type { Encounter, Ev, Facts } from '../../core/parse.ts'
+import { aliveSegments, aliveTime, pullEvents, type Segment } from '../../core/pull.ts'
+import { castMetrics, playerCasts, type Cast } from './casts.ts'
+import { lives } from './lives.ts'
+import { round1 } from './num.ts'
+import type { Rules, SpecRules } from './rules.ts'
 
-export interface Pull {
-  pull: number
-  encounter: string
-  kill: boolean
-  duration_s: number
+// What every metric of one pull reads.
+export interface PullCtx {
+  enc: Encounter
+  events: Ev[]
+  guid: string
+  segs: Segment[]
+  alive: number
+  casts: Cast[]
+  spec: SpecRules
 }
+
+function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules: Rules) {
+  const events = pullEvents(facts, enc)
+  const segs = aliveSegments(events, enc, guid)
+  const ctx: PullCtx = { enc, events, guid, segs, alive: aliveTime(segs), casts: playerCasts(events, guid), spec: rules.spec }
+  return {
+    pull: n,
+    encounter: enc.name,
+    kill: enc.success,
+    duration_s: round1(enc.end - enc.start),
+    ...lives(ctx),
+    ...castMetrics(ctx),
+  }
+}
+
+export type Pull = ReturnType<typeof buildPull>
 
 export interface Report {
   player: string
@@ -14,13 +38,7 @@ export interface Report {
   pulls: Pull[]
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- the metrics read rules from T04 on
-export function buildReport(facts: Facts, guid: string, _rules: Rules): Report {
-  const pulls = facts.encounters.map((enc, i) => ({
-    pull: i + 1,
-    encounter: enc.name,
-    kill: enc.success,
-    duration_s: Math.round((enc.end - enc.start) / 100) / 10,
-  }))
+export function buildReport(facts: Facts, guid: string, rules: Rules): Report {
+  const pulls = facts.encounters.map((enc, i) => buildPull(facts, enc, i + 1, guid, rules))
   return { player: facts.players.get(guid) ?? guid, guid, pulls }
 }

@@ -2,11 +2,12 @@
 // oracle output next to them; both are committed and compared in CI.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import {
-  cast, CHILLHOWL, combatant, damage, encounterEnd, encounterStart, header, swing, type Spell, type Unit,
+  cast, CHILLHOWL, combatant, damage, died, encounterEnd, encounterStart, header, res, swing, type Spell, type Unit,
 } from './testlog.ts'
 
 const ROGUE: Unit = { guid: 'Player-1-0000000A', name: 'Testrogue-Realm-EU' }
 const MAGE: Unit = { guid: 'Player-1-0000000B', name: 'Testmage-Realm-EU' }
+const DRUID: Unit = { guid: 'Player-1-0000000C', name: 'Testdruid-Realm-EU' }
 const BOSS: Unit = { guid: 'Creature-0-1-3052-1-1-0000000001', name: CHILLHOWL.name }
 
 const S = {
@@ -14,6 +15,11 @@ const S = {
   hemorrhage: { id: 16511, name: 'Hemorrhage' },
   deathMark: { id: 1000001, name: 'Death Mark' },
   fireball: { id: 133, name: 'Fireball' },
+  shank: { id: 1000002, name: 'Shank' },
+  ghostlyStrike: { id: 14278, name: 'Ghostly Strike' },
+  rupture: { id: 1943, name: 'Rupture' },
+  frostBreath: { id: 1300001, name: 'Frost Breath' },
+  rimeSlam: { id: 1302623, name: 'Rime Slam' },
 } satisfies Record<string, Spell>
 
 const FINISHER = (cp: number, energy = 100) => ({ types: '3|4', cur: `${energy - 25}|0`, cost: `25|${cp}` })
@@ -34,6 +40,72 @@ const scenarios: Record<string, string[]> = {
     cast(16, ROGUE, BOSS, S.deathMark, FINISHER(2)),
     swing(17.2, ROGUE, BOSS, 160),
     encounterEnd(40, 10, true),
+  ],
+  // Two deaths, each with creature melee and spell hits before it; a hit exactly 6 s before the
+  // second death sits on the recap boundary. The second res stays open, so that life starts at
+  // the next cast.
+  'battle-rez': [
+    header(0),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    combatant(10, DRUID),
+    cast(11, ROGUE, BOSS, S.garrote),
+    cast(12, ROGUE, BOSS, S.deathMark, FINISHER(4)),
+    swing(12.5, ROGUE, BOSS, 200),
+    cast(13, ROGUE, BOSS, S.shank),
+    swing(14, BOSS, ROGUE, 500),
+    damage(15.2, BOSS, ROGUE, S.frostBreath, 700, 'SPELL_PERIODIC_DAMAGE'),
+    died(16, ROGUE),
+    res(25, DRUID, ROGUE),
+    cast(28.3, ROGUE, BOSS, S.shank),
+    cast(29, ROGUE, BOSS, S.deathMark, FINISHER(5)),
+    swing(30, ROGUE, BOSS, 210),
+    damage(36, BOSS, ROGUE, S.rimeSlam, 900),
+    cast(39.5, ROGUE, BOSS, S.shank),
+    cast(39.9, ROGUE, BOSS, S.deathMark, FINISHER(4)),
+    swing(40, BOSS, ROGUE, 450),
+    damage(41.5, BOSS, ROGUE, S.frostBreath, 650),
+    died(42, ROGUE),
+    res(50, DRUID, ROGUE),
+    cast(53.5, ROGUE, BOSS, S.shank),
+    swing(54, ROGUE, BOSS, 190),
+    encounterEnd(60, 10, false),
+  ],
+  // Alive for exactly 40 s, so `possible` sits on a cooldown multiple.
+  'no-death': [
+    header(0),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    cast(11, ROGUE, BOSS, S.deathMark, FINISHER(4)),
+    cast(11.5, ROGUE, BOSS, S.ghostlyStrike),
+    cast(12, ROGUE, BOSS, S.shank),
+    swing(12.4, ROGUE, BOSS, 180),
+    cast(16, ROGUE, BOSS, S.rupture, FINISHER(5)),
+    cast(21.5, ROGUE, BOSS, S.deathMark, FINISHER(5)),
+    cast(22, ROGUE, BOSS, S.shank),
+    swing(23, ROGUE, BOSS, 175),
+    swing(25, BOSS, ROGUE, 300),
+    cast(31.5, ROGUE, BOSS, S.ghostlyStrike),
+    cast(33.1, ROGUE, BOSS, S.deathMark, FINISHER(4)),
+    cast(35, ROGUE, BOSS, S.shank),
+    cast(40, ROGUE, BOSS, S.rupture, FINISHER(4)),
+    swing(41, ROGUE, BOSS, 185),
+    encounterEnd(50, 10, true),
+  ],
+  // A creature hit lands 1 s before the pull; the death 3 s in must not show it.
+  'early-death': [
+    header(0),
+    damage(9, BOSS, ROGUE, S.frostBreath, 400),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    cast(10.5, ROGUE, BOSS, S.garrote),
+    swing(10.8, ROGUE, BOSS, 150),
+    swing(11, BOSS, ROGUE, 600),
+    damage(12.5, BOSS, ROGUE, S.frostBreath, 800),
+    died(13, ROGUE),
+    encounterEnd(30, 10, false),
   ],
 }
 

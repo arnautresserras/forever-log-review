@@ -59,7 +59,7 @@ describe('createParser', () => {
 
   it('slices encounters as the oracle: a new start replaces an open one, a lone end is ignored', () => {
     const { encounters, events } = parse([LOG])
-    expect(encounters.map((e) => [e.success, e.end - e.start])).toEqual([[false, 8000], [true, 10000]])
+    expect(encounters.map((e) => [e.success, e.end - e.start])).toEqual([[false, 8], [true, 10]])
     for (const e of encounters) {
       expect(events[e.first].kind).toBe('ENCOUNTER_START')
       expect(events[e.last].kind).toBe('ENCOUNTER_END')
