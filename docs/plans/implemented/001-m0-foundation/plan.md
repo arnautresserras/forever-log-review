@@ -48,7 +48,7 @@ Roadmap decisions D1–D12 apply; the ones this plan builds on:
 | D3 | Oracle comparison: a number written with a decimal point in `oracle.json` is a float, matched ±0.5; otherwise an integer, matched exactly. Read via the `JSON.parse` reviver's `context.source` (Node ≥22). Strings/booleans/null exact | Per-key tolerance table | Python's JSON already says which is which; no list to maintain | Yes |
 | D4 | Keys in the oracle that the TS output lacks are "not implemented": reported, not failed. `--strict` fails on them too. Keys the TS output has but the oracle lacks always fail | Fail on everything | Gate works from M0 while metrics land one by one; M2 done = `--strict` green | Yes |
 | D5 | Page shows `v<package version> · <7-char commit>`, injected at build with Vite `define` (`GITHUB_SHA` in CI, `git rev-parse` locally) | Version file committed | Proves which build is live without manual steps | Yes |
-| D6 | One workflow file: `check` job (npm ci, typecheck, lint, test, build) on push and PR; `deploy` job on push to `main` only, needs `check`, uses `actions/upload-pages-artifact` + `actions/deploy-pages` | Separate CI and deploy workflows | Deploy can never skip checks | Yes |
+| D6 | One workflow file: `check` job (npm ci, typecheck, lint, test, build) on push and PR; `build` job on push to `main` only, needs `check`, builds and runs `actions/upload-pages-artifact`; `deploy` job needs `build`, runs `actions/deploy-pages` | Separate CI and deploy workflows | Deploy can never skip checks | Yes |
 
 ## Tasks
 
@@ -102,9 +102,9 @@ checks pending), `done`, `dropped`.
   T03 line reader must split on `\r?\n`, or `\r` ends up in the last field. (T02, moved to T03)
 - CI annotation: `actions/checkout@v4` and `actions/setup-node@v4` target the deprecated
   Node 20 runtime and are forced onto Node 24. Bump them when v5 majors are adopted. (T05, won't fix)
-- The deploy for `1ff3991` failed: `deploy-pages` found 0 artifacts 0.8 s after
-  `upload-pages-artifact` finalized. Re-running the failed job passed. Looks like a GitHub
-  timing race; if it recurs, add a retry. (T05, won't fix)
+- Deploys of `1ff3991` and `b73ca4b` failed: `deploy-pages` found 0 artifacts under a second
+  after `upload-pages-artifact` finalized in the same job; a re-run then found 2 and failed
+  again. Fixed by moving the upload into its own `build` job (D6). (T05, fixed)
 
 ## Changes
 
@@ -112,3 +112,6 @@ checks pending), `done`, `dropped`.
 - 2026-12-15: TypeScript pinned from `~7.0.2` (scaffold default) to `~6.0.3`, because
   typescript-eslint (roadmap D6) supports only `<6.1.0`. Arnau's choice, over forcing peer
   deps or aliasing TS 6 for ESLint only. (T02)
+- 2026-12-15: D6 was "`deploy` job on push to `main` only, needs `check`, uses
+  `actions/upload-pages-artifact` + `actions/deploy-pages`". Split into `build` and `deploy`
+  jobs because the artifact list lagged the upload and the deploy step found 0 artifacts.
