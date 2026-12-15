@@ -1,7 +1,7 @@
 ---
 id: T05
 title: GitHub repo, Pages deploy, live page shows its commit
-status: todo
+status: in-progress
 size: S
 depends_on: [T04]
 ---
