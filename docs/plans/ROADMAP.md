@@ -113,6 +113,11 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 |---|---|---|
 | Which Barrow Deeps bosses' abilities count as avoidable beyond Chillhowl? | user | M3 (panel handles unknowns) |
 | Show a guild-facing "how to enable Advanced Combat Logging" note? | user | M3 |
+| Where are findings built? M2 computes oracle keys and M3 shows D7 findings, but no milestone plans the rules config, the checks, or the finding objects and the evidence they carry | user | M2 (before the D5 facts interface is fixed) |
+| Should the oracle report battle-rez times? Today the app can only work them out from alive time (fixture pull 14: died 66.1 s, rez ≈91.8 s) | user | M2 |
+| Death Mark waits of ≥3 s with <4 CP are not flagged by D7 (fixture pull 10: 25.1 s at 1 CP). WATCH, or fine because CP was being built? | user | M3 |
+| A death to a `tank`-tagged hit (fixture pull 1: Rime Slam) is not an avoidable death under D7. Correct, or a positioning finding? | user | M3 |
+| With D7 as written every fixture pull has 3–7 FIX kinds (median 5), so the per-pull tally barely separates pulls. Count occurrences instead of kinds, or tune thresholds first? | user | M3 |
 
 ## Changes
 
@@ -125,3 +130,5 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 - 2026-12-15: M1 done; [002](implemented/002-m1-oracle-fixes/) moved to `implemented/`. The
   riskiest assumption is closed: 197/197 in-encounter finishers matched, every changed value
   checked against WCL. No headline value in HANDOFF §6 moved.
+- 2026-12-15: Five open questions added from a design mock of the M3 night summary and pull
+  card, built from the fixture's oracle output with D7 applied as written.
