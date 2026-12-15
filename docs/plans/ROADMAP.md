@@ -151,3 +151,5 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
   site the fixture reviews in 0.8 s in the browser (budget 5 s); `npm run bench` median 860 ms.
   Every FIX finding on the fixture read as actionable, so no threshold went to open questions.
   No open question closed: Barrow Deeps avoidables beyond Chillhowl wait on real nights.
+- 2026-12-15: Plan [005](005-terse-copy/) D2: the HANDOFF §7 caveats leave the UI and stay in
+  HANDOFF; the UI keeps only "≤" in front of possible cast counts.

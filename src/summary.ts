@@ -18,13 +18,12 @@ export interface SummaryInput {
   startedAt?: number
 }
 
-export interface Kpi { label: string; value: string; sub: string }
+export interface Kpi { label: string; value: string }
 export interface Trend { from: string; to: string; arrow: '↑' | '↓' | '='; worse: boolean }
 
 export interface FindingRow {
   kind: FindingKind
   label: string
-  sub: string
   strip: { pull: number; hit: boolean }[]
   fired: number
   evidence: string
@@ -58,11 +57,9 @@ export interface BossSection {
   halves: string | undefined
   kpis: Kpi[]
   chart: { pull: number; tiers: Record<Tier, number> }[]
-  chartNote: string
   tables: TierTable[]
   uptimeAuras: string[]
   castsSpell: string
-  uptimeNote: string
   rows: PullRow[]
   unclassified: Unclassified | undefined
 }
@@ -72,7 +69,6 @@ export interface Summary {
   title: string
   sub: string
   sections: BossSection[]
-  footer: string[]
 }
 
 export const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
@@ -125,17 +121,15 @@ const mostOften = (names: string[]) => {
 }
 
 interface KindView<K extends FindingKind> {
-  sub: (r: FindingRules[K], ctx: Ctx) => string
   evidence: (pulls: Pull[], r: FindingRules[K], ctx: Ctx) => string
   // The per-pull value the trend compares; higher means worse unless `better` is 'up'.
   trend: { of: (p: Pull, r: FindingRules[K], ctx: Ctx) => number | undefined; unit: string; better?: 'up' }
 }
 
-interface Ctx { rules: Rules; source: Source }
+interface Ctx { rules: Rules }
 
 const views: { [K in FindingKind]: KindView<K> } = {
   'dm-wait': {
-    sub: (r, { rules }) => `Ready, ${rules.spec.death_mark_ready_cp}+ CP, not pressed for ≥${r.min_s} s`,
     evidence: (pulls, r) => {
       const held = pulls.flatMap((p) => p.death_mark_waits.filter((w) => w.ready_4cp_s >= r.min_s).map((w) => ({ p, w })))
       if (!held.length) return 'no waits'
@@ -145,7 +139,6 @@ const views: { [K in FindingKind]: KindView<K> } = {
     trend: { of: (p, r) => p.death_mark_waits.filter((w) => w.ready_4cp_s >= r.min_s).length, unit: '' },
   },
   'rupture-while-dm-ready': {
-    sub: (_r, { rules }) => `Spends the CP ${rules.spec.findings['casts-vs-possible'].spell} needed`,
     evidence: (pulls) => {
       const waits = pulls.flatMap((p) => p.death_mark_waits)
       return `${waits.filter((w) => w.rupture_while_ready).length} of ${plural(waits.length, 'wait')}`
@@ -153,7 +146,6 @@ const views: { [K in FindingKind]: KindView<K> } = {
     trend: { of: (p) => p.death_mark_waits.filter((w) => w.rupture_while_ready).length, unit: '' },
   },
   'late-first-dm': {
-    sub: (r) => `Later than ${r.max_s} s; guide target ≈${r.guide_s} s`,
     evidence: (pulls) => {
       const best = extreme(pulls, (p) => p.first_death_mark_s, (a, b) => a < b)
       if (!best) return '—'
@@ -162,8 +154,6 @@ const views: { [K in FindingKind]: KindView<K> } = {
     trend: { of: (p) => p.first_death_mark_s, unit: ' s' },
   },
   'avoidable-death': {
-    sub: (_r, { rules, source }) =>
-      `Avoidable hit in the ${rules.spec.death_recap_s} s before; tags from ${source?.path ?? 'the encounter rules'}`,
     evidence: (pulls, _r, { rules }) => {
       const deaths = pulls.flatMap((p) => p.deaths.map(avoidableAbility(p, rules)))
       const avoidable = deaths.filter((a) => a !== undefined)
@@ -173,7 +163,6 @@ const views: { [K in FindingKind]: KindView<K> } = {
     trend: { of: (p, _r, { rules }) => p.deaths.filter((d) => avoidableAbility(p, rules)(d) !== undefined).length, unit: '' },
   },
   'tank-hit-while-tank-alive': {
-    sub: () => 'Aggro pulled or wrong spot; tanks inferred from who the ability hits',
     evidence: (pulls) => {
       const hits = pulls.flatMap((p) => p.tank_hits.filter((h) => h.tank_alive !== false).map((h) => h.ability))
       if (!hits.length) return 'no hits'
@@ -182,8 +171,6 @@ const views: { [K in FindingKind]: KindView<K> } = {
     trend: { of: (p) => p.tank_hits.filter((h) => h.tank_alive !== false).length, unit: '' },
   },
   'deadly-drop-in-melee': {
-    sub: (_r, { rules }) =>
-      `No swing gap >${rules.spec.deadly.movement_gap_s} s in the ${rules.spec.deadly.swing_window_s} s before`,
     evidence: (pulls) => {
       const drops = pulls.flatMap((p) => p.deadly.drops)
       return `${drops.filter((d) => d.cause === 'in_melee').length} of ${plural(drops.length, 'drop')}`
@@ -191,7 +178,6 @@ const views: { [K in FindingKind]: KindView<K> } = {
     trend: { of: (p) => p.deadly.drops.filter((d) => d.cause === 'in_melee').length, unit: '' },
   },
   'energy-capped': {
-    sub: (r) => `Above ${r.max_pct}% of alive time`,
     evidence: (pulls) => {
       const worst = extreme(pulls, capPct, (a, b) => a > b)
       return worst ? `worst ${f1(worst.value)}% (pull ${worst.pull})` : '—'
@@ -199,7 +185,6 @@ const views: { [K in FindingKind]: KindView<K> } = {
     trend: { of: capPct, unit: '%' },
   },
   'bleed-uptime': {
-    sub: (r) => `${r.auras.join(' or ')} below ${r.min_pct}%, clipped to alive time`,
     evidence: (pulls, r) => {
       const low = extreme(pulls, (p) => lowBleed(p, r), (a, b) => a < b)
       if (!low) return '—'
@@ -210,7 +195,6 @@ const views: { [K in FindingKind]: KindView<K> } = {
     trend: { of: lowBleed, unit: '%', better: 'up' },
   },
   'dm-wait-near': {
-    sub: (r) => `Held ${r.min_s}–${r.max_s} s; near-miss of the FIX rule`,
     evidence: (pulls, r) => {
       const n = sum(pulls.map((p) => p.death_mark_waits.filter((w) => w.ready_4cp_s >= r.min_s && w.ready_4cp_s < r.max_s).length))
       return plural(n, 'wait')
@@ -218,7 +202,6 @@ const views: { [K in FindingKind]: KindView<K> } = {
     trend: { of: (p, r) => p.death_mark_waits.filter((w) => w.ready_4cp_s >= r.min_s && w.ready_4cp_s < r.max_s).length, unit: '' },
   },
   'wasted-cp': {
-    sub: () => 'Any source, procs included',
     evidence: (pulls) => {
       const by = new Map<string, number>()
       for (const p of pulls) for (const [s, n] of Object.entries(p.cp_wasted)) by.set(s, (by.get(s) ?? 0) + n)
@@ -230,7 +213,6 @@ const views: { [K in FindingKind]: KindView<K> } = {
     trend: { of: (p) => sum(Object.values(p.cp_wasted)), unit: ' CP' },
   },
   'shank-late': {
-    sub: (r) => `Mean over ${r.max_mean_s} s; gap minus cooldown, within one life`,
     evidence: (pulls, r) => {
       const means = pulls.map((p) => meanLate(p, r.spell)).filter((m) => m !== undefined)
       return means.length ? `means ${range(means)} s per pull` : `no repeated ${r.spell} casts`
@@ -238,22 +220,18 @@ const views: { [K in FindingKind]: KindView<K> } = {
     trend: { of: (p, r) => meanLate(p, r.spell), unit: ' s' },
   },
   'ghostly-strike-late': {
-    sub: () => 'Not a mistake on its own',
-    evidence: (pulls, r, { rules }) => {
+    evidence: (pulls, r) => {
       const late = pulls.flatMap((p) => (p.lateness_s[r.spell] ?? []).filter((s) => s > 0))
-      const head = late.length ? `${plural(late.length, 'late cast')}, median ${f1(median(late))} s` : 'no late casts'
-      const dm = rules.spec.findings['casts-vs-possible'].spell
-      return `${head}. Pressing it late to refresh a bleed on expiry, or early to reach ${rules.spec.death_mark_ready_cp} CP for ${dm}, is fine.`
+      return late.length ? `${plural(late.length, 'late cast')}, median ${f1(median(late))} s` : 'no late casts'
     },
     trend: { of: (p, r) => (p.lateness_s[r.spell] ?? []).filter((s) => s > 0).length, unit: '' },
   },
   'casts-vs-possible': {
-    sub: (r) => `${r.spell}; "possible" is an upper bound`,
     evidence: (pulls, r) => {
       const alive = pulls.filter((p) => p.alive_s > 0)
       const casts = sum(alive.map((p) => p.casts[r.spell] ?? 0))
       const possible = sum(alive.map((p) => p.possible[r.spell] ?? 0))
-      return `${casts} of ${possible} possible. "Possible" ignores forced movement, so treat it as a ceiling, not a target.`
+      return `${casts} of ≤${possible}`
     },
     trend: {
       of: (p, r) => (p.alive_s > 0 && p.possible[r.spell] ? ((p.casts[r.spell] ?? 0) / p.possible[r.spell]) * 100 : undefined),
@@ -291,7 +269,6 @@ function row<K extends FindingKind>(kind: K, pulls: Pull[], fired: Set<string>, 
   return {
     kind,
     label: rule.label,
-    sub: view.sub(rule, ctx),
     strip,
     fired: strip.filter((s) => s.hit).length,
     evidence: view.evidence(pulls, rule, ctx),
@@ -319,7 +296,7 @@ function pullRow(p: Pull, findings: Finding[], rules: Rules): PullRow {
       return dead || u === undefined ? { value: '—', bad: false } : { value: f1(u), bad: u < bleed.min_pct }
     }),
     casts: String(p.casts[spell] ?? 0),
-    possible: String(p.possible[spell] ?? 0),
+    possible: `≤${p.possible[spell] ?? 0}`,
     diedTo: p.died_at_s === null ? undefined : `${kb} · ${f1(p.died_at_s)} s`,
     tiers: tierCounts(findings.filter((f) => f.pull === p.pull)),
   }
@@ -345,8 +322,7 @@ function outcome(pulls: Pull[]): string {
 
 function section(id: string, pulls: Pull[], input: SummaryInput): BossSection {
   const { findings, rules } = input
-  const source = input.source(id)
-  const ctx: Ctx = { rules, source }
+  const ctx: Ctx = { rules }
   const nums = pulls.map((p) => p.pull)
   const mine = findings.filter((f) => nums.includes(f.pull))
   const fired = new Set(mine.map((f) => `${f.pull}:${f.kind}`))
@@ -360,40 +336,14 @@ function section(id: string, pulls: Pull[], input: SummaryInput): BossSection {
   const died = pulls.filter((p) => p.died_at_s !== null)
   const waits = pulls.flatMap((p) => p.death_mark_waits)
   const kpis: Kpi[] = [
-    {
-      label: 'Pulls with a FIX',
-      value: `${fixKinds.filter((n) => n > 0).length}/${pulls.length}`,
-      sub: `median ${median(fixKinds)} FIX kinds per pull`,
-    },
-    {
-      label: 'Alive',
-      value: `${duration ? Math.round((alive / duration) * 100) : 0}%`,
-      sub: `${Math.round(alive)} of ${Math.round(duration)} s in combat`,
-    },
-    {
-      label: 'Died',
-      value: `${died.length}/${plural(pulls.length, 'pull')}`,
-      sub: `${died.filter((p) => fired.has(`${p.pull}:avoidable-death`)).length} with an avoidable death`,
-    },
-    {
-      label: `${spell} waits`,
-      value: String(waits.length),
-      sub: `${waits.filter((w) => w.rupture_while_ready).length} with Rupture cast meanwhile`,
-    },
-    {
-      label: 'Raid rank',
-      value: `#1 in ${pulls.filter((p) => p.raid_rank.rank === 1).length}`,
-      sub: `of ${plural(pulls.length, 'pull')}, by boss damage`,
-    },
+    { label: 'Pulls with a FIX', value: `${fixKinds.filter((n) => n > 0).length}/${pulls.length}` },
+    { label: 'Alive', value: `${duration ? Math.round((alive / duration) * 100) : 0}%` },
+    { label: 'Died', value: `${died.length}/${plural(pulls.length, 'pull')}` },
+    { label: `${spell} waits`, value: String(waits.length) },
+    { label: 'Raid rank', value: `#1 in ${pulls.filter((p) => p.raid_rank.rank === 1).length}` },
   ]
 
   const halves = halvesOf(nums)
-  const fixHalves = halvesOf(fixKinds).map((h) => f1(mean(h)))
-  const chartNote =
-    'One block per finding kind that fired.' +
-    (nums.length >= 2
-      ? ` ${pullRange(halves[0])} average ${fixHalves[0]} FIX, ${pullRange(halves[1]).toLowerCase()} average ${fixHalves[1]}.`
-      : '')
 
   return {
     encounterId: id,
@@ -405,16 +355,14 @@ function section(id: string, pulls: Pull[], input: SummaryInput): BossSection {
     halves: nums.length >= 2 ? `${pullRange(halves[0])} → ${span(halves[1])}` : undefined,
     kpis,
     chart: nums.map((n) => ({ pull: n, tiers: tierCounts(byPull(n)) })),
-    chartNote,
     tables: TIERS.map((tier) => {
       const rows = kinds.filter((k) => rules.spec.findings[k].tier === tier).map((k) => row(k, pulls, fired, ctx))
       return { tier, fired: rows.filter((r) => r.fired > 0).length, rows }
     }),
     uptimeAuras: bleed.auras,
     castsSpell: spell,
-    uptimeNote: `Uptimes below ${bleed.min_pct}% are flagged. ${spell} casts shows casts / possible (upper bound).`,
     rows: pulls.map((p) => pullRow(p, mine, rules)),
-    unclassified: unclassifiedOf(input.unclassified.find((u) => u.encounterId === id), id, source),
+    unclassified: unclassifiedOf(input.unclassified.find((u) => u.encounterId === id), id, input.source(id)),
   }
 }
 
@@ -429,18 +377,11 @@ export function buildSummary(input: SummaryInput): Summary {
     input.startedAt === undefined
       ? undefined
       : new Date(input.startedAt * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
-  const check = report.pulls.map((p) => p.cp_check)
-  const ghostly = rules.spec.findings['ghostly-strike-late'].spell
 
   return {
     eyebrow: `Night summary · ${rules.spec.spec}`,
     title: [and(sections.map((s) => s.encounter)), ...instances].join(', '),
-    sub: [date, outcome(report.pulls), 'Advanced Combat Logging on'].filter(Boolean).join(' · '),
+    sub: [date, outcome(report.pulls)].filter(Boolean).join(' · '),
     sections,
-    footer: [
-      `Rules: ${rules.spec.spec} rules config, from ${and(rules.spec.sources)}. The guides disagree on ${ghostly} timing, so its lateness is INFO.`,
-      'Warcraft Logs percentiles exist only for kills; this page computes no parses.',
-      `CP rebuild matched ${sum(check.map((c) => c.matched))}/${sum(check.map((c) => c.total))} finishers tonight.`,
-    ],
   }
 }
