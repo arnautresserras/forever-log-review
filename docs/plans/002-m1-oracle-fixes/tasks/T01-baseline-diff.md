@@ -1,7 +1,7 @@
 ---
 id: T01
 title: Baseline snapshot and oracle diff script
-status: todo
+status: done
 size: S
 depends_on: []
 ---
@@ -53,4 +53,11 @@ none
 
 ## As built
 
+- "Sorted by path" is walk order: dict keys sorted, list indices numeric (`[9]` before `[10]`),
+  a `.length` line before that list's elements.
+- On a list length change, the extra indices are also printed as `added`/`removed` with their
+  values, so new list entries are visible, not only the length.
+
 ## Verification log
+
+- 2026-12-15 task-verifier vs main (working tree): PASS, criteria 1–5.
