@@ -1,7 +1,7 @@
 ---
 id: T08
 title: Energy and wasted resources
-status: todo
+status: done
 size: S
 depends_on: [T04]
 ---
@@ -56,3 +56,5 @@ none
 ## As built
 
 ## Verification log
+
+- 2026-12-15 task-verifier: PASS (4/4); the scenario's third full-energy sample was a swing, now a cast.

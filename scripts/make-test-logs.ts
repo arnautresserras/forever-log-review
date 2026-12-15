@@ -29,6 +29,8 @@ const S = {
   deadly: { id: 11355, name: 'Deadly Poison IV' },
   autoShot: { id: 75, name: 'Auto Shot' },
   snowdrift: { id: 1305338, name: 'Snowdrift' },
+  thistleTea: { id: 7676, name: 'Thistle Tea' },
+  restoreEnergy: { id: 9512, name: 'Restore Energy' },
 } satisfies Record<string, Spell>
 
 const FINISHER = (cp: number, energy = 100) => ({ types: '3|4', cur: `${energy - 25}|0`, cost: `25|${cp}` })
@@ -228,6 +230,31 @@ const scenarios: Record<string, string[]> = {
     damage(17.5, BOSS, MAGE, S.rimeSlam, 2500),
     encounterEnd(40, 10, true),
   ]),
+  // Three casts in a row at full energy, Thistle Tea over-energizing (the total over is 52.5, so
+  // energy_wasted rounds half to even), and CP energizes past the cap.
+  resources: [
+    header(0),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    cast(11, ROGUE, BOSS, S.garrote, { cur: '100' }),
+    cast(12, ROGUE, BOSS, S.hemorrhage, { cur: '100' }),
+    energize(12, ROGUE, S.hemorrhage, 1, 0, 4),
+    cast(12.5, ROGUE, BOSS, S.shank, { cur: '100' }),
+    cast(13.5, ROGUE, BOSS, S.hemorrhage, { cur: '70' }),
+    energize(13.5, ROGUE, S.hemorrhage, 1, 0, 4),
+    cast(15, ROGUE, BOSS, S.thistleTea, { cur: '40' }),
+    energize(15, ROGUE, S.restoreEnergy, 100, 40, 3),
+    cast(16, ROGUE, BOSS, S.hemorrhage, { cur: '100' }),
+    energize(16, ROGUE, S.hemorrhage, 1, 0, 4),
+    energize(17, ROGUE, S.bootKnife, 2, 0, 4),
+    energize(18, ROGUE, S.initiative, 2, 1, 4),
+    energize(18.5, ROGUE, S.shank, 25, 12.5, 3),
+    energize(19, ROGUE, S.hemorrhage, 1, 1, 4),
+    cast(20, ROGUE, BOSS, S.deathMark, { ...FINISHER(5), cur: '75|0' }),
+    swing(21, ROGUE, BOSS, 170, { cur: '85' }),
+    encounterEnd(40, 10, true),
+  ],
 }
 
 // The file name is the LogError code the log must raise.

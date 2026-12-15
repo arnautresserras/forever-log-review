@@ -6,6 +6,7 @@ import { cpMetrics, cpWalk, type CpWalk } from './cp.ts'
 import { damageMetrics } from './damage.ts'
 import { lives } from './lives.ts'
 import { round1 } from './num.ts'
+import { resourceMetrics } from './resources.ts'
 import type { EncounterRules, Rules, SpecRules } from './rules.ts'
 
 // What every metric of one pull reads.
@@ -49,6 +50,7 @@ function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules:
     ...auraMetrics(ctx),
     ...castMetrics(ctx),
     ...cpMetrics(ctx),
+    ...resourceMetrics(ctx),
   }
 }
 
