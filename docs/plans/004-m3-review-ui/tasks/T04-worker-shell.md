@@ -1,7 +1,7 @@
 ---
 id: T04
 title: Worker, drop zone, picker and errors
-status: todo
+status: in-progress
 size: M
 depends_on: [T02, T03]
 ---
