@@ -75,23 +75,23 @@ export interface Summary {
   footer: string[]
 }
 
-const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
+export const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
 const mean = (xs: number[]) => sum(xs) / xs.length
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b)
   const m = s.length >> 1
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2
 }
-const f1 = (x: number) => x.toFixed(1)
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
-const range = (xs: number[]) => {
+export const f1 = (x: number) => x.toFixed(1)
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+export const range = (xs: number[]) => {
   const lo = Math.min(...xs)
   const hi = Math.max(...xs)
   return lo === hi ? f1(lo) : `${f1(lo)}–${f1(hi)}`
 }
 const span = (ns: number[]) => (ns.length === 1 ? `${ns[0]}` : `${ns[0]}–${ns.at(-1)}`)
 const pullRange = (ns: number[]) => `${ns.length === 1 ? 'Pull' : 'Pulls'} ${span(ns)}`
-const and = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`)
+export const and = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`)
 
 // The pull holding the extreme of a per-pull value, first one on ties.
 function extreme(pulls: Pull[], of: (p: Pull) => number | undefined, pick: (a: number, b: number) => boolean) {

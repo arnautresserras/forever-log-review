@@ -1,7 +1,9 @@
 import type { ComponentChildren } from 'preact'
-import { useMemo, useRef, useState } from 'preact/hooks'
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
+import { buildCard } from './card.ts'
 import type { LogErrorCode } from './core/parse.ts'
 import { Night } from './night.tsx'
+import { PullCard } from './pull.tsx'
 import { encounterSource, rules } from './rules.ts'
 import { buildSummary } from './summary.ts'
 import type { FromWorker, ToWorker } from './worker.ts'
@@ -91,10 +93,26 @@ export function App() {
   const [elapsedMs, setElapsedMs] = useState(0)
   const [failure, setFailure] = useState<Failure>()
   const [startedAt, setStartedAt] = useState<number>()
+  const [hash, setHash] = useState(location.hash)
   const summary = useMemo(
     () => review && buildSummary({ ...review, rules, source: encounterSource, startedAt }),
     [review, startedAt],
   )
+  const pullNo = /^#pull-(\d+)$/.exec(hash)?.[1]
+  // An unknown pull number has no card, so the summary shows.
+  const card = useMemo(
+    () => (review && pullNo !== undefined ? buildCard({ ...review, rules, pull: Number(pullNo) }) : undefined),
+    [review, pullNo],
+  )
+
+  useEffect(() => {
+    const onHash = () => {
+      setHash(location.hash)
+      window.scrollTo(0, 0)
+    }
+    addEventListener('hashchange', onHash)
+    return () => removeEventListener('hashchange', onHash)
+  }, [])
 
   const send = (msg: ToWorker) => worker.current?.postMessage(msg)
 
@@ -142,6 +160,8 @@ export function App() {
     worker.current = w
     timing.current.drop = performance.now()
     document.title = 'Forever Log Review'
+    history.replaceState(null, '', location.pathname + location.search)
+    setHash('')
     setFile({ name: f.name, size: f.size })
     setProgress(0)
     setRogues(undefined)
@@ -252,7 +272,7 @@ export function App() {
           </div>
         )}
 
-        {step === 'reviewed' && summary && <Night summary={summary} />}
+        {step === 'reviewed' && (card ? <PullCard card={card} /> : summary && <Night summary={summary} />)}
 
         {step === 'error' && failure && <div class="card error">{messages[failure.code](failure, player?.name)}</div>}
       </main>
