@@ -1,7 +1,7 @@
 ---
 id: T02
 title: Test, typecheck and lint commands with a real core test
-status: todo
+status: done
 size: S
 depends_on: [T01]
 ---
@@ -56,4 +56,9 @@ none
 
 ## As built
 
+- `typescript` pinned to `~6.0.3` (was `~7.0.2` from the scaffold): typescript-eslint 8.76 peers on `<6.1.0`. Chosen by Arnau 2026-12-15.
+- `"test": "vitest run --root ."`: when the cwd has a lowercase drive letter (`c:\`, e.g. Git Bash or VS Code terminals), plain `vitest run` loads two runner copies and every suite fails with `reading 'config'`.
+- `"typecheck": "tsc -b"`: every tsconfig already sets `noEmit`.
+
 ## Verification log
+- 2026-12-15 task-verifier vs main (uncommitted tree): PASS, criteria 1-5 pass.

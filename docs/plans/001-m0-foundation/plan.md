@@ -55,7 +55,7 @@ Roadmap decisions D1–D12 apply; the ones this plan builds on:
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
 | T01 | [Git repo and trimmed Vite/Preact scaffold showing build info](tasks/T01-scaffold.md) | S | done | — | no |
-| T02 | [Test, typecheck and lint commands with a real core test](tasks/T02-commands.md) | S | todo | T01 | no |
+| T02 | [Test, typecheck and lint commands with a real core test](tasks/T02-commands.md) | S | done | T01 | no |
 | T03 | [Oracle gate: `npm run oracle` compares TS core with the Python oracle](tasks/T03-oracle-gate.md) | M | todo | T02 | no |
 | T04 | [CI workflow running checks on push and PR](tasks/T04-ci.md) | S | todo | T02 | no |
 | T05 | [GitHub repo, Pages deploy, live page shows its commit](tasks/T05-pages-deploy.md) | S | todo | T04 | yes |
@@ -92,7 +92,18 @@ checks pending), `done`, `dropped`.
   a downgrade to 2.9.4 (breaking). Build-time only, not shipped. (T01, won't fix)
 - `.claude/agents/task-verifier.md` loads only when the Claude session starts in this folder;
   started from `C:\Users\Arnau` it is not offered. (T01, won't fix)
+- Vitest 5.1.2 on Windows breaks when the cwd's drive letter is lowercase (`c:\` vs real
+  `C:\`): two runner copies, every suite fails with `Cannot read properties of undefined
+  (reading 'config')`. Worked around with `--root .` in the test script; the real fix is
+  upstream. T06 should note it so nobody drops the flag. (T02, fixed)
+- typescript-eslint does not yet support TypeScript 7; TS pinned to `~6.0.3`. Move back to 7
+  once typescript-eslint's peer range allows it. (T02, won't fix)
+- `splitLine` strips no line ending. The oracle reads in universal-newline mode, so the
+  T03 line reader must split on `\r?\n`, or `\r` ends up in the last field. (T02, moved to T03)
 
 ## Changes
 
 - 2026-12-15: Plan created.
+- 2026-12-15: TypeScript pinned from `~7.0.2` (scaffold default) to `~6.0.3`, because
+  typescript-eslint (roadmap D6) supports only `<6.1.0`. Arnau's choice, over forcing peer
+  deps or aliasing TS 6 for ESLint only. (T02)
