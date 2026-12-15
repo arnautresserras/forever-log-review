@@ -266,6 +266,22 @@ const errors: Record<string, string[]> = {
     cast(11, ROGUE, BOSS, S.garrote),
     encounterEnd(40, 10, true),
   ],
+  'no-combatant-info': [
+    header(0),
+    encounterStart(10),
+    cast(11, ROGUE, BOSS, S.garrote),
+    swing(12, ROGUE, BOSS, 150),
+    encounterEnd(40, 10, true),
+  ],
+  'player-not-in-pull': [
+    header(0),
+    encounterStart(10),
+    combatant(10, MAGE),
+    cast(11, ROGUE, BOSS, S.garrote),
+    swing(12, ROGUE, BOSS, 150),
+    damage(13, MAGE, BOSS, S.fireball, 800),
+    encounterEnd(40, 10, true),
+  ],
 }
 
 const write = (path: string, lines: string[]) => writeFileSync(path, lines.join('\n') + '\n')

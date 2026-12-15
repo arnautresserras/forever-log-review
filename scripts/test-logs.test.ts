@@ -18,9 +18,10 @@ function review(path: string) {
 describe('synthetic logs match their committed oracle output', () => {
   it.each(txt('test-logs'))('%s', (f) => {
     const oracle = readFileSync(`test-logs/${f.replace(/\.txt$/, '.oracle.json')}`, 'utf8')
-    const r = compare(oracle, review(`test-logs/${f}`), false)
+    const r = compare(oracle, review(`test-logs/${f}`), true)
     expect(r.mismatches).toEqual([])
     expect(r.unexpected).toEqual([])
+    expect(r.notImplemented).toEqual([])
     expect(r.ok).toBe(true)
   })
 })

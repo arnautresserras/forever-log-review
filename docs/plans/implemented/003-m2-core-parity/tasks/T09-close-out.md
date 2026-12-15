@@ -1,7 +1,7 @@
 ---
 id: T09
 title: Bad-pull errors, benchmark and strict close-out
-status: todo
+status: done
 size: M
 depends_on: [T05, T06, T07, T08]
 ---
@@ -67,4 +67,10 @@ none
 
 ## As built
 
+- `npm run bench` median 880 ms (runs 880, 883, 774 ms; 87,260 kept events).
+- The oracle does not crash on `errors/no-combatant-info.txt` (plan Found while working); the TS
+  still raises the D6 error there.
+
 ## Verification log
+
+- 2026-12-15 task-verifier: PASS (6/6; bench median 798 ms on its run). Flagged the D6 premise, now an open question.

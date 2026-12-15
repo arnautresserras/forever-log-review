@@ -14,7 +14,11 @@ Domain facts (game rules, log format, metric definitions, caveats): [docs/HANDOF
 - `npm run build` — typecheck + Vite build to `dist/`.
 - `npm run oracle` — compares the TS core with the Python oracle on `fixtures/`. Local only,
   never in CI. Unimplemented keys are reported, not failed; `npm run oracle -- --strict`
-  fails on them too.
+  fails on them too. Also regenerates each `test-logs/<name>.oracle.json` and compares it.
+- `npm run test-logs` — regenerates `test-logs/` from `scripts/make-test-logs.ts`; then run
+  `npm run oracle` to refresh their `.oracle.json`, which are committed and compared in CI.
+- `npm run bench` — times read, parse, detect rogues and report on the fixture; local only,
+  fixture needed; fails if the median of 3 runs exceeds 3000 ms (roadmap D10).
 - `npm run dev` — Vite dev server.
 
 Python runs as `python` on this PC (`python3` is a Store stub); set `$PYTHON` to override.

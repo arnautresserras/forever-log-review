@@ -14,7 +14,8 @@
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "oracle": "node scripts/oracle.ts",
-    "test-logs": "node scripts/make-test-logs.ts"
+    "test-logs": "node scripts/make-test-logs.ts",
+    "bench": "node scripts/bench.ts"
   },
   "dependencies": {
     "preact": "^11.3.0"

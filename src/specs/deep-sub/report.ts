@@ -1,4 +1,4 @@
-import type { Encounter, Ev, Facts } from '../../core/parse.ts'
+import { LogError, type Encounter, type Ev, type Facts } from '../../core/parse.ts'
 import { aliveSegments, aliveTime, bossGuid, pullEvents, raidMembers, type Segment } from '../../core/pull.ts'
 import { auraMetrics } from './auras.ts'
 import { castMetrics, playerCasts, type Cast } from './casts.ts'
@@ -26,6 +26,11 @@ export interface PullCtx {
 
 function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules: Rules, cp: CpWalk) {
   const events = pullEvents(facts, enc)
+  // Refused (plan 003 D6): without the player the oracle crashes; without COMBATANT_INFO it
+  // reports a meaningless `rank 1 of 0` and no avoidable hits.
+  const raid = raidMembers(events)
+  if (raid.length === 0) throw new LogError('no-combatant-info', { pull: n })
+  if (!raid.includes(guid)) throw new LogError('player-not-in-pull', { pull: n })
   const segs = aliveSegments(events, enc, guid)
   const ctx: PullCtx = {
     enc,
@@ -36,7 +41,7 @@ function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules:
     alive: aliveTime(segs),
     casts: playerCasts(events, guid),
     cp,
-    raid: raidMembers(events),
+    raid,
     spec: rules.spec,
     encounterRules: rules.encounters[enc.id],
   }

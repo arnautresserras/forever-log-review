@@ -1,7 +1,7 @@
 # 003 M2 Core parity — the TS core reproduces every oracle key, fast enough for the browser
 
-Links: [ROADMAP.md](../ROADMAP.md) (M2) · [BRIEF.md](../../BRIEF.md) · [HANDOFF.md](../../HANDOFF.md) ·
-[research/fixture-and-oracle.md](../../research/fixture-and-oracle.md) · M1: [002](../implemented/002-m1-oracle-fixes/plan.md)
+Links: [ROADMAP.md](../../ROADMAP.md) (M2) · [BRIEF.md](../../../BRIEF.md) · [HANDOFF.md](../../../HANDOFF.md) ·
+[research/fixture-and-oracle.md](../../../research/fixture-and-oracle.md) · M1: [002](../002-m1-oracle-fixes/plan.md)
 
 ## Goal and done means
 
@@ -79,7 +79,7 @@ per-pull helpers: boss GUID, raid members, pet owners). `src/specs/deep-sub/` = 
 | T06 | [Aura uptimes, Deadly Poison and bleed context](tasks/T06-auras.md) | M | done | T04 | no |
 | T07 | [Boss damage, raid rank and avoidable hits](tasks/T07-damage-raid.md) | M | done | T04 | no |
 | T08 | [Energy and wasted resources](tasks/T08-resources.md) | S | done | T04 | no |
-| T09 | [Bad-pull errors, benchmark and strict close-out](tasks/T09-close-out.md) | M | todo | T05, T06, T07, T08 | no |
+| T09 | [Bad-pull errors, benchmark and strict close-out](tasks/T09-close-out.md) | M | done | T05, T06, T07, T08 | no |
 
 Status values: `todo`, `in-progress`, `agent-verified` (agent checks pass, human
 checks pending), `done`, `dropped`.
@@ -111,7 +111,7 @@ at a time.
 
 | Question | Owner | Needed by |
 |---|---|---|
-| None open | — | — |
+| D6 refuses a pull without `COMBATANT_INFO`, but the oracle reports it (`rank 1 of 0`, no avoidable hits) instead of crashing. Make the oracle refuse it too (roadmap D3), or keep the divergence and record it? | Arnau | Before M3 shows errors |
 
 ## Found while working
 
@@ -127,6 +127,11 @@ at a time.
   pull. Same GUID unless a dropped line names another unit like the boss first.
 - (T07, won't fix) A pull with zero alive time makes the per-alive-second keys `Infinity`/`NaN` in
   TS; the oracle crashes there, so no parity exists. M3 should show such a pull without rates.
+- (T09, moved to Open questions) D6's premise holds only for `player-not-in-pull` (the oracle
+  raises `KeyError`). With no `COMBATANT_INFO` the oracle does not crash: the raid is empty, so
+  it reports `raid_rank: {rank: 1, of: 0}` and empty `avoidable_hits`. The TS refuses the log as
+  D6 says, which diverges from the oracle's output (roadmap D3). Options: make the oracle refuse
+  such a pull too, or keep D6 and record the divergence.
 
 ## Changes
 
