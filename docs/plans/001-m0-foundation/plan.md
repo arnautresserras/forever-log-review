@@ -54,7 +54,7 @@ Roadmap decisions D1–D12 apply; the ones this plan builds on:
 
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
-| T01 | [Git repo and trimmed Vite/Preact scaffold showing build info](tasks/T01-scaffold.md) | S | in-progress | — | no |
+| T01 | [Git repo and trimmed Vite/Preact scaffold showing build info](tasks/T01-scaffold.md) | S | done | — | no |
 | T02 | [Test, typecheck and lint commands with a real core test](tasks/T02-commands.md) | S | todo | T01 | no |
 | T03 | [Oracle gate: `npm run oracle` compares TS core with the Python oracle](tasks/T03-oracle-gate.md) | M | todo | T02 | no |
 | T04 | [CI workflow running checks on push and PR](tasks/T04-ci.md) | S | todo | T02 | no |
@@ -87,6 +87,11 @@ checks pending), `done`, `dropped`.
 | ±0.5 is loose for `deadly.avg_stacks` (rounded to 0.01). Tighten for that key in M2? | user | M2 |
 
 ## Found while working
+
+- `npm audit`: 5 moderate, all via `css-what` under `@preact/preset-vite`; the offered fix is
+  a downgrade to 2.9.4 (breaking). Build-time only, not shipped. (T01, won't fix)
+- `.claude/agents/task-verifier.md` loads only when the Claude session starts in this folder;
+  started from `C:\Users\Arnau` it is not offered. (T01, won't fix)
 
 ## Changes
 

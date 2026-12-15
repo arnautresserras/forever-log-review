@@ -1,7 +1,7 @@
 ---
 id: T01
 title: Git repo and trimmed Vite/Preact scaffold showing build info
-status: in-progress
+status: done
 size: S
 depends_on: []
 ---
@@ -56,4 +56,9 @@ none
 
 ## As built
 
+- Template's `public/` (Vite-logo favicon, icons sprite) dropped with the demo code; no favicon yet.
+- Template tsconfigs already carried `allowImportingTsExtensions`, `erasableSyntaxOnly`, `noEmit`.
+
 ## Verification log
+
+- 2026-12-15: PASS, 8/8 agent criteria, commit 658586d (task-verifier).
