@@ -1,7 +1,7 @@
 ---
 id: T01
 title: "Oracle keys: encounter_id, alive_segments, ready_4cp_s"
-status: in-progress
+status: agent-verified
 size: M
 depends_on: []
 ---
@@ -84,3 +84,5 @@ wait, `ready_4cp_s`. The gate matches them on the fixture and on every synthetic
 - `diff_oracle.py` old vs new fixture output: `0 changed · 91 added · 0 removed`.
 
 ## Verification log
+
+- 2026-12-15, task-verifier vs 90867b6: PASS (criteria 1–5). Human check pending.
