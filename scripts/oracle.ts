@@ -18,7 +18,7 @@ if (!existsSync(fixture)) {
 }
 
 const mtime = (p: string) => statSync(p).mtimeMs
-const rules = readdirSync(rulesDir).map((f) => `${rulesDir}/${f}`)
+const rules = [...readdirSync(rulesDir).map((f) => `${rulesDir}/${f}`), 'src/specs/deep-sub/rules.json']
 if (!existsSync(oracleJson) || mtime(oracleJson) < Math.max(mtime(fixture), mtime(script), ...rules.map(mtime))) {
   console.log(`Regenerating ${oracleJson} with ${python}...`)
   const run = spawnSync(python, ['-I', script, fixture, player], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })

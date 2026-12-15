@@ -71,7 +71,7 @@ per-pull helpers: boss GUID, raid members, pet owners). `src/specs/deep-sub/` = 
 
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
-| T01 | [Deep Sub rules file read by the oracle](tasks/T01-rules-file.md) | S | todo | — | no |
+| T01 | [Deep Sub rules file read by the oracle](tasks/T01-rules-file.md) | S | done | — | no |
 | T02 | [Streaming parser, facts and typed errors](tasks/T02-parser-facts.md) | M | todo | T01 | no |
 | T03 | [Synthetic test logs and the gate over them](tasks/T03-test-logs.md) | M | todo | T02 | no |
 | T04 | [Lives and casts](tasks/T04-lives-casts.md) | M | todo | T03 | no |
@@ -114,6 +114,10 @@ at a time.
 | None open | — | — |
 
 ## Found while working
+
+- (T01, won't fix) The oracle still names `'Death Mark'` and `'Rupture'` where they are tied to
+  report key names (`death_mark_waits`, `rupture_while_ready`, `first_death_mark_s`,
+  `death_mark_bleed_ctx`); moving them to rules.json would not make the keys configurable.
 
 ## Changes
 

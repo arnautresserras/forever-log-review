@@ -1,7 +1,7 @@
 ---
 id: T01
 title: Deep Sub rules file read by the oracle
-status: todo
+status: done
 size: S
 depends_on: []
 ---
@@ -64,3 +64,5 @@ none
 ## As built
 
 ## Verification log
+
+- 2026-12-15 task-verifier: PASS (5/5; criterion 5 read with the new file untracked).
