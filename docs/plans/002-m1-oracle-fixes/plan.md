@@ -66,7 +66,7 @@ Roadmap D2, D3, D9 and D12 apply. New in this plan:
 | T01 | [Baseline snapshot and oracle diff script](tasks/T01-baseline-diff.md) | S | done | — | no |
 | T02 | [Whole-log CP model and per-pull cp_check](tasks/T02-cp-model.md) | M | done | T01 | no |
 | T03 | [Encounter rules file and cross-raid avoidable hits](tasks/T03-rules-avoidable.md) | M | done | T01 | no |
-| T04 | [Raid rank by boss damage](tasks/T04-raid-rank.md) | S | todo | T03 | no |
+| T04 | [Raid rank by boss damage](tasks/T04-raid-rank.md) | S | done | T03 | no |
 | T05 | [Deaths with creature melee and killing blow](tasks/T05-deaths.md) | S | todo | T01 | no |
 | T06 | [Arnau's WCL review and M1 close-out](tasks/T06-review-close.md) | S | todo | T02, T03, T04, T05 | **yes — human only** |
 
@@ -106,6 +106,8 @@ T02–T05 all edit `oracle/reference_metrics.py`; run them one at a time.
 - (T03, won't fix) `avoidable_hits` assumes every pull has `COMBATANT_INFO` and that the player is
   among them: with none, `statistics.median` raises; without the player, `me` is silently 0. Both
   hold on the fixture. M2's TS core should treat either case as a parse error, not a zero.
+- (T04, won't fix) `raid_rank` has the same assumption: without the player in `COMBATANT_INFO`,
+  `raid_dmg[ME]` raises `KeyError`. Same M2 handling as above.
 
 ## Changes
 

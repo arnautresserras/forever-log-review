@@ -1,7 +1,7 @@
 ---
 id: T04
 title: Raid rank by boss damage
-status: todo
+status: done
 size: S
 depends_on: [T03]
 ---
@@ -51,4 +51,9 @@ none (rank per pull is checked against WCL in T06)
 
 ## As built
 
+- The fold also catches player-owned `Creature-` guardians (ownerGUID set), not just `Pet-` GUIDs.
+  On the fixture 9–21 sources fold per pull, worth 25k–68k boss damage each pull.
+
 ## Verification log
+
+- 2026-12-15 task-verifier: PASS, criteria 1–5 (ranks 1,5,2,1,1,1,1,1,1,1,1,2,3,1 of 10).

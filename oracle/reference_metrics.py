@@ -17,6 +17,9 @@ ADV_LEN = 19          # advanced-log block length
 SPELL_ADV = 12        # advanced block starts here for SPELL_* events
 SWING_ADV = 9         # ... and here for SWING_* events
 DM_CD, SHANK_CD, GS_CD = 10, 10, 20
+# Boss-damage events for raid rank (plan D6) -> amount index. SWING_DAMAGE_LANDED is excluded: it duplicates SWING_DAMAGE.
+BOSS_DAMAGE_AT = dict.fromkeys(('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'RANGE_DAMAGE', 'DAMAGE_SHIELD'), SPELL_ADV + ADV_LEN)
+BOSS_DAMAGE_AT['SWING_DAMAGE'] = SWING_ADV + ADV_LEN
 
 # Encounter rules (plan D3): encounter ID -> spell ID -> {name, tag}. Resolved from the script, not the cwd.
 RULES = {}
@@ -139,6 +142,18 @@ for n, e in enumerate(encs, 1):
     dp_area += dp_stacks * overlap(dp_last, en, segs)
     if dp_stacks >= 5: dp5 += overlap(dp_last, en, segs)
 
+    pet_owner, boss_by_src = {}, Counter()
+    for t, r in ev:
+        k = r[0]
+        if k in ('SWING_DAMAGE', 'SPELL_CAST_SUCCESS') and not r[1].startswith('Player-'):
+            owner = r[(SWING_ADV if k == 'SWING_DAMAGE' else SPELL_ADV) + 1]
+            if owner in raid: pet_owner[r[1]] = owner
+        if k in BOSS_DAMAGE_AT and r[5] == boss: boss_by_src[r[1]] += float(r[BOSS_DAMAGE_AT[k]])
+    raid_dmg = dict.fromkeys(raid, 0.0)
+    for src, amt in boss_by_src.items():
+        g = pet_owner.get(src, src)
+        if g in raid_dmg: raid_dmg[g] += amt
+
     capped = sum(t2 - t1 for (t1, e1), (t2, e2) in zip(energy_samples, energy_samples[1:])
                  if e1 >= 100 and e2 >= 100 and overlap(t1, t2, segs) > 0)
 
@@ -181,6 +196,7 @@ for n, e in enumerate(encs, 1):
         deadly=dict(avg_stacks=round(dp_area / alive, 2), pct_at_5=round(dp5 / alive * 100, 1), drops=dp_drops),
         avoidable_hits={name: dict(me=c[ME], raid_median=float(S.median([c[g] for g in raid])),
                                    raid_max=max(c[g] for g in raid)) for name, c in sorted(avoid.items())},
+        raid_rank=dict(rank=1 + sum(v > raid_dmg[ME] for v in raid_dmg.values()), of=len(raid)),
     ))
 
 json.dump(dict(player=PLAYER_NAME, guid=ME, pulls=report), sys.stdout, indent=1)
