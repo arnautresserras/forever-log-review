@@ -64,7 +64,7 @@ Roadmap D2, D3, D9 and D12 apply. New in this plan:
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
 | T01 | [Baseline snapshot and oracle diff script](tasks/T01-baseline-diff.md) | S | done | — | no |
-| T02 | [Whole-log CP model and per-pull cp_check](tasks/T02-cp-model.md) | M | todo | T01 | no |
+| T02 | [Whole-log CP model and per-pull cp_check](tasks/T02-cp-model.md) | M | done | T01 | no |
 | T03 | [Encounter rules file and cross-raid avoidable hits](tasks/T03-rules-avoidable.md) | M | todo | T01 | no |
 | T04 | [Raid rank by boss damage](tasks/T04-raid-rank.md) | S | todo | T03 | no |
 | T05 | [Deaths with creature melee and killing blow](tasks/T05-deaths.md) | S | todo | T01 | no |
@@ -98,6 +98,11 @@ T02–T05 all edit `oracle/reference_metrics.py`; run them one at a time.
 | None open | — | — |
 
 ## Found while working
+
+- (T02, won't fix) The CP rule now lives twice in `reference_metrics.py`: the whole-log pre-walk
+  and the per-pull loop. They agree today (197/197). M2 should implement it once in TS.
+- (T02, moved to T06) T02 changed no `cp_when_ready` value, so T06 has no CP-at-ready changes to
+  review against WCL. Only `cp_check` is new.
 
 ## Changes
 

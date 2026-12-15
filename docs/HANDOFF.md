@@ -74,7 +74,7 @@ Per pull, for the selected player:
 2. **Boss DPS while alive** and damage share by ability.
 3. **Uptime on boss** (clipped to alive time): Garrote, Rupture, Hemorrhage debuff, Death Mark, Deadly Poison.
 4. **Cooldown use**: casts vs. possible, and per-cast lateness (gap between casts minus cooldown, within one life) for Death Mark, Shank and Ghostly Strike. Lateness for Ghostly Strike is informational only, because refreshing Garrote late is fine (see §7).
-5. **Death Mark waits** (the key check): every time Death Mark was ready ≥1.5 s before being cast, report the wait, the rebuilt CP at the ready moment, and what was cast meanwhile. Flag "Rupture cast while Death Mark was ready".
+5. **Death Mark waits** (the key check): every time Death Mark was ready ≥1.5 s before being cast, report the wait, the rebuilt CP at the ready moment, and what was cast meanwhile. Flag "Rupture cast while Death Mark was ready". CP is rebuilt across the whole log, not per pull: +amount on the player's powerType-4 `SPELL_ENERGIZE` (cap 5), reset to 0 on any finisher (`SPELL_CAST_SUCCESS` with power types `3|4`) and on the player's `UNIT_DIED`; each pull starts with the carried value (pre-pull Premeditation). Each pull also reports `cp_check: {matched, total, misses}`, comparing the rebuilt CP with the CP the finisher's powerCost says it spent.
 6. **Finisher CP spent** (Death Mark, Rupture). Bleed context at each Death Mark: were Garrote, Rupture and Hemorrhage all up?
 7. **First Death Mark time** (opener check; the guide target is ≈4 s).
 8. **Resources**: time energy-capped (consecutive samples ≥ max), wasted energy, wasted CP by source spell.
@@ -117,7 +117,7 @@ Across all pulls: 63 Death Mark waits, 35 of them with Rupture cast while Death 
 - Ghostly Strike: refreshing Garrote just before it expires is fine, and so is pressing it early to reach 4 CP for Death Mark. Don't flag it as "late" against its 20 s cooldown.
 - The guides disagree on some points (Icy Veins: Ghostly Strike on cooldown; ConquestCapped: refresh Garrote on expiry). The rules config should name its source.
 - Warcraft Logs percentiles exist only for kills. This app doesn't compute parses.
-- The CP rebuild assumes the 5-CP cap and resets to 0 on any finisher. It hasn't been checked against Ruthlessness edge cases.
+- The CP rebuild (§5 metric 5) matches the CP spent on 271/271 finishers in the fixture log (197 inside encounters), Ruthlessness procs included. Limit: the check sees CP only at finishers, so the 5-CP cap can mask an error in the middle of a builder sequence.
 
 ## 8. Open questions — grill me on these
 

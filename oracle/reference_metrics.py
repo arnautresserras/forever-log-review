@@ -33,6 +33,18 @@ for i, (t, r) in enumerate(events):
     elif r[0] == 'ENCOUNTER_END' and cur:
         cur.update(ei=i, en=t, success=r[5] == '1'); encs.append(cur); cur = None
 
+def is_finisher(r): return len(r[SPELL_ADV + 10].split('|')) > 1
+
+# CP carries across pulls (plan D1): resetting at ENCOUNTER_START misses pre-pull Premeditation.
+cp, cp_at_start = 0, {}
+for i, (t, r) in enumerate(events):
+    k = r[0]
+    if k == 'ENCOUNTER_START': cp_at_start[i] = cp
+    elif k == 'UNIT_DIED' and r[5] == ME: cp = 0
+    elif r[1] != ME: continue
+    elif k == 'SPELL_ENERGIZE' and r[-2] == '4': cp = min(5, cp + int(float(r[-4])))
+    elif k == 'SPELL_CAST_SUCCESS' and is_finisher(r): cp = 0
+
 def alive_segments(ev, st, en):
     segs, s = [], st
     for t, r in ev:
@@ -55,7 +67,7 @@ for n, e in enumerate(encs, 1):
 
     dmg_boss = 0.0; by_ability = Counter()
     aura_on = {}; aura_up = defaultdict(float)
-    casts = []; cp = 0; cp_timeline = []
+    casts = []; cp = cp_at_start[e['si']]; cp_timeline = [(st, cp)]; cp_check = dict(matched=0, total=0, misses=[])
     cp_waste = Counter(); energy_waste = 0.0; energy_samples = []
     swings = []
     dp_stacks, dp_last, dp_area, dp5, dp_removed_at, dp_drops = 0, st, 0.0, 0.0, None, []
@@ -70,6 +82,7 @@ for n, e in enumerate(encs, 1):
         if k in ('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE') and r[5] == ME and r[1].startswith('Creature'):
             taken.append((t, r[10], float(r[SPELL_ADV + ADV_LEN])))
             if r[10] in AVOIDABLE: avoid[r[10]] += 1
+        if k == 'UNIT_DIED' and r[5] == ME: cp = 0; cp_timeline.append((t, cp))
         if r[1] != ME: continue
         if k in ('SWING_DAMAGE', 'SWING_MISSED') and r[5] == boss: swings.append(t)
         if k in ('SPELL_CAST_SUCCESS', 'SWING_DAMAGE'):
@@ -79,7 +92,11 @@ for n, e in enumerate(encs, 1):
         if k == 'SPELL_CAST_SUCCESS':
             ptype = r[SPELL_ADV + 10].split('|'); cost = r[SPELL_ADV + 13].split('|')
             spent = int(float(cost[1])) if len(ptype) > 1 else 0
-            if spent: cp = 0
+            if is_finisher(r):
+                cp_check['total'] += 1
+                if cp == spent: cp_check['matched'] += 1
+                else: cp_check['misses'].append(dict(t_s=round(t - st, 1), spell=r[10], rebuilt=cp, spent=spent))
+                cp = 0
             casts.append(dict(t=t, spell=r[10], cp_spent=spent,
                               ctx=sorted(a for a in ('Garrote', 'Rupture', 'Hemorrhage') if a in aura_on)))
             cp_timeline.append((t, cp))
@@ -148,7 +165,7 @@ for n, e in enumerate(encs, 1):
                     'Ghostly Strike': lateness('Ghostly Strike', GS_CD)},
         finisher_cp={s: dict(Counter(c['cp_spent'] for c in casts if c['spell'] == s)) for s in ('Death Mark', 'Rupture')},
         death_mark_bleed_ctx=dict(Counter('+'.join(c['ctx']) for c in casts if c['spell'] == 'Death Mark')),
-        death_mark_waits=dm_waits,
+        death_mark_waits=dm_waits, cp_check=cp_check,
         first_death_mark_s=round(next((c['t'] for c in casts if c['spell'] == 'Death Mark'), en) - st, 1),
         energy_capped_s=round(capped, 1), energy_wasted=round(energy_waste), cp_wasted=dict(cp_waste),
         deadly=dict(avg_stacks=round(dp_area / alive, 2), pct_at_5=round(dp5 / alive * 100, 1), drops=dp_drops),

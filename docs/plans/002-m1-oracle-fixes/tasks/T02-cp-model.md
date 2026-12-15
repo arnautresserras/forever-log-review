@@ -1,7 +1,7 @@
 ---
 id: T02
 title: Whole-log CP model and per-pull cp_check
-status: todo
+status: done
 size: M
 depends_on: [T01]
 ---
@@ -55,8 +55,17 @@ in-encounter finishers of the fixture.
 
 ## Verify (human)
 
-none (the changed `cp_when_ready` values are reviewed in T06)
+none
 
 ## As built
 
+- No `cp_when_ready` value changed (diff: 0 changed, 14 added). This is expected. A wait is
+  measured from 10 s after a Death Mark, a finisher that resets CP, and `same_life` drops waits
+  that span a death. So the carried start CP and the reset on death never reach it.
+- A finisher now resets CP whenever its power types are `3|4`, even if it spent 0 (per D1). The
+  old code reset only when the spend was non-zero. This changes nothing on the fixture.
+
 ## Verification log
+
+- 2026-12-15 task-verifier vs main (working tree): PASS, 6/6 criteria. `197 197 0`, `63 35`,
+  diff 0 changed / 14 added `cp_check` / 0 removed; 271/271 reproduced independently.
