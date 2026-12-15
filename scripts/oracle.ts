@@ -1,8 +1,9 @@
 import { spawnSync } from 'node:child_process'
 import { createReadStream, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { createInterface } from 'node:readline'
-import { buildReport } from '../src/core/report.ts'
+import { createParser, findPlayer } from '../src/core/parse.ts'
+import { buildReport } from '../src/specs/deep-sub/report.ts'
 import { compare } from './compare.ts'
+import { loadRules } from './rules.ts'
 
 const fixture = process.env.FIXTURE ?? 'fixtures/WoWCombatLog-121426_211114.txt'
 const player = process.env.PLAYER ?? 'Karg-Threepeaks-PvP-EU'
@@ -29,13 +30,11 @@ if (!existsSync(oracleJson) || mtime(oracleJson) < Math.max(mtime(fixture), mtim
   writeFileSync(oracleJson, run.stdout)
 }
 
-// readline splits on \r?\n, matching the oracle's universal-newline read.
-const lines: string[] = []
-for await (const line of createInterface({ input: createReadStream(fixture, 'utf8'), crlfDelay: Infinity })) {
-  lines.push(line)
-}
+const parser = createParser()
+for await (const chunk of createReadStream(fixture, 'utf8')) parser.push(chunk)
+const facts = parser.finish()
 
-const r = compare(readFileSync(oracleJson, 'utf8'), buildReport(lines, player), strict)
+const r = compare(readFileSync(oracleJson, 'utf8'), buildReport(facts, findPlayer(facts, player), loadRules()), strict)
 console.log(`checked ${r.checked} · mismatches ${r.mismatches.length} · not implemented ${r.notImplemented.length} · unexpected ${r.unexpected.length}`)
 for (const m of r.mismatches) console.log(`  mismatch ${m}`)
 for (const u of r.unexpected) console.log(`  unexpected ${u}`)

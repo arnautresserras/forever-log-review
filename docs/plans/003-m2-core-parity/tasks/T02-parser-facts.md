@@ -1,7 +1,7 @@
 ---
 id: T02
 title: Streaming parser, facts and typed errors
-status: todo
+status: done
 size: M
 depends_on: [T01]
 ---
@@ -85,4 +85,10 @@ none
 
 ## As built
 
+- `LogError(code, {line?, pull?, detail?})` instead of a positional line.
+- The rules JSON shapes live in `src/specs/deep-sub/rules.ts` (types only).
+- `buildReport` takes `_rules` with an eslint-disable until T04 reads it.
+
 ## Verification log
+
+- 2026-12-15 task-verifier: PASS (6/6).
