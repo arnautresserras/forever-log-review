@@ -103,7 +103,7 @@ Routing and storage (incidental):
 | T04 | [Worker, drop zone, picker and errors](tasks/T04-worker-shell.md) | M | done | T02, T03 | yes |
 | T05 | [Night summary per boss](tasks/T05-night-summary.md) | M | done | T04 | yes |
 | T06 | [Pull card](tasks/T06-pull-card.md) | M | done | T05 | yes |
-| T07 | [Live-site close-out](tasks/T07-close-out.md) | S | in-progress | T06 | yes |
+| T07 | [Live-site close-out](tasks/T07-close-out.md) | S | done | T06 | yes |
 
 Status values: `todo`, `in-progress`, `agent-verified` (agent checks pass, human
 checks pending), `done`, `dropped`.

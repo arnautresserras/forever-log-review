@@ -1,7 +1,7 @@
 ---
 id: T07
 title: Live-site close-out
-status: in-progress
+status: done
 size: S
 depends_on: [T06]
 ---
@@ -56,3 +56,5 @@ done, and this plan moves to `implemented/`.
 ## As built
 
 ## Verification log
+- 2026-12-15, task-verifier vs 2acdd99: PASS (criteria 1–4).
+- 2026-12-15, human (Arnau): PASS on the live site at f1254b8. Elapsed 0.8 s, summary and pull 14 match, footer shows the commit, no log data in Network, every FIX finding actionable.
