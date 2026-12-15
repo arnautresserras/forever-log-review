@@ -1,7 +1,7 @@
 # 005 Terse copy — the summary and pull card show numbers, not explanations
 
-Links: [ROADMAP.md](../ROADMAP.md) · [BRIEF.md](../../BRIEF.md) · [HANDOFF.md](../../HANDOFF.md) ·
-M3: [004](../implemented/004-m3-review-ui/plan.md)
+Links: [ROADMAP.md](../../ROADMAP.md) · [BRIEF.md](../../../BRIEF.md) · [HANDOFF.md](../../../HANDOFF.md) ·
+M3: [004](../004-m3-review-ui/plan.md)
 
 ## Goal and done means
 
@@ -59,7 +59,7 @@ Arnau finds the M3 UI too wordy and asked for this before M4. Done means:
 
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
-| T01 | [Cut the summary and card copy](tasks/T01-cut-copy.md) | M | agent-verified | — | yes |
+| T01 | [Cut the summary and card copy](tasks/T01-cut-copy.md) | M | done | — | yes |
 
 Status values: `todo`, `in-progress`, `agent-verified` (agent checks pass, human
 checks pending), `done`, `dropped`.
@@ -85,3 +85,4 @@ None.
 
 - 2026-12-15: Plan created after Arnau asked for terser copy before M4. The M5 placeholder,
   kept by plan 004's non-goals, goes too (D1).
+- 2026-12-15: T01 done; plan moved to `implemented/`.

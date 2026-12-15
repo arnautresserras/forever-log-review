@@ -1,7 +1,7 @@
 ---
 id: T01
 title: Cut the summary and card copy
-status: agent-verified
+status: done
 size: M
 depends_on: []
 ---
@@ -92,3 +92,4 @@ is "≤" in front of possible cast counts. HANDOFF §7 and BRIEF match.
 ## Verification log
 
 - 2026-12-15, task-verifier against main (uncommitted tree): PASS. Agent criteria 1-6 pass; human check pending.
+- 2026-12-15, Arnau: human check accepted (PR #2 merged, plan moved to implemented).
