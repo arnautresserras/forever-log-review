@@ -3,7 +3,7 @@ id: T02
 title: Findings rules and buildFindings
 status: todo
 size: M
-depends_on: [T01]
+depends_on: [T01, T08]
 ---
 
 # T02 — Findings rules and buildFindings
@@ -18,7 +18,7 @@ depends_on: [T01]
 - `src/specs/deep-sub/rules.json`, `src/specs/deep-sub/rules.ts`.
 - `src/specs/deep-sub/report.ts`: the `Report` and `Pull` types.
 - `scripts/rules.ts`, `scripts/test-logs.test.ts`: the pattern for tests that read `test-logs/`.
-- `test-logs/*.oracle.json`: the inputs for the tests.
+- `test-logs/*.oracle.json`: the inputs for the tests (`tank-hits` comes from T08).
 - `docs/plans/ROADMAP.md`: decision D7 (rewritten for the Death Mark rule by plan 004 D3).
 
 ## Changes
@@ -33,6 +33,7 @@ depends_on: [T01]
   | `rupture-while-dm-ready` | FIX | some wait has `rupture_while_ready` | count = such waits |
   | `late-first-dm` | FIX | `first_death_mark_s` is null or `> max_s` (6); `guide_s` 4 kept for copy | value = `first_death_mark_s` |
   | `avoidable-death` | FIX | some death's recap holds a `spell_id` tagged `avoidable` for the pull's `encounter_id` | count = such deaths |
+  | `tank-hit-while-tank-alive` | FIX | some `tank_hits` entry has `tank_alive` true or null (plan D6) | count = such hits |
   | `deadly-drop-in-melee` | FIX | some `deadly.drops` entry has cause `in_melee` | count = such drops |
   | `energy-capped` | FIX | `energy_capped_s / alive_s × 100 > max_pct` (5) | value = that % (1 decimal) |
   | `bleed-uptime` | FIX | any aura in `auras` (Garrote, Rupture) has `uptime_pct < min_pct` (90) | value = lowest such uptime |
@@ -48,7 +49,8 @@ depends_on: [T01]
     code (plan D1).
   - **Order:** pull order, then the kind order above.
   - **`avoidable-death`:** looks up tags via `rules.encounters[pull.encounter_id]`.
-  - **Tank deaths:** a death to a `tank`-tagged spell yields nothing (plan D6).
+  - **Tank hits:** only `tank_hits` entries with `tank_alive` false yield nothing. A `tank`
+    spell in a death recap never makes an `avoidable-death` (plan D6).
   - **Zero-alive pull:** a pull with `alive_s == 0` yields no `energy-capped`, `bleed-uptime`
     or `casts-vs-possible` (plan "Routing and storage").
   - **No I/O, no DOM** (roadmap D4).
@@ -56,7 +58,7 @@ depends_on: [T01]
   - For each `test-logs/*.oracle.json`, assert the exact list of `[pull, kind]` pairs.
     Derive them by hand from the JSON and write them in the test.
   - Add focused cases on a copied, edited report for the boundaries: `ready_4cp_s` of exactly
-    1.5 and exactly 3; a `tank` death; zero alive time.
+    1.5 and exactly 3; `tank_alive` of true, false and null; zero alive time.
 - If some kind never fires on any synthetic log, add a case for it to an existing scenario in
   `scripts/make-test-logs.ts`. Then regenerate the logs and the oracle output.
 

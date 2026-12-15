@@ -144,3 +144,6 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
   - the tally counts kinds, with D7 otherwise unchanged (D5);
   - a death to a `tank` ability is no finding (D6);
   - the advanced-logging error includes the how-to (D11).
+- 2026-12-15: Plan 004 D6 revised. A hit from a `tank` ability is a FIX while a tank is alive,
+  and no finding once every tank is dead. A new oracle key, `tank_hits`, carries that state
+  (plan 004 T08).

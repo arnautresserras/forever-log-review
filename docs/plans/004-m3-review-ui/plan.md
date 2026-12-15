@@ -52,7 +52,7 @@ Arnau opens the live Pages site, drops the fixture log, and picks Karg. Done mea
   - 35 Death Mark waits of ≥3 s started at <4 CP. They are not flagged today, and some run to
     25 s.
   - Wasted CP and Shank lateness >2 s fire in all 14 pulls.
-  - Pulls 1 and 9 end in deaths to Rime Slam (tagged `tank`).
+  - Pulls 1 and 9 end in deaths to Rime Slam (tagged `tank`), after the tanks died.
 - **Design canvas:** it covers the night summary and one pull card. It has no drop zone,
   progress, picker list, error screens, unclassified panel or multi-boss layout.
 
@@ -78,7 +78,7 @@ Roadmap D3, D4, D5, D7 (rewritten by D3 here), D9, D10 and D12 apply, as do plan
 | D3 | New per-wait oracle key `ready_4cp_s`: seconds of the wait during which rebuilt CP was ≥4. The CP at `ready` is `cp_when_ready`, and each later CP point before the next Death Mark changes it. Death Mark wait findings use it: FIX if ≥3 s, WATCH if 1.5–3 s | D7's "wait ≥3 s with ≥4 CP at ready"; a WATCH for waits that started at <4 CP | CP at the ready moment misses waits that crossed 4 CP later (fixture: 25.1 s at 1 CP) | Yes (thresholds in config) |
 | D4 | The Worker owns the file and the Facts. It posts plain JSON: progress (bytes), rogues, then per pick `{report, findings, unclassified, ms}`, or a typed error. Picking another rogue reuses the Facts | UI thread holds Facts; re-reading the file per pick | Keeps the UI responsive; Facts are large; plan 003 D1 already parses once for every unit | Yes |
 | D5 | The per-pull tally counts finding kinds that fired. D7 thresholds otherwise ship as written | Counting occurrences; tuning first | Tuning is a config edit after real nights | Yes |
-| D6 | No finding for a death to a `tank`-tagged ability | INFO or WATCH | Those deaths came after the tanks died; not a positioning mistake | Yes |
+| D6 | A hit on the player from a `tank`-tagged ability is a FIX while a tank is alive, and no finding once every tank is dead. If no tank can be identified, it is a FIX. A `tank` ability is one aimed at the boss's current target; a cleave or frontal is tagged `avoidable`. The log has no role field, so tanks are inferred: the other raid members hit by a `tank` ability before the first of them dies. The oracle reports each hit with `tank_alive` (T08) | No finding for any `tank` death; INFO or WATCH | A tank hit while a tank lives means aggro was pulled or the player stood in the wrong place. The fixture's tank deaths came after the tanks died, which is not a mistake | Yes |
 | D7 | The night summary is one section per boss (grouped by `encounter_id`, in pull order): KPI tiles, FIX/WATCH/INFO tables, pulls table and unclassified panel. The trend column compares the first and second halves of that boss's pulls (shows "—" below 2 pulls) | One grouped summary; a boss filter | Bosses differ; habits compare within a boss | Yes |
 | D8 | Unclassified abilities are computed from Facts in `src/core/unclassified.ts`, with no oracle key. A hit is a creature `SPELL_DAMAGE`/`SPELL_PERIODIC_DAMAGE` on a pull's raid member whose spell ID is not in that encounter's rules. Each comes with a paste-ready JSON line tagged `unavoidable` | Oracle key; UI tagging | A discovery aid, not a metric; `unavoidable` makes no finding fire until Arnau re-tags it | Yes |
 | D9 | Fonts load from Google Fonts (Inter, Space Grotesk, JetBrains Mono), as in the canvas | Self-hosted fonts; system stack | The request carries no log data (roadmap D12 holds) | Yes |
@@ -97,7 +97,8 @@ Routing and storage (incidental):
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
 | T01 | [Oracle keys: encounter_id, alive_segments, ready_4cp_s](tasks/T01-oracle-keys.md) | M | agent-verified | — | yes |
-| T02 | [Findings rules and buildFindings](tasks/T02-findings.md) | M | todo | T01 | no |
+| T08 | [Oracle key: tank_hits](tasks/T08-tank-hits.md) | M | todo | T01 | yes |
+| T02 | [Findings rules and buildFindings](tasks/T02-findings.md) | M | todo | T01, T08 | no |
 | T03 | [Unclassified abilities](tasks/T03-unclassified.md) | S | todo | — | no |
 | T04 | [Worker, drop zone, picker and errors](tasks/T04-worker-shell.md) | M | todo | T02, T03 | yes |
 | T05 | [Night summary per boss](tasks/T05-night-summary.md) | M | todo | T04 | yes |
@@ -107,7 +108,7 @@ Routing and storage (incidental):
 Status values: `todo`, `in-progress`, `agent-verified` (agent checks pass, human
 checks pending), `done`, `dropped`.
 
-T05 and T06 both edit `src/app.tsx` and the shared stylesheet; run them in order. T03 can run any time
+T08 was added after T01 and runs before T02. T05 and T06 both edit `src/app.tsx` and the shared stylesheet; run them in order. T03 can run any time
 before T04.
 
 ## Cross-cutting checklist
@@ -127,6 +128,7 @@ before T04.
 | Browser parse slower than Node | T04 elapsed time on the fixture >5 s | Profile in DevTools; check chunk size and transfer of results before touching the core |
 | Posting the report and findings back is slow (structured clone) | Elapsed time dominated by the review message | Post only the picked player's report; never post Facts |
 | `ready_4cp_s` disagrees between Python and TS on tie-ordered CP points | Gate mismatch on that key only | Follow the oracle's order (D3: start from `cp_when_ready`, then points in log order); fix Python first if it is the one that's wrong |
+| Tank inference misses or invents tanks (a tank who taunts only after the first tank dies is missed; an off-target hit counts as a tank) | A `tank-hit-while-tank-alive` finding Arnau disagrees with on WCL | Inspect that pull's `tank_hits`; refine the rule in Python first |
 | A real night has a boss with no encounter rules | Unclassified panel lists every creature spell | Expected; Arnau pastes the snippet into a new `rules/encounters/*.json` |
 
 ## Open questions
@@ -142,3 +144,7 @@ before T04.
 ## Changes
 
 - 2026-12-15: Plan created from the grill-me interview, using the Design canvas as the UI reference.
+- 2026-12-15: D6 was "No finding for a death to a `tank`-tagged ability", because the fixture's
+  tank deaths came after the tanks died. That holds only when no tank is alive: a tank hit while
+  one lives means the player pulled aggro. D6 now makes such hits a FIX. T08 adds the oracle key
+  `tank_hits` before T02.
