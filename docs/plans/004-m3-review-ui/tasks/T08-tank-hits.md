@@ -1,7 +1,7 @@
 ---
 id: T08
 title: "Oracle key: tank_hits"
-status: agent-verified
+status: done
 size: M
 depends_on: [T01]
 ---
@@ -87,4 +87,4 @@ on the fixture and on every synthetic log.
 
 ## Verification log
 
-- 2026-12-15, task-verifier vs 716f429: PASS (criteria 1–4). Human check pending.
+- 2026-12-15, task-verifier vs 716f429: PASS (criteria 1–4). Human check passed (Arnau, WCL).
