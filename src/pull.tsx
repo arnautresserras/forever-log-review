@@ -138,7 +138,6 @@ function Finding({ a, card }: { a: Article; card: Card }) {
               </tbody>
             </table>
           </div>
-          <p class="small">{d.note}</p>
         </div>
       ))}
       {a.hits && a.hits.length > 0 && (
@@ -167,11 +166,6 @@ function Finding({ a, card }: { a: Article; card: Card }) {
           </table>
         </div>
       )}
-      {a.notes.map((n) => (
-        <p key={n} class="muted">
-          {n}
-        </p>
-      ))}
     </article>
   )
 }
@@ -180,10 +174,7 @@ function Side({ card }: { card: Card }) {
   return (
     <aside class="side">
       <div class="card side-card">
-        <div class="side-head">
-          <h3>Uptime on boss</h3>
-          <span class="small">{card.uptimeNote}</span>
-        </div>
+        <h3>Uptime on boss</h3>
         {card.uptimes.length === 0 && <p class="dim">— not alive in this pull</p>}
         {card.uptimes.map((u) => (
           <div class="meter" key={u.aura}>
@@ -217,7 +208,6 @@ function Side({ card }: { card: Card }) {
             <span class="ok">✓</span> {line}
           </p>
         ))}
-        <p class="dim">{card.cpCheck}</p>
       </div>
     </aside>
   )
@@ -250,7 +240,6 @@ export function PullCard({ card }: { card: Card }) {
               <span class={k.bad ? 'bad' : undefined}>{k.value}</span>
               {k.of && <span class="of">{k.of}</span>}
             </span>
-            <span class="kpi-sub">{k.sub}</span>
           </div>
         ))}
       </div>
@@ -260,7 +249,6 @@ export function PullCard({ card }: { card: Card }) {
           <span class="num small">{card.aliveNote}</span>
         </div>
         <AliveBar p={card.pull} />
-        <div class="placeholder">Cast timeline with Death Mark ready windows goes here (M5)</div>
       </div>
       <div class="card-body">
         <div class="articles">

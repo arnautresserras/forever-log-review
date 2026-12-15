@@ -1,7 +1,7 @@
 ---
 id: T01
 title: Cut the summary and card copy
-status: todo
+status: agent-verified
 size: M
 depends_on: []
 ---
@@ -84,4 +84,11 @@ is "≤" in front of possible cast counts. HANDOFF §7 and BRIEF match.
 
 ## As built
 
+- `passedLines` still leaves out energy and bleed uptime in a pull with no alive time, as before:
+  those rules are not checked there, so listing them as passed would be a new claim, not a cut.
+- HANDOFF §7's first caveat also drops "Show it next to time spent not hitting the boss", which
+  told the UI to show it.
+
 ## Verification log
+
+- 2026-12-15, task-verifier against main (uncommitted tree): PASS. Agent criteria 1-6 pass; human check pending.

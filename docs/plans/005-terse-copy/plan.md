@@ -59,7 +59,7 @@ Arnau finds the M3 UI too wordy and asked for this before M4. Done means:
 
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
-| T01 | [Cut the summary and card copy](tasks/T01-cut-copy.md) | M | todo | — | yes |
+| T01 | [Cut the summary and card copy](tasks/T01-cut-copy.md) | M | agent-verified | — | yes |
 
 Status values: `todo`, `in-progress`, `agent-verified` (agent checks pass, human
 checks pending), `done`, `dropped`.

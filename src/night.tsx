@@ -4,7 +4,6 @@ import type { Tier } from './specs/deep-sub/rules.ts'
 
 const chip = (t: Tier) => <span class={`chip ${t.toLowerCase()}`}>{t}</span>
 const legend: Record<Tier, string> = { FIX: 'mistake to fix', WATCH: 'near-miss', INFO: 'context, not a mistake' }
-const tierNote: Record<Tier, string> = { FIX: 'thresholds from the rules config', WATCH: 'near-misses', INFO: 'shown with their caveats' }
 const tally = (t: Record<Tier, number>) => TIERS.map((k) => t[k]).join('·')
 
 function Kpis({ s }: { s: BossSection }) {
@@ -14,7 +13,6 @@ function Kpis({ s }: { s: BossSection }) {
         <div class="kpi" key={k.label}>
           <span class="kpi-label">{k.label}</span>
           <span class="kpi-value num">{k.value}</span>
-          <span class="kpi-sub">{k.sub}</span>
         </div>
       ))}
     </div>
@@ -26,7 +24,6 @@ function Chart({ s }: { s: BossSection }) {
     <section class="block">
       <div class="head">
         <h3>Findings per pull</h3>
-        <span class="hint">FIX · WATCH · INFO kinds per pull. Select a pull to open its card.</span>
       </div>
       <div class="card">
         <div class="legend-row">
@@ -38,7 +35,6 @@ function Chart({ s }: { s: BossSection }) {
               </span>
             ))}
           </div>
-          <span class="small">{s.chartNote}</span>
         </div>
         <div class="columns">
           {s.chart.map((c) => (
@@ -68,7 +64,6 @@ function Row({ r, tier, s }: { r: FindingRow; tier: Tier; s: BossSection }) {
       <th scope="row">
         <div class="label">
           <span class="label-main">{r.label}</span>
-          <span class="label-sub">{r.sub}</span>
         </div>
       </th>
       <td class="left">
@@ -114,9 +109,6 @@ function Tiers({ t, s }: { t: TierTable; s: BossSection }) {
           {chip(t.tier)}
           {t.fired} of {t.rows.length} fired
         </h3>
-        <span class="hint">
-          {t.rows.length} kinds checked · {tierNote[t.tier]}
-        </span>
       </div>
       <div class="box">
         <table class="t findings">
@@ -145,7 +137,6 @@ function Pulls({ s }: { s: BossSection }) {
     <section class="block">
       <div class="head">
         <h3>Pulls</h3>
-        <span class="hint">{s.uptimeNote}</span>
       </div>
       <div class="box">
         <table class="t pulls">
@@ -222,7 +213,6 @@ function Unclassified({ s }: { s: BossSection }) {
     <section class="block">
       <div class="head">
         <h3>Unclassified abilities</h3>
-        <span class="hint">Creature spells that hit the raid and have no tag in the encounter rules.</span>
       </div>
       <div class="box">
         <table class="t">
@@ -251,7 +241,7 @@ function Unclassified({ s }: { s: BossSection }) {
       <div class="card">
         <div class="legend-row">
           <span class="hint">
-            Paste into <code>{u.target}</code>, then change each <code>"unavoidable"</code> tag that is wrong.
+            Paste into <code>{u.target}</code>, then fix wrong tags.
           </span>
           <button type="button" class="btn" onClick={() => void navigator.clipboard.writeText(u.snippet)}>
             Copy
@@ -289,11 +279,6 @@ export function Night({ summary }: { summary: Summary }) {
           <Unclassified s={s} />
         </section>
       ))}
-      <footer class="notes">
-        {summary.footer.map((line) => (
-          <p key={line}>{line}</p>
-        ))}
-      </footer>
     </>
   )
 }

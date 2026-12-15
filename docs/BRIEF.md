@@ -37,7 +37,7 @@ WATCH / INFO findings and the metrics behind them. The log never leaves the brow
 - Deep Sub Rogue only; every encounter in the file, wipes included.
 - The 11 metrics in HANDOFF.md §5, with the oracle gaps fixed first.
 - Findings in three tiers from one rules config that names its guide sources.
-- Caveats from HANDOFF.md §7 shown in the UI next to the numbers they qualify.
+- Caveats documented in HANDOFF.md §7; the UI marks possible casts with "≤".
 - Per-boss avoidable-ability lists, with a panel that lists unclassified abilities.
 
 ## Non-goals

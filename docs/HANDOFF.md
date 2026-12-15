@@ -113,9 +113,11 @@ Across all pulls: 63 Death Mark waits, 35 of them with Rupture cast while Death 
 
 This table is unchanged after M1 (2026-12-15): the oracle fixes added and reshaped keys but moved no headline value.
 
-## 7. Known caveats and judgement calls (put them in the UI, don't hide them)
+## 7. Known caveats and judgement calls
 
-- "Possible casts" ignores forced movement, so it's an upper bound. Show it next to time spent not hitting the boss.
+The caveats live here, not in the UI. The UI shows only "≤" in front of every possible cast count, so the upper bound stays visible (plan 005 D2).
+
+- "Possible casts" ignores forced movement, so it's an upper bound.
 - Ghostly Strike: refreshing Garrote just before it expires is fine, and so is pressing it early to reach 4 CP for Death Mark. Don't flag it as "late" against its 20 s cooldown.
 - The guides disagree on some points (Icy Veins: Ghostly Strike on cooldown; ConquestCapped: refresh Garrote on expiry). The rules config should name its source.
 - Warcraft Logs percentiles exist only for kills. This app doesn't compute parses.
