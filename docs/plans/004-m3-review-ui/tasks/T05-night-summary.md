@@ -67,7 +67,7 @@ and the unclassified-abilities panel. Every caveat sits next to its number.
 2. `grep -rnE "\b(90|1\.5)\b|≥ ?3 s|>6 s|> ?5%" src/*.tsx src/summary.ts` prints no hits for
    rule thresholds typed into copy. Inspect any hits.
 3. `grep -rn "preact" src/summary.ts` prints no hits.
-4. `grep -rnE "fetch\(|XMLHttpRequest|sendBeacon" src` prints no hits.
+4. `grep -rnE 'fetch[(]|XMLHttpRequest|sendBeacon' src` prints no hits.
 5. `npm run typecheck && npm run lint && npm test` exits 0, and `git ls-files fixtures` prints
    nothing.
 

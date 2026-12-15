@@ -1,7 +1,7 @@
 ---
 id: T04
 title: Worker, drop zone, picker and errors
-status: agent-verified
+status: done
 size: M
 depends_on: [T02, T03]
 ---
@@ -104,3 +104,4 @@ instead.
 
 - 2026-12-15, task-verifier vs b52c0af: PASS (criteria 1–5). Criterion 2's grep as written fails
   in Git Bash (GNU grep 3.0, `Unmatched ( or \(`); with `LC_ALL=C` or `'fetch[(]|…'` it finds nothing.
+- 2026-12-15, Arnau: human checks PASS; the review is fast.
