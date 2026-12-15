@@ -1,7 +1,7 @@
 ---
 id: T06
 title: Arnau's WCL review and M1 close-out
-status: todo
+status: done
 size: S
 depends_on: [T02, T03, T04, T05]
 ---
@@ -16,7 +16,7 @@ riskiest assumption as closed.
 
 ## Context files
 
-- `docs/plans/002-m1-oracle-fixes/plan.md` — decisions D1–D7 (what each new key means).
+- `docs/plans/implemented/002-m1-oracle-fixes/plan.md` — decisions D1–D7 (what each new key means).
 - `oracle/diff_oracle.py`, `fixtures/oracle.baseline.json`, `fixtures/oracle.json`.
 - `docs/plans/ROADMAP.md` — riskiest assumption, M1 row, open questions.
 - `docs/HANDOFF.md` §6.
@@ -61,3 +61,5 @@ riskiest assumption as closed.
 ## As built
 
 ## Verification log
+
+- 2026-12-15 task-verifier: PASS (criteria 1–5). Human: Arnau marked every review-sheet row OK against the 14 Dec WCL report; no oracle fix needed.

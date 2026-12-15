@@ -1,7 +1,7 @@
 # 002 M1 Oracle fixes — a corrected oracle covering all 11 metrics, with a CP self-check
 
-Links: [ROADMAP.md](../ROADMAP.md) (M1) · [BRIEF.md](../../BRIEF.md) · [HANDOFF.md](../../HANDOFF.md) ·
-[research/fixture-and-oracle.md](../../research/fixture-and-oracle.md)
+Links: [ROADMAP.md](../../ROADMAP.md) (M1) · [BRIEF.md](../../../BRIEF.md) · [HANDOFF.md](../../../HANDOFF.md) ·
+[research/fixture-and-oracle.md](../../../research/fixture-and-oracle.md)
 
 ## Goal and done means
 
@@ -68,7 +68,7 @@ Roadmap D2, D3, D9 and D12 apply. New in this plan:
 | T03 | [Encounter rules file and cross-raid avoidable hits](tasks/T03-rules-avoidable.md) | M | done | T01 | no |
 | T04 | [Raid rank by boss damage](tasks/T04-raid-rank.md) | S | done | T03 | no |
 | T05 | [Deaths with creature melee and killing blow](tasks/T05-deaths.md) | S | done | T01 | no |
-| T06 | [Arnau's WCL review and M1 close-out](tasks/T06-review-close.md) | S | todo | T02, T03, T04, T05 | **yes — human only** |
+| T06 | [Arnau's WCL review and M1 close-out](tasks/T06-review-close.md) | S | done | T02, T03, T04, T05 | **yes — human only** |
 
 Status values: `todo`, `in-progress`, `agent-verified` (agent checks pass, human
 checks pending), `done`, `dropped`.

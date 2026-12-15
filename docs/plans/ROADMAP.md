@@ -21,6 +21,9 @@ wrong the review produces confident false findings.
 - **If it fails:** CP-dependent findings (Death Mark waits gated on ≥4 CP) are shown as INFO
   with a caveat until the cause is fixed; M2 still proceeds on the other metrics.
 - **Milestone:** M1.
+- **Status: closed (2026-12-15).** The corrected oracle's `cp_check` reports 197/197
+  in-encounter finishers with no misses. M1 changed no `cp_when_ready` value, and Arnau checked
+  every changed value against WCL.
 
 ## Constraints
 
@@ -55,7 +58,7 @@ wrong the review produces confident false findings.
 | ID | Milestone | Outcome | Status | Plan | Depends on |
 |---|---|---|---|---|---|
 | M0 | Foundation | Test/typecheck/lint/oracle commands work, CI green, page live on Pages showing its commit, CLAUDE.md in place | done | [001](implemented/001-m0-foundation/) | — |
-| M1 | Oracle fixes | Corrected oracle covers all 11 metrics, per-pull CP self-check 197/197 (or explained), Arnau has checked the changed numbers | planned | [002](002-m1-oracle-fixes/) | M0 |
+| M1 | Oracle fixes | Corrected oracle covers all 11 metrics, per-pull CP self-check 197/197 (or explained), Arnau has checked the changed numbers | done | [002](implemented/002-m1-oracle-fixes/) | M0 |
 | M2 | Core parity | `npm run oracle -- --strict` green on the fixture; advanced-logging detection; budget D10 met | outline | — | M1 |
 | M3 | Review UI (v1) | Drop a log on the live site, pick the rogue, read summary + pull cards with tiered findings and caveats | outline | — | M2 |
 | M4 | History | Nights persist in IndexedDB and the summary compares weeks; export/import works | outline | — | M3 |
@@ -114,8 +117,11 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 ## Changes
 
 - 2026-12-15: Created after the grill-me interview.
-- 2026-12-15: M1 planned as [002](002-m1-oracle-fixes/). The open question "Is the
+- 2026-12-15: M1 planned as [002](implemented/002-m1-oracle-fixes/). The open question "Is the
   Premeditation-before-pull explanation of the 11 CP misses right?" was answered on the fixture:
   yes, together with CP carried from before the pull and reset on death (271/271). The closing
   condition moved from "self-check 271/271" to a per-pull `cp_check` of 197/197, because the
   oracle reports per pull.
+- 2026-12-15: M1 done; [002](implemented/002-m1-oracle-fixes/) moved to `implemented/`. The
+  riskiest assumption is closed: 197/197 in-encounter finishers matched, every changed value
+  checked against WCL. No headline value in HANDOFF §6 moved.

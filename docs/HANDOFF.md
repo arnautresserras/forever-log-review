@@ -111,6 +111,8 @@ The app's per-pull numbers must match the oracle (±0.5 for percentages and seco
 
 Across all pulls: 63 Death Mark waits, 35 of them with Rupture cast while Death Mark was ready. Pull 14 has a battle-rez (died 66.1 s, later rezzed), which tests the alive-segment logic.
 
+This table is unchanged after M1 (2026-12-15): the oracle fixes added and reshaped keys but moved no headline value.
+
 ## 7. Known caveats and judgement calls (put them in the UI, don't hide them)
 
 - "Possible casts" ignores forced movement, so it's an upper bound. Show it next to time spent not hitting the boss.
