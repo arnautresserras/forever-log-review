@@ -67,7 +67,7 @@ Roadmap D2, D3, D9 and D12 apply. New in this plan:
 | T02 | [Whole-log CP model and per-pull cp_check](tasks/T02-cp-model.md) | M | done | T01 | no |
 | T03 | [Encounter rules file and cross-raid avoidable hits](tasks/T03-rules-avoidable.md) | M | done | T01 | no |
 | T04 | [Raid rank by boss damage](tasks/T04-raid-rank.md) | S | done | T03 | no |
-| T05 | [Deaths with creature melee and killing blow](tasks/T05-deaths.md) | S | todo | T01 | no |
+| T05 | [Deaths with creature melee and killing blow](tasks/T05-deaths.md) | S | done | T01 | no |
 | T06 | [Arnau's WCL review and M1 close-out](tasks/T06-review-close.md) | S | todo | T02, T03, T04, T05 | **yes — human only** |
 
 Status values: `todo`, `in-progress`, `agent-verified` (agent checks pass, human
@@ -108,7 +108,14 @@ T02–T05 all edit `oracle/reference_metrics.py`; run them one at a time.
   hold on the fixture. M2's TS core should treat either case as a parse error, not a zero.
 - (T04, won't fix) `raid_rank` has the same assumption: without the player in `COMBATANT_INFO`,
   `raid_dmg[ME]` raises `KeyError`. Same M2 handling as above.
+- (T05, won't fix) `taken` only sees events inside the pull's slice, so a death less than 6 s after
+  `ENCOUNTER_START` would lose pre-pull damage from its recap. This can't happen on the fixture.
+  M2 should decide whether the recap window can reach before the pull.
 
 ## Changes
 
 - 2026-12-15: Plan created from the grill-me interview.
+- 2026-12-15 (T05): Verify (agent) 3 expected a `Melee` entry in some recap (`print(ok, m > 0)` →
+  `True True`). It could not pass on the fixture: only 3 creature melee hits on the player in the whole
+  log, none within 6 s before a death. Now it expects `True 0`, backs that with a log scan printing
+  `3 0`, and adds a grep for the melee branch. Arnau chose this.

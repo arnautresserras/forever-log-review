@@ -70,7 +70,7 @@ Rules may change with Forever patches, so keep them in one rules config, not sca
 ## 5. Metrics for v1 (all implemented in `reference_metrics.py`)
 
 Per pull, for the selected player:
-1. **Alive segments**, first death time, death recap (damage taken in the 6 s before death, with the killing ability).
+1. **Alive segments**, first death time (`died_at_s`), and every death of the player in the pull: `deaths: [{at_s, killing_blow, recap: [{dt, ability, spell_id, amount}]}]`. The recap is the creature damage taken in the 6 s up to the death, in time order: `SPELL_DAMAGE` and `SPELL_PERIODIC_DAMAGE` (amount at index 31) and melee `SWING_DAMAGE` (ability `Melee`, `spell_id` null, amount at index 28). `dt` = event time − death, so ≤ 0; `killing_blow` = the last recap entry without `dt`, null if the recap is empty.
 2. **Boss DPS while alive** and damage share by ability.
 3. **Uptime on boss** (clipped to alive time): Garrote, Rupture, Hemorrhage debuff, Death Mark, Deadly Poison.
 4. **Cooldown use**: casts vs. possible, and per-cast lateness (gap between casts minus cooldown, within one life) for Death Mark, Shank and Ghostly Strike. Lateness for Ghostly Strike is informational only, because refreshing Garrote late is fine (see §7).

@@ -93,8 +93,10 @@ for n, e in enumerate(encs, 1):
             amt = float(r[adv + ADV_LEN]); dmg_boss += amt
             by_ability['Melee' if k == 'SWING_DAMAGE' else r[10]] += amt
         if k in ('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE') and r[1].startswith('Creature'):
-            if r[5] == ME: taken.append((t, r[10], float(r[SPELL_ADV + ADV_LEN])))
+            if r[5] == ME: taken.append((t, r[10], int(r[9]), float(r[SPELL_ADV + ADV_LEN])))
             if r[5] in raid and r[9] in avoidable: avoid[avoidable[r[9]]][r[5]] += 1
+        if k == 'SWING_DAMAGE' and r[1].startswith('Creature') and r[5] == ME:
+            taken.append((t, 'Melee', None, float(r[SWING_ADV + ADV_LEN])))
         if k == 'UNIT_DIED' and r[5] == ME: cp = 0; cp_timeline.append((t, cp))
         if r[1] != ME: continue
         if k in ('SWING_DAMAGE', 'SWING_MISSED') and r[5] == boss: swings.append(t)
@@ -172,15 +174,17 @@ for n, e in enumerate(encs, 1):
         dm_waits.append(dict(wait_s=round(casts[b]['t'] - ready, 1), cp_when_ready=cp_ready,
                              rupture_while_ready='Rupture' in between, casts_while_ready=between))
 
-    killer = None
-    if first_death:
-        killer = [dict(dt=round(t - first_death, 1), ability=a, amount=int(x))
-                  for t, a, x in taken if first_death - 6 <= t <= first_death]
+    deaths = []
+    for d in (t for t, r in ev if r[0] == 'UNIT_DIED' and r[5] == ME):
+        recap = [dict(dt=round(t - d, 1), ability=a, spell_id=sid, amount=int(x))
+                 for t, a, sid, x in taken if d - 6 <= t <= d]
+        kb = {k: v for k, v in recap[-1].items() if k != 'dt'} if recap else None
+        deaths.append(dict(at_s=round(d - st, 1), killing_blow=kb, recap=recap))
 
     count = Counter(c['spell'] for c in casts)
     report.append(dict(
         pull=n, encounter=e['name'], kill=e['success'], duration_s=round(en - st, 1), alive_s=round(alive, 1),
-        died_at_s=round(first_death - st, 1) if first_death else None, death_recap=killer,
+        died_at_s=round(first_death - st, 1) if first_death else None, deaths=deaths,
         boss_dps_alive=round(dmg_boss / alive, 1),
         damage_share={k: round(v / dmg_boss * 100, 1) for k, v in by_ability.most_common()},
         uptime_pct={k: round(aura_up[k] / alive * 100, 1) for k in ('Garrote', 'Rupture', 'Hemorrhage', 'Death Mark', 'Deadly Poison IV')},
