@@ -1,7 +1,7 @@
 ---
 id: T03
 title: Unclassified abilities
-status: todo
+status: done
 size: S
 depends_on: []
 ---
@@ -66,3 +66,7 @@ none
 ## As built
 
 ## Verification log
+
+- 2026-12-15, task-verifier vs ebcc544: PASS (criteria 1–4; fixture prints 0, 7 with empty rules).
+  It noted that encounters were ordered by their first unclassified hit, not their first pull.
+  Fixed afterwards; typecheck, lint and test are green again.
