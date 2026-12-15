@@ -1,7 +1,7 @@
 ---
 id: T07
 title: Boss damage, raid rank and avoidable hits
-status: todo
+status: done
 size: M
 depends_on: [T04]
 ---
@@ -66,3 +66,5 @@ none
 ## As built
 
 ## Verification log
+
+- 2026-12-15 task-verifier: PASS (5/5).

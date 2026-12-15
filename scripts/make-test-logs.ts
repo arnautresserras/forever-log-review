@@ -9,6 +9,8 @@ import {
 const ROGUE: Unit = { guid: 'Player-1-0000000A', name: 'Testrogue-Realm-EU' }
 const MAGE: Unit = { guid: 'Player-1-0000000B', name: 'Testmage-Realm-EU' }
 const DRUID: Unit = { guid: 'Player-1-0000000C', name: 'Testdruid-Realm-EU' }
+const HUNTER: Unit = { guid: 'Player-1-0000000D', name: 'Testhunter-Realm-EU' }
+const PET: Unit = { guid: 'Pet-0-1-3052-1-99-0000000009', name: 'Testwolf' }
 const BOSS: Unit = { guid: 'Creature-0-1-3052-1-1-0000000001', name: CHILLHOWL.name }
 
 const S = {
@@ -25,6 +27,8 @@ const S = {
   bootKnife: { id: 1000003, name: 'Boot Knife' },
   initiative: { id: 1000004, name: 'Initiative' },
   deadly: { id: 11355, name: 'Deadly Poison IV' },
+  autoShot: { id: 75, name: 'Auto Shot' },
+  snowdrift: { id: 1305338, name: 'Snowdrift' },
 } satisfies Record<string, Spell>
 
 const FINISHER = (cp: number, energy = 100) => ({ types: '3|4', cur: `${energy - 25}|0`, cost: `25|${cp}` })
@@ -198,6 +202,31 @@ const scenarios: Record<string, string[]> = {
     aura(40, 'SPELL_AURA_APPLIED_DOSE', ROGUE, BOSS, S.deadly, 2),
     aura(45, 'SPELL_AURA_REMOVED', ROGUE, BOSS, S.garrote),
     encounterEnd(50, 10, true),
+  ]),
+  // The hunter outranks the rogue only with the pet's damage folded in. The rogue takes two
+  // Snowdrift hits, the hunter one and the mage none; Rime Slam is tagged tank and never counts.
+  'pet-and-avoidable': chrono([
+    header(0),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    combatant(10, HUNTER),
+    combatant(10, MAGE),
+    cast(11, ROGUE, BOSS, S.garrote),
+    damage(12, ROGUE, BOSS, S.garrote, 800, 'SPELL_PERIODIC_DAMAGE'),
+    swing(12.5, ROGUE, BOSS, 1000),
+    cast(13, ROGUE, BOSS, S.hemorrhage),
+    damage(13, ROGUE, BOSS, S.hemorrhage, 1200),
+    cast(11.5, HUNTER, BOSS, S.autoShot),
+    damage(11.5, HUNTER, BOSS, S.autoShot, 2000, 'RANGE_DAMAGE'),
+    swing(12, PET, BOSS, 900, { owner: HUNTER }),
+    swing(14, PET, BOSS, 600, { owner: HUNTER }),
+    damage(13.5, MAGE, BOSS, S.fireball, 1000),
+    damage(15, BOSS, ROGUE, S.snowdrift, 300),
+    damage(16, BOSS, ROGUE, S.snowdrift, 150, 'SPELL_PERIODIC_DAMAGE'),
+    damage(15.5, BOSS, HUNTER, S.snowdrift, 300),
+    damage(17, BOSS, ROGUE, S.rimeSlam, 2500),
+    damage(17.5, BOSS, MAGE, S.rimeSlam, 2500),
+    encounterEnd(40, 10, true),
   ]),
 }
 

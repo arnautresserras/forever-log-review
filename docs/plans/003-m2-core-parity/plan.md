@@ -77,7 +77,7 @@ per-pull helpers: boss GUID, raid members, pet owners). `src/specs/deep-sub/` = 
 | T04 | [Lives and casts](tasks/T04-lives-casts.md) | M | done | T03 | no |
 | T05 | [CP model, cp_check and Death Mark waits](tasks/T05-cp-waits.md) | M | done | T04 | no |
 | T06 | [Aura uptimes, Deadly Poison and bleed context](tasks/T06-auras.md) | M | done | T04 | no |
-| T07 | [Boss damage, raid rank and avoidable hits](tasks/T07-damage-raid.md) | M | todo | T04 | no |
+| T07 | [Boss damage, raid rank and avoidable hits](tasks/T07-damage-raid.md) | M | done | T04 | no |
 | T08 | [Energy and wasted resources](tasks/T08-resources.md) | S | todo | T04 | no |
 | T09 | [Bad-pull errors, benchmark and strict close-out](tasks/T09-close-out.md) | M | todo | T05, T06, T07, T08 | no |
 
@@ -125,6 +125,8 @@ at a time.
   `num.ts` now rounds as CPython does: half to even on the exact binary value.
 - (T06, won't fix) `bossGuid` searches kept event kinds only; the oracle searches every line of the
   pull. Same GUID unless a dropped line names another unit like the boss first.
+- (T07, won't fix) A pull with zero alive time makes the per-alive-second keys `Infinity`/`NaN` in
+  TS; the oracle crashes there, so no parity exists. M3 should show such a pull without rates.
 
 ## Changes
 

@@ -29,6 +29,21 @@ export function aliveSegments(events: Ev[], enc: Encounter, guid: string): Segme
   return segs
 }
 
+// Source GUIDs of the pull's COMBATANT_INFO lines, first seen first.
+export const raidMembers = (events: Ev[]): string[] =>
+  [...new Set(events.filter((e) => e.kind === 'COMBATANT_INFO').map((e) => e.src))]
+
+// Pets and guardians: non-player sources whose own swing or cast names a raid member as owner.
+export function petOwners(events: Ev[], raid: string[]): Map<string, string> {
+  const owners = new Map<string, string>()
+  for (const e of events) {
+    if ((e.kind === 'SWING_DAMAGE' || e.kind === 'SPELL_CAST_SUCCESS') && !e.src.startsWith('Player-') && raid.includes(e.owner as string)) {
+      owners.set(e.src, e.owner as string)
+    }
+  }
+  return owners
+}
+
 export function overlap(a: number, b: number, segs: Segment[]): number {
   let sum = 0
   for (const [x, y] of segs) sum += Math.max(0, Math.min(b, y) - Math.max(a, x))

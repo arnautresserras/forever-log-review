@@ -1,0 +1,73 @@
+{
+ "player": "Testrogue-Realm-EU",
+ "guid": "Player-1-0000000A",
+ "pulls": [
+  {
+   "pull": 1,
+   "encounter": "Chillhowl",
+   "kill": true,
+   "duration_s": 30.0,
+   "alive_s": 30.0,
+   "died_at_s": null,
+   "deaths": [],
+   "boss_dps_alive": 100.0,
+   "damage_share": {
+    "Hemorrhage": 40.0,
+    "Melee": 33.3,
+    "Garrote": 26.7
+   },
+   "uptime_pct": {
+    "Garrote": 0.0,
+    "Rupture": 0.0,
+    "Hemorrhage": 0.0,
+    "Death Mark": 0.0,
+    "Deadly Poison IV": 0.0
+   },
+   "casts": {
+    "Garrote": 1,
+    "Hemorrhage": 1
+   },
+   "possible": {
+    "Death Mark": 4,
+    "Shank": 4,
+    "Ghostly Strike": 2
+   },
+   "lateness_s": {
+    "Death Mark": [],
+    "Shank": [],
+    "Ghostly Strike": []
+   },
+   "finisher_cp": {
+    "Death Mark": {},
+    "Rupture": {}
+   },
+   "death_mark_bleed_ctx": {},
+   "death_mark_waits": [],
+   "cp_check": {
+    "matched": 0,
+    "total": 0,
+    "misses": []
+   },
+   "first_death_mark_s": 30.0,
+   "energy_capped_s": 2.0,
+   "energy_wasted": 0,
+   "cp_wasted": {},
+   "deadly": {
+    "avg_stacks": 0.0,
+    "pct_at_5": 0.0,
+    "drops": []
+   },
+   "avoidable_hits": {
+    "Snowdrift": {
+     "me": 2,
+     "raid_median": 1.0,
+     "raid_max": 2
+    }
+   },
+   "raid_rank": {
+    "rank": 2,
+    "of": 3
+   }
+  }
+ ]
+}
