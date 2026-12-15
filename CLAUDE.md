@@ -28,7 +28,9 @@ deploys `main` to GitHub Pages.
 ## Layout
 
 - `src/core/` — pure TS core: parsing and metrics, runs in Node.
-- `src/` — Preact UI.
+- `src/` — Preact UI. `worker.ts` reads the log and owns the Facts (plan 004 D4);
+  `summary.ts` and `card.ts` shape the night summary and pull card for `night.tsx` and
+  `pull.tsx`; `rules.ts` bundles the rules files for the browser.
 - `scripts/` — Node scripts run directly by Node (the oracle runner).
 - `oracle/` — `reference_metrics.py`, the Python oracle.
 - `fixtures/` — private combat logs, gitignored.
