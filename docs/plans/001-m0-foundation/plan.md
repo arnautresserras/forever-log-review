@@ -58,7 +58,7 @@ Roadmap decisions D1–D12 apply; the ones this plan builds on:
 | T02 | [Test, typecheck and lint commands with a real core test](tasks/T02-commands.md) | S | done | T01 | no |
 | T03 | [Oracle gate: `npm run oracle` compares TS core with the Python oracle](tasks/T03-oracle-gate.md) | M | done | T02 | no |
 | T04 | [CI workflow running checks on push and PR](tasks/T04-ci.md) | S | done | T02 | no |
-| T05 | [GitHub repo, Pages deploy, live page shows its commit](tasks/T05-pages-deploy.md) | S | agent-verified | T04 | yes |
+| T05 | [GitHub repo, Pages deploy, live page shows its commit](tasks/T05-pages-deploy.md) | S | done | T04 | yes |
 | T06 | [CLAUDE.md with commands, layout and rules](tasks/T06-claude-md.md) | S | done | T03, T05 | no |
 
 Status values: `todo`, `in-progress`, `agent-verified` (agent checks pass, human
@@ -102,6 +102,9 @@ checks pending), `done`, `dropped`.
   T03 line reader must split on `\r?\n`, or `\r` ends up in the last field. (T02, moved to T03)
 - CI annotation: `actions/checkout@v4` and `actions/setup-node@v4` target the deprecated
   Node 20 runtime and are forced onto Node 24. Bump them when v5 majors are adopted. (T05, won't fix)
+- The deploy for `1ff3991` failed: `deploy-pages` found 0 artifacts 0.8 s after
+  `upload-pages-artifact` finalized. Re-running the failed job passed. Looks like a GitHub
+  timing race; if it recurs, add a retry. (T05, won't fix)
 
 ## Changes
 

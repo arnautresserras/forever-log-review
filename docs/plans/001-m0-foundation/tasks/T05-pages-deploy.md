@@ -1,7 +1,7 @@
 ---
 id: T05
 title: GitHub repo, Pages deploy, live page shows its commit
-status: agent-verified
+status: done
 size: S
 depends_on: [T04]
 ---
@@ -60,3 +60,4 @@ latest `main` commit, showing that commit's 7-char SHA.
 ## Verification log
 
 - 2026-12-15 task-verifier: PASS (5/5) on `b304de3`; human check pending.
+- 2026-12-15 human: live page footer shows `v0.0.1 · 1ff3991`, matching `main`. PASS.
