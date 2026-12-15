@@ -1,0 +1,52 @@
+# forever-log-review
+
+Browser app that reviews Deep Sub Rogue combat logs from WoW Forever, locally.
+Product decisions: [docs/BRIEF.md](docs/BRIEF.md).
+Milestones and project decisions (D1–D12): [docs/plans/ROADMAP.md](docs/plans/ROADMAP.md).
+Domain facts (game rules, log format, metric definitions, caveats): [docs/HANDOFF.md](docs/HANDOFF.md).
+
+## Commands
+
+- `npm test` — Vitest. Keep `--root .` in the script: Vitest on Windows breaks when the
+  cwd's drive letter is lowercase.
+- `npm run typecheck` — `tsc -b`.
+- `npm run lint` — ESLint flat config with typescript-eslint.
+- `npm run build` — typecheck + Vite build to `dist/`.
+- `npm run oracle` — compares the TS core with the Python oracle on `fixtures/`. Local only,
+  never in CI. Unimplemented keys are reported, not failed; `npm run oracle -- --strict`
+  fails on them too.
+- `npm run dev` — Vite dev server.
+
+Python runs as `python` on this PC (`python3` is a Store stub); set `$PYTHON` to override.
+CI (`.github/workflows/`) runs typecheck, lint, test and build on every push and PR, and
+deploys `main` to GitHub Pages.
+
+## Layout
+
+- `src/core/` — pure TS core: parsing and metrics, runs in Node.
+- `src/` — Preact UI.
+- `scripts/` — Node scripts run directly by Node (the oracle runner).
+- `oracle/` — `reference_metrics.py`, the Python oracle.
+- `fixtures/` — private combat logs, gitignored.
+- `docs/` — brief, research, plans.
+
+## Rules
+
+- `fixtures/` is never committed; real player names never appear in tests (D1, D2).
+  Before every commit, `git ls-files fixtures` prints nothing.
+- The oracle is the source of truth; a disagreement is fixed in Python first (D3).
+- `src/core/` imports nothing from the UI and touches no DOM (D4).
+- Relative imports end in `.ts`; erasable syntax only (D11).
+- No network calls carrying log data, no analytics (D12).
+- Spec rules and thresholds live only in the spec's rules config (D5, D7).
+- Remote git work targets github.com (`GH_HOST=github.com`), never the work GHE host.
+
+## Plans
+
+Plans live in `docs/plans/<NNN>-<slug>/` as `plan.md` plus `tasks/T##-*.md`.
+To implement a task: read `plan.md` and that one task file, then its Context
+files. After building, run the `task-verifier` subagent with only the task
+path and base ref; do not summarise your work to it. Record the verdict in
+the task's Verification log, keep As built to deviations only, and log
+anything outside the task under plan.md "Found while working". Body text is
+current truth only; superseded text moves to plan.md "Changes".

@@ -1,7 +1,7 @@
 ---
 id: T06
 title: CLAUDE.md with commands, layout and rules
-status: todo
+status: done
 size: S
 depends_on: [T03, T05]
 ---
@@ -67,3 +67,4 @@ none
 ## As built
 
 ## Verification log
+- 2026-12-15: task-verifier PASS (6/6) against b304de3, working tree uncommitted.
