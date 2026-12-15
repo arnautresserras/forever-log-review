@@ -1,0 +1,136 @@
+# Handoff: Deep Sub log reviewer (new project) — grill-me brief
+
+> **How to start:** put this file and `reference_metrics.py` in an empty repo folder, then tell Claude Code:
+> `/grill-me new project — read HANDOFF.md and reference_metrics.py first, then grill me on the open questions at the end.`
+
+## 1. Goal
+
+A static web app on GitHub Pages. I drop my `WoWCombatLog.txt` onto it and get a per-pull review of my **Subtlety (Deep Sub) Rogue** play in **WoW Forever**. The review is a list of concrete rotation and survival mistakes ("Death Mark was ready for 14 s while you cast Rupture"), not a damage meter.
+
+Why: Warcraft Logs shows the raw data but has no Forever-specific rules. WoWAnalyzer doesn't cover Forever. In-game addons can't read the combat log under Forever's addon rules (secondary source, unverified). I want a repeatable weekly check that tells me whether my fixes are working.
+
+User: just me (Arnau, Horde Orc rogue "Karg-Threepeaks-PvP-EU"). Maybe guildmates later.
+
+## 2. Decisions already made (don't reopen unless something blocks them)
+
+| Decision | Choice | Why it matters |
+|---|---|---|
+| Hosting | GitHub Pages, static, no backend | Free; logs never leave the browser (they contain other players' names). |
+| Parsing | In the browser, streamed in a Web Worker | Logs are 30–40 MB / ~125k lines. A Python prototype parses one in ~3 s. |
+| Input | Raw `WoWCombatLog*.txt` with **Advanced Combat Logging on** | Energy and combo points exist only in the advanced fields. Detect when it's missing and say so. |
+| Scope v1 | One spec (Deep Sub Rogue), all encounters in the file, wipes included | Wipes are where the practice happens. |
+| Correctness oracle | `reference_metrics.py` output on my log must match the app | Already validated by hand in a chat analysis session. |
+
+## 3. Game and spec facts (WoW Forever, client build 1.60.1)
+
+Forever is a Classic-era (level 60) re-release with reworked classes. Deep Sub never uses Slice and Dice or Eviscerate.
+
+Ability facts (from ConquestCapped / Icy Veins Forever guides, Dec 2026):
+- **Death Mark**: finisher, 25 energy, **10 s cooldown**, lasts 6 s. Stores a share of your damage (48% at 4 CP, 60% at 5 CP; bleeds count double), then detonates. Wasted if the target dies within 6 s.
+- **Shank**: 5 energy, refunds 25, **10 s cooldown**, +2 CP (Boot Knife). Use at ≤3 CP.
+- **Ghostly Strike**: 40 energy, **20 s cooldown**, 1 CP, enables Garrote out of stealth.
+- **Garrote**: 30 energy, +2 CP (Initiative), ~27 s.
+- **Rupture**: 25 energy, ~22 s.
+- **Hemorrhage**: 30 energy, 1 CP, debuff makes bleeds deal +40%.
+- **Premeditation**: free, 2 CP, **2 min cooldown**.
+- Energy cap 100 (110 with talent), ~10/s regen, Thistle Tea = "Restore Energy" (spell 9512) refills 100.
+
+Priority (Deep Sub, single target), top first:
+1. Garrote via Ghostly Strike when Garrote is about to expire.
+2. **Death Mark at 4+ CP whenever off cooldown, even if Rupture is due.**
+3. Rupture at 4+ CP when missing or about to expire.
+4. Shank on cooldown (at ≤3 CP).
+5. Premeditation on cooldown (at ≤3 CP).
+6. Hemorrhage as filler.
+
+Opener (guide): Premeditation → (Frenzy potion) → Ghostly Strike → Garrote → **Death Mark** → Shank → Hemorrhage → Rupture. Racial and trinket just before the first Death Mark.
+
+Poisons: Instant on main hand, Deadly on off-hand by default. The guide says to swap if Deadly stacks keep falling off.
+
+Rules may change with Forever patches, so keep them in one rules config, not scattered through the code.
+
+## 4. Combat log format (worked out from a real 1.60.1 log)
+
+- Line = `MM/DD/YYYY HH:MM:SS.ffff␣␣EVENT,field,field,...`. Two spaces before the event name. Fields are CSV with quoted names (`"Karg-Threepeaks-PvP-EU"`), and names can contain non-ASCII (`Kora-Naköa`).
+- Header: `COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,1.60.1,PROJECT_ID,18`.
+- Base fields: `[0]event [1]srcGUID [2]srcName [3]srcFlags [4]srcRaidFlags [5]dstGUID [6]dstName [7]dstFlags [8]dstRaidFlags`, and for SPELL_*: `[9]spellId [10]spellName [11]school`.
+- **Advanced block**, 19 fields, starts at index 12 for SPELL_* and index 9 for SWING_*:
+  `infoGUID, ownerGUID, curHP, maxHP, AP, SP, armor, absorb, ?, ?, powerType, curPower, maxPower, powerCost, x, y, uiMapID, facing, level`
+  - Which unit the block describes: **caster** on `SPELL_CAST_SUCCESS` and `SWING_DAMAGE`; **target** on `SPELL_DAMAGE`, `SPELL_PERIODIC_DAMAGE` and `SWING_DAMAGE_LANDED`.
+  - Multiple power types are pipe-joined: on a finisher, `powerType=3|4, curPower=100|5, maxPower=100|5, powerCost=25|5`. Type 3 = energy, type 4 = combo points. **The CP cost element = combo points spent.** Builders only show `3`.
+- Damage amount = first field after the advanced block (index 31 for SPELL damage, 28 for SWING_DAMAGE). Count `SWING_DAMAGE` only, never also `SWING_DAMAGE_LANDED`, which duplicates it.
+- `SPELL_ENERGIZE` ends with `amount, overEnergize, powerType, maxPower`. Combo-point gains are powerType 4, with the source spell named (Hemorrhage, Boot Knife, Initiative, Ruthlessness, Premeditation…). **overEnergize > 0 = wasted CP / energy.**
+- Aura stacks: `SPELL_AURA_APPLIED_DOSE` has the stack count as its last field.
+- Encounters: `ENCOUNTER_START,id,"Name",difficulty,size,instanceId` / `ENCOUNTER_END,id,"Name",difficulty,size,success(0/1),durationMs`. The boss GUID = first unit whose name equals the encounter name.
+- Deaths: `UNIT_DIED` (dst). Res: `SPELL_RESURRECT` (dst). Battle-rezzes happen mid-pull, so alive time is a list of segments.
+- `COMBATANT_INFO` appears at each encounter start (stats, talents, gear, aura list). The aura IDs haven't been mapped yet, so don't rely on them for consumable checks.
+- Known gaps: no off-hand flag on swings in this client (can't tell which hand a proc came from), and no combo-point field on builders (rebuild CP from energize and spend events).
+- Pets: map pet → owner via the advanced block's `ownerGUID` on the pet's own `SWING_DAMAGE` / `SPELL_CAST_SUCCESS`.
+
+## 5. Metrics for v1 (all implemented in `reference_metrics.py`)
+
+Per pull, for the selected player:
+1. **Alive segments**, first death time, death recap (damage taken in the 6 s before death, with the killing ability).
+2. **Boss DPS while alive** and damage share by ability.
+3. **Uptime on boss** (clipped to alive time): Garrote, Rupture, Hemorrhage debuff, Death Mark, Deadly Poison.
+4. **Cooldown use**: casts vs. possible, and per-cast lateness (gap between casts minus cooldown, within one life) for Death Mark, Shank and Ghostly Strike. Lateness for Ghostly Strike is informational only, because refreshing Garrote late is fine (see §7).
+5. **Death Mark waits** (the key check): every time Death Mark was ready ≥1.5 s before being cast, report the wait, the rebuilt CP at the ready moment, and what was cast meanwhile. Flag "Rupture cast while Death Mark was ready".
+6. **Finisher CP spent** (Death Mark, Rupture). Bleed context at each Death Mark: were Garrote, Rupture and Hemorrhage all up?
+7. **First Death Mark time** (opener check; the guide target is ≈4 s).
+8. **Resources**: time energy-capped (consecutive samples ≥ max), wasted energy, wasted CP by source spell.
+9. **Deadly Poison**: average stacks, % time at 5 stacks, drops with cause (`movement` if the longest gap between the player's swings in the 12 s before the drop is >4 s, else `in_melee`).
+10. **Avoidable damage**: hit counts per encounter ability, compared across raid members. Needs a per-boss ability list; Chillhowl = Stalagmite Upheaval, Furious Smash, Snowdrift, Blizzard, Snowlder Toss; Rime Slam is the tank hit.
+11. Raid context: player's rank by boss damage among raid members (pets folded into owners).
+
+## 6. Verification oracle
+
+Fixture: `WoWCombatLog-121426_211114.txt` from my WoW `Logs` folder (14 Chillhowl wipes, The Barrow Deeps, 14 Dec 2026). **Keep it out of git**: put it in `fixtures/` and gitignore it. Generate the oracle with:
+
+```
+python3 reference_metrics.py fixtures/WoWCombatLog-121426_211114.txt "Karg-Threepeaks-PvP-EU" > fixtures/oracle.json
+```
+
+The app's per-pull numbers must match the oracle (±0.5 for percentages and seconds, exact for counts). Headline values to sanity-check:
+
+| Pull | Dur s | Alive s | Died s | DPS | Garrote % | Rupture % | Hemo % | DM % | DM casts | Shank | 1st DM s | Deadly @5 % |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 96.8 | 83.3 | 83.3 | 423.0 | 81.9 | 79.3 | 69.9 | 28.9 | 4 | 5 | 11.4 | 0.0 |
+| 2 | 100.0 | 67.8 | 67.8 | 471.4 | 88.8 | 71.1 | 85.0 | 26.5 | 3 | 5 | 12.9 | 23.2 |
+| 3 | 156.3 | 113.7 | 113.7 | 538.8 | 95.6 | 88.8 | 81.6 | 26.4 | 5 | 8 | 13.1 | 10.6 |
+| 4 | 165.1 | 150.5 | 150.5 | 568.0 | 94.1 | 93.3 | 93.9 | 31.9 | 8 | 12 | 13.4 | 8.0 |
+| 5 | 164.0 | 157.2 | 157.2 | 522.7 | 98.0 | 87.0 | 96.2 | 22.9 | 6 | 11 | 13.6 | 47.7 |
+| 6 | 157.8 | 157.8 | — | 449.8 | 95.5 | 91.5 | 92.0 | 26.6 | 7 | 11 | 12.8 | 9.1 |
+| 7 | 119.2 | 109.0 | 109.0 | 486.7 | 95.9 | 94.6 | 95.5 | 22.4 | 5 | 8 | 10.0 | 11.0 |
+| 8 | 105.3 | 105.3 | — | 493.4 | 91.3 | 87.5 | 95.2 | 34.3 | 6 | 7 | 11.1 | 26.0 |
+| 9 | 157.0 | 156.8 | 156.8 | 439.7 | 95.9 | 82.3 | 82.4 | 34.5 | 9 | 12 | 13.5 | 10.0 |
+| 10 | 208.6 | 196.9 | 196.9 | 516.3 | 98.4 | 97.3 | 94.0 | 28.2 | 10 | 14 | 10.3 | 23.2 |
+| 11 | 159.3 | 143.3 | 143.3 | 499.1 | 97.6 | 94.9 | 95.4 | 33.5 | 8 | 11 | 10.5 | 20.8 |
+| 12 | 200.3 | 160.0 | 160.0 | 557.6 | 97.4 | 94.9 | 96.9 | 34.6 | 10 | 13 | 12.0 | 44.9 |
+| 13 | 195.2 | 150.7 | 150.7 | 511.2 | 97.0 | 96.0 | 97.0 | 27.9 | 7 | 11 | 11.2 | 20.7 |
+| 14 | 164.7 | 139.0 | 66.1 | 580.3 | 97.7 | 90.9 | 90.6 | 34.6 | 8 | 10 | 11.6 | 20.1 |
+
+Across all pulls: 63 Death Mark waits, 35 of them with Rupture cast while Death Mark was ready. Pull 14 has a battle-rez (died 66.1 s, later rezzed), which tests the alive-segment logic.
+
+## 7. Known caveats and judgement calls (put them in the UI, don't hide them)
+
+- "Possible casts" ignores forced movement, so it's an upper bound. Show it next to time spent not hitting the boss.
+- Ghostly Strike: refreshing Garrote just before it expires is fine, and so is pressing it early to reach 4 CP for Death Mark. Don't flag it as "late" against its 20 s cooldown.
+- The guides disagree on some points (Icy Veins: Ghostly Strike on cooldown; ConquestCapped: refresh Garrote on expiry). The rules config should name its source.
+- Warcraft Logs percentiles exist only for kills. This app doesn't compute parses.
+- The CP rebuild assumes the 5-CP cap and resets to 0 on any finisher. It hasn't been checked against Ruthlessness edge cases.
+
+## 8. Open questions — grill me on these
+
+1. **Stack**: vanilla TS + Vite, or a framework? Charts library, or hand-rolled SVG timeline?
+2. **Output shape**: one summary card per pull, a night summary, a per-pull cast timeline with Death Mark windows marked? Which is v1 and which comes later?
+3. **Severity**: which findings count as "fix this", and with what thresholds (e.g. Death Mark wait > 3 s)?
+4. **Player selection**: auto-detect rogues in the log and offer a picker, or a typed name?
+5. **History**: compare raid nights over time (localStorage / IndexedDB), or one log at a time?
+6. **Encounter knowledge**: how to maintain per-boss avoidable-ability lists as I progress through Barrow Deeps (8 bosses)?
+7. **Other builds or classes later** (Hemo Seal Fate, Combat, guildmates)? It decides how general the rules engine must be.
+8. **Repo and deploy**: repo name, GitHub Actions to Pages, how to run the oracle comparison in CI without committing the private log.
+9. **Performance budget**: target parse time and memory for a 40 MB log on my PC.
+
+## 9. Out of scope for v1
+
+Warcraft Logs API import, live/in-game analysis, DPS simulation, healer and tank specs, ranking or percentile estimates.

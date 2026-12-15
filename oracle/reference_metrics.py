@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Reference implementation (test oracle) for the Deep Sub log reviewer.
+
+Usage: python3 reference_metrics.py WoWCombatLog-xxxx.txt "Karg-Threepeaks-PvP-EU" > oracle.json
+
+Prototype written during a manual analysis session. It is a correctness
+reference for the web app's metrics, not production code.
+"""
+import csv, sys, json, statistics as S
+from datetime import datetime
+from collections import defaultdict, Counter
+
+LOG, PLAYER_NAME = sys.argv[1], sys.argv[2]
+FINISHERS_POWER_SEP = '|'
+ADV_LEN = 19          # advanced-log block length
+SPELL_ADV = 12        # advanced block starts here for SPELL_* events
+SWING_ADV = 9         # ... and here for SWING_* events
+DM_CD, SHANK_CD, GS_CD = 10, 10, 20
+AVOIDABLE = ['Stalagmite Upheaval', 'Furious Smash', 'Snowdrift', 'Blizzard', 'Snowlder Toss', 'Rime Slam']
+
+def ts(s): return datetime.strptime(s, "%m/%d/%Y %H:%M:%S.%f").timestamp()
+
+events = []
+for line in open(LOG, encoding='utf-8'):
+    t, _, rest = line.rstrip('\n').partition('  ')
+    events.append((ts(t), next(csv.reader([rest]))))
+
+ME = next(r[1] for t, r in events if len(r) > 2 and r[2] == PLAYER_NAME)
+
+encs, cur = [], None
+for i, (t, r) in enumerate(events):
+    if r[0] == 'ENCOUNTER_START': cur = dict(si=i, st=t, name=r[2], id=r[1])
+    elif r[0] == 'ENCOUNTER_END' and cur:
+        cur.update(ei=i, en=t, success=r[5] == '1'); encs.append(cur); cur = None
+
+def alive_segments(ev, st, en):
+    segs, s = [], st
+    for t, r in ev:
+        if r[0] == 'UNIT_DIED' and r[5] == ME and s is not None: segs.append((s, t)); s = None
+        if r[0] == 'SPELL_RESURRECT' and r[5] == ME and s is None: s = t
+    if s is not None:
+        if s != st:  # count a res from the player's first action after it
+            s = next((t for t, r in ev if t >= s and r[1] == ME and r[0] == 'SPELL_CAST_SUCCESS'), en)
+        segs.append((s, en))
+    return segs
+
+def overlap(a, b, segs): return sum(max(0, min(b, y) - max(a, x)) for x, y in segs)
+
+report = []
+for n, e in enumerate(encs, 1):
+    ev = events[e['si']:e['ei'] + 1]; st, en = e['st'], e['en']
+    boss = next(r[5] for t, r in ev if len(r) > 6 and r[6] == e['name'])
+    segs = alive_segments(ev, st, en); alive = sum(b - a for a, b in segs)
+    first_death = next((t for t, r in ev if r[0] == 'UNIT_DIED' and r[5] == ME), None)
+
+    dmg_boss = 0.0; by_ability = Counter()
+    aura_on = {}; aura_up = defaultdict(float)
+    casts = []; cp = 0; cp_timeline = []
+    cp_waste = Counter(); energy_waste = 0.0; energy_samples = []
+    swings = []
+    dp_stacks, dp_last, dp_area, dp5, dp_removed_at, dp_drops = 0, st, 0.0, 0.0, None, []
+    taken = []; avoid = Counter()
+
+    for t, r in ev:
+        k = r[0]
+        if k in ('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'SWING_DAMAGE') and r[1] == ME and r[5] == boss:
+            adv = SWING_ADV if k == 'SWING_DAMAGE' else SPELL_ADV
+            amt = float(r[adv + ADV_LEN]); dmg_boss += amt
+            by_ability['Melee' if k == 'SWING_DAMAGE' else r[10]] += amt
+        if k in ('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE') and r[5] == ME and r[1].startswith('Creature'):
+            taken.append((t, r[10], float(r[SPELL_ADV + ADV_LEN])))
+            if r[10] in AVOIDABLE: avoid[r[10]] += 1
+        if r[1] != ME: continue
+        if k in ('SWING_DAMAGE', 'SWING_MISSED') and r[5] == boss: swings.append(t)
+        if k in ('SPELL_CAST_SUCCESS', 'SWING_DAMAGE'):
+            adv = SPELL_ADV if k.startswith('SPELL') else SWING_ADV
+            ptype = r[adv + 10].split(FINISHERS_POWER_SEP); curp = r[adv + 11].split(FINISHERS_POWER_SEP)
+            if ptype[0] == '3': energy_samples.append((t, float(curp[0])))
+        if k == 'SPELL_CAST_SUCCESS':
+            ptype = r[SPELL_ADV + 10].split('|'); cost = r[SPELL_ADV + 13].split('|')
+            spent = int(float(cost[1])) if len(ptype) > 1 else 0
+            if spent: cp = 0
+            casts.append(dict(t=t, spell=r[10], cp_spent=spent,
+                              ctx=sorted(a for a in ('Garrote', 'Rupture', 'Hemorrhage') if a in aura_on)))
+            cp_timeline.append((t, cp))
+        if k == 'SPELL_ENERGIZE':
+            amt, over, ptype = float(r[-4]), float(r[-3]), r[-2]
+            if ptype == '4':
+                cp = min(5, cp + int(amt)); cp_timeline.append((t, cp))
+                if over > 0: cp_waste[r[10]] += over
+            if ptype == '3' and over > 0: energy_waste += over
+        if k.startswith('SPELL_AURA') and r[5] == boss:
+            name = r[10]
+            if k == 'SPELL_AURA_APPLIED': aura_on[name] = t
+            elif k == 'SPELL_AURA_REMOVED' and name in aura_on:
+                aura_up[name] += overlap(aura_on.pop(name), t, segs)
+            if name == 'Deadly Poison IV' and k in ('SPELL_AURA_APPLIED', 'SPELL_AURA_APPLIED_DOSE', 'SPELL_AURA_REMOVED'):
+                dp_area += dp_stacks * overlap(dp_last, t, segs)
+                if dp_stacks >= 5: dp5 += overlap(dp_last, t, segs)
+                dp_last = t
+                if k == 'SPELL_AURA_APPLIED':
+                    if dp_removed_at is not None:
+                        win = [s for s in swings if dp_removed_at - 12 <= s <= dp_removed_at]
+                        pts = [dp_removed_at - 12] + win + [dp_removed_at]
+                        maxgap = max(b - a for a, b in zip(pts, pts[1:]))
+                        dp_drops.append(dict(at=round(dp_removed_at - st, 1), off_s=round(t - dp_removed_at, 1),
+                                             cause='movement' if maxgap > 4 else 'in_melee'))
+                    dp_stacks, dp_removed_at = 1, None
+                elif k == 'SPELL_AURA_APPLIED_DOSE': dp_stacks = int(r[-1])
+                else: dp_stacks, dp_removed_at = 0, t
+    for name, a in aura_on.items(): aura_up[name] += overlap(a, en, segs)
+    dp_area += dp_stacks * overlap(dp_last, en, segs)
+    if dp_stacks >= 5: dp5 += overlap(dp_last, en, segs)
+
+    capped = sum(t2 - t1 for (t1, e1), (t2, e2) in zip(energy_samples, energy_samples[1:])
+                 if e1 >= 100 and e2 >= 100 and overlap(t1, t2, segs) > 0)
+
+    def same_life(a, b): return any(x <= a and b <= y for x, y in segs)
+    def lateness(spell, cd):
+        ts_ = [c['t'] for c in casts if c['spell'] == spell]
+        return [round(b - a - cd, 2) for a, b in zip(ts_, ts_[1:]) if same_life(a, b)]
+
+    dm_idx = [i for i, c in enumerate(casts) if c['spell'] == 'Death Mark']
+    dm_waits = []
+    for a, b in zip(dm_idx, dm_idx[1:]):
+        ready = casts[a]['t'] + DM_CD
+        if not same_life(casts[a]['t'], casts[b]['t']) or casts[b]['t'] - ready < 1.5: continue
+        cp_ready = max(((t, c) for t, c in cp_timeline if t <= ready), default=(0, 0))[1]
+        between = [c['spell'] for c in casts[a + 1:b] if c['t'] > ready]
+        dm_waits.append(dict(wait_s=round(casts[b]['t'] - ready, 1), cp_when_ready=cp_ready,
+                             rupture_while_ready='Rupture' in between, casts_while_ready=between))
+
+    killer = None
+    if first_death:
+        killer = [dict(dt=round(t - first_death, 1), ability=a, amount=int(x))
+                  for t, a, x in taken if first_death - 6 <= t <= first_death]
+
+    count = Counter(c['spell'] for c in casts)
+    report.append(dict(
+        pull=n, encounter=e['name'], kill=e['success'], duration_s=round(en - st, 1), alive_s=round(alive, 1),
+        died_at_s=round(first_death - st, 1) if first_death else None, death_recap=killer,
+        boss_dps_alive=round(dmg_boss / alive, 1),
+        damage_share={k: round(v / dmg_boss * 100, 1) for k, v in by_ability.most_common()},
+        uptime_pct={k: round(aura_up[k] / alive * 100, 1) for k in ('Garrote', 'Rupture', 'Hemorrhage', 'Death Mark', 'Deadly Poison IV')},
+        casts=dict(count),
+        possible={'Death Mark': int(alive // DM_CD) + 1, 'Shank': int(alive // SHANK_CD) + 1, 'Ghostly Strike': int(alive // GS_CD) + 1},
+        lateness_s={'Death Mark': lateness('Death Mark', DM_CD), 'Shank': lateness('Shank', SHANK_CD),
+                    'Ghostly Strike': lateness('Ghostly Strike', GS_CD)},
+        finisher_cp={s: dict(Counter(c['cp_spent'] for c in casts if c['spell'] == s)) for s in ('Death Mark', 'Rupture')},
+        death_mark_bleed_ctx=dict(Counter('+'.join(c['ctx']) for c in casts if c['spell'] == 'Death Mark')),
+        death_mark_waits=dm_waits,
+        first_death_mark_s=round(next((c['t'] for c in casts if c['spell'] == 'Death Mark'), en) - st, 1),
+        energy_capped_s=round(capped, 1), energy_wasted=round(energy_waste), cp_wasted=dict(cp_waste),
+        deadly=dict(avg_stacks=round(dp_area / alive, 2), pct_at_5=round(dp5 / alive * 100, 1), drops=dp_drops),
+        avoidable_hits=dict(avoid),
+    ))
+
+json.dump(dict(player=PLAYER_NAME, guid=ME, pulls=report), sys.stdout, indent=1)

@@ -1,0 +1,115 @@
+# Forever Log Review — roadmap
+
+Brief: [BRIEF.md](../BRIEF.md) · Research: [research/](../research/) · Domain reference: [HANDOFF.md](../HANDOFF.md)
+
+Only the next milestone is planned in task detail. The rest are outlines,
+expanded into their own plan folder when they are next.
+
+## Riskiest assumption
+
+The rebuilt state is right: combo points, alive segments and Death Mark readiness. The key
+finding ("Death Mark ready for N s while you cast Rupture") depends on all three; if they are
+wrong the review produces confident false findings.
+
+- **Test:** CP self-check on the fixture — rebuilt CP equals the CP element of powerCost at
+  every finisher. Today: 260/271 match, all 11 misses are the pull's first Rupture
+  ([research](../research/fixture-and-oracle.md)).
+- **Closes when:** the corrected oracle's self-check reports 271/271 on the fixture, or every
+  remaining miss has a named cause the rebuild cannot see.
+- **If it fails:** CP-dependent findings (Death Mark waits gated on ≥4 CP) are shown as INFO
+  with a caveat until the cause is fixed; M2 still proceeds on the other metrics.
+- **Milestone:** M1.
+
+## Constraints
+
+| Constraint | Consequence |
+|---|---|
+| The fixture log contains other players' names and must stay out of git | The full oracle gate runs only on Arnau's PC; CI runs unit tests on hand-written snippets with fake names |
+| Free GitHub plan | Repo is public, so nothing private may ever be committed (fixtures/ gitignored from the first commit) |
+| `python3` is a Store stub on this PC; Python runs as `python` | Scripts that call the oracle pick `python` on Windows, `python3` elsewhere, overridable by `PYTHON` |
+| `gh` is logged in to a work GHE host and to github.com | Repo creation and pushes target github.com explicitly; never the work host |
+| Logs are 30–40 MB / ~125k lines and can contain 15+ header lines | Parser streams line by line and accepts a header anywhere |
+| Forever patches can change ability rules | All spec rules and thresholds live in one rules config per spec, naming its guide source |
+
+## Project decisions
+
+| # | Decision | Instead of | Why | Reversible? |
+|---|---|---|---|---|
+| D1 | Public repo `github.com/arnautresserras/forever-log-review`, deployed to Pages by GitHub Actions | Private repo | Free Pages; no backend | Yes, but the Pages URL is what guildmates bookmark |
+| D2 | Oracle gate is local: `npm run oracle` runs the Python oracle and the TS core in Node on `fixtures/` and compares (±0.5 for floats, exact for ints); fails loudly if the fixture is missing. CI runs unit tests on synthetic snippets | Anonymised or encrypted fixture in git | Keeps the "log out of git" decision without weakening it | Yes |
+| D3 | `oracle/reference_metrics.py` is the single source of truth. A gap is fixed in Python first, the oracle regenerated, the changed numbers checked by Arnau; the app never knowingly diverges | Freezing oracle quirks; app as truth for new metrics | One reference that is always right beats two half-right ones | Yes |
+| D4 | Pure TS core under `src/core/` (no DOM, runs in Node). The Web Worker and the UI import it; nothing in the core imports from them | Logic in UI or Worker code | The oracle gate and unit tests run the core headless | **No** — retrofitting purity means untangling every metric |
+| D5 | Spec modules: core emits generic per-unit facts (casts, auras, resources, damage, deaths); each spec = `src/specs/<spec>/` with one rules config + checks. Deep Sub is the only module in v1 | Deep Sub hard-wired; a rule DSL | A second build is a new folder, without building generality now | Partly — the facts interface is shared by every spec |
+| D6 | Preact + TypeScript + Vite + Vitest; ESLint (flat config, typescript-eslint); hand-rolled SVG for charts | Vanilla TS; Svelte/React + chart library | Small, enough state handling for picker/history; chart libs fit cast lanes poorly | Yes while the core stays pure (D4) |
+| D7 | Severity in the Deep Sub rules config. FIX: Death Mark wait ≥3 s with ≥4 CP at ready; Rupture cast while Death Mark ready; first Death Mark >6 s; death with avoidable damage in the 6 s before; Deadly drop `in_melee`; energy-capped >5% of alive time; Garrote or Rupture uptime <90%. WATCH: Death Mark wait 1.5–3 s; any wasted CP; mean Shank lateness >2 s. INFO: Ghostly Strike lateness, possible casts | Two tiers | Agreed in interview; tuned in the config only | Yes |
+| D8 | History (M4) in IndexedDB stores per-pull metrics, not findings; pull key = player GUID + encounter start timestamp; stored format carries a version number from the first write; JSON export/import | Multi-log drop; no history | Week-to-week comparison without keeping old logs | **No** after first release with history — format changes need migrations |
+| D9 | Boss knowledge in `rules/encounters/<instance>.json`, keyed by encounter ID, abilities by spell ID with name and tag (`avoidable` / `tank` / `unavoidable`); UI lists unclassified creature abilities with a paste-ready snippet | UI tagging in IndexedDB; hand-editing from WCL | Shared, reviewable, grows as progression goes | Yes |
+| D10 | Performance budget for the fixture: core ≤3 s in a Node benchmark; ≤5 s in the browser with a progress bar; file read as a stream, never as one string | No budget | Python takes 2.3 s; a slower app gets skipped | Yes |
+| D11 | Node runs the TS scripts and core directly (type stripping): relative imports use `.ts` extensions, `erasableSyntaxOnly` on | `tsx` / `ts-node` dependency | Zero extra dependency for the oracle runner | Yes |
+| D12 | No network calls carrying log data, no analytics | Telemetry | Logs contain other players' names | **No** — a privacy promise once made |
+
+## Milestones
+
+| ID | Milestone | Outcome | Status | Plan | Depends on |
+|---|---|---|---|---|---|
+| M0 | Foundation | Test/typecheck/lint/oracle commands work, CI green, page live on Pages showing its commit, CLAUDE.md in place | planned | [001](001-m0-foundation/) | — |
+| M1 | Oracle fixes | Corrected oracle covers all 11 metrics, CP self-check 271/271 (or explained), Arnau has checked the changed numbers | outline | — | M0 |
+| M2 | Core parity | `npm run oracle -- --strict` green on the fixture; advanced-logging detection; budget D10 met | outline | — | M1 |
+| M3 | Review UI (v1) | Drop a log on the live site, pick the rogue, read summary + pull cards with tiered findings and caveats | outline | — | M2 |
+| M4 | History | Nights persist in IndexedDB and the summary compares weeks; export/import works | outline | — | M3 |
+| M5 | Cast timeline | Per-pull SVG timeline with Death Mark ready windows and bleed uptimes | outline | — | M3 |
+
+Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
+
+## Milestone outlines
+
+### M1 — Oracle fixes
+
+- Fix the five gaps in [research/fixture-and-oracle.md](../research/fixture-and-oracle.md): raid
+  rank (pets folded via ownerGUID), cross-raid avoidable hits, Rime Slam as `tank`, creature melee
+  in the death recap, CP state carried from before `ENCOUNTER_START`.
+- Add the CP self-check to the oracle output (matches / total, list of misses).
+- Move the avoidable list out of the Python into `rules/encounters/barrow-deeps.json` (D9) so
+  oracle and app read the same file.
+- Regenerate `fixtures/oracle.json`; Arnau checks every changed value against his memory of the
+  night or WCL. HANDOFF.md §6 table updated if headline values move.
+- Must not touch the TS app beyond what the oracle harness needs.
+
+### M2 — Core parity
+
+- Streaming line parser (header anywhere, quoted CSV, non-ASCII names), advanced-block
+  accessors, encounter slicing, alive segments.
+- Generic facts layer (D5), then the Deep Sub module computing every oracle key.
+- Detect missing Advanced Combat Logging per header and report it as a typed error.
+- Node benchmark script for D10. Unit tests on synthetic snippets for each metric's edge cases
+  (battle-rez, no death, Deadly never applied).
+- Must not build UI.
+
+### M3 — Review UI (v1)
+
+- Worker wrapper with progress; drop zone; player picker (P3).
+- Night summary with per-finding pull counts and sparklines; per-pull cards; findings from D7.
+- Caveats from HANDOFF.md §7 rendered next to the numbers they qualify.
+- Unclassified-abilities panel (D9). Clear message when advanced logging is off.
+
+### M4 — History
+
+- IndexedDB store per D8, version number on first write, export/import JSON.
+- Summary compares nights; same log dropped twice does not duplicate.
+
+### M5 — Cast timeline
+
+- Per-pull SVG: cast lanes, Death Mark ready windows, bleed and Deadly uptime bars, death and
+  rez markers.
+
+## Open questions
+
+| Question | Owner | Needed by |
+|---|---|---|
+| Is the Premeditation-before-pull explanation of the 11 CP misses right? | agent | M1 |
+| Which Barrow Deeps bosses' abilities count as avoidable beyond Chillhowl? | user | M3 (panel handles unknowns) |
+| Show a guild-facing "how to enable Advanced Combat Logging" note? | user | M3 |
+
+## Changes
+
+- 2026-12-15: Created after the grill-me interview.
