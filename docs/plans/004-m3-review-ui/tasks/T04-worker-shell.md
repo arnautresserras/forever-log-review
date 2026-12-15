@@ -1,7 +1,7 @@
 ---
 id: T04
 title: Worker, drop zone, picker and errors
-status: in-progress
+status: agent-verified
 size: M
 depends_on: [T02, T03]
 ---
@@ -92,4 +92,15 @@ instead.
 
 ## As built
 
+- Elapsed time is (drop to rogues message) + (pick to review message), so the time spent on the
+  picker is not counted. On the remembered-player path it equals drop to review.
+- The worker's `ms` (review build time) shows as the elapsed time's tooltip, to tell compute from
+  structured-clone cost.
+- The `player-not-found` message cannot show: the Worker picks by GUID and never calls `findPlayer`.
+- The Advanced Combat Logging steps (Esc, Options, System, Network, then `/combatlog`) are not
+  sourced from HANDOFF or BRIEF; check them in the WoW Forever client.
+
 ## Verification log
+
+- 2026-12-15, task-verifier vs b52c0af: PASS (criteria 1–5). Criterion 2's grep as written fails
+  in Git Bash (GNU grep 3.0, `Unmatched ( or \(`); with `LC_ALL=C` or `'fetch[(]|…'` it finds nothing.
