@@ -176,9 +176,17 @@ for n, e in enumerate(encs, 1):
         ready = casts[a]['t'] + CDS['Death Mark']
         if not same_life(casts[a]['t'], casts[b]['t']) or casts[b]['t'] - ready < SPEC['death_mark_wait_min_s']: continue
         cp_ready = max(((t, c) for t, c in cp_timeline if t <= ready), default=(0, 0))[1]
+        # Plan 004 D3: seconds of the wait spent at >= death_mark_ready_cp, walking CP points in log order.
+        held, cp_at, last = 0.0, cp_ready, ready
+        for t, c in cp_timeline:
+            if not ready < t < casts[b]['t']: continue
+            if cp_at >= SPEC['death_mark_ready_cp']: held += t - last
+            cp_at, last = c, t
+        if cp_at >= SPEC['death_mark_ready_cp']: held += casts[b]['t'] - last
         between = [c['spell'] for c in casts[a + 1:b] if c['t'] > ready]
         dm_waits.append(dict(wait_s=round(casts[b]['t'] - ready, 1), cp_when_ready=cp_ready,
-                             rupture_while_ready='Rupture' in between, casts_while_ready=between))
+                             rupture_while_ready='Rupture' in between, casts_while_ready=between,
+                             ready_4cp_s=round(held, 1)))
 
     deaths = []
     for d in (t for t, r in ev if r[0] == 'UNIT_DIED' and r[5] == ME):
@@ -189,7 +197,8 @@ for n, e in enumerate(encs, 1):
 
     count = Counter(c['spell'] for c in casts)
     report.append(dict(
-        pull=n, encounter=e['name'], kill=e['success'], duration_s=round(en - st, 1), alive_s=round(alive, 1),
+        pull=n, encounter=e['name'], encounter_id=e['id'], kill=e['success'], duration_s=round(en - st, 1),
+        alive_s=round(alive, 1), alive_segments=[[round(a - st, 1), round(b - st, 1)] for a, b in segs],
         died_at_s=round(first_death - st, 1) if first_death else None, deaths=deaths,
         boss_dps_alive=round(dmg_boss / alive, 1),
         damage_share={k: round(v / dmg_boss * 100, 1) for k, v in by_ability.most_common()},

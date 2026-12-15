@@ -47,6 +47,7 @@ function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules:
   return {
     pull: n,
     encounter: enc.name,
+    encounter_id: enc.id,
     kill: enc.success,
     duration_s: round1(enc.end - enc.start),
     ...lives(ctx),

@@ -5,9 +5,16 @@
   {
    "pull": 1,
    "encounter": "Chillhowl",
+   "encounter_id": "3491",
    "kill": true,
    "duration_s": 40.0,
    "alive_s": 40.0,
+   "alive_segments": [
+    [
+     0.0,
+     40.0
+    ]
+   ],
    "died_at_s": null,
    "deaths": [],
    "boss_dps_alive": 13.5,
@@ -63,7 +70,8 @@
      "wait_s": 1.6,
      "cp_when_ready": 0,
      "rupture_while_ready": false,
-     "casts_while_ready": []
+     "casts_while_ready": [],
+     "ready_4cp_s": 0.0
     }
    ],
    "cp_check": {

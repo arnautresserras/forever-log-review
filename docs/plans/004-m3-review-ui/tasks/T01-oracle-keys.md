@@ -1,7 +1,7 @@
 ---
 id: T01
 title: "Oracle keys: encounter_id, alive_segments, ready_4cp_s"
-status: todo
+status: in-progress
 size: M
 depends_on: []
 ---
@@ -78,5 +78,9 @@ wait, `ready_4cp_s`. The gate matches them on the fixture and on every synthetic
   Pass: each matches what WCL shows within about 0.5 s.
 
 ## As built
+
+- The 4 CP threshold is `death_mark_ready_cp: 4` in `rules.json` (and `SpecRules`), read by both
+  oracle and TS, not a literal (CLAUDE.md: thresholds live in the rules config).
+- `diff_oracle.py` old vs new fixture output: `0 changed · 91 added · 0 removed`.
 
 ## Verification log

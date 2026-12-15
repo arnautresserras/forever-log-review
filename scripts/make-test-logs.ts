@@ -159,6 +159,29 @@ const scenarios: Record<string, string[]> = {
     cast(41, ROGUE, BOSS, S.deathMark, FINISHER(0)),
     encounterEnd(50, 10, true),
   ],
+  // Three Death Mark waits: one that reaches 4 CP 3 s into its 6 s, one that reaches 4 CP and
+  // then spends it on a Rupture, and one held at 4–5 CP from ready to cast.
+  'dm-ready-cp': [
+    header(0),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    cast(11, ROGUE, BOSS, S.deathMark, FINISHER(0)),
+    swing(12, ROGUE, BOSS, 150),
+    energize(15, ROGUE, S.bootKnife, 2, 0, 4),
+    energize(24, ROGUE, S.initiative, 2, 0, 4),
+    cast(27, ROGUE, BOSS, S.deathMark, FINISHER(4)),
+    energize(30, ROGUE, S.bootKnife, 2, 0, 4),
+    energize(38, ROGUE, S.initiative, 2, 0, 4),
+    cast(40, ROGUE, BOSS, S.rupture, FINISHER(4)),
+    cast(43, ROGUE, BOSS, S.deathMark, FINISHER(0)),
+    energize(45, ROGUE, S.bootKnife, 2, 0, 4),
+    energize(47, ROGUE, S.initiative, 2, 0, 4),
+    energize(49, ROGUE, S.hemorrhage, 1, 0, 4),
+    cast(56, ROGUE, BOSS, S.deathMark, FINISHER(5)),
+    swing(57, ROGUE, BOSS, 160),
+    encounterEnd(60, 10, true),
+  ],
   // No Deadly Poison events at all.
   'deadly-never': [
     header(0),

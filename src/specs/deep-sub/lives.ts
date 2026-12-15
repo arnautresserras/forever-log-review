@@ -15,7 +15,7 @@ export interface Death {
 }
 
 // Recap hits come from the pull's events only (plan 003 D9).
-export function lives({ events, guid, enc, alive, spec }: PullCtx) {
+export function lives({ events, guid, enc, segs, alive, spec }: PullCtx) {
   const taken: { t: number; ability: string; spellId: number | null; amount: number }[] = []
   const deathTimes: number[] = []
   for (const e of events) {
@@ -43,6 +43,7 @@ export function lives({ events, guid, enc, alive, spec }: PullCtx) {
 
   return {
     alive_s: round1(alive),
+    alive_segments: segs.map(([a, b]) => [round1(a - enc.start), round1(b - enc.start)]),
     died_at_s: deathTimes.length ? round1(deathTimes[0] - enc.start) : null,
     deaths,
   }

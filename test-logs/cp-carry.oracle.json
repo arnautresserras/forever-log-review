@@ -5,9 +5,20 @@
   {
    "pull": 1,
    "encounter": "Chillhowl",
+   "encounter_id": "3491",
    "kill": true,
    "duration_s": 40.0,
    "alive_s": 34.0,
+   "alive_segments": [
+    [
+     0.0,
+     22.0
+    ],
+    [
+     28.0,
+     40.0
+    ]
+   ],
    "died_at_s": 22.0,
    "deaths": [
     {
@@ -68,7 +79,8 @@
      "casts_while_ready": [
       "Shank",
       "Rupture"
-     ]
+     ],
+     "ready_4cp_s": 0.0
     }
    ],
    "cp_check": {

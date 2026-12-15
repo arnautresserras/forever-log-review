@@ -5,9 +5,16 @@
   {
    "pull": 1,
    "encounter": "Chillhowl",
+   "encounter_id": "3491",
    "kill": true,
    "duration_s": 30.0,
    "alive_s": 30.0,
+   "alive_segments": [
+    [
+     0.0,
+     30.0
+    ]
+   ],
    "died_at_s": null,
    "deaths": [],
    "boss_dps_alive": 100.0,

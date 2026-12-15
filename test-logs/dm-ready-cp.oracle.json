@@ -1,0 +1,108 @@
+{
+ "player": "Testrogue-Realm-EU",
+ "guid": "Player-1-0000000A",
+ "pulls": [
+  {
+   "pull": 1,
+   "encounter": "Chillhowl",
+   "encounter_id": "3491",
+   "kill": true,
+   "duration_s": 50.0,
+   "alive_s": 50.0,
+   "alive_segments": [
+    [
+     0.0,
+     50.0
+    ]
+   ],
+   "died_at_s": null,
+   "deaths": [],
+   "boss_dps_alive": 6.2,
+   "damage_share": {
+    "Melee": 100.0
+   },
+   "uptime_pct": {
+    "Garrote": 0.0,
+    "Rupture": 0.0,
+    "Hemorrhage": 0.0,
+    "Death Mark": 0.0,
+    "Deadly Poison IV": 0.0
+   },
+   "casts": {
+    "Death Mark": 4,
+    "Rupture": 1
+   },
+   "possible": {
+    "Death Mark": 6,
+    "Shank": 6,
+    "Ghostly Strike": 3
+   },
+   "lateness_s": {
+    "Death Mark": [
+     6.0,
+     6.0,
+     3.0
+    ],
+    "Shank": [],
+    "Ghostly Strike": []
+   },
+   "finisher_cp": {
+    "Death Mark": {
+     "0": 2,
+     "4": 1,
+     "5": 1
+    },
+    "Rupture": {
+     "4": 1
+    }
+   },
+   "death_mark_bleed_ctx": {
+    "": 4
+   },
+   "death_mark_waits": [
+    {
+     "wait_s": 6.0,
+     "cp_when_ready": 2,
+     "rupture_while_ready": false,
+     "casts_while_ready": [],
+     "ready_4cp_s": 3.0
+    },
+    {
+     "wait_s": 6.0,
+     "cp_when_ready": 2,
+     "rupture_while_ready": true,
+     "casts_while_ready": [
+      "Rupture"
+     ],
+     "ready_4cp_s": 2.0
+    },
+    {
+     "wait_s": 3.0,
+     "cp_when_ready": 5,
+     "rupture_while_ready": false,
+     "casts_while_ready": [],
+     "ready_4cp_s": 3.0
+    }
+   ],
+   "cp_check": {
+    "matched": 5,
+    "total": 5,
+    "misses": []
+   },
+   "first_death_mark_s": 1.0,
+   "energy_capped_s": 0,
+   "energy_wasted": 0,
+   "cp_wasted": {},
+   "deadly": {
+    "avg_stacks": 0.0,
+    "pct_at_5": 0.0,
+    "drops": []
+   },
+   "avoidable_hits": {},
+   "raid_rank": {
+    "rank": 1,
+    "of": 2
+   }
+  }
+ ]
+}

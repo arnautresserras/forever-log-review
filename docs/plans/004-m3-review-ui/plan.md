@@ -96,7 +96,7 @@ Routing and storage (incidental):
 
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
-| T01 | [Oracle keys: encounter_id, alive_segments, ready_4cp_s](tasks/T01-oracle-keys.md) | M | todo | — | yes |
+| T01 | [Oracle keys: encounter_id, alive_segments, ready_4cp_s](tasks/T01-oracle-keys.md) | M | in-progress | — | yes |
 | T02 | [Findings rules and buildFindings](tasks/T02-findings.md) | M | todo | T01 | no |
 | T03 | [Unclassified abilities](tasks/T03-unclassified.md) | S | todo | — | no |
 | T04 | [Worker, drop zone, picker and errors](tasks/T04-worker-shell.md) | M | todo | T02, T03 | yes |

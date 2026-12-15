@@ -72,12 +72,25 @@ export function cpMetrics({ enc, casts, segs, spec, cp }: PullCtx) {
     for (const p of timeline) {
       if (p.t <= ready && (!best || p.t > best.t || (p.t === best.t && p.cp > best.cp))) best = p
     }
+    // Plan 004 D3: seconds of the wait at ≥ death_mark_ready_cp, walking the points in log order
+    // and summing in the oracle's order so the float result is the same.
+    let held = 0
+    let cpAt = best?.cp ?? 0
+    let last = ready
+    for (const p of timeline) {
+      if (!(ready < p.t && p.t < b.t)) continue
+      if (cpAt >= spec.death_mark_ready_cp) held += p.t - last
+      cpAt = p.cp
+      last = p.t
+    }
+    if (cpAt >= spec.death_mark_ready_cp) held += b.t - last
     const between = casts.slice(dm[k - 1] + 1, dm[k]).filter((c) => c.t > ready).map((c) => c.spell)
     waits.push({
       wait_s: round1(b.t - ready),
       cp_when_ready: best?.cp ?? 0,
       rupture_while_ready: between.includes('Rupture'),
       casts_while_ready: between,
+      ready_4cp_s: round1(held),
     })
   }
 

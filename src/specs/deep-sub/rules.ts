@@ -10,6 +10,7 @@ export interface SpecRules {
   cp_cap: number
   energy_cap: number
   death_mark_wait_min_s: number
+  death_mark_ready_cp: number
   death_recap_s: number
   deadly: { aura: string; max_stacks: number; swing_window_s: number; movement_gap_s: number }
 }

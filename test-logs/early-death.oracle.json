@@ -5,9 +5,16 @@
   {
    "pull": 1,
    "encounter": "Chillhowl",
+   "encounter_id": "3491",
    "kill": false,
    "duration_s": 20.0,
    "alive_s": 3.0,
+   "alive_segments": [
+    [
+     0.0,
+     3.0
+    ]
+   ],
    "died_at_s": 3.0,
    "deaths": [
     {
