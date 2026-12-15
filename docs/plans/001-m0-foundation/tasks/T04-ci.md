@@ -1,7 +1,7 @@
 ---
 id: T04
 title: CI workflow running checks on push and PR
-status: todo
+status: done
 size: S
 depends_on: [T02]
 ---
@@ -48,3 +48,5 @@ none (CI running green on GitHub is checked in T05)
 ## As built
 
 ## Verification log
+
+- 2026-12-15 task-verifier vs 3bf0d63: PASS (5/5). RTK hook rewrote `npm run lint` to `rtk lint` during criterion 4; same `eslint .` run.
