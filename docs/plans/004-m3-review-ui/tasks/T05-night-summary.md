@@ -1,7 +1,7 @@
 ---
 id: T05
 title: Night summary per boss
-status: in-progress
+status: agent-verified
 size: M
 depends_on: [T04]
 ---
@@ -86,4 +86,11 @@ and the unclassified-abilities panel. Every caveat sits next to its number.
 
 ## As built
 
+- Rules loading moved from `src/worker.ts` to a new `src/rules.ts`, shared with the UI for `encounterSource(id)` (file path and instance name).
+- `casts-vs-possible` in `rules.json` gained `"spell": "Death Mark"`, so the UI types no spell name for a finding.
+- The pulls table shows alive and duration to one decimal, so they equal `oracle.json`. The canvas used whole seconds.
+- The tier tables list every kind; a kind that did not fire shows 0, dimmed.
+
 ## Verification log
+
+- 2026-12-15, task-verifier vs 0909298: PASS (criteria 1–5). It flagged a footer padding clash, which was fixed afterwards.

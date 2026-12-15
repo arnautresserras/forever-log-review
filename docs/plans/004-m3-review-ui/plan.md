@@ -101,7 +101,7 @@ Routing and storage (incidental):
 | T02 | [Findings rules and buildFindings](tasks/T02-findings.md) | M | done | T01, T08 | no |
 | T03 | [Unclassified abilities](tasks/T03-unclassified.md) | S | done | — | no |
 | T04 | [Worker, drop zone, picker and errors](tasks/T04-worker-shell.md) | M | done | T02, T03 | yes |
-| T05 | [Night summary per boss](tasks/T05-night-summary.md) | M | in-progress | T04 | yes |
+| T05 | [Night summary per boss](tasks/T05-night-summary.md) | M | agent-verified | T04 | yes |
 | T06 | [Pull card](tasks/T06-pull-card.md) | M | todo | T05 | yes |
 | T07 | [Live-site close-out](tasks/T07-close-out.md) | S | todo | T06 | yes |
 
@@ -141,6 +141,7 @@ before T04.
 
 - `death_mark_ready_cp` sits at the top level of `rules.json`, not in the `findings` block T02 adds: it defines a metric, not a finding threshold (T01, won't fix).
 - The D12 grep `grep -rnE "fetch\(|XMLHttpRequest|sendBeacon" src` (cross-cutting checklist, T04 criterion 2) fails with `Unmatched ( or \(` under Git Bash's GNU grep 3.0; `grep -rnE 'fetch[(]|XMLHttpRequest|sendBeacon' src` works everywhere (T04, fixed in the checklist and T05).
+- The KPI sub-line "with Rupture cast meanwhile" in `src/summary.ts` types the name "Rupture". `rupture_while_ready` bakes it into the oracle key too, so the rules have no name to read (T05, won't fix).
 
 ## Changes
 
