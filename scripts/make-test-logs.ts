@@ -2,7 +2,8 @@
 // oracle output next to them; both are committed and compared in CI.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import {
-  cast, CHILLHOWL, combatant, damage, died, encounterEnd, encounterStart, header, res, swing, type Spell, type Unit,
+  cast, CHILLHOWL, combatant, damage, died, encounterEnd, encounterStart, energize, header, res, swing, type Spell,
+  type Unit,
 } from './testlog.ts'
 
 const ROGUE: Unit = { guid: 'Player-1-0000000A', name: 'Testrogue-Realm-EU' }
@@ -20,6 +21,9 @@ const S = {
   rupture: { id: 1943, name: 'Rupture' },
   frostBreath: { id: 1300001, name: 'Frost Breath' },
   rimeSlam: { id: 1302623, name: 'Rime Slam' },
+  premeditation: { id: 14183, name: 'Premeditation' },
+  bootKnife: { id: 1000003, name: 'Boot Knife' },
+  initiative: { id: 1000004, name: 'Initiative' },
 } satisfies Record<string, Spell>
 
 const FINISHER = (cp: number, energy = 100) => ({ types: '3|4', cur: `${energy - 25}|0`, cost: `25|${cp}` })
@@ -106,6 +110,42 @@ const scenarios: Record<string, string[]> = {
     damage(12.5, BOSS, ROGUE, S.frostBreath, 800),
     died(13, ROGUE),
     encounterEnd(30, 10, false),
+  ],
+  // CP carried in from a pre-pull Premeditation, an energize past the cap, one finisher whose
+  // powerCost disagrees with the rebuild, a Death Mark wait with a Rupture inside it, and a
+  // death that resets CP.
+  'cp-carry': [
+    header(0),
+    energize(5, ROGUE, S.premeditation, 2, 0, 4),
+    encounterStart(10),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    cast(11, ROGUE, BOSS, S.rupture, FINISHER(2)),
+    cast(12, ROGUE, BOSS, S.hemorrhage),
+    energize(12, ROGUE, S.hemorrhage, 1, 0, 4),
+    swing(12.5, ROGUE, BOSS, 170),
+    energize(13, ROGUE, S.bootKnife, 2, 0, 4),
+    energize(14, ROGUE, S.initiative, 2, 0, 4),
+    cast(15, ROGUE, BOSS, S.deathMark, FINISHER(5)),
+    cast(16, ROGUE, BOSS, S.hemorrhage),
+    energize(16, ROGUE, S.hemorrhage, 1, 0, 4),
+    energize(17, ROGUE, S.bootKnife, 2, 0, 4),
+    energize(18, ROGUE, S.initiative, 3, 1, 4),
+    cast(20, ROGUE, BOSS, S.rupture, FINISHER(4)),
+    energize(22, ROGUE, S.hemorrhage, 1, 0, 4),
+    energize(24, ROGUE, S.bootKnife, 2, 0, 4),
+    cast(26, ROGUE, BOSS, S.shank),
+    cast(27, ROGUE, BOSS, S.rupture, FINISHER(3)),
+    cast(28, ROGUE, BOSS, S.deathMark, FINISHER(0)),
+    swing(29, ROGUE, BOSS, 165),
+    energize(30, ROGUE, S.bootKnife, 2, 0, 4),
+    died(32, ROGUE),
+    res(36, MAGE, ROGUE),
+    cast(38, ROGUE, BOSS, S.hemorrhage),
+    energize(38, ROGUE, S.hemorrhage, 1, 0, 4),
+    cast(40, ROGUE, BOSS, S.rupture, FINISHER(1)),
+    cast(41, ROGUE, BOSS, S.deathMark, FINISHER(0)),
+    encounterEnd(50, 10, true),
   ],
 }
 

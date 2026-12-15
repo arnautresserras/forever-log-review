@@ -1,6 +1,7 @@
 import type { Encounter, Ev, Facts } from '../../core/parse.ts'
 import { aliveSegments, aliveTime, pullEvents, type Segment } from '../../core/pull.ts'
 import { castMetrics, playerCasts, type Cast } from './casts.ts'
+import { cpMetrics, cpWalk, type CpWalk } from './cp.ts'
 import { lives } from './lives.ts'
 import { round1 } from './num.ts'
 import type { Rules, SpecRules } from './rules.ts'
@@ -13,13 +14,14 @@ export interface PullCtx {
   segs: Segment[]
   alive: number
   casts: Cast[]
+  cp: CpWalk
   spec: SpecRules
 }
 
-function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules: Rules) {
+function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules: Rules, cp: CpWalk) {
   const events = pullEvents(facts, enc)
   const segs = aliveSegments(events, enc, guid)
-  const ctx: PullCtx = { enc, events, guid, segs, alive: aliveTime(segs), casts: playerCasts(events, guid), spec: rules.spec }
+  const ctx: PullCtx = { enc, events, guid, segs, alive: aliveTime(segs), casts: playerCasts(events, guid), cp, spec: rules.spec }
   return {
     pull: n,
     encounter: enc.name,
@@ -27,6 +29,7 @@ function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules:
     duration_s: round1(enc.end - enc.start),
     ...lives(ctx),
     ...castMetrics(ctx),
+    ...cpMetrics(ctx),
   }
 }
 
@@ -39,6 +42,7 @@ export interface Report {
 }
 
 export function buildReport(facts: Facts, guid: string, rules: Rules): Report {
-  const pulls = facts.encounters.map((enc, i) => buildPull(facts, enc, i + 1, guid, rules))
+  const cp = cpWalk(facts, guid, rules.spec)
+  const pulls = facts.encounters.map((enc, i) => buildPull(facts, enc, i + 1, guid, rules, cp))
   return { player: facts.players.get(guid) ?? guid, guid, pulls }
 }

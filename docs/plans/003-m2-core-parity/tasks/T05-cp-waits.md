@@ -1,7 +1,7 @@
 ---
 id: T05
 title: CP model, cp_check and Death Mark waits
-status: todo
+status: done
 size: M
 depends_on: [T04]
 ---
@@ -64,4 +64,9 @@ none
 
 ## As built
 
+- Also fixed T04's rounding: `num.ts` `pyRound` rounds as CPython (plan Found while working), with
+  `num.test.ts`.
+
 ## Verification log
+
+- 2026-12-15 task-verifier: PASS (5/5).

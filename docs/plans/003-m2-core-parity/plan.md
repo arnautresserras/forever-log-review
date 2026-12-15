@@ -75,7 +75,7 @@ per-pull helpers: boss GUID, raid members, pet owners). `src/specs/deep-sub/` = 
 | T02 | [Streaming parser, facts and typed errors](tasks/T02-parser-facts.md) | M | done | T01 | no |
 | T03 | [Synthetic test logs and the gate over them](tasks/T03-test-logs.md) | M | done | T02 | no |
 | T04 | [Lives and casts](tasks/T04-lives-casts.md) | M | done | T03 | no |
-| T05 | [CP model, cp_check and Death Mark waits](tasks/T05-cp-waits.md) | M | todo | T04 | no |
+| T05 | [CP model, cp_check and Death Mark waits](tasks/T05-cp-waits.md) | M | done | T04 | no |
 | T06 | [Aura uptimes, Deadly Poison and bleed context](tasks/T06-auras.md) | M | todo | T04 | no |
 | T07 | [Boss damage, raid rank and avoidable hits](tasks/T07-damage-raid.md) | M | todo | T04 | no |
 | T08 | [Energy and wasted resources](tasks/T08-resources.md) | S | todo | T04 | no |
