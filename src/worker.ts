@@ -3,6 +3,7 @@ import { unclassifiedAbilities, type UnclassifiedEncounter } from './core/unclas
 import { buildFindings, type Finding } from './specs/deep-sub/findings.ts'
 import { rules } from './rules.ts'
 import { buildReport, type Report } from './specs/deep-sub/report.ts'
+import { buildTimelines, type Timeline } from './specs/deep-sub/timeline.ts'
 
 export type ToWorker = { type: 'open'; file: File } | { type: 'review'; guid: string }
 
@@ -12,6 +13,7 @@ export type FromWorker =
   | {
       type: 'review'
       report: Report
+      timelines: Timeline[]
       starts: number[]
       findings: Finding[]
       unclassified: UnclassifiedEncounter[]
@@ -48,10 +50,11 @@ async function open(file: File): Promise<void> {
 function review(guid: string): void {
   const t0 = performance.now()
   const report = buildReport(facts as Facts, guid, rules)
+  const timelines = buildTimelines(facts as Facts, guid, rules)
   const findings = buildFindings(report, rules)
   const unclassified = unclassifiedAbilities(facts as Facts, rules.encounters)
   const starts = (facts as Facts).encounters.map((e) => e.start)
-  post({ type: 'review', report, starts, findings, unclassified, ms: Math.round(performance.now() - t0) })
+  post({ type: 'review', report, timelines, starts, findings, unclassified, ms: Math.round(performance.now() - t0) })
 }
 
 onmessage = async (e: MessageEvent<ToWorker>) => {

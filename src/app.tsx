@@ -9,9 +9,11 @@ import {
   historyGrid,
   lastNight,
   mergeImport,
+  migrate,
   nightOf,
   nightReport,
   nightsOf,
+  nightTimelines,
   parseImport,
   toRecords,
   type HistoryErrorCode,
@@ -153,7 +155,7 @@ export function App() {
     const startedAt = storedNight.records[0].start
     const previous = lastNight(records, report.guid, nightOf(startedAt), rules)
     const summary = buildSummary({ report, findings, unclassified: [], rules, source: encounterSource, startedAt, previous })
-    return { prefix, report, findings, summary }
+    return { prefix, report, findings, summary, timelines: nightTimelines(storedNight) }
   }, [storedNight, records])
   // Plan 006 D4: the picked rogue when a log is reviewed, otherwise the remembered one.
   const historyGuid = hash === '#history' ? (review?.report.guid ?? rememberedGuid) : undefined
@@ -181,7 +183,9 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    void allRecords().then(setRecords)
+    allRecords()
+      .then((rs) => setRecords(rs.map(migrate)))
+      .catch((err: unknown) => setHistoryNote(errorText(err)))
   }, [])
 
   function save(msg: Review): void {
@@ -190,12 +194,12 @@ export function App() {
       void navigator.storage.persist()
     }
     const meta = { savedAt: new Date().toISOString(), commit: __COMMIT__ }
-    putRecords(toRecords(msg.report, msg.starts, meta))
+    putRecords(toRecords(msg.report, msg.starts, meta, msg.timelines))
       .then(() => {
         setSaveError(undefined)
         return allRecords()
       })
-      .then(setRecords)
+      .then((rs) => setRecords(rs.map(migrate)))
       .catch((err: unknown) => setSaveError(err instanceof Error ? err.message : String(err)))
   }
 
@@ -203,7 +207,7 @@ export function App() {
     if (!confirm(`Delete night ${day(night)}?`)) return
     deleteRecords(keys)
       .then(allRecords)
-      .then(setRecords)
+      .then((rs) => setRecords(rs.map(migrate)))
       .catch((err: unknown) => setHistoryNote(errorText(err)))
   }
 
@@ -223,7 +227,7 @@ export function App() {
     try {
       const { put, added, replaced, kept } = mergeImport(records, parseImport(await f.text()))
       await putRecords(put)
-      setRecords(await allRecords())
+      setRecords((await allRecords()).map(migrate))
       setHistoryNote(`${added} added, ${replaced} replaced, ${kept} kept`)
     } catch (err) {
       setHistoryNote(errorText(err))

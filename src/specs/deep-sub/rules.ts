@@ -12,6 +12,8 @@ export interface SpecRules {
   death_mark_wait_min_s: number
   death_mark_ready_cp: number
   death_recap_s: number
+  // Cast lanes in order; every other cast goes on one "Other" lane (plan 007 D5).
+  timeline: { lanes: string[] }
   deadly: { aura: string; max_stacks: number; swing_window_s: number; movement_gap_s: number }
   findings: FindingRules
 }

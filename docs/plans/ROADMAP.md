@@ -47,7 +47,7 @@ wrong the review produces confident false findings.
 | D5 | Spec modules: core emits generic per-unit facts (casts, auras, resources, damage, deaths); each spec = `src/specs/<spec>/` with one rules config + checks. Deep Sub is the only module in v1 | Deep Sub hard-wired; a rule DSL | A second build is a new folder, without building generality now | Partly — the facts interface is shared by every spec |
 | D6 | Preact + TypeScript + Vite + Vitest; ESLint (flat config, typescript-eslint); hand-rolled SVG for charts | Vanilla TS; Svelte/React + chart library | Small, enough state handling for picker/history; chart libs fit cast lanes poorly | Yes while the core stays pure (D4) |
 | D7 | Severity in the Deep Sub rules config. FIX: Death Mark ready ≥3 s while at ≥4 CP (`ready_4cp_s`, plan 004 D3); Rupture cast while Death Mark ready; first Death Mark >6 s; death with avoidable damage in the 6 s before; Deadly drop `in_melee`; energy-capped >5% of alive time; Garrote or Rupture uptime <90%. WATCH: Death Mark ready 1.5–3 s while at ≥4 CP; any wasted CP; mean Shank lateness >2 s. INFO: Ghostly Strike lateness, possible casts | Two tiers | Agreed in interview; tuned in the config only | Yes |
-| D8 | History (M4) in IndexedDB stores per-pull metrics, not findings; pull key = player GUID + encounter start timestamp; stored format carries a version number from the first write; JSON export/import | Multi-log drop; no history | Week-to-week comparison without keeping old logs | **No** after first release with history — format changes need migrations |
+| D8 | History (M4) in IndexedDB stores per-pull metrics and, from M5, rule-free timeline primitives (plan 007 D2), not findings or drawn windows; pull key = player GUID + encounter start timestamp; stored format carries a version number from the first write; JSON export/import | Multi-log drop; no history | Week-to-week comparison without keeping old logs | **No** after first release with history — format changes need migrations |
 | D9 | Boss knowledge in `rules/encounters/<instance>.json`, keyed by encounter ID, abilities by spell ID with name and tag (`avoidable` / `tank` / `unavoidable`); UI lists unclassified creature abilities with a paste-ready snippet | UI tagging in IndexedDB; hand-editing from WCL | Shared, reviewable, grows as progression goes | Yes |
 | D10 | Performance budget for the fixture: core ≤3 s in a Node benchmark; ≤5 s in the browser with a progress bar; file read as a stream, never as one string | No budget | Python takes 2.3 s; a slower app gets skipped | Yes |
 | D11 | Node runs the TS scripts and core directly (type stripping): relative imports use `.ts` extensions, `erasableSyntaxOnly` on | `tsx` / `ts-node` dependency | Zero extra dependency for the oracle runner | Yes |
@@ -62,7 +62,7 @@ wrong the review produces confident false findings.
 | M2 | Core parity | `npm run oracle -- --strict` green on the fixture; advanced-logging detection; budget D10 met | done | [003](implemented/003-m2-core-parity/) | M1 |
 | M3 | Review UI (v1) | Drop a log on the live site, pick the rogue, read summary + pull cards with tiered findings and caveats | done | [004](implemented/004-m3-review-ui/) | M2 |
 | M4 | History | Nights persist in IndexedDB and the summary compares weeks; export/import works | done | [006](implemented/006-m4-history/) | M3 |
-| M5 | Cast timeline | Per-pull SVG timeline with Death Mark ready windows and bleed uptimes | outline | — | M3 |
+| M5 | Cast timeline | Per-pull SVG timeline with Death Mark ready windows and bleed uptimes | done | [007](implemented/007-m5-cast-timeline/) | M3 |
 
 Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 
@@ -104,8 +104,8 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 
 ### M5 — Cast timeline
 
-- Per-pull SVG: cast lanes, Death Mark ready windows, bleed and Deadly uptime bars, death and
-  rez markers.
+- Per-pull SVG replacing the alive bar: cast lanes, Death Mark ready windows, CP step line, bleed
+  and Deadly uptime bars, death and rez markers; shown for stored nights too.
 
 ## Open questions
 
@@ -161,3 +161,15 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 - 2026-12-16: M4 done; [006](implemented/006-m4-history/) moved to `implemented/`. Every review
   saves its pulls to IndexedDB (schema 1); stored nights reopen without the log, the History page
   grids FIX/WATCH kinds by night, and export/import round-trips the store.
+- 2026-12-16: M5 planned as [007](implemented/007-m5-cast-timeline/). D8 was "History (M4) in IndexedDB stores
+  per-pull metrics, not findings; …". It now also stores rule-free timeline primitives, so a night
+  reopened from History shows its timeline. Ready windows are recomputed with current rules (P4).
+  History moves to schema 2. The timeline is built in TS only and is tied to the oracle-checked
+  keys by invariants, with no new oracle keys. The M5 outline gains a combo-point step line, and the
+  timeline replaces the pull card's alive bar.
+- 2026-12-16: M5 done; [007](implemented/007-m5-cast-timeline/) moved to `implemented/`. The pull
+  card draws the timeline as SVG, and stored nights show it without the log (history schema 2).
+  `npm run oracle` measures 163 KB of timelines for the fixture night (14 pulls, about 12 KB a
+  pull), with every invariant holding; `npm run bench` median 904 ms (budget 3000 ms). In T03 Arnau added an
+  energy lane, an energy step line from the logged samples, which the draft had listed as a
+  non-goal; the lane list and order stayed as proposed.

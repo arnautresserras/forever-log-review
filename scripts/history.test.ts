@@ -9,7 +9,9 @@ import {
   historyGrid,
   lastNight,
   mergeImport,
+  migrate,
   nightReport,
+  nightTimelines,
   nightsOf,
   parseImport,
   pullKey,
@@ -18,6 +20,7 @@ import {
 } from '../src/history.ts'
 import { buildFindings } from '../src/specs/deep-sub/findings.ts'
 import { buildReport } from '../src/specs/deep-sub/report.ts'
+import { buildTimelines } from '../src/specs/deep-sub/timeline.ts'
 import { buildSummary, type Summary } from '../src/summary.ts'
 import { loadRules } from './rules.ts'
 
@@ -28,14 +31,15 @@ function review(name: string) {
   const parser = createParser()
   parser.push(readFileSync(`test-logs/${name}.txt`, 'utf8'))
   const facts = parser.finish()
-  const report = buildReport(facts, findPlayer(facts, 'Testrogue-Realm-EU'), rules)
-  return { report, starts: facts.encounters.map((e) => e.start) }
+  const guid = findPlayer(facts, 'Testrogue-Realm-EU')
+  const report = buildReport(facts, guid, rules)
+  return { report, starts: facts.encounters.map((e) => e.start), timelines: buildTimelines(facts, guid, rules) }
 }
 
 const a = review('night-a')
 const b = review('night-b')
-const recordsA = toRecords(a.report, a.starts, meta)
-const recordsB = toRecords(b.report, b.starts, meta)
+const recordsA = toRecords(a.report, a.starts, meta, a.timelines)
+const recordsB = toRecords(b.report, b.starts, meta, b.timelines)
 const all = [...recordsB, ...recordsA]
 
 function codeOf(f: () => unknown) {
@@ -55,7 +59,7 @@ describe('records', () => {
 
   it('gives the same keys for the same log, one record per pull', () => {
     const second = review('night-a')
-    const again = toRecords(second.report, second.starts, meta)
+    const again = toRecords(second.report, second.starts, meta, second.timelines)
     expect(recordsA).toHaveLength(a.report.pulls.length)
     expect(again.map((r) => r.key)).toEqual(recordsA.map((r) => r.key))
   })
@@ -76,6 +80,12 @@ describe('nights', () => {
 
   it('rebuilds a report whose findings match the log', () => {
     expect(buildFindings(nightReport(nightA), rules)).toEqual(buildFindings(a.report, rules))
+  })
+
+  it('gives back the timeline built from the log, pull by pull', () => {
+    const tls = nightTimelines(nightA)
+    expect(tls).toHaveLength(a.timelines.length)
+    tls.forEach((tl, i) => expect(tl).toEqual(a.timelines[i]))
   })
 })
 
@@ -144,8 +154,21 @@ describe('export and import', () => {
   const t = '2026-12-16T12:00:00.000Z'
   const file = (over: object) => JSON.stringify({ ...exportFile(recordsA, t), ...over })
 
-  it('round-trips records', () => {
+  it('round-trips records with their timelines', () => {
+    expect(recordsA.every((r) => r.timeline !== undefined)).toBe(true)
     expect(parseImport(JSON.stringify(exportFile(recordsA, t)))).toEqual(recordsA)
+  })
+
+  it('imports a schema-1 file as schema 2 without timelines', () => {
+    const pulls = recordsA.map((r) => ({ ...r, schema: 1, timeline: undefined }))
+    const got = parseImport(file({ schema: 1, pulls }))
+    expect(got.map((r) => r.schema)).toEqual(recordsA.map(() => 2))
+    expect(got.every((r) => r.timeline === undefined)).toBe(true)
+  })
+
+  it('refuses a record whose timeline is not the stored shape', () => {
+    const pulls = [{ ...recordsA[0], timeline: { casts: 1 } }]
+    expect(codeOf(() => parseImport(file({ pulls })))).toBe('bad-record')
   })
 
   it('refuses what is not a history file', () => {
@@ -155,8 +178,8 @@ describe('export and import', () => {
   })
 
   it('refuses a newer schema, on the file or a record', () => {
-    expect(codeOf(() => parseImport(file({ schema: 2 })))).toBe('newer-schema')
-    const newer = [{ ...recordsA[0], schema: 2 }]
+    expect(codeOf(() => parseImport(file({ schema: HISTORY_SCHEMA + 1 })))).toBe('newer-schema')
+    const newer = [{ ...recordsA[0], schema: HISTORY_SCHEMA + 1 }]
     expect(codeOf(() => parseImport(file({ pulls: newer })))).toBe('newer-schema')
   })
 
@@ -189,17 +212,34 @@ describe('mergeImport', () => {
     expect(merge(incoming)).toEqual({ put: [incoming], added: 0, replaced: 1, kept: 0 })
   })
 
+  it('replaces a stored schema-1 record with a schema-2 one', () => {
+    const old = { ...stored, schema: 1, timeline: undefined }
+    expect(mergeImport([old], [stored])).toEqual({ put: [stored], added: 0, replaced: 1, kept: 0 })
+  })
+
   it('keeps the stored record on a tie or an older savedAt', () => {
     expect(merge({ ...stored })).toEqual({ put: [], added: 0, replaced: 0, kept: 1 })
     expect(merge({ ...stored, savedAt: earlier })).toEqual({ put: [], added: 0, replaced: 0, kept: 1 })
   })
 })
 
-describe('schema 1 pin', () => {
-  // A change to this list changes the stored record shape (plan 006 D3): bump HISTORY_SCHEMA,
-  // add a migration in src/history.ts, then update the list.
+describe('schema 2 pin', () => {
+  // A change to these lists changes the stored record shape (plan 006 D3, plan 007 D3): bump
+  // HISTORY_SCHEMA, add a migration in src/history.ts, then update the list.
+  it('pins the keys of Timeline', () => {
+    expect(Object.keys(a.timelines[0]).sort()).toEqual(['alive', 'auras', 'casts', 'cp', 'deadly', 'energy'])
+  })
+
+  it('migrates a schema-1 record to schema 2 with no timeline', () => {
+    const old: PullRecord = { ...recordsA[0], schema: 1 }
+    delete old.timeline
+    const got = migrate(old)
+    expect(got.schema).toBe(2)
+    expect(got).not.toHaveProperty('timeline')
+  })
+
   it('pins the top-level keys of Pull', () => {
-    expect(HISTORY_SCHEMA).toBe(1)
+    expect(HISTORY_SCHEMA).toBe(2)
     expect(Object.keys(a.report.pulls[0]).sort()).toEqual([
       'alive_s',
       'alive_segments',
