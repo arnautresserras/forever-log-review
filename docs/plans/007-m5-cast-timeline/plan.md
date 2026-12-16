@@ -86,7 +86,7 @@ Roadmap D3, D4, D5, D6, D8 (rewritten by D2 here), D10 and D12 apply, as do plan
 
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
-| T01 | [Timeline primitives from Facts](tasks/T01-primitives.md) | M | todo | — | no |
+| T01 | [Timeline primitives from Facts](tasks/T01-primitives.md) | M | in-progress | — | no |
 | T02 | [Ready windows and invariants](tasks/T02-ready-windows.md) | M | todo | T01 | no |
 | T03 | [Design mock of pull 14](tasks/T03-design-mock.md) | S | todo | T02 | **yes, only** |
 | T04 | [History schema 2 stores the timeline](tasks/T04-history-schema.md) | M | todo | T01, T02 | no |
@@ -124,6 +124,12 @@ checks pending), `done`, `dropped`.
 | Lane list and order: proposed Death Mark, Rupture, Garrote, Hemorrhage, Shank, Ghostly Strike, then Other | user | T03 (confirmed on the mock) |
 
 ## Found while working
+
+- Criteria of the form "`npm test` output lists `<file>`" cannot be seen in a non-TTY shell: Vitest's
+  default reporter then prints only the totals. `npx vitest run --root . --reporter=verbose` lists
+  every case. (T01, won't fix: the criterion is left as written)
+- Of the synthetic logs only `deadly-drops.txt` and `deadly-never.txt` apply auras to the boss, so the
+  D9 uptime invariant is exercised in CI on those two alone. (T01, won't fix)
 
 ## Changes
 

@@ -2,8 +2,10 @@ import { spawnSync } from 'node:child_process'
 import { createReadStream, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createParser, findPlayer } from '../src/core/parse.ts'
 import { buildReport } from '../src/specs/deep-sub/report.ts'
+import { buildTimelines } from '../src/specs/deep-sub/timeline.ts'
 import { compare } from './compare.ts'
 import { loadRules } from './rules.ts'
+import { checkTimelines } from './timeline-check.ts'
 
 const fixture = process.env.FIXTURE ?? 'fixtures/WoWCombatLog-121426_211114.txt'
 const player = process.env.PLAYER ?? 'Karg-Threepeaks-PvP-EU'
@@ -36,7 +38,10 @@ async function check(log: string, name: string, oracleOut: string): Promise<bool
   const parser = createParser()
   for await (const chunk of createReadStream(log, 'utf8')) parser.push(chunk)
   const facts = parser.finish()
-  const r = compare(readFileSync(oracleOut, 'utf8'), buildReport(facts, findPlayer(facts, name), loadRules()), strict)
+  const guid = findPlayer(facts, name)
+  const rules = loadRules()
+  const report = buildReport(facts, guid, rules)
+  const r = compare(readFileSync(oracleOut, 'utf8'), report, strict)
   const file = log.split('/').pop()
   console.log(`${file}: checked ${r.checked} · mismatches ${r.mismatches.length} · not implemented ${r.notImplemented.length} · unexpected ${r.unexpected.length}`)
   for (const m of r.mismatches) console.log(`  mismatch ${m}`)
@@ -44,7 +49,13 @@ async function check(log: string, name: string, oracleOut: string): Promise<bool
   if (strict) {
     for (const key of new Set(r.notImplemented.map((p) => p.replace(/\[\d+\]/g, '[]')))) console.log(`  not implemented ${key}`)
   }
-  return r.ok
+  // Plan 007 D9: the timeline primitives agree with the oracle-checked report.
+  const timelines = buildTimelines(facts, guid, rules)
+  const failures = checkTimelines(report, timelines, rules)
+  const kb = Math.round(JSON.stringify(timelines).length / 1024)
+  console.log(`${file}: timelines ${timelines.length} pulls · ${kb} KB · failures ${failures.length}`)
+  for (const f of failures) console.log(`  timeline ${f}`)
+  return r.ok && failures.length === 0
 }
 
 const mtime = (p: string) => statSync(p).mtimeMs

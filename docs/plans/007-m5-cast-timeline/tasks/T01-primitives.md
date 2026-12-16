@@ -1,7 +1,7 @@
 ---
 id: T01
 title: Timeline primitives from Facts
-status: todo
+status: in-progress
 size: M
 depends_on: []
 ---
@@ -78,3 +78,10 @@ None.
 ## As built
 
 ## Verification log
+
+- 2026-12-16 BLOCKED (task-verifier, base 6802ecf, cloud session without `fixtures/`): 4–6 pass.
+  1: typecheck, lint and tests exit 0 (106 tests), but Vitest's default reporter in a non-TTY shell
+  names no files; `--reporter=verbose` shows every `scripts/timeline.test.ts` case passing.
+  2, 3: `npm run oracle` and `npm run bench` exit 2 without the fixture. A stand-in run with a
+  synthetic log in the fixture slot printed `failures 0` for every `test-logs/*.txt` and exited 0.
+  Needs a local run with the fixture (`14 pulls`, `failures 0`, bench median ≤3000 ms).
