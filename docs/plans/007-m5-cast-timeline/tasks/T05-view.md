@@ -20,6 +20,7 @@ into everything the SVG draws, in seconds, laid out as the approved mock. It is 
 - `docs/plans/007-m5-cast-timeline/reference/design-timeline.html`: the approved mock (T03).
 - `src/specs/deep-sub/timeline.ts`: `Timeline`, `readyWindows`.
 - `src/specs/deep-sub/rules.json`, `src/specs/deep-sub/rules.ts`: `SpecRules`, `findings`.
+- `src/specs/deep-sub/resources.ts`: how capped energy spans are counted.
 - `src/pull.tsx`: `AliveBar`, whose ticks and death/rez labels move here.
 - `src/card.ts`: how a pure UI shaper is written here (`f1`, no Preact).
 - `scripts/timeline.test.ts`: how tests load test logs and build timelines.
@@ -43,6 +44,11 @@ into everything the SVG draws, in seconds, laid out as the approved mock. It is 
     `tier: 'FIX' | 'WATCH' | undefined`. FIX when the held total is ≥
     `findings['dm-wait'].min_s`. WATCH when it is ≥ `findings['dm-wait-near'].min_s`.
   - `cp`: the step points. `cpMax` = `rules.spec.cp_cap`.
+  - `energy`: step points from `timeline.energy`: each sample `{t, energy}`, and after a cast with
+    `cost > 0` a second point at the same `t` with `energy − cost`, floored at 0. No point is
+    invented between samples (energy refills in ticks the log does not record). `energyMax` =
+    `rules.spec.energy_cap`. `capped`: the `[t1, t2]` spans between consecutive samples both
+    `≥ energyMax`, as `resourceMetrics` counts them.
   - `auras`: one row per `uptime_auras` entry, in order, with its `[from, to]` spans. The Deadly
     row instead carries `{from, to, stacks}` spans built from `timeline.deadly`, up to
     `deadly.max_stacks`.
@@ -52,7 +58,9 @@ into everything the SVG draws, in seconds, laid out as the approved mock. It is 
   - `dead` plus the alive segments cover `[0, duration]` exactly once;
   - `missing` is true and `lanes` is empty for `timeline` undefined;
   - on `dm-ready-cp.txt` a window has a tier;
-  - a cast is highlighted only inside a window.
+  - a cast is highlighted only inside a window;
+  - on `resources.txt` the `capped` spans sum to `energy_capped_s` within 0.1, and every
+    `energy` point lies in `[0, energyMax]`.
 
 ## Verify (agent)
 

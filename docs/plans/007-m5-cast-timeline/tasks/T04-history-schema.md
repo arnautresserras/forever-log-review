@@ -20,7 +20,7 @@ imported, migrate to schema 2 without a timeline, and the stored timeline shape 
   `nightReport`.
 - `src/app.tsx`: `save()` and the `allRecords()` calls.
 - `src/worker.ts`: the `review` message with `timelines`, from T01.
-- `src/specs/deep-sub/timeline.ts`: `Timeline`.
+- `src/specs/deep-sub/timeline.ts`: `Timeline`, with `energy` from T08.
 - `scripts/history.test.ts`: the pinned schema and keys tests.
 - `CLAUDE.md`: the `HISTORY_SCHEMA` rule.
 
@@ -33,7 +33,7 @@ imported, migrate to schema 2 without a timeline, and the stored timeline shape 
   - `migrate`: above 2 throws `newer-schema`; schema 1 returns `{ ...record, schema: 2 }` with no
     `timeline`.
   - `isRecord` accepts a record whose `timeline` is absent, or is an object whose `alive`, `casts`,
-    `cp`, `auras` and `deadly` are arrays. Anything else is `bad-record` (D3).
+    `cp`, `auras`, `deadly` and `energy` are arrays. Anything else is `bad-record` (D3).
   - `nightTimelines(night): (Timeline | undefined)[]`, aligned with `nightReport(night).pulls`.
   - The comment over `HISTORY_SCHEMA` names the `Timeline` shape as well as `Pull`'s keys.
 - `src/app.tsx`: `save()` passes `msg.timelines`. Each `allRecords()` result goes through
@@ -42,7 +42,7 @@ imported, migrate to schema 2 without a timeline, and the stored timeline shape 
   `HISTORY_SCHEMA` …".
 - `scripts/history.test.ts`:
   - `HISTORY_SCHEMA` is 2.
-  - The sorted keys of a night A `Timeline` equal `['alive', 'auras', 'casts', 'cp', 'deadly']`,
+  - The sorted keys of a night A `Timeline` equal `['alive', 'auras', 'casts', 'cp', 'deadly', 'energy']`,
     with the same "bump and migrate" comment.
   - `migrate` of a schema-1 record gives schema 2 with no `timeline`.
   - `parseImport` of a schema-1 export file succeeds, and every record comes back at schema 2.

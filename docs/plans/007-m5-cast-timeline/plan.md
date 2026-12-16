@@ -3,7 +3,8 @@
 Links: [ROADMAP.md](../ROADMAP.md) (M5) · [BRIEF.md](../../BRIEF.md) · [HANDOFF.md](../../HANDOFF.md) ·
 M3: [004](../implemented/004-m3-review-ui/plan.md) · M4: [006](../implemented/006-m4-history/plan.md)
 
-Design reference: `reference/design-timeline.html`, added by T03 once Arnau approves it.
+Design reference: [reference/design-timeline.html](reference/design-timeline.html), the mock of
+pull 14 Arnau approved in T03.
 
 ## Goal and done means
 
@@ -14,6 +15,7 @@ timeline on a shared time axis, with:
 - Death Mark ready windows, with the part spent at ≥4 CP marked and Rupture casts inside a window
   highlighted;
 - a combo-point step line;
+- an energy step line from the logged samples, dropping by each cast's cost;
 - uptime bars on the boss for Garrote, Rupture, Hemorrhage, Death Mark and Deadly Poison, with Deadly
   shaded by stacks;
 - dead time greyed, and death and rez lines through every lane.
@@ -29,7 +31,9 @@ Done means:
 ## Non-goals
 
 - Zoom, pan, and linking finding rows to the timeline. These can come after real use.
-- An energy lane, and timelines for players other than the picked rogue.
+- Timelines for players other than the picked rogue.
+- Energy regen drawn between samples. Energy refills in ticks the log does not record, so the line
+  moves only where a sample or a cost is logged.
 - Back-filling schema-1 nights without their log.
 - Oracle keys for timeline series (D1). Component or DOM tests (plan 004 D10).
 
@@ -73,14 +77,14 @@ Roadmap D3, D4, D5, D6, D8 (rewritten by D2 here), D10 and D12 apply, as do plan
 | # | Decision | Instead of | Why | Reversible? |
 |---|---|---|---|---|
 | D1 | Timeline data is built in TS only, by `buildTimelines(facts, guid, rules)` in `src/specs/deep-sub/timeline.ts`, outside `Report`. It is tied to oracle-checked keys by invariants (D9), run on `test-logs/` in CI and on the fixture in `npm run oracle` | New oracle keys for series; drawing from the report alone | The oracle already checks every number the timeline shows in aggregate; series in Python would double the work for no new check | Yes |
-| D2 | Each `PullRecord` stores rule-free primitives as `timeline: Timeline`: `{ alive: [from, to][]; casts: {t, spell, cp}[]; cp: {t, cp}[]; auras: {aura, from, to}[]; deadly: {t, stacks}[] }`. Times are seconds from pull start, rounded to 0.0001 s (the log's resolution), so `readyWindows` compares times exactly as `cpMetrics` does. `cp` starts with the CP at pull start (t = 0). `auras` covers the spec's `uptime_auras` on the boss, paired as `auraMetrics` pairs them, and is not clipped to alive time | Storing drawn shapes; not storing (timeline needs the log) | Reopened nights show the timeline; windows are recomputed with current rules (BRIEF P4) | **No.** A stored format: a change needs a schema bump and migration |
+| D2 | Each `PullRecord` stores rule-free primitives as `timeline: Timeline`: `{ alive: [from, to][]; casts: {t, spell, cp}[]; cp: {t, cp}[]; auras: {aura, from, to}[]; deadly: {t, stacks}[]; energy: {t, energy, cost}[] }`. `energy` holds the samples `resourceMetrics` takes (the player's casts and swings), the sample on a cast being the energy before its `cost`. Times are seconds from pull start, rounded to 0.0001 s (the log's resolution), so `readyWindows` compares times exactly as `cpMetrics` does. `cp` starts with the CP at pull start (t = 0). `auras` covers the spec's `uptime_auras` on the boss, paired as `auraMetrics` pairs them, and is not clipped to alive time | Storing drawn shapes; not storing (timeline needs the log) | Reopened nights show the timeline; windows are recomputed with current rules (BRIEF P4) | **No.** A stored format: a change needs a schema bump and migration |
 | D3 | `HISTORY_SCHEMA` becomes 2. `migrate` takes a schema-1 record to schema 2 with no `timeline`. Records read from IndexedDB pass through `migrate`. An import record with a `timeline` that is not the D2 shape is `bad-record` | Leaving the schema at 1 because `timeline` sits beside `pull` | The record shape changed; the merge rule (higher schema wins) and old exports keep working | **No**, once shipped |
 | D4 | `readyWindows(timeline, spec)` in the spec module derives Death Mark ready windows from the primitives and current rules. It follows `cpMetrics`'s rules: ready = previous Death Mark + cooldown, same life, wait ≥ `death_mark_wait_min_s`, CP at ready = latest point at or before it. It returns `{ready, cast, cpAtReady, held: [from, to][], between: casts}`. The highlighted casts in `between` are `tracked_finishers` other than Death Mark, so no spell name is typed | Storing windows; computing them in the UI | Rule changes reach old nights; the derivation sits beside the code it must agree with | Yes |
 | D5 | Cast lanes are listed in order in a new `rules.json` block `"timeline": { "lanes": [...] }`. Every other player cast goes on one "Other" lane | Hard-coded lanes in the UI | Spec knowledge stays in the rules config (roadmap D5) | Yes |
 | D6 | The timeline replaces `AliveBar` in the same card on one time axis. Dead time is greyed across all lanes, and death and rez lines cross every lane with the existing labels. It fits the card width and scrolls horizontally below 3 px/s | A separate card with its own axis | One axis for one pull; the alive bar is a subset of the timeline | Yes |
 | D7 | Static SVG with native `<title>` tooltips (spell, time, CP). No zoom and no chart dependency | Interactive zoom; a chart library | Smallest build that shows the windows; roadmap D6 | Yes |
 | D8 | The look is settled by a mock of fixture pull 14 in the Design canvas, approved by Arnau before the view and renderer are built, and copied to `reference/` | Building directly and tuning on the live site | Same route as M3; lane density and colour are a judgement call | Yes |
-| D9 | Invariants per pull: window count = `death_mark_waits` count; each `cast − ready` = `wait_s` ±0.1; `cpAtReady` = `cp_when_ready`; each window's held total = `ready_4cp_s` ±0.1; `between` holds a tracked finisher other than Death Mark ⇔ `rupture_while_ready`; casts per spell = `casts`; aura time clipped to `alive` = `uptime_pct` × `alive_s` / 100 within 0.5 percentage points | Exact equality | The report is rounded to 0.1 | Yes |
+| D9 | Invariants per pull: window count = `death_mark_waits` count; each `cast − ready` = `wait_s` ±0.1; `cpAtReady` = `cp_when_ready`; each window's held total = `ready_4cp_s` ±0.1; `between` holds a tracked finisher other than Death Mark ⇔ `rupture_while_ready`; casts per spell = `casts`; aura time clipped to `alive` = `uptime_pct` × `alive_s` / 100 within 0.5 percentage points; capped time from `energy` = `energy_capped_s` ±0.1 | Exact equality | The report is rounded to 0.1 | Yes |
 
 ## Tasks
 
@@ -88,11 +92,12 @@ Roadmap D3, D4, D5, D6, D8 (rewritten by D2 here), D10 and D12 apply, as do plan
 |---|---|---|---|---|---|
 | T01 | [Timeline primitives from Facts](tasks/T01-primitives.md) | M | done | — | no |
 | T02 | [Ready windows and invariants](tasks/T02-ready-windows.md) | M | done | T01 | no |
-| T03 | [Design mock of pull 14](tasks/T03-design-mock.md) | S | todo | T02 | **yes, only** |
-| T04 | [History schema 2 stores the timeline](tasks/T04-history-schema.md) | M | todo | T01, T02 | no |
-| T05 | [Timeline view shaping](tasks/T05-view.md) | M | todo | T02, T03 | no |
+| T03 | [Design mock of pull 14](tasks/T03-design-mock.md) | S | done | T02 | **yes, only** |
+| T04 | [History schema 2 stores the timeline](tasks/T04-history-schema.md) | M | todo | T01, T02, T08 | no |
+| T05 | [Timeline view shaping](tasks/T05-view.md) | M | todo | T02, T03, T08 | no |
 | T06 | [SVG timeline on the pull card](tasks/T06-renderer.md) | M | todo | T04, T05 | yes |
 | T07 | [Close out M5](tasks/T07-close-out.md) | S | todo | T06 | no |
+| T08 | [Energy samples in the timeline](tasks/T08-energy.md) | S | todo | T01 | no |
 
 Status values: `todo`, `in-progress`, `agent-verified` (agent checks pass, human
 checks pending), `done`, `dropped`.
@@ -118,9 +123,7 @@ checks pending), `done`, `dropped`.
 
 ## Open questions
 
-| Question | Owner | Needed by |
-|---|---|---|
-| Lane list and order: proposed Death Mark, Rupture, Garrote, Hemorrhage, Shank, Ghostly Strike, then Other | user | T03 (confirmed on the mock) |
+None.
 
 ## Found while working
 
@@ -141,3 +144,11 @@ checks pending), `done`, `dropped`.
   prepared answer, 0.001 s, still collides on a 0.1 ms log. The D9 "why" no longer mentions
   0.01 s. The `alive` tolerance in the D9 check went from 0.05 to 0.051: 0.1 and finer roundings
   of one time can differ by just over 0.05 (pull 10: 196.85 vs 196.9).
+- 2026-12-16: Energy lane added at Arnau's request during T03. The draft had listed "An energy lane"
+  as a non-goal, though nobody had argued for leaving it out. D2's `Timeline` gains `energy`, before
+  T04 ships the stored format; D9 gains the `energy_capped_s` invariant; new task T08 builds both,
+  and T04 and T05 now depend on it. On the fixture a cast's sample is the energy before its cost
+  (Hemorrhage logged at 95 with cost 35, then 75 a tick later), so the cost is stored with it.
+- 2026-12-16: Open question closed in T03. "Lane list and order: proposed Death Mark, Rupture,
+  Garrote, Hemorrhage, Shank, Ghostly Strike, then Other" was confirmed unchanged on the approved
+  mock, so T05's lanes stand as written.

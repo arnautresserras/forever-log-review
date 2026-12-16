@@ -1,7 +1,7 @@
 ---
 id: T03
 title: Design mock of pull 14
-status: todo
+status: done
 size: S
 depends_on: [T02]
 ---
@@ -27,7 +27,8 @@ Arnau has approved a static mock of fixture pull 14's timeline, and it is commit
 
 - A scratch script in the session scratchpad, not committed, prints pull 14's `Timeline`, its
   `readyWindows` and the report's `death_mark_waits`, `deaths` and `alive_segments` from the
-  fixture. The mock draws these real values.
+  fixture, plus its energy samples with each cast's cost, as T08 will store them. The mock draws
+  these real values.
 - The mock is built in the claude.ai Design canvas, in the live card's styles. It is one card
   holding:
   - the time axis and ticks;
@@ -37,6 +38,8 @@ Arnau has approved a static mock of fixture pull 14's timeline, and it is commit
     total;
   - Rupture casts inside a window highlighted;
   - a CP step line from 0 to 5;
+  - an energy step line from 0 to `energy_cap`: it rises to each logged sample and drops by each
+    cast's cost, with capped spans marked;
   - aura rows for `uptime_auras`, with Deadly shaded by stack count;
   - dead time greyed across all rows, and the death and rez lines with their existing labels.
 
@@ -62,4 +65,9 @@ Arnau has approved a static mock of fixture pull 14's timeline, and it is commit
 
 ## As built
 
+- The mock also draws an energy step line, added at Arnau's request (plan.md Changes, T08).
+
 ## Verification log
+
+- 2026-12-16 task-verifier vs ed4e4c8: PASS (criteria 1–3). Human: Arnau approved the mock and the
+  lane list and order as proposed.
