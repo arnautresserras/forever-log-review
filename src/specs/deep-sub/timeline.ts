@@ -2,11 +2,13 @@ import type { Facts } from '../../core/parse.ts'
 import { aliveSegments, bossGuid, pullEvents, sameLife } from '../../core/pull.ts'
 import { playerCasts } from './casts.ts'
 import { cpWalk } from './cp.ts'
-import { round2 } from './num.ts'
+import { round4 } from './num.ts'
 import type { Rules, SpecRules } from './rules.ts'
 
 // Rule-free primitives of one pull (plan 007 D2), stored with the pull in History. Times are
-// seconds from pull start, rounded to 0.01. Changing this shape bumps HISTORY_SCHEMA.
+// seconds from pull start, rounded to 0.0001, the log's own resolution: any coarser and a finisher
+// logged just after `ready` lands on it, so readyWindows and cpMetrics disagree on the CP at
+// ready. Changing this shape bumps HISTORY_SCHEMA.
 export interface Timeline {
   alive: [number, number][]
   casts: { t: number; spell: string; cp: number }[]
@@ -21,7 +23,7 @@ export function buildTimelines(facts: Facts, guid: string, rules: Rules): Timeli
   const { spec } = rules
   const walk = cpWalk(facts, guid, spec)
   return facts.encounters.map((enc) => {
-    const at = (t: number) => round2(t - enc.start)
+    const at = (t: number) => round4(t - enc.start)
     const events = pullEvents(facts, enc)
     const boss = bossGuid(events, enc)
 
@@ -80,9 +82,10 @@ export function readyWindows(tl: Timeline, spec: SpecRules): ReadyWindow[] {
   for (let k = 1; k < idx.length; k++) {
     const a = tl.casts[idx[k - 1]]
     const b = tl.casts[idx[k]]
-    // Times are stored to 0.01 s; rounding keeps 12.34 + 10 from landing just below 22.34.
-    const ready = round2(a.t + cd)
-    if (!sameLife(tl.alive, a.t, b.t) || round2(b.t - ready) < spec.death_mark_wait_min_s) continue
+    // Times are stored to 0.0001 s; rounding keeps float noise in the sum from landing just below
+    // a stored point.
+    const ready = round4(a.t + cd)
+    if (!sameLife(tl.alive, a.t, b.t) || round4(b.t - ready) < spec.death_mark_wait_min_s) continue
     let best: { t: number; cp: number } | undefined
     for (const p of tl.cp) {
       if (p.t <= ready && (!best || p.t > best.t || (p.t === best.t && p.cp > best.cp))) best = p

@@ -1,7 +1,7 @@
 ---
 id: T02
 title: Ready windows and invariants
-status: in-progress
+status: done
 size: M
 depends_on: [T01]
 ---
@@ -60,8 +60,8 @@ None.
 
 ## As built
 
-- `ready` and the wait compared with `death_mark_wait_min_s` are `round2`'d, so float noise
-  (12.34 + 10 → 22.339…) does not move a stored 0.01 s point across `ready`.
+- `ready` and the wait compared with `death_mark_wait_min_s` are `round4`'d, so float noise in
+  the sum does not move a stored 0.0001 s point across `ready`.
 - `between` is the casts logged between the two Death Marks with `c.t > ready`, as `cpMetrics`
   takes them, rather than `ready < c.t < b.t`: a cast logged before `b` at the same time counts.
 
@@ -71,3 +71,6 @@ None.
   (107 tests; the one criterion-4 hit is a comment, explained in As built). 2: `npm run oracle`
   exits 2 without the fixture. Every test log's windows match `death_mark_waits` in `npm test`, and a
   stand-in run printed `failures 0` on every line. Needs a local run with the fixture.
+- 2026-12-16 PASS (task-verifier, base 244d7dd, local with `fixtures/`, after D2 moved to
+  0.0001 s): 1–5 pass. 2: fixture `mismatches 0` and `timelines 14 pulls · 95 KB · failures 0`;
+  every test log `failures 0`. 4: the grep now has no hits.

@@ -23,9 +23,11 @@ export function checkTimelines(report: Report, timelines: Timeline[], rules: Rul
     if (tl.alive.length !== pull.alive_segments.length) {
       fail('alive_segments', `timeline ${tl.alive.length} segments ≠ report ${pull.alive_segments.length}`)
     } else {
+      // The report rounds to 0.1 and the timeline to 0.0001, so one time can differ by 0.05 plus
+      // half a stored unit plus float noise: 196.8512 is 196.9 in the report.
       tl.alive.forEach(([a, b], i) => {
         const [x, y] = pull.alive_segments[i]
-        if (Math.abs(a - x) > 0.05 || Math.abs(b - y) > 0.05) fail(`alive_segments[${i}]`, `timeline [${a}, ${b}] ≠ report [${x}, ${y}]`)
+        if (Math.abs(a - x) > 0.051 || Math.abs(b - y) > 0.051) fail(`alive_segments[${i}]`, `timeline [${a}, ${b}] ≠ report [${x}, ${y}]`)
       })
     }
 

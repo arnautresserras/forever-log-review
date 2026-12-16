@@ -33,7 +33,7 @@ describe('timeline primitives agree with the report (plan 007 D9)', () => {
       for (const t of times(timelines[k])) {
         expect(t).toBeGreaterThanOrEqual(0)
         expect(t).toBeLessThanOrEqual(pull.duration_s + 0.01)
-        expect(Math.round(t * 100) / 100).toBe(t)
+        expect(Math.round(t * 10000) / 10000).toBe(t)
       }
     })
   })

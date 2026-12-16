@@ -15,6 +15,7 @@ export function pyRound(x: number, digits: number): number {
 
 export const round1 = (x: number): number => pyRound(x, 1)
 export const round2 = (x: number): number => pyRound(x, 2)
+export const round4 = (x: number): number => pyRound(x, 4)
 
 // a // b for positive floats, as CPython's float_floor_div computes it.
 export function floorDiv(a: number, b: number): number {
