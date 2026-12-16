@@ -97,6 +97,7 @@ function Row({ r, tier, s }: { r: FindingRow; tier: Tier; s: BossSection }) {
           <span class="dim">—</span>
         )}
       </td>
+      {s.lastNight && <td class={`num${r.last ? ' soft' : ' dim'}`}>{r.last ?? '—'}</td>}
     </tr>
   )
 }
@@ -119,6 +120,7 @@ function Tiers({ t, s }: { t: TierTable; s: BossSection }) {
               <th scope="col">Pulls</th>
               <th scope="col" class="left">Evidence</th>
               <th scope="col" class="left">{s.halves ?? 'Trend'}</th>
+              {s.lastNight && <th scope="col">Last night · {s.lastNight}</th>}
             </tr>
           </thead>
           <tbody>

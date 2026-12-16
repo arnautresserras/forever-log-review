@@ -60,6 +60,7 @@ a:hover { color: #c9def7; }
   background: var(--card);
   color: var(--strong);
   font: 500 13px/1 Inter, sans-serif;
+  text-decoration: none;
   cursor: pointer;
 }
 .btn.primary { border: 0; background: var(--primary); color: #fff; font-weight: 600; }

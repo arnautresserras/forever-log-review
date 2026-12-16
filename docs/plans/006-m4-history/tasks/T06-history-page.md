@@ -1,7 +1,7 @@
 ---
 id: T06
 title: History page and last-night column
-status: todo
+status: agent-verified
 size: M
 depends_on: [T03, T05]
 ---
@@ -62,4 +62,11 @@ table has a "last night" column whenever the boss has an earlier stored night.
 
 ## As built
 
+- A dropped log with no completed encounter has `starts = []`; it gets no `previous` instead of
+  calling `nightOf(undefined)`, which throws (found by the verifier).
+- `.btn` gained `text-decoration: none` so the Nights card's History link can be a button.
+
 ## Verification log
+
+- 2026-12-16 task-verifier vs 78065ca: PASS, criteria 1–4. Flagged the empty-`starts` crash;
+  fixed after, checks re-run green. Human checks pending.

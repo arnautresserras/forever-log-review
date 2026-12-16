@@ -1,0 +1,51 @@
+import type { BossHistory } from './history.ts'
+
+const short = (night: string) =>
+  new Date(`${night}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+
+export function HistoryView({ grid, player }: { grid: BossHistory[]; player: string | undefined }) {
+  return (
+    <>
+      <div class="intro">
+        <span class="eyebrow">History</span>
+        {player && <h1>{player}</h1>}
+      </div>
+      {grid.length === 0 && <p class="lede">No stored nights.</p>}
+      {grid.map((b) => (
+        <section class="block" key={b.encounterId}>
+          <div class="head">
+            <h2>{b.encounter}</h2>
+          </div>
+          <div class="box">
+            <table class="t">
+              <thead>
+                <tr>
+                  <th scope="col" class="left">Finding</th>
+                  {b.nights.map((n) => (
+                    <th scope="col" key={n}>
+                      {short(n)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {b.rows.map((r) => (
+                  <tr key={r.kind}>
+                    <th scope="row" class="left">
+                      <span class={`chip ${r.tier.toLowerCase()}`}>{r.tier}</span> {r.label}
+                    </th>
+                    {r.cells.map((c, i) => (
+                      <td key={b.nights[i]} class={`num${c.fired ? '' : ' dim'}`}>
+                        {c.fired}/{c.pulls}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
+    </>
+  )
+}

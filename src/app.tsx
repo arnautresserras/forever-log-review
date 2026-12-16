@@ -6,7 +6,10 @@ import { allRecords, deleteRecords, putRecords } from './db.ts'
 import {
   exportFile,
   HistoryError,
+  historyGrid,
+  lastNight,
   mergeImport,
+  nightOf,
   nightReport,
   nightsOf,
   parseImport,
@@ -14,6 +17,7 @@ import {
   type HistoryErrorCode,
   type PullRecord,
 } from './history.ts'
+import { HistoryView } from './history-view.tsx'
 import { Night } from './night.tsx'
 import { PullCard } from './pull.tsx'
 import { encounterSource, rules } from './rules.ts'
@@ -120,10 +124,12 @@ export function App() {
   const [failure, setFailure] = useState<Failure>()
   const [startedAt, setStartedAt] = useState<number>()
   const [hash, setHash] = useState(location.hash)
-  const summary = useMemo(
-    () => review && buildSummary({ ...review, rules, source: encounterSource, startedAt }),
-    [review, startedAt],
-  )
+  const summary = useMemo(() => {
+    if (!review) return undefined
+    // A log with no completed encounter has no starts, so no night to compare.
+    const previous = review.starts.length ? lastNight(records, review.report.guid, nightOf(review.starts[0]), rules) : undefined
+    return buildSummary({ ...review, rules, source: encounterSource, startedAt, previous })
+  }, [review, startedAt, records])
   const pullNo = /^#pull-(\d+)$/.exec(hash)?.[1]
   // An unknown pull number has no card, so the summary shows.
   const card = useMemo(
@@ -131,12 +137,12 @@ export function App() {
     [review, pullNo],
   )
 
-  const nights = useMemo(() => {
+  const rememberedGuid = useMemo(() => {
     const newest = (rs: PullRecord[]) => rs.reduce<PullRecord | undefined>((a, r) => (a && a.start >= r.start ? a : r), undefined)
     const remembered = localStorage.getItem(PLAYER_KEY)
-    const shown = newest(records.filter((r) => r.player === remembered)) ?? newest(records)
-    return shown ? nightsOf(records, shown.guid) : []
+    return (newest(records.filter((r) => r.player === remembered)) ?? newest(records))?.guid
   }, [records])
+  const nights = useMemo(() => (rememberedGuid ? nightsOf(records, rememberedGuid) : []), [records, rememberedGuid])
   const route = /^#night-(\d{4}-\d{2}-\d{2})(?:\/(?:pull-(\d+))?)?$/.exec(hash)
   const storedNight = nights.find((n) => n.night === route?.[1])
   const stored = useMemo(() => {
@@ -145,9 +151,20 @@ export function App() {
     const findings = buildFindings(report, rules)
     const prefix = `night-${storedNight.night}/`
     const startedAt = storedNight.records[0].start
-    const summary = buildSummary({ report, findings, unclassified: [], rules, source: encounterSource, startedAt })
+    const previous = lastNight(records, report.guid, nightOf(startedAt), rules)
+    const summary = buildSummary({ report, findings, unclassified: [], rules, source: encounterSource, startedAt, previous })
     return { prefix, report, findings, summary }
-  }, [storedNight])
+  }, [storedNight, records])
+  // Plan 006 D4: the picked rogue when a log is reviewed, otherwise the remembered one.
+  const historyGuid = hash === '#history' ? (review?.report.guid ?? rememberedGuid) : undefined
+  const historyPage = useMemo(
+    () =>
+      historyGuid === undefined
+        ? undefined
+        : { grid: historyGrid(records, historyGuid, rules), player: nightsOf(records, historyGuid)[0]?.player },
+    [records, historyGuid],
+  )
+  const overlay = stored !== undefined || hash === '#history'
   const storedPull = route?.[2]
   const storedCard = useMemo(
     () => (stored && storedPull !== undefined ? buildCard({ ...stored, rules, pull: Number(storedPull) }) : undefined),
@@ -316,19 +333,22 @@ export function App() {
             </span>
           )}
         </div>
-        {file && (
+        {(file || records.length > 0) && (
           <div class="bar-right">
-            {rogues && rogues.length > 0 && (
+            {records.length > 0 && <a href="#history">History</a>}
+            {file && rogues && rogues.length > 0 && (
               <button type="button" class="btn" onClick={() => setStep('picking')}>
                 {player ? player.name : 'Pick a rogue'} ▾
               </button>
             )}
-            {chooser('Open another log', true)}
+            {file && chooser('Open another log', true)}
           </div>
         )}
       </header>
 
       <main>
+        {hash === '#history' && <HistoryView grid={historyPage?.grid ?? []} player={historyPage?.player} />}
+
         {stored &&
           (storedCard ? (
             <PullCard card={storedCard} prefix={stored.prefix} />
@@ -336,7 +356,7 @@ export function App() {
             <Night summary={stored.summary} prefix={stored.prefix} />
           ))}
 
-        {step === 'empty' && !stored && (
+        {step === 'empty' && !overlay && (
           <div class="card drop">
             <span class="eyebrow">Deep Sub review</span>
             <h1>Drop a combat log</h1>
@@ -349,7 +369,7 @@ export function App() {
           </div>
         )}
 
-        {step === 'empty' && !stored && (
+        {step === 'empty' && !overlay && (
           <div class="card">
             <h2>Nights</h2>
             {nights.length > 0 && (
@@ -381,6 +401,11 @@ export function App() {
                   Export
                 </button>
               )}
+              {records.length > 0 && (
+                <a href="#history" class="btn">
+                  History
+                </a>
+              )}
               <label class="btn pick">
                 Import
                 <input
@@ -397,7 +422,7 @@ export function App() {
           </div>
         )}
 
-        {step === 'reading' && !stored && (
+        {step === 'reading' && !overlay && (
           <div class="card">
             <h2>Reading the log</h2>
             <div class="progress" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
@@ -407,7 +432,7 @@ export function App() {
           </div>
         )}
 
-        {step === 'picking' && !stored && rogues && (
+        {step === 'picking' && !overlay && rogues && (
           <div class="card">
             <h2>Whose night is it?</h2>
             {rogues.length === 0 ? (
@@ -434,9 +459,9 @@ export function App() {
           </div>
         )}
 
-        {step === 'reviewed' && !stored && (card ? <PullCard card={card} prefix="" /> : summary && <Night summary={summary} prefix="" />)}
+        {step === 'reviewed' && !overlay && (card ? <PullCard card={card} prefix="" /> : summary && <Night summary={summary} prefix="" />)}
 
-        {step === 'error' && !stored && failure && <div class="card error">{messages[failure.code](failure, player?.name)}</div>}
+        {step === 'error' && !overlay && failure && <div class="card error">{messages[failure.code](failure, player?.name)}</div>}
       </main>
 
       <footer>
