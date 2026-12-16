@@ -2,7 +2,7 @@ import { overlap } from '../../core/pull.ts'
 import { pyRound, round1 } from './num.ts'
 import type { PullCtx } from './report.ts'
 
-const ENERGY = 3
+export const ENERGY = 3
 const COMBO_POINTS = 4
 
 export function resourceMetrics({ events, guid, segs, spec }: PullCtx) {

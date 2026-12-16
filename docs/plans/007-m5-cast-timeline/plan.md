@@ -97,7 +97,7 @@ Roadmap D3, D4, D5, D6, D8 (rewritten by D2 here), D10 and D12 apply, as do plan
 | T05 | [Timeline view shaping](tasks/T05-view.md) | M | todo | T02, T03, T08 | no |
 | T06 | [SVG timeline on the pull card](tasks/T06-renderer.md) | M | todo | T04, T05 | yes |
 | T07 | [Close out M5](tasks/T07-close-out.md) | S | todo | T06 | no |
-| T08 | [Energy samples in the timeline](tasks/T08-energy.md) | S | todo | T01 | no |
+| T08 | [Energy samples in the timeline](tasks/T08-energy.md) | S | done | T01 | no |
 
 Status values: `todo`, `in-progress`, `agent-verified` (agent checks pass, human
 checks pending), `done`, `dropped`.
@@ -132,6 +132,7 @@ None.
   every case. (T01, won't fix: the criterion is left as written)
 - Of the synthetic logs only `deadly-drops.txt` and `deadly-never.txt` apply auras to the boss, so the
   D9 uptime invariant is exercised in CI on those two alone. (T01, won't fix)
+- A test run leaves an untracked `.vitest/` folder that `.gitignore` does not cover. (T08, won't fix)
 
 ## Changes
 

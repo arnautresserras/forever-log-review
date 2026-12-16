@@ -3,6 +3,7 @@ import { aliveSegments, bossGuid, pullEvents, sameLife } from '../../core/pull.t
 import { playerCasts } from './casts.ts'
 import { cpWalk } from './cp.ts'
 import { round4 } from './num.ts'
+import { ENERGY } from './resources.ts'
 import type { Rules, SpecRules } from './rules.ts'
 
 // Rule-free primitives of one pull (plan 007 D2), stored with the pull in History. Times are
@@ -15,6 +16,9 @@ export interface Timeline {
   cp: { t: number; cp: number }[]
   auras: { aura: string; from: number; to: number }[]
   deadly: { t: number; stacks: number }[]
+  // The energy samples resourceMetrics takes. A cast logs the energy before paying `cost`, so the
+  // drop shows only at the next sample; a swing costs 0.
+  energy: { t: number; energy: number; cost: number }[]
 }
 
 // One timeline per pull, in buildReport's order. Built in TS only and tied to the oracle-checked
@@ -50,6 +54,14 @@ export function buildTimelines(facts: Facts, guid: string, rules: Rules): Timeli
     }
     for (const [name, from] of open) auras.push({ aura: name, from: at(from), to: at(enc.end) })
 
+    const energy: Timeline['energy'] = []
+    for (const e of events) {
+      if (e.src !== guid || (e.kind !== 'SPELL_CAST_SUCCESS' && e.kind !== 'SWING_DAMAGE')) continue
+      if ((e.powerTypes as number[])[0] !== ENERGY) continue
+      const cost = e.kind === 'SPELL_CAST_SUCCESS' ? (e.powerCost as number[])[0] : 0
+      energy.push({ t: at(e.t), energy: (e.curPower as number[])[0], cost })
+    }
+
     const inPull = walk.points.filter((p) => p.i >= enc.first && p.i <= enc.last)
     return {
       alive: aliveSegments(events, enc, guid).map(([a, b]): [number, number] => [at(a), at(b)]),
@@ -57,6 +69,7 @@ export function buildTimelines(facts: Facts, guid: string, rules: Rules): Timeli
       cp: [{ t: 0, cp: walk.atEvent.get(enc.first) as number }, ...inPull.map((p) => ({ t: at(p.t), cp: p.cp }))],
       auras,
       deadly,
+      energy,
     }
   })
 }

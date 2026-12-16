@@ -23,6 +23,7 @@ const times = (tl: Timeline): number[] => [
   ...tl.cp.map((p) => p.t),
   ...tl.auras.flatMap((a) => [a.from, a.to]),
   ...tl.deadly.map((d) => d.t),
+  ...tl.energy.map((e) => e.t),
 ]
 
 describe('timeline primitives agree with the report (plan 007 D9)', () => {
@@ -49,6 +50,16 @@ describe('timeline primitives agree with the report (plan 007 D9)', () => {
     expect(timelines.some((tl) => tl.deadly.some((d) => d.stacks === 0))).toBe(true)
   })
 
+  it('resources.txt carries energy samples with cast costs, within the cap', () => {
+    const { timelines } = review('resources.txt')
+    const energy = timelines.flatMap((tl) => tl.energy)
+    expect(energy.some((e) => e.cost > 0)).toBe(true)
+    for (const e of energy) {
+      expect(e.energy).toBeGreaterThanOrEqual(0)
+      expect(e.energy).toBeLessThanOrEqual(rules.spec.energy_cap)
+    }
+  })
+
   it('dm-ready-cp.txt has a window held at the ready CP, and the rules are read, not copied', () => {
     const { timelines } = review('dm-ready-cp.txt')
     expect(timelines.some((tl) => readyWindows(tl, rules.spec).some((w) => w.held.length > 0))).toBe(true)
@@ -66,5 +77,8 @@ describe('timeline primitives agree with the report (plan 007 D9)', () => {
     const dm = review('dm-ready-cp.txt')
     const flat = dm.timelines.map((tl) => ({ ...tl, cp: [{ t: 0, cp: 0 }] }))
     expect(checkTimelines(dm.report, flat, rules).some((m) => /^pull 1 death_mark_waits\[\d\]\.ready_4cp_s/.test(m))).toBe(true)
+    const res = review('resources.txt')
+    const capped = res.timelines.map((tl) => ({ ...tl, energy: tl.energy.map((e) => ({ ...e, energy: rules.spec.energy_cap })) }))
+    expect(checkTimelines(res.report, capped, rules).some((m) => /^pull 1 energy_capped_s/.test(m))).toBe(true)
   })
 })

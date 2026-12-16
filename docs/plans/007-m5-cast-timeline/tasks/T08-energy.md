@@ -1,7 +1,7 @@
 ---
 id: T08
 title: Energy samples in the timeline
-status: todo
+status: done
 size: S
 depends_on: [T01]
 ---
@@ -59,4 +59,10 @@ None.
 
 ## As built
 
+- `ENERGY` in `src/specs/deep-sub/resources.ts` is exported so `buildTimelines` filters on the same
+  constant as `resourceMetrics`.
+
 ## Verification log
+
+- 2026-12-16 task-verifier vs HEAD: PASS (5/5; fixture timelines 14 pulls, failures 0; bench median
+  956 ms).
