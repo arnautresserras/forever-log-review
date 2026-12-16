@@ -1,7 +1,7 @@
 ---
 id: T06
 title: History page and last-night column
-status: agent-verified
+status: done
 size: M
 depends_on: [T03, T05]
 ---
@@ -70,3 +70,4 @@ table has a "last night" column whenever the boss has an earlier stored night.
 
 - 2026-12-16 task-verifier vs 78065ca: PASS, criteria 1–4. Flagged the empty-`starts` crash;
   fixed after, checks re-run green. Human checks pending.
+- 2026-12-16 Arnau: human checks pass.
