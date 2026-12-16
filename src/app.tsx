@@ -2,6 +2,8 @@ import type { ComponentChildren } from 'preact'
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { buildCard } from './card.ts'
 import type { LogErrorCode } from './core/parse.ts'
+import { allRecords, putRecords } from './db.ts'
+import { toRecords, type PullRecord } from './history.ts'
 import { Night } from './night.tsx'
 import { PullCard } from './pull.tsx'
 import { encounterSource, rules } from './rules.ts'
@@ -84,6 +86,9 @@ const messages: Record<LogErrorCode | 'unexpected', (e: Failure, player?: string
 export function App() {
   const worker = useRef<Worker>(undefined)
   const timing = useRef({ drop: 0, readMs: 0, pick: 0 })
+  const persistAsked = useRef(false)
+  const [, setRecords] = useState<PullRecord[]>([])
+  const [saveError, setSaveError] = useState<string>()
   const [step, setStep] = useState<Step>('empty')
   const [file, setFile] = useState<{ name: string; size: number }>()
   const [progress, setProgress] = useState(0)
@@ -113,6 +118,25 @@ export function App() {
     addEventListener('hashchange', onHash)
     return () => removeEventListener('hashchange', onHash)
   }, [])
+
+  useEffect(() => {
+    void allRecords().then(setRecords)
+  }, [])
+
+  function save(msg: Review): void {
+    if (!persistAsked.current) {
+      persistAsked.current = true
+      void navigator.storage.persist()
+    }
+    const meta = { savedAt: new Date().toISOString(), commit: __COMMIT__ }
+    putRecords(toRecords(msg.report, msg.starts, meta))
+      .then(() => {
+        setSaveError(undefined)
+        return allRecords()
+      })
+      .then(setRecords)
+      .catch((err: unknown) => setSaveError(err instanceof Error ? err.message : String(err)))
+  }
 
   const send = (msg: ToWorker) => worker.current?.postMessage(msg)
 
@@ -146,6 +170,7 @@ export function App() {
       setElapsedMs(timing.current.readMs + performance.now() - timing.current.pick)
       setReview(msg)
       setStep('reviewed')
+      save(msg)
     } else {
       setFailure(msg)
       setStep('error')
@@ -168,6 +193,7 @@ export function App() {
     setPlayer(undefined)
     setReview(undefined)
     setFailure(undefined)
+    setSaveError(undefined)
     setStep('reading')
     send({ type: 'open', file: f })
   }
@@ -206,6 +232,7 @@ export function App() {
                   {' '}· read and reviewed in {(elapsedMs / 1000).toFixed(1)} s
                 </span>
               )}
+              {saveError && <span> · not saved: {saveError}</span>}
             </span>
           )}
         </div>

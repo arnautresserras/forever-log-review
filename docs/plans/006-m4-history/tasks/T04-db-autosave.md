@@ -1,7 +1,7 @@
 ---
 id: T04
 title: IndexedDB wrapper and auto-save
-status: todo
+status: agent-verified
 size: S
 depends_on: [T02]
 ---
@@ -57,4 +57,11 @@ T05 and T06.
 
 ## As built
 
+- `records` is bound as `const [, setRecords]`: `noUnusedLocals` rejects an unread binding.
+  T05 names it when it first reads it.
+- `open()` also clears the save error, so a failure from one log doesn't stay in the header
+  after the next drop.
+
 ## Verification log
+
+- 2026-12-16 task-verifier vs 34378dc (uncommitted tree): PASS, criteria 1–5. Human checks pending.

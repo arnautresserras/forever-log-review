@@ -9,7 +9,14 @@ export type ToWorker = { type: 'open'; file: File } | { type: 'review'; guid: st
 export type FromWorker =
   | { type: 'progress'; bytes: number; total: number }
   | { type: 'rogues'; rogues: { guid: string; name: string }[]; startedAt?: number }
-  | { type: 'review'; report: Report; findings: Finding[]; unclassified: UnclassifiedEncounter[]; ms: number }
+  | {
+      type: 'review'
+      report: Report
+      starts: number[]
+      findings: Finding[]
+      unclassified: UnclassifiedEncounter[]
+      ms: number
+    }
   | { type: 'error'; code: LogErrorCode | 'unexpected'; line?: number; pull?: number; message: string }
 
 const post = (msg: FromWorker) => postMessage(msg)
@@ -43,7 +50,8 @@ function review(guid: string): void {
   const report = buildReport(facts as Facts, guid, rules)
   const findings = buildFindings(report, rules)
   const unclassified = unclassifiedAbilities(facts as Facts, rules.encounters)
-  post({ type: 'review', report, findings, unclassified, ms: Math.round(performance.now() - t0) })
+  const starts = (facts as Facts).encounters.map((e) => e.start)
+  post({ type: 'review', report, starts, findings, unclassified, ms: Math.round(performance.now() - t0) })
 }
 
 onmessage = async (e: MessageEvent<ToWorker>) => {
