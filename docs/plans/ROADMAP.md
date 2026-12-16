@@ -52,6 +52,8 @@ wrong the review produces confident false findings.
 | D10 | Performance budget for the fixture: core ≤3 s in a Node benchmark; ≤5 s in the browser with a progress bar; file read as a stream, never as one string | No budget | Python takes 2.3 s; a slower app gets skipped | Yes |
 | D11 | Node runs the TS scripts and core directly (type stripping): relative imports use `.ts` extensions, `erasableSyntaxOnly` on | `tsx` / `ts-node` dependency | Zero extra dependency for the oracle runner | Yes |
 | D12 | No network calls carrying log data, no analytics | Telemetry | Logs contain other players' names | **No** — a privacy promise once made |
+| D13 | Sim logs (WoWSims) enter through a converter script in `scripts/` that writes combat-log lines; the oracle and the TS core read them unchanged | A second parser into Facts | Keeps one input path that the oracle checks (D3) | Partly — every spec's sim baselines depend on the converter |
+| D14 | The sim is evidence for a spec's thresholds, not the definition of its rules. Each disagreement between sim and guide is reviewed by Arnau case by case and recorded in the rules config | Sim wins; guide wins | Sims are solid, but their rotation is one reading of the guides | Yes |
 
 ## Milestones
 
@@ -63,6 +65,9 @@ wrong the review produces confident false findings.
 | M3 | Review UI (v1) | Drop a log on the live site, pick the rogue, read summary + pull cards with tiered findings and caveats | done | [004](implemented/004-m3-review-ui/) | M2 |
 | M4 | History | Nights persist in IndexedDB and the summary compares weeks; export/import works | done | [006](implemented/006-m4-history/) | M3 |
 | M5 | Cast timeline | Per-pull SVG timeline with Death Mark ready windows and bleed uptimes | done | [007](implemented/007-m5-cast-timeline/) | M3 |
+| M6 | Sim-backed spec calibration | A converted WoWSims log of ideal Deep Sub play checks the rebuilt state, sets a baseline for the rules, and the pull card shows an evaluation metric against it | planned | [008](008-m6-sim-calibration/) | M5 |
+| M7 | WCL report import | A public Warcraft Logs report link reviews like a dropped log | outline | — | M5 |
+| M8 | Player comparison | A pull is compared against other players on the same fight, showing where they did better | outline | — | M4; data source open |
 
 Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 
@@ -107,11 +112,60 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 - Per-pull SVG replacing the alive bar: cast lanes, Death Mark ready windows, CP step line, bleed
   and Deadly uptime bars, death and rez markers; shown for stored nights too.
 
+### M6 — Sim-backed spec calibration
+
+- Converter (D13): WoWSims log → combat-log lines, with a spell ID → name table. The
+  converted log has no real names, so it is committed under `test-logs/` and compared in CI.
+- Correctness: the rebuilt CP, energy and aura state match the sim's own logged values at every
+  step (ground truth for the riskiest assumption, beyond the powerCost check).
+- Baseline: one Deep Sub baseline per spec for now (one Patchwerk-style sim). Its oracle values
+  are compared with the D7 thresholds; every disagreement goes to Arnau (D14). Known so far:
+  ideal Rupture uptime is about 90%, the FIX line.
+- Evaluation metric: each pull shows one overall score against the baseline, so pulls are easy
+  to compare. It scores rotation and spell usage (cooldown use, Death Mark timing, uptimes,
+  wasted resources), not damage, so it compares play rather than gear and consumables (and
+  serves M8). Nights in History show it too, recomputed from the stored metrics with the
+  current baseline and formula, like findings (P4); the score itself is not stored.
+- WoWSims is a live app and cannot be pinned to a version. The committed converted log is the
+  baseline; the rules config records when it was captured and with what settings. Re-capturing
+  rescores every stored night, because scores are recomputed.
+- Not comparing every fight with a sim: real pulls have movement and mechanics the sim lacks.
+- New specs and classes are their own milestones, each using M6's converter and baseline flow.
+- HANDOFF §9 lists DPS simulation as out of scope for v1; this milestone is post-v1.
+
+### M7 — WCL report import
+
+- Paste a public Warcraft Logs report link; the app fetches the report and reviews it like a
+  dropped `.txt`.
+- Conflicts with D12 as written: a fetch that returns log data is a network call carrying log
+  data. D12 is marked irreversible, so it needs an explicit amendment before planning.
+- WCL's API (v2, GraphQL) needs OAuth; a static Pages site cannot hold a client secret.
+- WCL returns its own event JSON, not combat-log lines, so the core needs a second input that
+  produces the same Facts (D5), and the oracle (which reads `.txt`) cannot check that path as is.
+- HANDOFF §9 lists WCL import as out of scope for v1; this milestone is post-v1.
+
+### M8 — Player comparison
+
+- For one encounter, compare Arnau's metrics with other players' on the same fight and show
+  where theirs were better.
+- Where the other players' data comes from is open (see below); if it is WCL, M8 depends on M7.
+
 ## Open questions
 
 | Question | Owner | Needed by |
 |---|---|---|
 | Which Barrow Deeps bosses' abilities count as avoidable beyond Chillhowl? | user | after M3 (the unclassified panel lists unknowns) |
+| Which comes first after M6: M7 or M8? | user | before planning M7 |
+| M6: one baseline per spec, or per fight length too? Short pulls skew uptimes (6 s Rupture opener gap). Kept open | user | after the first baseline |
+| Which spec or class comes after Deep Sub? | user | before planning that milestone |
+| M7: how is D12 amended? Fetching from WCL only, on an explicit paste, nothing sent but the report code? | user | before planning M7 |
+| M7: does WCL host Forever reports, and does its API expose what the metrics need (resources, CP, auras, advanced fields)? | research | before planning M7 |
+| M7: how does the app authenticate to WCL without a backend: user-supplied client credentials, PKCE user login, or something else? | research + user | before planning M7 |
+| M7: are WCL-imported nights saved to History like dropped logs? | user | before planning M7 |
+| M8: whose data: guildmates' rogues in the same log, other WCL reports of the same encounter, top parses, or a mix? | user | before planning M8 |
+| M8: compare only the same spec, or any rogue/class on the fight? Kills only, or wipes too? | user | before planning M8 |
+| M8: which metrics are compared, and is the comparison a finding (FIX/WATCH/INFO) or a separate view? | user | before planning M8 |
+| M8: other players' names would be shown and maybe stored; is that acceptable under the D12 privacy promise? | user | before planning M8 |
 
 ## Changes
 
@@ -173,3 +227,24 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
   pull), with every invariant holding; `npm run bench` median 904 ms (budget 3000 ms). In T03 Arnau added an
   energy lane, an energy step line from the logged samples, which the draft had listed as a
   non-goal; the lane list and order stayed as proposed.
+- 2026-12-16: Arnau added three post-v1 milestones as outlines: M6 simulation logs, M7 WCL
+  report import, M8 player comparison. M7 conflicts with D12 as written; open questions added
+  for each.
+- 2026-12-16: M6 "what produces the simulated logs?" answered: WoWSims. Its log is
+  `MM:SS:mmm;[Unit] event` text: spell IDs without names, explicit CP and energy before/after,
+  one target dummy, no names, no `ENCOUNTER_START`, no deaths or movement. The other rogue spell
+  IDs match the fixture; only Death Mark differs (and Initiative, 13976 vs 13977).
+- 2026-12-16: M6 reframed as "Sim-backed spec calibration": converter, not a second parser
+  (D13); sim and guide disagreements reviewed case by case (D14); one baseline per spec for now;
+  the pull card gains an evaluation metric; new specs split into their own milestones; no
+  per-fight sim comparison.
+- 2026-12-16: The evaluation metric is one overall score against the baseline, shown in History
+  too. The Death Mark spell ID question moves to research.
+- 2026-12-16: The score covers rotation and spell usage, not DPS, and History recomputes it
+  (confirmed). WoWSims cannot be pinned, so the committed converted log is the baseline.
+- 2026-12-16: M6 planned as [008](008-m6-sim-calibration/). The following open questions are answered:
+  - M6 comes before M7 and M8.
+  - Death Mark 1316709 in the fixture is rank 1, and 1325758 is the top rank. M6 adds a FIX finding
+    for a cast below the sim's rank, stored as `cast_ids` (history schema 3).
+  - The score: capped 0–100, four equal groups (plan 008 D1, D2), with a History row.
+  - The baseline is one ~180 s run with Arnau's gear, recaptured each Forever patch (plan 008 D11).

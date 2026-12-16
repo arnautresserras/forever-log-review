@@ -2,7 +2,7 @@
 
 Browser app that reviews Deep Sub Rogue combat logs from WoW Forever, locally.
 Product decisions: [docs/BRIEF.md](docs/BRIEF.md).
-Milestones and project decisions (D1–D12): [docs/plans/ROADMAP.md](docs/plans/ROADMAP.md).
+Milestones and project decisions (D1–D14): [docs/plans/ROADMAP.md](docs/plans/ROADMAP.md).
 Domain facts (game rules, log format, metric definitions, caveats): [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ## Commands
