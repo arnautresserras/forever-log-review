@@ -1,7 +1,7 @@
 ---
 id: T04
 title: IndexedDB wrapper and auto-save
-status: agent-verified
+status: done
 size: S
 depends_on: [T02]
 ---
@@ -65,3 +65,4 @@ T05 and T06.
 ## Verification log
 
 - 2026-12-16 task-verifier vs 34378dc (uncommitted tree): PASS, criteria 1–5. Human checks pending.
+- 2026-12-16 Arnau: human checks pass.
