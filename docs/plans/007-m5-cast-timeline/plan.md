@@ -95,7 +95,7 @@ Roadmap D3, D4, D5, D6, D8 (rewritten by D2 here), D10 and D12 apply, as do plan
 | T03 | [Design mock of pull 14](tasks/T03-design-mock.md) | S | done | T02 | **yes, only** |
 | T04 | [History schema 2 stores the timeline](tasks/T04-history-schema.md) | M | done | T01, T02, T08 | no |
 | T05 | [Timeline view shaping](tasks/T05-view.md) | M | done | T02, T03, T08 | no |
-| T06 | [SVG timeline on the pull card](tasks/T06-renderer.md) | M | todo | T04, T05 | yes |
+| T06 | [SVG timeline on the pull card](tasks/T06-renderer.md) | M | agent-verified | T04, T05 | yes |
 | T07 | [Close out M5](tasks/T07-close-out.md) | S | todo | T06 | no |
 | T08 | [Energy samples in the timeline](tasks/T08-energy.md) | S | done | T01 | no |
 

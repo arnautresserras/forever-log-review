@@ -1,9 +1,11 @@
 // What a pull card shows, from the report, the findings and the rules (plan 004 T06).
-// Pure: no Preact, no DOM. The alive bar and the wait table read the pull directly.
+// Pure: no Preact, no DOM. The wait table reads the pull directly.
 import type { Finding, FindingKind } from './specs/deep-sub/findings.ts'
 import type { Pull, Report } from './specs/deep-sub/report.ts'
 import type { Rules, Tier } from './specs/deep-sub/rules.ts'
+import type { Timeline } from './specs/deep-sub/timeline.ts'
 import { and, f1, plural, range, TIERS } from './summary.ts'
+import { timelineView, type TimelineView } from './timeline.ts'
 
 export type Part = string | { strong: string; bad?: boolean }
 export type Text = Part[]
@@ -34,6 +36,7 @@ export interface Card {
   tiers: Record<Tier, number>
   kpis: CardKpi[]
   aliveNote: string
+  timeline: TimelineView
   articles: Article[]
   // Thresholds the wait table highlights against.
   readyCp: number
@@ -45,7 +48,8 @@ export interface Card {
   passed: string[]
 }
 
-export interface CardInput { report: Report; findings: Finding[]; rules: Rules; pull: number }
+// timelines[pull - 1] is undefined for a pull saved before timelines were stored (plan 007 D3).
+export interface CardInput { report: Report; findings: Finding[]; rules: Rules; pull: number; timelines?: (Timeline | undefined)[] }
 
 interface Ctx {
   p: Pull
@@ -215,7 +219,7 @@ function passedLines({ p, rules, fired }: Ctx): string[] {
   return kinds.filter((k) => r[k].tier !== 'INFO' && !fired.has(k) && !unchecked.includes(k)).map((k) => r[k].label)
 }
 
-export function buildCard({ report, findings, rules, pull }: CardInput): Card | undefined {
+export function buildCard({ report, findings, rules, pull, timelines }: CardInput): Card | undefined {
   const i = report.pulls.findIndex((x) => x.pull === pull)
   if (i < 0) return undefined
   const p = report.pulls[i]
@@ -251,6 +255,7 @@ export function buildCard({ report, findings, rules, pull }: CardInput): Card | 
       { label: `${dm} casts`, value: String(castDm), of: alive ? ` / ≤${p.possible[dm] ?? 0}` : undefined },
     ],
     aliveNote: `${f1(p.alive_s)}/${f1(p.duration_s)} s`,
+    timeline: timelineView(p, timelines?.[pull - 1], rules),
     articles,
     readyCp: rules.spec.death_mark_ready_cp,
     waitFix: rules.spec.findings['dm-wait'].min_s,

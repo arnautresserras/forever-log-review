@@ -1,7 +1,7 @@
 ---
 id: T06
 title: SVG timeline on the pull card
-status: todo
+status: agent-verified
 size: M
 depends_on: [T04, T05]
 ---
@@ -71,4 +71,13 @@ On `npm run dev`, or on the live site after merge:
 
 ## As built
 
+- `TimelineView` (T05) gains `dm`, `finishers` and `deadlyMax`, so the renderer finds the Death Mark
+  lane, the legend names the highlighted finishers, and Deadly is shaded without typing spell names.
+- The 3 px/s floor applies to the plot; the 120 px lane-name column is added to it. The card width
+  is measured with a `ResizeObserver`.
+- The mock's legend sits above the chart and is hidden when `missing`. A window below the WATCH
+  threshold draws its ready bar only, with a muted wait label.
+
 ## Verification log
+
+- 2026-12-16 task-verifier vs c087527 (uncommitted): PASS, criteria 1–6. Human checks pending.

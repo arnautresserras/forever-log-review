@@ -25,6 +25,9 @@ export interface TimelineView {
   dead: [number, number][]
   markers: Marker[]
   missing: boolean
+  // The lane that carries the ready windows, and the finishers highlighted inside them.
+  dm: string
+  finishers: string[]
   lanes: Lane[]
   windows: TierWindow[]
   cp: { t: number; cp: number }[]
@@ -33,6 +36,7 @@ export interface TimelineView {
   energyMax: number
   capped: Span[]
   auras: AuraRow[]
+  deadlyMax: number
 }
 
 // Marker labels within this share of the pull go on a second row so they don't overlap.
@@ -74,6 +78,8 @@ function deadlySpans(tl: Timeline, max: number, end: number, aura: string): Span
 
 export function timelineView(p: Pull, tl: Timeline | undefined, rules: Rules): TimelineView {
   const { spec } = rules
+  const dm = spec.findings['casts-vs-possible'].spell
+  const finishers = spec.tracked_finishers.filter((s) => s !== dm)
   const duration = p.duration_s
   const step = [10, 15, 30, 60, 120].find((s) => duration / s <= 7) ?? 300
   // The report infers its segments as number[][]; each is a [from, to] pair.
@@ -95,6 +101,8 @@ export function timelineView(p: Pull, tl: Timeline | undefined, rules: Rules): T
     dead,
     markers: markers(p, alive),
     missing: !tl,
+    dm,
+    finishers,
     lanes: [],
     windows: [],
     cp: [],
@@ -103,13 +111,12 @@ export function timelineView(p: Pull, tl: Timeline | undefined, rules: Rules): T
     energyMax: spec.energy_cap,
     capped: [],
     auras: [],
+    deadlyMax: spec.deadly.max_stacks,
   }
   if (!tl) return view
 
-  const dm = spec.findings['casts-vs-possible'].spell
   const fix = spec.findings['dm-wait'].min_s
   const watch = spec.findings['dm-wait-near'].min_s
-  const finishers = spec.tracked_finishers.filter((s) => s !== dm)
   const ready = readyWindows(tl, spec)
   const highlighted = new Set(ready.flatMap((w) => w.between.filter((c) => finishers.includes(c.spell)).map((c) => `${c.t} ${c.spell}`)))
 

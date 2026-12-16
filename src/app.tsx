@@ -13,6 +13,7 @@ import {
   nightOf,
   nightReport,
   nightsOf,
+  nightTimelines,
   parseImport,
   toRecords,
   type HistoryErrorCode,
@@ -154,7 +155,7 @@ export function App() {
     const startedAt = storedNight.records[0].start
     const previous = lastNight(records, report.guid, nightOf(startedAt), rules)
     const summary = buildSummary({ report, findings, unclassified: [], rules, source: encounterSource, startedAt, previous })
-    return { prefix, report, findings, summary }
+    return { prefix, report, findings, summary, timelines: nightTimelines(storedNight) }
   }, [storedNight, records])
   // Plan 006 D4: the picked rogue when a log is reviewed, otherwise the remembered one.
   const historyGuid = hash === '#history' ? (review?.report.guid ?? rememberedGuid) : undefined

@@ -209,20 +209,54 @@ code { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
 
 .timeline { gap: 10px; padding: 20px 24px; }
 .timeline-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 600 13px/1.2 Inter, sans-serif; color: var(--strong); }
-.lane { position: relative; }
-.lane .track { position: absolute; left: 0; right: 0; top: 12px; height: 14px; background: var(--line); border-radius: 3px; }
-.lane .seg { position: absolute; top: 12px; height: 14px; background: #5e8fc7; }
-.lane .flag { position: absolute; top: 4px; width: 2px; height: 30px; }
-.flag.death { background: var(--fix); }
-.flag.rez { background: var(--ok); }
-.lane .tick { position: absolute; top: 30px; transform: translateX(-50%); font-size: 11px; color: var(--dim); }
-.mark { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; white-space: nowrap; }
-.lane .start { transform: none; align-items: flex-start; }
-.lane .end { transform: translateX(-100%); align-items: flex-end; }
-.mark-label { font: 600 12px/1.2 Inter, sans-serif; }
-.mark.death .mark-label { color: var(--bad); }
-.mark.rez .mark-label { color: var(--ok); }
-.mark-sub { font: 400 11px/1.2 Inter, sans-serif; color: var(--muted); }
+.tl-scroll { overflow-x: auto; }
+.tl { display: block; font-family: Inter, sans-serif; }
+.tl .num { font-family: 'JetBrains Mono', monospace; }
+.tl-head { font-size: 10px; font-weight: 600; letter-spacing: .08em; fill: var(--muted); }
+.tl-name { font-size: 12px; fill: var(--soft); }
+.tl-scale { font-size: 10px; fill: var(--dim); }
+.tl-tick { font-size: 11px; fill: var(--dim); }
+.tl-grid { stroke: var(--line); }
+.tl-grid.dash { stroke: var(--edge); stroke-dasharray: 3 4; }
+.tl-axis { stroke: var(--edge); }
+.tl-track { fill: var(--line); }
+.tl-band { fill-opacity: .07; fill: transparent; }
+.tl-ready { fill: var(--line); stroke: var(--edge); }
+.tl-held { fill-opacity: .85; }
+.tl-window.fix .tl-band, .tl-window.fix .tl-held { fill: var(--fix); }
+.tl-window.watch .tl-band, .tl-window.watch .tl-held { fill: var(--watch); }
+.tl-wait { font-size: 11px; font-weight: 600; fill: var(--muted); }
+.tl-wait.fix { fill: var(--bad); }
+.tl-wait.watch { fill: var(--watch); }
+.tl-mark { fill: #5e8fc7; }
+.tl-mark.other { fill: #7c8796; }
+.tl-dm { fill: var(--accent); }
+.tl-hl { fill: var(--fix); }
+.tl-cp { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; }
+.tl-energy { fill: none; stroke: var(--soft); stroke-width: 1.25; stroke-linejoin: round; }
+.tl-capped { stroke: var(--fix); stroke-width: 4; stroke-linecap: round; }
+.tl-hit { fill: transparent; }
+.tl-aura { fill: #5e8fc7; }
+.tl-dead { fill: var(--bg); fill-opacity: .78; }
+.tl-marker line { stroke-width: 2; }
+.tl-marker.death line { stroke: var(--fix); }
+.tl-marker.rez line { stroke: var(--ok); }
+.tl-label { font-size: 12px; font-weight: 600; }
+.tl-marker.death .tl-label { fill: var(--bad); }
+.tl-marker.rez .tl-label { fill: var(--ok); }
+.tl-sub { font-size: 11px; fill: var(--muted); }
+.tl-legend { display: flex; gap: 16px; flex-wrap: wrap; font: 500 12px/1 Inter, sans-serif; color: var(--soft); }
+.tl-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.tl-legend .sw { display: inline-block; width: 14px; height: 10px; border-radius: 2px; }
+.sw.ready { background: var(--line); box-shadow: inset 0 0 0 1px var(--edge); }
+.sw.fix { background: var(--fix); }
+.sw.watch { background: var(--watch); }
+.sw.hl { width: 3px; height: 12px; border-radius: 0; background: var(--fix); }
+.sw.cp, .sw.energy { height: 0; border-radius: 0; border-top: 1.5px solid var(--accent); }
+.sw.energy { border-top-color: var(--soft); }
+.sw.capped { height: 4px; background: var(--fix); }
+.sw.deadly { background: linear-gradient(90deg, rgb(94 143 199 / .36), #5e8fc7); }
+.sw.dead { background: var(--bg); box-shadow: inset 0 0 0 1px var(--edge); }
 
 .card-body { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
 .articles { flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
