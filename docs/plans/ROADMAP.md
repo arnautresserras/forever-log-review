@@ -61,7 +61,7 @@ wrong the review produces confident false findings.
 | M1 | Oracle fixes | Corrected oracle covers all 11 metrics, per-pull CP self-check 197/197 (or explained), Arnau has checked the changed numbers | done | [002](implemented/002-m1-oracle-fixes/) | M0 |
 | M2 | Core parity | `npm run oracle -- --strict` green on the fixture; advanced-logging detection; budget D10 met | done | [003](implemented/003-m2-core-parity/) | M1 |
 | M3 | Review UI (v1) | Drop a log on the live site, pick the rogue, read summary + pull cards with tiered findings and caveats | done | [004](implemented/004-m3-review-ui/) | M2 |
-| M4 | History | Nights persist in IndexedDB and the summary compares weeks; export/import works | planned | [006](006-m4-history/) | M3 |
+| M4 | History | Nights persist in IndexedDB and the summary compares weeks; export/import works | done | [006](implemented/006-m4-history/) | M3 |
 | M5 | Cast timeline | Per-pull SVG timeline with Death Mark ready windows and bleed uptimes | outline | — | M3 |
 
 Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
@@ -154,7 +154,10 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 - 2026-12-15: Plan [005](implemented/005-terse-copy/) D2: the HANDOFF §7 caveats leave the UI and stay in
   HANDOFF; the UI keeps only "≤" in front of possible cast counts.
 - 2026-12-15: Plan 005 done; [005](implemented/005-terse-copy/) moved to `implemented/`.
-- 2026-12-15: M4 planned as [006](006-m4-history/). D8's pull key takes the encounter start
+- 2026-12-15: M4 planned as [006](implemented/006-m4-history/). D8's pull key takes the encounter start
   from Facts, not from an oracle key: Python's local-time `timestamp()` would differ by the
   timezone offset. History adds a History page and a last-night column, reopens stored nights
   without the log, and is tested on two synthetic nights in `test-logs/`.
+- 2026-12-16: M4 done; [006](implemented/006-m4-history/) moved to `implemented/`. Every review
+  saves its pulls to IndexedDB (schema 1); stored nights reopen without the log, the History page
+  grids FIX/WATCH kinds by night, and export/import round-trips the store.

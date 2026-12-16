@@ -1,7 +1,7 @@
 ---
 id: T07
 title: Live-site close-out
-status: todo
+status: in-progress
 size: S
 depends_on: [T06]
 ---

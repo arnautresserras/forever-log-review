@@ -1,7 +1,7 @@
 # 006 M4 History — nights persist in the browser and compare week to week
 
-Links: [ROADMAP.md](../ROADMAP.md) (M4) · [BRIEF.md](../../BRIEF.md) · [HANDOFF.md](../../HANDOFF.md) ·
-M3: [004](../implemented/004-m3-review-ui/plan.md) · Copy: [005](../implemented/005-terse-copy/plan.md)
+Links: [ROADMAP.md](../../ROADMAP.md) (M4) · [BRIEF.md](../../../BRIEF.md) · [HANDOFF.md](../../../HANDOFF.md) ·
+M3: [004](../004-m3-review-ui/plan.md) · Copy: [005](../005-terse-copy/plan.md)
 
 ## Goal and done means
 
@@ -90,7 +90,7 @@ Incidental, all computed when read, not stored:
 | T04 | [IndexedDB wrapper and auto-save](tasks/T04-db-autosave.md) | S | done | T02 | yes |
 | T05 | [Stored nights on the drop screen, export and import](tasks/T05-stored-nights.md) | M | done | T04 | yes |
 | T06 | [History page and last-night column](tasks/T06-history-page.md) | M | done | T03, T05 | yes |
-| T07 | [Live-site close-out](tasks/T07-close-out.md) | S | todo | T06 | yes |
+| T07 | [Live-site close-out](tasks/T07-close-out.md) | S | in-progress | T06 | yes |
 
 Status values: `todo`, `in-progress`, `agent-verified` (agent checks pass, human
 checks pending), `done`, `dropped`.

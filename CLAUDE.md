@@ -30,7 +30,8 @@ deploys `main` to GitHub Pages.
 - `src/core/` — pure TS core: parsing and metrics, runs in Node.
 - `src/` — Preact UI. `worker.ts` reads the log and owns the Facts (plan 004 D4);
   `summary.ts` and `card.ts` shape the night summary and pull card for `night.tsx` and
-  `pull.tsx`; `rules.ts` bundles the rules files for the browser.
+  `pull.tsx`; `rules.ts` bundles the rules files for the browser; `history.ts` holds the pure
+  history records, nights, comparison and export; `db.ts` is the IndexedDB wrapper.
 - `scripts/` — Node scripts run directly by Node (the oracle runner).
 - `oracle/` — `reference_metrics.py`, the Python oracle.
 - `fixtures/` — private combat logs, gitignored.
@@ -45,6 +46,8 @@ deploys `main` to GitHub Pages.
 - Relative imports end in `.ts`; erasable syntax only (D11).
 - No network calls carrying log data, no analytics (D12).
 - Spec rules and thresholds live only in the spec's rules config (D5, D7).
+- A change to the top-level keys of `Pull` bumps `HISTORY_SCHEMA` in `src/history.ts` and adds a
+  migration (plan 006 D3).
 - Remote git work targets github.com (`GH_HOST=github.com`), never the work GHE host.
 
 ## Plans
