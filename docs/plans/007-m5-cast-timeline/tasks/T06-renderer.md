@@ -1,7 +1,7 @@
 ---
 id: T06
 title: SVG timeline on the pull card
-status: agent-verified
+status: done
 size: M
 depends_on: [T04, T05]
 ---
@@ -81,3 +81,4 @@ On `npm run dev`, or on the live site after merge:
 ## Verification log
 
 - 2026-12-16 task-verifier vs c087527 (uncommitted): PASS, criteria 1–6. Human checks pending.
+- 2026-12-16 Arnau ran every Verify (human) check on localhost: pass. Done.
