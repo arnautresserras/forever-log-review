@@ -94,7 +94,7 @@ Roadmap D3, D4, D5, D6, D8 (rewritten by D2 here), D10 and D12 apply, as do plan
 | T02 | [Ready windows and invariants](tasks/T02-ready-windows.md) | M | done | T01 | no |
 | T03 | [Design mock of pull 14](tasks/T03-design-mock.md) | S | done | T02 | **yes, only** |
 | T04 | [History schema 2 stores the timeline](tasks/T04-history-schema.md) | M | done | T01, T02, T08 | no |
-| T05 | [Timeline view shaping](tasks/T05-view.md) | M | todo | T02, T03, T08 | no |
+| T05 | [Timeline view shaping](tasks/T05-view.md) | M | done | T02, T03, T08 | no |
 | T06 | [SVG timeline on the pull card](tasks/T06-renderer.md) | M | todo | T04, T05 | yes |
 | T07 | [Close out M5](tasks/T07-close-out.md) | S | todo | T06 | no |
 | T08 | [Energy samples in the timeline](tasks/T08-energy.md) | S | done | T01 | no |
@@ -137,6 +137,8 @@ None.
   a stored record of a newer schema (an old cached build opening records a newer build saved) makes
   `migrate` throw `newer-schema` as an unhandled rejection, and History stays empty with no message.
   (T04, fixed: the read now shows the error in the History note, as `remove()` and `load()` do)
+- T05 Verify criterion 2's grep matched the `windows` field that T05's own Changes require.
+  (T05, fixed: the criterion is now whole-word, see Changes)
 
 ## Changes
 
@@ -157,3 +159,6 @@ None.
 - 2026-12-16: Open question closed in T03. "Lane list and order: proposed Death Mark, Rupture,
   Garrote, Hemorrhage, Shank, Ghostly Strike, then Other" was confirmed unchanged on the approved
   mock, so T05's lanes stand as written.
+- 2026-12-16: T05 Verify criterion 2 was `grep -nE "preact|document|window" src/timeline.ts`. It
+  matched the required `windows` field, so it could never print nothing. Now `grep -nwE`, at
+  Arnau's call.

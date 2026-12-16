@@ -1,7 +1,7 @@
 ---
 id: T05
 title: Timeline view shaping
-status: todo
+status: done
 size: M
 depends_on: [T02, T03]
 ---
@@ -66,7 +66,8 @@ into everything the SVG draws, in seconds, laid out as the approved mock. It is 
 
 1. `npm run typecheck && npm run lint && npm test` exits 0, and the output lists
    `scripts/timeline-view.test.ts`.
-2. `grep -nE "preact|document|window" src/timeline.ts` prints nothing.
+2. `grep -nwE "preact|document|window" src/timeline.ts` prints nothing. Whole words, so the
+   `windows` field does not match.
 3. `grep -nE "'(Rupture|Garrote|Hemorrhage|Shank|Ghostly Strike)'" src/timeline.ts` prints nothing.
    Spell names come from rules (roadmap D5).
 4. `grep -rn "src/timeline\|\.\./\.\./timeline" src/core src/specs` prints nothing (roadmap D4).
@@ -78,4 +79,18 @@ None. The look is checked in T06.
 
 ## As built
 
+- Casts and windows carry the mock's tooltip text; a highlighted cast's title ends
+  `· while Death Mark was ready`, as on the mock.
+- `dead` skips a trailing gap of 0.05 s or less: `duration_s` is rounded to 0.1, so on fixture
+  pull 14 the last alive segment ended at 164.657 s against 164.7 s.
+- Ticks and death/rez labels are copied from `AliveBar`, which stays in `src/pull.tsx` until T06
+  replaces it.
+
 ## Verification log
+
+- 2026-12-16 task-verifier vs 08bac3f (uncommitted): FAIL on criterion 2 only. The grep matches the
+  `windows` field the Changes require (3 hits); `grep -nwE` prints nothing. Criteria 1, 3, 4, 5 PASS
+  (oracle: fixture 0 mismatches, timelines 14 pulls, failures 0).
+- 2026-12-16 after Arnau had criterion 2 made whole-word: `grep -nwE "preact|document|window"
+  src/timeline.ts` prints nothing. Done. Arnau kept the rules name "Deadly Poison IV" on the
+  Deadly row over the mock's "Deadly Poison".

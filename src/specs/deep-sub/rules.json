@@ -14,6 +14,7 @@
   "death_mark_wait_min_s": 1.5,
   "death_mark_ready_cp": 4,
   "death_recap_s": 6,
+  "timeline": { "lanes": ["Death Mark", "Rupture", "Garrote", "Hemorrhage", "Shank", "Ghostly Strike"] },
   "deadly": { "aura": "Deadly Poison IV", "max_stacks": 5, "swing_window_s": 12, "movement_gap_s": 4 },
   "findings": {
     "dm-wait": { "tier": "FIX", "label": "Death Mark held at 4+ CP", "min_s": 3 },
