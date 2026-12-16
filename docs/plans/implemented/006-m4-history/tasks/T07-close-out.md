@@ -1,7 +1,7 @@
 ---
 id: T07
 title: Live-site close-out
-status: agent-verified
+status: done
 size: S
 depends_on: [T06]
 ---
@@ -57,3 +57,4 @@ done, and this plan moves to `implemented/`.
 
 - 2026-12-16, task-verifier, base 7629b13: PASS on agent criteria 1-4 (main CI run for 85b8563:
   check, build, deploy green). Human checks pending.
+- 2026-12-16, Arnau: the three human checks pass on the live site.
