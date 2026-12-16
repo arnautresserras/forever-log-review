@@ -84,7 +84,7 @@ Incidental, all computed when read, not stored:
 
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
-| T01 | [Two synthetic nights](tasks/T01-synthetic-nights.md) | M | todo | — | no |
+| T01 | [Two synthetic nights](tasks/T01-synthetic-nights.md) | M | done | — | no |
 | T02 | [History records, nights, export and import](tasks/T02-history-model.md) | M | todo | T01 | no |
 | T03 | [Comparison grid and last-night cell](tasks/T03-comparison.md) | M | todo | T02 | no |
 | T04 | [IndexedDB wrapper and auto-save](tasks/T04-db-autosave.md) | S | todo | T02 | yes |
@@ -116,7 +116,14 @@ None.
 
 ## Found while working
 
+- (T01, resolved) `scripts/bench.ts` and `scripts/oracle.ts` default `PLAYER` to the real player
+  name, so T01 Verify (agent) 6, which grepped all of `scripts/`, could not pass. Criterion
+  narrowed; see Changes.
+
 ## Changes
 
 - 2026-12-15: Plan created from the grill-me interview. A synthetic second night replaces a
   second real log for the comparison checks.
+- 2026-12-16: T01 Verify (agent) 6 was `grep -rn "Karg\|Threepeaks" test-logs scripts`. It now
+  excludes `bench.ts` and `oracle.ts`, whose fixture-player default was set in 001 T03 and
+  names Arnau's own character, as BRIEF and HANDOFF already do.

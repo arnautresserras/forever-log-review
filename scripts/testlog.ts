@@ -22,12 +22,18 @@ export const NOBODY: Unit = { guid: '0000000000000000', name: 'nil' }
 export const CHILLHOWL = { id: 3491, name: 'Chillhowl', instance: 3052 }
 
 const BASE_S = 20 * 3600
+const DAY_S = 86400
 const pad = (n: number, w = 2) => String(n).padStart(w, '0')
 
+// `at` may fall on another day than 12/14/2026: negative times reach back across midnight.
 function stamp(at: number): string {
   const tenK = Math.round((BASE_S + at) * 10000)
-  const s = Math.floor(tenK / 10000)
-  return `12/14/2026 ${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}.${pad(tenK % 10000, 4)}`
+  const total = Math.floor(tenK / 10000)
+  const days = Math.floor(total / DAY_S)
+  const s = total - days * DAY_S
+  const d = new Date(Date.UTC(2026, 11, 14 + days))
+  const date = `${pad(d.getUTCMonth() + 1)}/${pad(d.getUTCDate())}/${d.getUTCFullYear()}`
+  return `${date} ${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}.${pad(tenK - total * 10000, 4)}`
 }
 
 const line = (at: number, event: string) => `${stamp(at)}  ${event}`

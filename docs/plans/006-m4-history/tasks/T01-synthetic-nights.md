@@ -1,7 +1,7 @@
 ---
 id: T01
 title: Two synthetic nights
-status: todo
+status: done
 size: M
 depends_on: []
 ---
@@ -56,7 +56,8 @@ browser to check the comparison views.
    dated `12/08/2026 00:`.
 5. `npm test` passes, including `scripts/test-logs.test.ts` on `night-a.txt` and `night-b.txt`
    and `scripts/nights.test.ts`.
-6. `grep -rn "Karg\|Threepeaks" test-logs scripts` prints nothing.
+6. `grep -rn "Karg\|Threepeaks" test-logs scripts --exclude=bench.ts --exclude=oracle.ts` prints
+   nothing. Those two run on the private fixture and default `PLAYER` to it (001 T03).
 
 ## Verify (human)
 
@@ -65,3 +66,9 @@ None.
 ## As built
 
 ## Verification log
+
+- 2026-12-16 FAIL (task-verifier, base HEAD b4e06b3): criteria 1–5 pass; 6 fails on the default
+  `PLAYER` in `scripts/bench.ts:10` and `scripts/oracle.ts:9`, both already on `main` and
+  untouched by this task. Planning gap, waiting on Arnau's call.
+- 2026-12-16 PASS (task-verifier, base HEAD b4e06b3): criteria 1–6 pass, 6 on the narrowed
+  wording. `npm test` 71 passed; oracle 0 mismatches on the fixture and both nights.

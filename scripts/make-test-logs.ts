@@ -40,7 +40,40 @@ const chrono = (lines: string[]) => lines.map((l, i) => [l.slice(0, 24), i, l] a
   .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]))
   .map(([, , l]) => l)
 
+// Seconds from the 12/14/2026 20:00 base to hh:mm on the day `days` after 12/14/2026.
+const clock = (days: number, hh: number, mm: number) => days * 86400 + (hh - 20) * 3600 + mm * 60
+
+// One Chillhowl pull starting at `t`. Death Mark is ready at t + 11 with 4 CP since t + 5; a
+// `held` one is cast 4 s later, which is the dm-wait FIX.
+const nightPull = (t: number, held: boolean) => [
+  encounterStart(t),
+  combatant(t, ROGUE),
+  combatant(t, MAGE),
+  cast(t + 1, ROGUE, BOSS, S.deathMark, FINISHER(0)),
+  swing(t + 2, ROGUE, BOSS, 150),
+  energize(t + 3, ROGUE, S.bootKnife, 2, 0, 4),
+  energize(t + 5, ROGUE, S.initiative, 2, 0, 4),
+  damage(t + 6, MAGE, BOSS, S.fireball, 800),
+  cast(t + (held ? 15 : 11), ROGUE, BOSS, S.deathMark, FINISHER(4)),
+  swing(t + 16, ROGUE, BOSS, 160),
+  encounterEnd(t + 30, t, true),
+]
+
 const scenarios: Record<string, string[]> = {
+  // Two nights a week apart (plan 006 T01). Night A runs past midnight and holds Death Mark in
+  // every pull; night B only in pull 2.
+  'night-a': [
+    header(clock(-7, 23, 39)),
+    ...nightPull(clock(-7, 23, 40), true),
+    ...nightPull(clock(-7, 23, 52), true),
+    ...nightPull(clock(-6, 0, 5), true),
+  ],
+  'night-b': [
+    header(clock(0, 20, 59)),
+    ...nightPull(clock(0, 21, 0), false),
+    ...nightPull(clock(0, 21, 10), true),
+    ...nightPull(clock(0, 21, 20), false),
+  ],
   basic: [
     header(0),
     encounterStart(10),
