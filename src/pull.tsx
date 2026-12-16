@@ -213,15 +213,15 @@ function Side({ card }: { card: Card }) {
   )
 }
 
-export function PullCard({ card }: { card: Card }) {
+export function PullCard({ card, prefix }: { card: Card; prefix: string }) {
   return (
     <div class="pullcard">
       <div class="nav-row">
-        <a href="#">← Night summary</a>
+        <a href={`#${prefix}`}>← Night summary</a>
         <nav aria-label="Pulls" class="pager">
-          {card.prev !== undefined && <a href={`#pull-${card.prev}`}>‹ Pull {card.prev}</a>}
+          {card.prev !== undefined && <a href={`#${prefix}pull-${card.prev}`}>‹ Pull {card.prev}</a>}
           <span>{card.position}</span>
-          {card.next !== undefined && <a href={`#pull-${card.next}`}>Pull {card.next} ›</a>}
+          {card.next !== undefined && <a href={`#${prefix}pull-${card.next}`}>Pull {card.next} ›</a>}
         </nav>
       </div>
       <div class="card-head">

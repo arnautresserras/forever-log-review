@@ -88,7 +88,7 @@ Incidental, all computed when read, not stored:
 | T02 | [History records, nights, export and import](tasks/T02-history-model.md) | M | done | T01 | no |
 | T03 | [Comparison grid and last-night cell](tasks/T03-comparison.md) | M | done | T02 | no |
 | T04 | [IndexedDB wrapper and auto-save](tasks/T04-db-autosave.md) | S | agent-verified | T02 | yes |
-| T05 | [Stored nights on the drop screen, export and import](tasks/T05-stored-nights.md) | M | todo | T04 | yes |
+| T05 | [Stored nights on the drop screen, export and import](tasks/T05-stored-nights.md) | M | done | T04 | yes |
 | T06 | [History page and last-night column](tasks/T06-history-page.md) | M | todo | T03, T05 | yes |
 | T07 | [Live-site close-out](tasks/T07-close-out.md) | S | todo | T06 | yes |
 
@@ -127,3 +127,6 @@ None.
 - 2026-12-16: T01 Verify (agent) 6 was `grep -rn "Karg\|Threepeaks" test-logs scripts`. It now
   excludes `bench.ts` and `oracle.ts`, whose fixture-player default was set in 001 T03 and
   names Arnau's own character, as BRIEF and HANDOFF already do.
+- 2026-12-16: T05 Verify (agent) 2 was `grep -n "#night-" src/app.tsx src/night.tsx src/pull.tsx`.
+  night.tsx and pull.tsx build links from a route prefix, so `#night-` never appears there. It is
+  now one grep on app.tsx plus a `prefix}pull-` grep on night.tsx and pull.tsx.

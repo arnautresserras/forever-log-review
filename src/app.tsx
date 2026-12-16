@@ -2,11 +2,22 @@ import type { ComponentChildren } from 'preact'
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { buildCard } from './card.ts'
 import type { LogErrorCode } from './core/parse.ts'
-import { allRecords, putRecords } from './db.ts'
-import { toRecords, type PullRecord } from './history.ts'
+import { allRecords, deleteRecords, putRecords } from './db.ts'
+import {
+  exportFile,
+  HistoryError,
+  mergeImport,
+  nightReport,
+  nightsOf,
+  parseImport,
+  toRecords,
+  type HistoryErrorCode,
+  type PullRecord,
+} from './history.ts'
 import { Night } from './night.tsx'
 import { PullCard } from './pull.tsx'
 import { encounterSource, rules } from './rules.ts'
+import { buildFindings } from './specs/deep-sub/findings.ts'
 import { buildSummary } from './summary.ts'
 import type { FromWorker, ToWorker } from './worker.ts'
 
@@ -18,6 +29,15 @@ type Step = 'empty' | 'reading' | 'picking' | 'reviewed' | 'error'
 const PLAYER_KEY = 'flr.player'
 
 const mb = (bytes: number) => `${(bytes / 1e6).toFixed(1)} MB`
+const day = (night: string) =>
+  new Date(`${night}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+const importErrors: Record<HistoryErrorCode, string> = {
+  'not-history': 'Not a history file.',
+  'newer-schema': 'Saved by a newer version.',
+  'bad-record': 'Invalid record in file.',
+}
+const errorText = (err: unknown) =>
+  err instanceof HistoryError ? importErrors[err.code] : err instanceof Error ? err.message : String(err)
 const where = (e: Failure) => (e.line !== undefined ? `line ${e.line}` : e.pull !== undefined ? `pull ${e.pull}` : '')
 
 const messages: Record<LogErrorCode | 'unexpected', (e: Failure, player?: string) => ComponentChildren> = {
@@ -87,8 +107,9 @@ export function App() {
   const worker = useRef<Worker>(undefined)
   const timing = useRef({ drop: 0, readMs: 0, pick: 0 })
   const persistAsked = useRef(false)
-  const [, setRecords] = useState<PullRecord[]>([])
+  const [records, setRecords] = useState<PullRecord[]>([])
   const [saveError, setSaveError] = useState<string>()
+  const [historyNote, setHistoryNote] = useState<string>()
   const [step, setStep] = useState<Step>('empty')
   const [file, setFile] = useState<{ name: string; size: number }>()
   const [progress, setProgress] = useState(0)
@@ -108,6 +129,29 @@ export function App() {
   const card = useMemo(
     () => (review && pullNo !== undefined ? buildCard({ ...review, rules, pull: Number(pullNo) }) : undefined),
     [review, pullNo],
+  )
+
+  const nights = useMemo(() => {
+    const newest = (rs: PullRecord[]) => rs.reduce<PullRecord | undefined>((a, r) => (a && a.start >= r.start ? a : r), undefined)
+    const remembered = localStorage.getItem(PLAYER_KEY)
+    const shown = newest(records.filter((r) => r.player === remembered)) ?? newest(records)
+    return shown ? nightsOf(records, shown.guid) : []
+  }, [records])
+  const route = /^#night-(\d{4}-\d{2}-\d{2})(?:\/(?:pull-(\d+))?)?$/.exec(hash)
+  const storedNight = nights.find((n) => n.night === route?.[1])
+  const stored = useMemo(() => {
+    if (!storedNight) return undefined
+    const report = nightReport(storedNight)
+    const findings = buildFindings(report, rules)
+    const prefix = `night-${storedNight.night}/`
+    const startedAt = storedNight.records[0].start
+    const summary = buildSummary({ report, findings, unclassified: [], rules, source: encounterSource, startedAt })
+    return { prefix, report, findings, summary }
+  }, [storedNight])
+  const storedPull = route?.[2]
+  const storedCard = useMemo(
+    () => (stored && storedPull !== undefined ? buildCard({ ...stored, rules, pull: Number(storedPull) }) : undefined),
+    [stored, storedPull],
   )
 
   useEffect(() => {
@@ -136,6 +180,37 @@ export function App() {
       })
       .then(setRecords)
       .catch((err: unknown) => setSaveError(err instanceof Error ? err.message : String(err)))
+  }
+
+  function remove(night: string, keys: string[]): void {
+    if (!confirm(`Delete night ${day(night)}?`)) return
+    deleteRecords(keys)
+      .then(allRecords)
+      .then(setRecords)
+      .catch((err: unknown) => setHistoryNote(errorText(err)))
+  }
+
+  // A local download through a Blob URL: nothing leaves the browser (roadmap D12).
+  function download(): void {
+    const now = new Date()
+    const url = URL.createObjectURL(new Blob([JSON.stringify(exportFile(records, now.toISOString()))], { type: 'application/json' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `flr-history-${now.toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  async function load(f: File | undefined): Promise<void> {
+    if (!f) return
+    try {
+      const { put, added, replaced, kept } = mergeImport(records, parseImport(await f.text()))
+      await putRecords(put)
+      setRecords(await allRecords())
+      setHistoryNote(`${added} added, ${replaced} replaced, ${kept} kept`)
+    } catch (err) {
+      setHistoryNote(errorText(err))
+    }
   }
 
   const send = (msg: ToWorker) => worker.current?.postMessage(msg)
@@ -224,7 +299,12 @@ export function App() {
       <header class="bar">
         <div class="bar-left">
           <span class="brand">Forever Log Review</span>
-          {file && (
+          {storedNight && (
+            <span class="file num">
+              {storedNight.player} · stored night {day(storedNight.night)}
+            </span>
+          )}
+          {file && !storedNight && (
             <span class="file num">
               {file.name} · {mb(file.size)} · read locally, nothing uploaded
               {step === 'reviewed' && review && (
@@ -249,7 +329,14 @@ export function App() {
       </header>
 
       <main>
-        {step === 'empty' && (
+        {stored &&
+          (storedCard ? (
+            <PullCard card={storedCard} prefix={stored.prefix} />
+          ) : (
+            <Night summary={stored.summary} prefix={stored.prefix} />
+          ))}
+
+        {step === 'empty' && !stored && (
           <div class="card drop">
             <span class="eyebrow">Deep Sub review</span>
             <h1>Drop a combat log</h1>
@@ -262,7 +349,55 @@ export function App() {
           </div>
         )}
 
-        {step === 'reading' && (
+        {step === 'empty' && !stored && (
+          <div class="card">
+            <h2>Nights</h2>
+            {nights.length > 0 && (
+              <table class="t">
+                <tbody>
+                  {nights.map((n) => (
+                    <tr key={n.night}>
+                      <th scope="row" class="left">
+                        <a href={`#night-${n.night}`}>{day(n.night)}</a>
+                      </th>
+                      <td class="left soft">{[...new Set(n.records.map((r) => r.pull.encounter))].join(', ')}</td>
+                      <td class="num">
+                        {n.records.length} {n.records.length === 1 ? 'pull' : 'pulls'},{' '}
+                        {n.records.filter((r) => r.pull.kill).length} kills
+                      </td>
+                      <td>
+                        <button type="button" class="btn" onClick={() => remove(n.night, n.records.map((r) => r.key))}>
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            <div class="rogues">
+              {records.length > 0 && (
+                <button type="button" class="btn" onClick={download}>
+                  Export
+                </button>
+              )}
+              <label class="btn pick">
+                Import
+                <input
+                  type="file"
+                  accept=".json"
+                  onChange={(e) => {
+                    void load(e.currentTarget.files?.[0])
+                    e.currentTarget.value = ''
+                  }}
+                />
+              </label>
+            </div>
+            {historyNote && <p class="hint num">{historyNote}</p>}
+          </div>
+        )}
+
+        {step === 'reading' && !stored && (
           <div class="card">
             <h2>Reading the log</h2>
             <div class="progress" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
@@ -272,7 +407,7 @@ export function App() {
           </div>
         )}
 
-        {step === 'picking' && rogues && (
+        {step === 'picking' && !stored && rogues && (
           <div class="card">
             <h2>Whose night is it?</h2>
             {rogues.length === 0 ? (
@@ -299,9 +434,9 @@ export function App() {
           </div>
         )}
 
-        {step === 'reviewed' && (card ? <PullCard card={card} /> : summary && <Night summary={summary} />)}
+        {step === 'reviewed' && !stored && (card ? <PullCard card={card} prefix="" /> : summary && <Night summary={summary} prefix="" />)}
 
-        {step === 'error' && failure && <div class="card error">{messages[failure.code](failure, player?.name)}</div>}
+        {step === 'error' && !stored && failure && <div class="card error">{messages[failure.code](failure, player?.name)}</div>}
       </main>
 
       <footer>

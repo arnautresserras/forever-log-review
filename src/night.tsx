@@ -19,7 +19,7 @@ function Kpis({ s }: { s: BossSection }) {
   )
 }
 
-function Chart({ s }: { s: BossSection }) {
+function Chart({ s, prefix }: { s: BossSection; prefix: string }) {
   return (
     <section class="block">
       <div class="head">
@@ -40,7 +40,7 @@ function Chart({ s }: { s: BossSection }) {
           {s.chart.map((c) => (
             <a
               key={c.pull}
-              href={`#pull-${c.pull}`}
+              href={`#${prefix}pull-${c.pull}`}
               class="column"
               aria-label={`Pull ${c.pull}: ${TIERS.map((t) => `${c.tiers[t]} ${t}`).join(', ')}`}
             >
@@ -132,7 +132,7 @@ function Tiers({ t, s }: { t: TierTable; s: BossSection }) {
   )
 }
 
-function Pulls({ s }: { s: BossSection }) {
+function Pulls({ s, prefix }: { s: BossSection; prefix: string }) {
   return (
     <section class="block">
       <div class="head">
@@ -195,7 +195,7 @@ function Pulls({ s }: { s: BossSection }) {
                 <td class="num watch-text">{r.tiers.WATCH}</td>
                 <td class="num info-text">{r.tiers.INFO}</td>
                 <td>
-                  <a href={`#pull-${r.pull}`}>Open</a>
+                  <a href={`#${prefix}pull-${r.pull}`}>Open</a>
                 </td>
               </tr>
             ))}
@@ -253,7 +253,8 @@ function Unclassified({ s }: { s: BossSection }) {
   )
 }
 
-export function Night({ summary }: { summary: Summary }) {
+// `prefix` is '' for a dropped log, `night-<date>/` for a stored night.
+export function Night({ summary, prefix }: { summary: Summary; prefix: string }) {
   const many = summary.sections.length > 1
   return (
     <>
@@ -271,11 +272,11 @@ export function Night({ summary }: { summary: Summary }) {
             </div>
           )}
           <Kpis s={s} />
-          <Chart s={s} />
+          <Chart s={s} prefix={prefix} />
           {s.tables.map((t) => (
             <Tiers key={t.tier} t={t} s={s} />
           ))}
-          <Pulls s={s} />
+          <Pulls s={s} prefix={prefix} />
           <Unclassified s={s} />
         </section>
       ))}

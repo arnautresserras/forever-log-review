@@ -1,7 +1,7 @@
 ---
 id: T05
 title: Stored nights on the drop screen, export and import
-status: todo
+status: done
 size: M
 depends_on: [T04]
 ---
@@ -53,8 +53,8 @@ one back in.
 ## Verify (agent)
 
 1. `npm run typecheck && npm run lint && npm test && npm run build` exits 0.
-2. `grep -n "#night-" src/app.tsx src/night.tsx src/pull.tsx` shows the route parsing and the
-   prefixed links.
+2. `grep -n "#night-" src/app.tsx` shows the route parsing and the Nights list links, and
+   `grep -n 'prefix}pull-' src/night.tsx src/pull.tsx` shows the prefixed card links.
 3. `grep -n "download" src/app.tsx` shows the export link, and
    `grep -rnE 'fetch[(]|XMLHttpRequest|sendBeacon' src` prints nothing (roadmap D12).
 4. `grep -rln "indexedDB" src` prints only `src/db.ts`.
@@ -73,4 +73,13 @@ one back in.
 
 ## As built
 
+- Nights list and header show the date as `14 Dec 2026` (en-GB, UTC), as the summary does; the
+  route keeps `YYYY-MM-DD`.
+
 ## Verification log
+
+- 2026-12-16 task-verifier vs 484078c: BLOCKED. 1, 3, 4 pass. 2 cannot pass: night.tsx and
+  pull.tsx build links as `#${prefix}pull-…`, so the literal `#night-` never appears there.
+- 2026-12-16 task-verifier vs 484078c, after rewording criterion 2: PASS (1–4). Human checks
+  pending.
+- 2026-12-16 Arnau: human checks pass.
