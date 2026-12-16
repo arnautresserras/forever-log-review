@@ -1,9 +1,9 @@
 import type { Facts } from '../../core/parse.ts'
-import { aliveSegments, bossGuid, pullEvents } from '../../core/pull.ts'
+import { aliveSegments, bossGuid, pullEvents, sameLife } from '../../core/pull.ts'
 import { playerCasts } from './casts.ts'
 import { cpWalk } from './cp.ts'
 import { round2 } from './num.ts'
-import type { Rules } from './rules.ts'
+import type { Rules, SpecRules } from './rules.ts'
 
 // Rule-free primitives of one pull (plan 007 D2), stored with the pull in History. Times are
 // seconds from pull start, rounded to 0.01. Changing this shape bumps HISTORY_SCHEMA.
@@ -57,4 +57,55 @@ export function buildTimelines(facts: Facts, guid: string, rules: Rules): Timeli
       deadly,
     }
   })
+}
+
+// A Death Mark ready window: from `ready` (previous Death Mark + cooldown) to `cast`. `held` holds
+// the spans spent at ≥ death_mark_ready_cp, `between` the casts made while it was ready.
+export interface ReadyWindow {
+  ready: number
+  cast: number
+  cpAtReady: number
+  held: [number, number][]
+  between: { t: number; spell: string }[]
+}
+
+// Recomputed from the stored primitives with the current rules (plan 007 D4), following
+// cpMetrics: same life, a wait of at least death_mark_wait_min_s, CP at ready = the latest point
+// at or before it (the larger CP on a tie).
+export function readyWindows(tl: Timeline, spec: SpecRules): ReadyWindow[] {
+  const dm = 'Death Mark'
+  const cd = spec.cooldowns_s[dm]
+  const idx = tl.casts.flatMap((c, i) => (c.spell === dm ? [i] : []))
+  const out: ReadyWindow[] = []
+  for (let k = 1; k < idx.length; k++) {
+    const a = tl.casts[idx[k - 1]]
+    const b = tl.casts[idx[k]]
+    // Times are stored to 0.01 s; rounding keeps 12.34 + 10 from landing just below 22.34.
+    const ready = round2(a.t + cd)
+    if (!sameLife(tl.alive, a.t, b.t) || round2(b.t - ready) < spec.death_mark_wait_min_s) continue
+    let best: { t: number; cp: number } | undefined
+    for (const p of tl.cp) {
+      if (p.t <= ready && (!best || p.t > best.t || (p.t === best.t && p.cp > best.cp))) best = p
+    }
+    const cpAtReady = best?.cp ?? 0
+    const held: [number, number][] = []
+    const hold = (from: number, to: number) => {
+      const prev = held[held.length - 1]
+      if (prev && prev[1] === from) prev[1] = to
+      else held.push([from, to])
+    }
+    let cpAt = cpAtReady
+    let last = ready
+    for (const p of tl.cp) {
+      if (!(ready < p.t && p.t < b.t)) continue
+      if (cpAt >= spec.death_mark_ready_cp) hold(last, p.t)
+      cpAt = p.cp
+      last = p.t
+    }
+    if (cpAt >= spec.death_mark_ready_cp) hold(last, b.t)
+    // As cpMetrics: the casts logged between the two Death Marks, after ready.
+    const between = tl.casts.slice(idx[k - 1] + 1, idx[k]).filter((c) => c.t > ready).map((c) => ({ t: c.t, spell: c.spell }))
+    out.push({ ready, cast: b.t, cpAtReady, held, between })
+  }
+  return out
 }

@@ -3,7 +3,7 @@
 import { overlap, type Segment } from '../src/core/pull.ts'
 import type { Report } from '../src/specs/deep-sub/report.ts'
 import type { Rules } from '../src/specs/deep-sub/rules.ts'
-import type { Timeline } from '../src/specs/deep-sub/timeline.ts'
+import { readyWindows, type Timeline } from '../src/specs/deep-sub/timeline.ts'
 
 export function checkTimelines(report: Report, timelines: Timeline[], rules: Rules): string[] {
   const out: string[] = []
@@ -26,6 +26,24 @@ export function checkTimelines(report: Report, timelines: Timeline[], rules: Rul
       tl.alive.forEach(([a, b], i) => {
         const [x, y] = pull.alive_segments[i]
         if (Math.abs(a - x) > 0.05 || Math.abs(b - y) > 0.05) fail(`alive_segments[${i}]`, `timeline [${a}, ${b}] ≠ report [${x}, ${y}]`)
+      })
+    }
+
+    const windows = readyWindows(tl, rules.spec)
+    const finishers = rules.spec.tracked_finishers.filter((s) => s !== 'Death Mark')
+    if (windows.length !== pull.death_mark_waits.length) {
+      fail('death_mark_waits', `timeline ${windows.length} windows ≠ report ${pull.death_mark_waits.length}`)
+    } else {
+      windows.forEach((w, i) => {
+        const want = pull.death_mark_waits[i]
+        const key = `death_mark_waits[${i}]`
+        const wait = w.cast - w.ready
+        if (Math.abs(wait - want.wait_s) > 0.1) fail(`${key}.wait_s`, `timeline ${wait.toFixed(2)} ≠ report ${want.wait_s}`)
+        if (w.cpAtReady !== want.cp_when_ready) fail(`${key}.cp_when_ready`, `timeline ${w.cpAtReady} ≠ report ${want.cp_when_ready}`)
+        const held = w.held.reduce((sum, [a, b]) => sum + (b - a), 0)
+        if (Math.abs(held - want.ready_4cp_s) > 0.1) fail(`${key}.ready_4cp_s`, `timeline ${held.toFixed(2)} ≠ report ${want.ready_4cp_s}`)
+        const finisher = w.between.some((c) => finishers.includes(c.spell))
+        if (finisher !== want.rupture_while_ready) fail(`${key}.rupture_while_ready`, `timeline ${finisher} ≠ report ${want.rupture_while_ready}`)
       })
     }
 

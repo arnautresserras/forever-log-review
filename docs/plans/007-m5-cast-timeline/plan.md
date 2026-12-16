@@ -87,7 +87,7 @@ Roadmap D3, D4, D5, D6, D8 (rewritten by D2 here), D10 and D12 apply, as do plan
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
 | T01 | [Timeline primitives from Facts](tasks/T01-primitives.md) | M | in-progress | — | no |
-| T02 | [Ready windows and invariants](tasks/T02-ready-windows.md) | M | todo | T01 | no |
+| T02 | [Ready windows and invariants](tasks/T02-ready-windows.md) | M | in-progress | T01 | no |
 | T03 | [Design mock of pull 14](tasks/T03-design-mock.md) | S | todo | T02 | **yes, only** |
 | T04 | [History schema 2 stores the timeline](tasks/T04-history-schema.md) | M | todo | T01, T02 | no |
 | T05 | [Timeline view shaping](tasks/T05-view.md) | M | todo | T02, T03 | no |

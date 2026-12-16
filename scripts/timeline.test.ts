@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createParser, findPlayer } from '../src/core/parse.ts'
 import { buildReport } from '../src/specs/deep-sub/report.ts'
-import { buildTimelines, type Timeline } from '../src/specs/deep-sub/timeline.ts'
+import { buildTimelines, readyWindows, type Timeline } from '../src/specs/deep-sub/timeline.ts'
 import { loadRules } from './rules.ts'
 import { checkTimelines } from './timeline-check.ts'
 
@@ -49,6 +49,13 @@ describe('timeline primitives agree with the report (plan 007 D9)', () => {
     expect(timelines.some((tl) => tl.deadly.some((d) => d.stacks === 0))).toBe(true)
   })
 
+  it('dm-ready-cp.txt has a window held at the ready CP, and the rules are read, not copied', () => {
+    const { timelines } = review('dm-ready-cp.txt')
+    expect(timelines.some((tl) => readyWindows(tl, rules.spec).some((w) => w.held.length > 0))).toBe(true)
+    const strict = { ...rules.spec, death_mark_wait_min_s: 1000 }
+    for (const tl of timelines) expect(readyWindows(tl, strict)).toEqual([])
+  })
+
   it('a broken timeline is named by pull and key', () => {
     const { report, timelines } = review('deadly-drops.txt')
     const broken = timelines.map((tl) => ({ ...tl, casts: tl.casts.slice(1), auras: [] }))
@@ -56,5 +63,8 @@ describe('timeline primitives agree with the report (plan 007 D9)', () => {
     expect(out.some((m) => /^pull 1 casts\./.test(m))).toBe(true)
     expect(out.some((m) => /^pull 1 uptime_pct\.Garrote/.test(m))).toBe(true)
     expect(checkTimelines(report, [], rules)).toHaveLength(1)
+    const dm = review('dm-ready-cp.txt')
+    const flat = dm.timelines.map((tl) => ({ ...tl, cp: [{ t: 0, cp: 0 }] }))
+    expect(checkTimelines(dm.report, flat, rules).some((m) => /^pull 1 death_mark_waits\[\d\]\.ready_4cp_s/.test(m))).toBe(true)
   })
 })
