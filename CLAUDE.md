@@ -31,7 +31,8 @@ deploys `main` to GitHub Pages.
 - `src/` — Preact UI. `worker.ts` reads the log and owns the Facts (plan 004 D4);
   `summary.ts` and `card.ts` shape the night summary and pull card for `night.tsx` and
   `pull.tsx`; `rules.ts` bundles the rules files for the browser; `history.ts` holds the pure
-  history records, nights, comparison and export; `db.ts` is the IndexedDB wrapper.
+  history records, nights, comparison and export; `db.ts` is the IndexedDB wrapper;
+  `timeline.ts` shapes the pull card's timeline from the spec's stored primitives.
 - `scripts/` — Node scripts run directly by Node (the oracle runner).
 - `oracle/` — `reference_metrics.py`, the Python oracle.
 - `fixtures/` — private combat logs, gitignored.

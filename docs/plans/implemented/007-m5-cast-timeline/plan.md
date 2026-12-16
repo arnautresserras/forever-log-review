@@ -1,7 +1,7 @@
 # 007 M5 Cast timeline — see on one axis why Death Mark waited
 
-Links: [ROADMAP.md](../ROADMAP.md) (M5) · [BRIEF.md](../../BRIEF.md) · [HANDOFF.md](../../HANDOFF.md) ·
-M3: [004](../implemented/004-m3-review-ui/plan.md) · M4: [006](../implemented/006-m4-history/plan.md)
+Links: [ROADMAP.md](../../ROADMAP.md) (M5) · [BRIEF.md](../../../BRIEF.md) · [HANDOFF.md](../../../HANDOFF.md) ·
+M3: [004](../004-m3-review-ui/plan.md) · M4: [006](../006-m4-history/plan.md)
 
 Design reference: [reference/design-timeline.html](reference/design-timeline.html), the mock of
 pull 14 Arnau approved in T03.
@@ -96,7 +96,7 @@ Roadmap D3, D4, D5, D6, D8 (rewritten by D2 here), D10 and D12 apply, as do plan
 | T04 | [History schema 2 stores the timeline](tasks/T04-history-schema.md) | M | done | T01, T02, T08 | no |
 | T05 | [Timeline view shaping](tasks/T05-view.md) | M | done | T02, T03, T08 | no |
 | T06 | [SVG timeline on the pull card](tasks/T06-renderer.md) | M | done | T04, T05 | yes |
-| T07 | [Close out M5](tasks/T07-close-out.md) | S | todo | T06 | no |
+| T07 | [Close out M5](tasks/T07-close-out.md) | S | done | T06 | no |
 | T08 | [Energy samples in the timeline](tasks/T08-energy.md) | S | done | T01 | no |
 
 Status values: `todo`, `in-progress`, `agent-verified` (agent checks pass, human
@@ -139,6 +139,10 @@ None.
   (T04, fixed: the read now shows the error in the History note, as `remove()` and `load()` do)
 - T05 Verify criterion 2's grep matched the `windows` field that T05's own Changes require.
   (T05, fixed: the criterion is now whole-word, see Changes)
+- T07 Verify criterion 1 ("every task is `done` or `dropped`") includes T07 itself, so it can pass only
+  after T07 is set to `done`. (T07, won't fix)
+- `git mv` of the whole plan folder failed with "Permission denied" on Windows (a process held the
+  folder); moving its files one by one and removing the empty folders worked. (T07, won't fix)
 
 ## Changes
 

@@ -62,7 +62,7 @@ wrong the review produces confident false findings.
 | M2 | Core parity | `npm run oracle -- --strict` green on the fixture; advanced-logging detection; budget D10 met | done | [003](implemented/003-m2-core-parity/) | M1 |
 | M3 | Review UI (v1) | Drop a log on the live site, pick the rogue, read summary + pull cards with tiered findings and caveats | done | [004](implemented/004-m3-review-ui/) | M2 |
 | M4 | History | Nights persist in IndexedDB and the summary compares weeks; export/import works | done | [006](implemented/006-m4-history/) | M3 |
-| M5 | Cast timeline | Per-pull SVG timeline with Death Mark ready windows and bleed uptimes | planned | [007](007-m5-cast-timeline/) | M3 |
+| M5 | Cast timeline | Per-pull SVG timeline with Death Mark ready windows and bleed uptimes | done | [007](implemented/007-m5-cast-timeline/) | M3 |
 
 Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 
@@ -161,9 +161,15 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 - 2026-12-16: M4 done; [006](implemented/006-m4-history/) moved to `implemented/`. Every review
   saves its pulls to IndexedDB (schema 1); stored nights reopen without the log, the History page
   grids FIX/WATCH kinds by night, and export/import round-trips the store.
-- 2026-12-16: M5 planned as [007](007-m5-cast-timeline/). D8 was "History (M4) in IndexedDB stores
+- 2026-12-16: M5 planned as [007](implemented/007-m5-cast-timeline/). D8 was "History (M4) in IndexedDB stores
   per-pull metrics, not findings; …". It now also stores rule-free timeline primitives, so a night
   reopened from History shows its timeline. Ready windows are recomputed with current rules (P4).
   History moves to schema 2. The timeline is built in TS only and is tied to the oracle-checked
   keys by invariants, with no new oracle keys. The M5 outline gains a combo-point step line, and the
   timeline replaces the pull card's alive bar.
+- 2026-12-16: M5 done; [007](implemented/007-m5-cast-timeline/) moved to `implemented/`. The pull
+  card draws the timeline as SVG, and stored nights show it without the log (history schema 2).
+  `npm run oracle` measures 163 KB of timelines for the fixture night (14 pulls, about 12 KB a
+  pull), with every invariant holding; `npm run bench` median 904 ms (budget 3000 ms). In T03 Arnau added an
+  energy lane, an energy step line from the logged samples, which the draft had listed as a
+  non-goal; the lane list and order stayed as proposed.

@@ -1,7 +1,7 @@
 ---
 id: T07
 title: Close out M5
-status: todo
+status: done
 size: S
 depends_on: [T06]
 ---
@@ -46,3 +46,6 @@ None.
 ## As built
 
 ## Verification log
+
+- 2026-12-16 task-verifier: FAIL on criterion 1 only, which lists T07 itself as `in-progress`;
+  criteria 2–6 PASS. T07 then set to `done`, and criterion 1 re-checked: every task row reads `done`.
