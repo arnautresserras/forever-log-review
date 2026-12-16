@@ -1,9 +1,9 @@
 ---
 id: T04
 title: History schema 2 stores the timeline
-status: todo
+status: done
 size: M
-depends_on: [T01, T02]
+depends_on: [T01, T02, T08]
 ---
 
 # T04 — History schema 2 stores the timeline
@@ -66,4 +66,11 @@ None. The browser upgrade path is checked in T06.
 
 ## As built
 
+- `remove()` reads through `.then(allRecords)`, so `grep -c "allRecords()"` gives 3 while
+  `map(migrate)` has 4 hits: one per IndexedDB read.
+- Stored size on the fixture night: 14 pulls, 201 KiB of JSON, of which timelines 163 KiB; the largest
+  pull's timeline is 17 KiB. Well under the 1 MB risk line.
+
 ## Verification log
+
+- 2026-12-16, task-verifier, base b8cb7b4: PASS on all 5 criteria.

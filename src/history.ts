@@ -1,9 +1,11 @@
 import { buildFindings, type FindingKind } from './specs/deep-sub/findings.ts'
 import type { Pull, Report } from './specs/deep-sub/report.ts'
 import type { Rules, Tier } from './specs/deep-sub/rules.ts'
+import type { Timeline } from './specs/deep-sub/timeline.ts'
 
-// Plan 006 D3: bump with a migration whenever the top-level keys of `Pull` change.
-export const HISTORY_SCHEMA = 1
+// Plan 006 D3, plan 007 D3: bump with a migration whenever the top-level keys of `Pull` or the
+// `Timeline` shape change.
+export const HISTORY_SCHEMA = 2
 export const HISTORY_FORMAT = 'forever-log-review/history'
 
 export interface PullRecord {
@@ -15,6 +17,7 @@ export interface PullRecord {
   savedAt: string
   commit: string
   pull: Pull
+  timeline?: Timeline
 }
 
 export interface Night {
@@ -44,7 +47,12 @@ export class HistoryError extends Error {
 export const pullKey = (guid: string, start: number) => `${guid}@${new Date(start * 1000).toISOString()}`
 
 // `starts[i]` is `facts.encounters[i].start`, the start of `report.pulls[i]`.
-export function toRecords(report: Report, starts: number[], meta: { savedAt: string; commit: string }): PullRecord[] {
+export function toRecords(
+  report: Report,
+  starts: number[],
+  meta: { savedAt: string; commit: string },
+  timelines: Timeline[],
+): PullRecord[] {
   return report.pulls.map((pull, i) => ({
     key: pullKey(report.guid, starts[i]),
     schema: HISTORY_SCHEMA,
@@ -54,6 +62,7 @@ export function toRecords(report: Report, starts: number[], meta: { savedAt: str
     savedAt: meta.savedAt,
     commit: meta.commit,
     pull,
+    timeline: timelines[i],
   }))
 }
 
@@ -82,6 +91,9 @@ export function nightReport(night: Night): Report {
     pulls: night.records.map((r, i) => ({ ...r.pull, pull: i + 1 })),
   }
 }
+
+// Undefined for a pull saved under schema 1, before timelines were stored.
+export const nightTimelines = (night: Night): (Timeline | undefined)[] => night.records.map((r) => r.timeline)
 
 export interface LastNight {
   night: string
@@ -164,7 +176,7 @@ export const exportFile = (records: PullRecord[], exportedAt: string): ExportFil
 
 export function migrate(record: PullRecord): PullRecord {
   if (record.schema > HISTORY_SCHEMA) throw new HistoryError('newer-schema', record.key)
-  return record
+  return record.schema === 1 ? { ...record, schema: 2 } : record
 }
 
 const fields: [keyof PullRecord, string][] = [
@@ -181,7 +193,15 @@ const fields: [keyof PullRecord, string][] = [
 function isRecord(r: unknown): r is PullRecord {
   if (typeof r !== 'object' || r === null) return false
   const o = r as Record<string, unknown>
-  return fields.every(([k, t]) => typeof o[k] === t && o[k] !== null)
+  return fields.every(([k, t]) => typeof o[k] === t && o[k] !== null) && (o.timeline === undefined || isTimeline(o.timeline))
+}
+
+const timelineKeys = ['alive', 'casts', 'cp', 'auras', 'deadly', 'energy'] as const
+
+function isTimeline(t: unknown): t is Timeline {
+  if (typeof t !== 'object' || t === null) return false
+  const o = t as Record<string, unknown>
+  return timelineKeys.every((k) => Array.isArray(o[k]))
 }
 
 // One bad record refuses the whole file (plan 006 D7).

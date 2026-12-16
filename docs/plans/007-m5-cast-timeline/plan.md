@@ -93,7 +93,7 @@ Roadmap D3, D4, D5, D6, D8 (rewritten by D2 here), D10 and D12 apply, as do plan
 | T01 | [Timeline primitives from Facts](tasks/T01-primitives.md) | M | done | — | no |
 | T02 | [Ready windows and invariants](tasks/T02-ready-windows.md) | M | done | T01 | no |
 | T03 | [Design mock of pull 14](tasks/T03-design-mock.md) | S | done | T02 | **yes, only** |
-| T04 | [History schema 2 stores the timeline](tasks/T04-history-schema.md) | M | todo | T01, T02, T08 | no |
+| T04 | [History schema 2 stores the timeline](tasks/T04-history-schema.md) | M | done | T01, T02, T08 | no |
 | T05 | [Timeline view shaping](tasks/T05-view.md) | M | todo | T02, T03, T08 | no |
 | T06 | [SVG timeline on the pull card](tasks/T06-renderer.md) | M | todo | T04, T05 | yes |
 | T07 | [Close out M5](tasks/T07-close-out.md) | S | todo | T06 | no |
@@ -133,6 +133,10 @@ None.
 - Of the synthetic logs only `deadly-drops.txt` and `deadly-never.txt` apply auras to the boss, so the
   D9 uptime invariant is exercised in CI on those two alone. (T01, won't fix)
 - A test run leaves an untracked `.vitest/` folder that `.gitignore` does not cover. (T08, won't fix)
+- `src/app.tsx`'s mount-time `allRecords().then((rs) => setRecords(rs.map(migrate)))` has no `.catch`:
+  a stored record of a newer schema (an old cached build opening records a newer build saved) makes
+  `migrate` throw `newer-schema` as an unhandled rejection, and History stays empty with no message.
+  (T04, fixed: the read now shows the error in the History note, as `remove()` and `load()` do)
 
 ## Changes
 
