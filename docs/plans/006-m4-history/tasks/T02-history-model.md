@@ -1,7 +1,7 @@
 ---
 id: T02
 title: History records, nights, export and import
-status: todo
+status: done
 size: M
 depends_on: [T01]
 ---
@@ -81,4 +81,11 @@ None.
 
 ## As built
 
+- `parseImport` refuses a file whose `schema` is not a number as `not-history`.
+- A night's `player` is the name on its newest record.
+
 ## Verification log
+
+- 2026-12-16 task-verifier vs 3024655: PASS, criteria 1–5. Two test gaps it noted were then
+  closed: the re-parse test uses its own `starts`, and the midnight test asserts that pull 3
+  starts on 2026-12-08 UTC.

@@ -85,7 +85,7 @@ Incidental, all computed when read, not stored:
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
 | T01 | [Two synthetic nights](tasks/T01-synthetic-nights.md) | M | done | — | no |
-| T02 | [History records, nights, export and import](tasks/T02-history-model.md) | M | todo | T01 | no |
+| T02 | [History records, nights, export and import](tasks/T02-history-model.md) | M | done | T01 | no |
 | T03 | [Comparison grid and last-night cell](tasks/T03-comparison.md) | M | todo | T02 | no |
 | T04 | [IndexedDB wrapper and auto-save](tasks/T04-db-autosave.md) | S | todo | T02 | yes |
 | T05 | [Stored nights on the drop screen, export and import](tasks/T05-stored-nights.md) | M | todo | T04 | yes |

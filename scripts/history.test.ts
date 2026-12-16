@@ -1,0 +1,169 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { createParser, findPlayer } from '../src/core/parse.ts'
+import {
+  exportFile,
+  HISTORY_FORMAT,
+  HISTORY_SCHEMA,
+  HistoryError,
+  mergeImport,
+  nightReport,
+  nightsOf,
+  parseImport,
+  pullKey,
+  toRecords,
+  type PullRecord,
+} from '../src/history.ts'
+import { buildFindings } from '../src/specs/deep-sub/findings.ts'
+import { buildReport } from '../src/specs/deep-sub/report.ts'
+import { loadRules } from './rules.ts'
+
+const rules = loadRules()
+const meta = { savedAt: '2026-12-16T10:00:00.000Z', commit: 'abc1234' }
+
+function review(name: string) {
+  const parser = createParser()
+  parser.push(readFileSync(`test-logs/${name}.txt`, 'utf8'))
+  const facts = parser.finish()
+  const report = buildReport(facts, findPlayer(facts, 'Testrogue-Realm-EU'), rules)
+  return { report, starts: facts.encounters.map((e) => e.start) }
+}
+
+const a = review('night-a')
+const b = review('night-b')
+const recordsA = toRecords(a.report, a.starts, meta)
+const recordsB = toRecords(b.report, b.starts, meta)
+const all = [...recordsB, ...recordsA]
+
+function codeOf(f: () => unknown) {
+  try {
+    f()
+  } catch (e) {
+    expect(e).toBeInstanceOf(HistoryError)
+    return (e as HistoryError).code
+  }
+  return undefined
+}
+
+describe('records', () => {
+  it('keys a pull by guid and UTC start', () => {
+    expect(pullKey(a.report.guid, a.starts[0])).toMatch(/^Player-1-0000000A@2026-12-07T23:40:\d\d\.\d{3}Z$/)
+  })
+
+  it('gives the same keys for the same log, one record per pull', () => {
+    const second = review('night-a')
+    const again = toRecords(second.report, second.starts, meta)
+    expect(recordsA).toHaveLength(a.report.pulls.length)
+    expect(again.map((r) => r.key)).toEqual(recordsA.map((r) => r.key))
+  })
+})
+
+describe('nights', () => {
+  const nights = nightsOf(all, a.report.guid)
+  const nightA = nights.find((n) => n.night === '2026-12-07')!
+
+  it('groups by the 6 h-shifted UTC date, newest first', () => {
+    expect(nights.map((n) => n.night)).toEqual(['2026-12-14', '2026-12-07'])
+  })
+
+  it('keeps a pull after midnight in its night', () => {
+    expect(nightA.records).toHaveLength(3)
+    expect(new Date(nightA.records[2].start * 1000).toISOString()).toMatch(/^2026-12-08T00:/)
+  })
+
+  it('rebuilds a report whose findings match the log', () => {
+    expect(buildFindings(nightReport(nightA), rules)).toEqual(buildFindings(a.report, rules))
+  })
+})
+
+describe('export and import', () => {
+  const t = '2026-12-16T12:00:00.000Z'
+  const file = (over: object) => JSON.stringify({ ...exportFile(recordsA, t), ...over })
+
+  it('round-trips records', () => {
+    expect(parseImport(JSON.stringify(exportFile(recordsA, t)))).toEqual(recordsA)
+  })
+
+  it('refuses what is not a history file', () => {
+    expect(codeOf(() => parseImport('{}'))).toBe('not-history')
+    expect(codeOf(() => parseImport('not json'))).toBe('not-history')
+    expect(codeOf(() => parseImport(file({ format: 'other' })))).toBe('not-history')
+  })
+
+  it('refuses a newer schema, on the file or a record', () => {
+    expect(codeOf(() => parseImport(file({ schema: 2 })))).toBe('newer-schema')
+    const newer = [{ ...recordsA[0], schema: 2 }]
+    expect(codeOf(() => parseImport(file({ pulls: newer })))).toBe('newer-schema')
+  })
+
+  it('refuses the whole file for one record without pull', () => {
+    const noPull: Partial<PullRecord> = { ...recordsA[1] }
+    delete noPull.pull
+    const pulls = [recordsA[0], noPull, recordsA[2]]
+    expect(codeOf(() => parseImport(file({ pulls, format: HISTORY_FORMAT })))).toBe('bad-record')
+  })
+})
+
+describe('mergeImport', () => {
+  const stored = recordsA[0]
+  const later = '2026-12-17T10:00:00.000Z'
+  const earlier = '2026-12-15T10:00:00.000Z'
+  const merge = (incoming: PullRecord) => mergeImport([stored], [incoming])
+
+  it('adds a new key', () => {
+    const r = mergeImport([stored], [recordsA[1]])
+    expect(r).toEqual({ put: [recordsA[1]], added: 1, replaced: 0, kept: 0 })
+  })
+
+  it('replaces on a higher schema, even with an older savedAt', () => {
+    const incoming = { ...stored, schema: stored.schema + 1, savedAt: earlier }
+    expect(merge(incoming)).toEqual({ put: [incoming], added: 0, replaced: 1, kept: 0 })
+  })
+
+  it('replaces on the same schema and a later savedAt', () => {
+    const incoming = { ...stored, savedAt: later }
+    expect(merge(incoming)).toEqual({ put: [incoming], added: 0, replaced: 1, kept: 0 })
+  })
+
+  it('keeps the stored record on a tie or an older savedAt', () => {
+    expect(merge({ ...stored })).toEqual({ put: [], added: 0, replaced: 0, kept: 1 })
+    expect(merge({ ...stored, savedAt: earlier })).toEqual({ put: [], added: 0, replaced: 0, kept: 1 })
+  })
+})
+
+describe('schema 1 pin', () => {
+  // A change to this list changes the stored record shape (plan 006 D3): bump HISTORY_SCHEMA,
+  // add a migration in src/history.ts, then update the list.
+  it('pins the top-level keys of Pull', () => {
+    expect(HISTORY_SCHEMA).toBe(1)
+    expect(Object.keys(a.report.pulls[0]).sort()).toEqual([
+      'alive_s',
+      'alive_segments',
+      'avoidable_hits',
+      'boss_dps_alive',
+      'casts',
+      'cp_check',
+      'cp_wasted',
+      'damage_share',
+      'deadly',
+      'death_mark_bleed_ctx',
+      'death_mark_waits',
+      'deaths',
+      'died_at_s',
+      'duration_s',
+      'encounter',
+      'encounter_id',
+      'energy_capped_s',
+      'energy_wasted',
+      'finisher_cp',
+      'first_death_mark_s',
+      'kill',
+      'lateness_s',
+      'possible',
+      'pull',
+      'raid_rank',
+      'tank_hits',
+      'uptime_pct',
+    ])
+  })
+})
