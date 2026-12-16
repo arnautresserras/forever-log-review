@@ -1,4 +1,6 @@
+import { buildFindings, type FindingKind } from './specs/deep-sub/findings.ts'
 import type { Pull, Report } from './specs/deep-sub/report.ts'
+import type { Rules, Tier } from './specs/deep-sub/rules.ts'
 
 // Plan 006 D3: bump with a migration whenever the top-level keys of `Pull` change.
 export const HISTORY_SCHEMA = 1
@@ -79,6 +81,78 @@ export function nightReport(night: Night): Report {
     guid: night.records[0].guid,
     pulls: night.records.map((r, i) => ({ ...r.pull, pull: i + 1 })),
   }
+}
+
+export interface LastNight {
+  night: string
+  pulls: number
+  fired: Partial<Record<FindingKind, number>>
+}
+
+interface BossNight extends LastNight {
+  encounter: string
+  latest: number
+}
+
+export interface BossHistory {
+  encounterId: string
+  encounter: string
+  nights: string[]
+  rows: { kind: FindingKind; tier: Tier; label: string; cells: { fired: number; pulls: number }[] }[]
+}
+
+// Per boss, its nights oldest first, with findings recomputed under the current rules.
+function bossNights(records: PullRecord[], guid: string, rules: Rules): Map<string, BossNight[]> {
+  const out = new Map<string, BossNight[]>()
+  for (const night of nightsOf(records, guid).reverse()) {
+    const report = nightReport(night)
+    const byBoss = new Map<string, BossNight>()
+    report.pulls.forEach((p, i) => {
+      const b = byBoss.get(p.encounter_id) ?? { night: night.night, encounter: p.encounter, pulls: 0, latest: 0, fired: {} }
+      b.pulls++
+      b.latest = night.records[i].start
+      byBoss.set(p.encounter_id, b)
+    })
+    for (const f of buildFindings(report, rules)) {
+      const b = byBoss.get(report.pulls[f.pull - 1].encounter_id) as BossNight
+      b.fired[f.kind] = (b.fired[f.kind] ?? 0) + 1
+    }
+    for (const [id, b] of byBoss) out.set(id, [...(out.get(id) ?? []), b])
+  }
+  return out
+}
+
+// INFO is left out (plan 006 D5).
+export function historyGrid(records: PullRecord[], guid: string, rules: Rules, max = 8): BossHistory[] {
+  const findings = rules.spec.findings
+  const kinds = (Object.keys(findings) as FindingKind[]).filter((k) => findings[k].tier !== 'INFO')
+  const ordered = [...kinds.filter((k) => findings[k].tier === 'FIX'), ...kinds.filter((k) => findings[k].tier === 'WATCH')]
+  return [...bossNights(records, guid, rules)]
+    .sort((x, y) => (y[1].at(-1) as BossNight).latest - (x[1].at(-1) as BossNight).latest)
+    .map(([encounterId, all]) => {
+      const shown = all.slice(-max)
+      return {
+        encounterId,
+        encounter: (all.at(-1) as BossNight).encounter,
+        nights: shown.map((b) => b.night),
+        rows: ordered.map((kind) => ({
+          kind,
+          tier: findings[kind].tier,
+          label: findings[kind].label,
+          cells: shown.map((b) => ({ fired: b.fired[kind] ?? 0, pulls: b.pulls })),
+        })),
+      }
+    })
+}
+
+// Per boss, the newest night earlier than `before` that includes it.
+export function lastNight(records: PullRecord[], guid: string, before: string, rules: Rules): Map<string, LastNight> {
+  const out = new Map<string, LastNight>()
+  for (const [id, all] of bossNights(records, guid, rules)) {
+    const prev = all.findLast((b) => b.night < before)
+    if (prev) out.set(id, { night: prev.night, pulls: prev.pulls, fired: prev.fired })
+  }
+  return out
 }
 
 export const exportFile = (records: PullRecord[], exportedAt: string): ExportFile => ({

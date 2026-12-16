@@ -6,6 +6,8 @@ import {
   HISTORY_FORMAT,
   HISTORY_SCHEMA,
   HistoryError,
+  historyGrid,
+  lastNight,
   mergeImport,
   nightReport,
   nightsOf,
@@ -16,6 +18,7 @@ import {
 } from '../src/history.ts'
 import { buildFindings } from '../src/specs/deep-sub/findings.ts'
 import { buildReport } from '../src/specs/deep-sub/report.ts'
+import { buildSummary, type Summary } from '../src/summary.ts'
 import { loadRules } from './rules.ts'
 
 const rules = loadRules()
@@ -73,6 +76,67 @@ describe('nights', () => {
 
   it('rebuilds a report whose findings match the log', () => {
     expect(buildFindings(nightReport(nightA), rules)).toEqual(buildFindings(a.report, rules))
+  })
+})
+
+describe('comparison', () => {
+  const guid = a.report.guid
+  const cells = (row: { cells: { fired: number; pulls: number }[] }) => row.cells.map((c) => `${c.fired}/${c.pulls}`)
+
+  it('grids one boss by night, FIX and WATCH kinds only', () => {
+    const grid = historyGrid(all, guid, rules)
+    expect(grid).toHaveLength(1)
+    expect(grid[0].nights).toEqual(['2026-12-07', '2026-12-14'])
+    expect(cells(grid[0].rows.find((r) => r.kind === 'dm-wait')!)).toEqual(['3/3', '1/3'])
+    expect(grid[0].rows.some((r) => r.tier === 'INFO')).toBe(false)
+    const tiers = grid[0].rows.map((r) => r.tier)
+    expect(tiers.indexOf('WATCH')).toBeGreaterThan(tiers.lastIndexOf('FIX'))
+  })
+
+  it('keeps the last 8 nights, newest last', () => {
+    const week = 7 * 24 * 3600
+    const many = Array.from({ length: 10 }, (_, w) =>
+      recordsA.map((r) => ({ ...r, key: `${r.key}#${w}`, start: r.start + w * week })),
+    ).flat()
+    const nights = historyGrid(many, guid, rules)[0].nights
+    expect(nights).toHaveLength(8)
+    expect(nights.at(-1)).toBe('2027-02-08')
+    expect([...nights].sort()).toEqual(nights)
+  })
+
+  it('finds the previous night per boss', () => {
+    const prev = lastNight(all, guid, '2026-12-14', rules)
+    expect([...prev.values()]).toEqual([expect.objectContaining({ night: '2026-12-07', pulls: 3 })])
+    expect([...prev.values()][0].fired['dm-wait']).toBe(3)
+    expect(lastNight(all, guid, '2026-12-07', rules).size).toBe(0)
+  })
+
+  describe('summary last-night cell', () => {
+    const nightB = nightsOf(all, guid).find((n) => n.night === '2026-12-14')!
+    const report = nightReport(nightB)
+    const input = { report, findings: buildFindings(report, rules), unclassified: [], rules, source: () => undefined }
+    const withPrev = buildSummary({ ...input, previous: lastNight(all, guid, '2026-12-14', rules) })
+    const without = buildSummary(input)
+    const rows = (s: Summary) => s.sections.flatMap((sec) => sec.tables.flatMap((t) => t.rows))
+    const strip = (s: Summary) => ({
+      ...s,
+      sections: s.sections.map((sec) => ({
+        ...sec,
+        lastNight: undefined,
+        tables: sec.tables.map((t) => ({ ...t, rows: t.rows.map((r) => ({ ...r, last: undefined })) })),
+      })),
+    })
+
+    it('fills last from the previous night', () => {
+      expect(rows(withPrev).find((r) => r.kind === 'dm-wait')!.last).toBe('3/3')
+      expect(withPrev.sections[0].lastNight).toBe('7 Dec')
+    })
+
+    it('changes nothing else, and leaves last unset without previous', () => {
+      expect(rows(without).every((r) => r.last === undefined)).toBe(true)
+      expect(without.sections.every((s) => s.lastNight === undefined)).toBe(true)
+      expect(strip(withPrev)).toEqual(strip(without))
+    })
   })
 })
 

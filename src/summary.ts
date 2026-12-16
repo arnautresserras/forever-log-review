@@ -1,6 +1,7 @@
 // What the night summary shows, from the report, the findings and the rules (plan 004 D7).
 // Pure: no Preact, no DOM.
 import { snippetLine, type UnclassifiedEncounter, type UnclassifiedSpell } from './core/unclassified.ts'
+import type { LastNight } from './history.ts'
 import type { Finding, FindingKind } from './specs/deep-sub/findings.ts'
 import type { Pull, Report } from './specs/deep-sub/report.ts'
 import type { FindingRules, Rules, Tier } from './specs/deep-sub/rules.ts'
@@ -16,6 +17,7 @@ export interface SummaryInput {
   rules: Rules
   source: (encounterId: string) => Source
   startedAt?: number
+  previous?: Map<string, LastNight>
 }
 
 export interface Kpi { label: string; value: string }
@@ -28,6 +30,7 @@ export interface FindingRow {
   fired: number
   evidence: string
   trend: Trend | undefined
+  last: string | undefined
 }
 
 export interface TierTable { tier: Tier; fired: number; rows: FindingRow[] }
@@ -55,6 +58,7 @@ export interface BossSection {
   span: string
   axis: number[]
   halves: string | undefined
+  lastNight: string | undefined
   kpis: Kpi[]
   chart: { pull: number; tiers: Record<Tier, number> }[]
   tables: TierTable[]
@@ -262,7 +266,7 @@ function trendOf<K extends FindingKind>(kind: K, tier: Tier, pulls: Pull[], ctx:
   return { from: fmt(from), to: fmt(to), arrow, worse }
 }
 
-function row<K extends FindingKind>(kind: K, pulls: Pull[], fired: Set<string>, ctx: Ctx): FindingRow {
+function row<K extends FindingKind>(kind: K, pulls: Pull[], fired: Set<string>, ctx: Ctx, prev: LastNight | undefined): FindingRow {
   const rule = ctx.rules.spec.findings[kind]
   const view = views[kind]
   const strip = pulls.map((p) => ({ pull: p.pull, hit: fired.has(`${p.pull}:${kind}`) }))
@@ -273,6 +277,7 @@ function row<K extends FindingKind>(kind: K, pulls: Pull[], fired: Set<string>, 
     fired: strip.filter((s) => s.hit).length,
     evidence: view.evidence(pulls, rule, ctx),
     trend: trendOf(kind, rule.tier, pulls, ctx),
+    last: prev && `${prev.fired[kind] ?? 0}/${prev.pulls}`,
   }
 }
 
@@ -323,6 +328,7 @@ function outcome(pulls: Pull[]): string {
 function section(id: string, pulls: Pull[], input: SummaryInput): BossSection {
   const { findings, rules } = input
   const ctx: Ctx = { rules }
+  const prev = input.previous?.get(id)
   const nums = pulls.map((p) => p.pull)
   const mine = findings.filter((f) => nums.includes(f.pull))
   const fired = new Set(mine.map((f) => `${f.pull}:${f.kind}`))
@@ -353,10 +359,12 @@ function section(id: string, pulls: Pull[], input: SummaryInput): BossSection {
     span: pullRange(nums),
     axis: [...new Set([nums[0], nums[(nums.length - 1) >> 1], nums.at(-1) as number])],
     halves: nums.length >= 2 ? `${pullRange(halves[0])} → ${span(halves[1])}` : undefined,
+    lastNight:
+      prev && new Date(`${prev.night}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
     kpis,
     chart: nums.map((n) => ({ pull: n, tiers: tierCounts(byPull(n)) })),
     tables: TIERS.map((tier) => {
-      const rows = kinds.filter((k) => rules.spec.findings[k].tier === tier).map((k) => row(k, pulls, fired, ctx))
+      const rows = kinds.filter((k) => rules.spec.findings[k].tier === tier).map((k) => row(k, pulls, fired, ctx, prev))
       return { tier, fired: rows.filter((r) => r.fired > 0).length, rows }
     }),
     uptimeAuras: bleed.auras,

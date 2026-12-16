@@ -1,7 +1,7 @@
 ---
 id: T03
 title: Comparison grid and last-night cell
-status: todo
+status: done
 size: M
 depends_on: [T02]
 ---
@@ -71,3 +71,4 @@ None.
 ## As built
 
 ## Verification log
+- 2026-12-16 task-verifier vs 3aa688a (uncommitted tree): PASS, criteria 1–4.
