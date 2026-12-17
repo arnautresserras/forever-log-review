@@ -18,8 +18,14 @@ export interface Power {
   owner?: Unit
 }
 
+export interface EncounterInfo {
+  id: number
+  name: string
+  instance: number
+}
+
 export const NOBODY: Unit = { guid: '0000000000000000', name: 'nil' }
-export const CHILLHOWL = { id: 3491, name: 'Chillhowl', instance: 3052 }
+export const CHILLHOWL: EncounterInfo = { id: 3491, name: 'Chillhowl', instance: 3052 }
 
 const BASE_S = 20 * 3600
 const DAY_S = 86400
@@ -56,11 +62,11 @@ const hit = (amount: number) => `${amount},${amount},-1,1,0,0,0,nil,nil,nil`
 export const header = (at: number, advanced = 1) =>
   line(at, `COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,${advanced},BUILD_VERSION,1.60.1,PROJECT_ID,18`)
 
-export const encounterStart = (at: number) =>
-  line(at, `ENCOUNTER_START,${CHILLHOWL.id},"${CHILLHOWL.name}",243,10,${CHILLHOWL.instance}`)
+export const encounterStart = (at: number, enc = CHILLHOWL) =>
+  line(at, `ENCOUNTER_START,${enc.id},"${enc.name}",243,10,${enc.instance}`)
 
-export const encounterEnd = (at: number, startAt: number, kill: boolean) =>
-  line(at, `ENCOUNTER_END,${CHILLHOWL.id},"${CHILLHOWL.name}",243,10,${kill ? 1 : 0},${Math.round((at - startAt) * 1000)}`)
+export const encounterEnd = (at: number, startAt: number, kill: boolean, enc = CHILLHOWL) =>
+  line(at, `ENCOUNTER_END,${enc.id},"${enc.name}",243,10,${kill ? 1 : 0},${Math.round((at - startAt) * 1000)}`)
 
 export const combatant = (at: number, u: Unit) => line(at, `COMBATANT_INFO,${u.guid},0,100,100,100,100,0,0,0`)
 
@@ -75,12 +81,19 @@ export const damage = (at: number, src: Unit, dst: Unit, s: Spell, amount: numbe
 export const swing = (at: number, src: Unit, dst: Unit, amount: number, p?: Power) =>
   line(at, `${base('SWING_DAMAGE', src, dst)},${adv(src, p)},${hit(amount)}`)
 
-export const swingMissed = (at: number, src: Unit, dst: Unit) => line(at, `${base('SWING_MISSED', src, dst)},DODGE,nil`)
+export type MissType = 'DODGE' | 'MISS'
 
-export const energize = (at: number, u: Unit, s: Spell, amount: number, over: number, powerType: 3 | 4) =>
-  line(at, `${base('SPELL_ENERGIZE', u, u)},${spellPart(s)},${adv(u)},${amount.toFixed(4)},${over.toFixed(4)},${powerType},${powerType === 4 ? 5 : 100}`)
+export const swingMissed = (at: number, src: Unit, dst: Unit, miss: MissType = 'DODGE') =>
+  line(at, `${base('SWING_MISSED', src, dst)},${miss},nil`)
 
-export type AuraKind = 'SPELL_AURA_APPLIED' | 'SPELL_AURA_APPLIED_DOSE' | 'SPELL_AURA_REMOVED'
+export const spellMissed = (at: number, src: Unit, dst: Unit, s: Spell, miss: MissType) =>
+  line(at, `${base('SPELL_MISSED', src, dst)},${spellPart(s)},${miss},nil`)
+
+export const energize = (at: number, u: Unit, s: Spell, amount: number, over: number, powerType: 3 | 4, p?: Power) =>
+  line(at, `${base('SPELL_ENERGIZE', u, u)},${spellPart(s)},${adv(u, p)},${amount.toFixed(4)},${over.toFixed(4)},${powerType},${powerType === 4 ? 5 : 100}`)
+
+export type AuraKind =
+  | 'SPELL_AURA_APPLIED' | 'SPELL_AURA_APPLIED_DOSE' | 'SPELL_AURA_REMOVED' | 'SPELL_AURA_REMOVED_DOSE' | 'SPELL_AURA_REFRESH'
 
 export const aura = (at: number, kind: AuraKind, src: Unit, dst: Unit, s: Spell, stacks?: number) =>
   line(at, `${base(kind, src, dst)},${spellPart(s)},DEBUFF${stacks === undefined ? '' : `,${stacks}`}`)

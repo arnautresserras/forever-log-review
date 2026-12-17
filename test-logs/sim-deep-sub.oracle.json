@@ -1,0 +1,244 @@
+{
+ "player": "Testrogue-Realm-EU",
+ "guid": "Player-1-0000000A",
+ "pulls": [
+  {
+   "pull": 1,
+   "encounter": "Sim target",
+   "encounter_id": "90001",
+   "kill": true,
+   "duration_s": 175.7,
+   "alive_s": 175.7,
+   "alive_segments": [
+    [
+     0.0,
+     175.7
+    ]
+   ],
+   "died_at_s": null,
+   "deaths": [],
+   "tank_hits": [],
+   "boss_dps_alive": 671.9,
+   "damage_share": {
+    "Death Mark": 29.6,
+    "Rupture": 14.2,
+    "Garrote": 13.7,
+    "Hemorrhage": 12.0,
+    "Melee": 11.2,
+    "Windfury Totem": 7.5,
+    "Deadly Poison IV": 5.8,
+    "Instant Poison VI": 2.9,
+    "Fiery Weapon": 1.4,
+    "Ghostly Strike": 1.4,
+    "Shank": 0.5
+   },
+   "uptime_pct": {
+    "Garrote": 97.6,
+    "Rupture": 90.2,
+    "Hemorrhage": 97.7,
+    "Death Mark": 53.8,
+    "Deadly Poison IV": 88.3
+   },
+   "casts": {
+    "Blood Fury": 2,
+    "Ghostly Strike": 6,
+    "Garrote": 7,
+    "Death Mark": 16,
+    "Blackhand's Breadth": 1,
+    "Shank": 17,
+    "Hemorrhage": 50,
+    "Rupture": 8,
+    "Preparation": 1,
+    "Premeditation": 2,
+    "Restore Energy": 1,
+    "Vanish": 1
+   },
+   "cast_ids": {
+    "Blood Fury": {
+     "20572": 2
+    },
+    "Ghostly Strike": {
+     "14278": 6
+    },
+    "Garrote": {
+     "11290": 7
+    },
+    "Death Mark": {
+     "1325758": 16
+    },
+    "Blackhand's Breadth": {
+     "1318944": 1
+    },
+    "Shank": {
+     "1329549": 17
+    },
+    "Hemorrhage": {
+     "16511": 50
+    },
+    "Rupture": {
+     "11275": 8
+    },
+    "Preparation": {
+     "14185": 1
+    },
+    "Premeditation": {
+     "14183": 2
+    },
+    "Restore Energy": {
+     "9512": 1
+    },
+    "Vanish": {
+     "1857": 1
+    }
+   },
+   "possible": {
+    "Death Mark": 18,
+    "Shank": 18,
+    "Ghostly Strike": 9
+   },
+   "lateness_s": {
+    "Death Mark": [
+     0.0,
+     0.14,
+     0.0,
+     0.0,
+     4.88,
+     0.0,
+     7.06,
+     0.0,
+     2.0,
+     0.0,
+     2.0,
+     0.0,
+     1.86,
+     0.0,
+     1.17
+    ],
+    "Shank": [
+     -5.0,
+     0.0,
+     0.0,
+     5.14,
+     0.0,
+     0.0,
+     0.0,
+     1.94,
+     0.0,
+     0.0,
+     2.0,
+     0.0,
+     3.0,
+     0.86,
+     0.0,
+     1.17
+    ],
+    "Ghostly Strike": [
+     4.14,
+     7.89,
+     7.13,
+     8.11,
+     34.93
+    ]
+   },
+   "finisher_cp": {
+    "Death Mark": {
+     "5": 15,
+     "4": 1
+    },
+    "Rupture": {
+     "4": 5,
+     "5": 3
+    }
+   },
+   "death_mark_bleed_ctx": {
+    "Garrote": 1,
+    "Garrote+Hemorrhage+Rupture": 14,
+    "Hemorrhage+Rupture": 1
+   },
+   "death_mark_waits": [
+    {
+     "wait_s": 4.9,
+     "cp_when_ready": 1,
+     "rupture_while_ready": false,
+     "casts_while_ready": [
+      "Shank",
+      "Garrote"
+     ],
+     "ready_4cp_s": 1.0
+    },
+    {
+     "wait_s": 7.1,
+     "cp_when_ready": 2,
+     "rupture_while_ready": false,
+     "casts_while_ready": [
+      "Ghostly Strike",
+      "Garrote"
+     ],
+     "ready_4cp_s": 1.0
+    },
+    {
+     "wait_s": 2.0,
+     "cp_when_ready": 3,
+     "rupture_while_ready": false,
+     "casts_while_ready": [
+      "Shank"
+     ],
+     "ready_4cp_s": 1.0
+    },
+    {
+     "wait_s": 2.0,
+     "cp_when_ready": 3,
+     "rupture_while_ready": false,
+     "casts_while_ready": [
+      "Shank"
+     ],
+     "ready_4cp_s": 1.0
+    },
+    {
+     "wait_s": 1.9,
+     "cp_when_ready": 5,
+     "rupture_while_ready": false,
+     "casts_while_ready": [],
+     "ready_4cp_s": 1.9
+    }
+   ],
+   "cp_check": {
+    "matched": 24,
+    "total": 24,
+    "misses": []
+   },
+   "first_death_mark_s": 2.0,
+   "energy_capped_s": 0,
+   "energy_wasted": 25,
+   "cp_wasted": {
+    "Hemorrhage": 2.0
+   },
+   "deadly": {
+    "avg_stacks": 3.33,
+    "pct_at_5": 43.0,
+    "drops": [
+     {
+      "at": 70.6,
+      "off_s": 2.4,
+      "cause": "in_melee"
+     },
+     {
+      "at": 129.1,
+      "off_s": 6.9,
+      "cause": "in_melee"
+     },
+     {
+      "at": 151.6,
+      "off_s": 6.0,
+      "cause": "in_melee"
+     }
+    ]
+   },
+   "avoidable_hits": {},
+   "raid_rank": {
+    "rank": 1,
+    "of": 1
+   }
+  }
+ ]
+}

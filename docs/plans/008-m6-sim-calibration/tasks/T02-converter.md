@@ -1,7 +1,7 @@
 ---
 id: T02
 title: WoWSims converter and the sample sim log
-status: todo
+status: done
 size: M
 depends_on: [T01]
 ---
@@ -70,7 +70,7 @@ two like any other synthetic log.
    prints `true`.
 5. `npx vitest run --root . scripts/convert-sim.test.ts scripts/test-logs.test.ts` passes, and the
    verbose list includes `sim-deep-sub.txt`.
-6. `grep -oE "[A-Z][a-z]+-[A-Za-z]+-[A-Za-z]+-EU" test-logs/sim-deep-sub.txt | sort -u` prints only
+6. `grep -oE "[A-Z][a-z]+-[A-Za-z]+-EU" test-logs/sim-deep-sub.txt | sort -u` prints only
    `Testrogue-Realm-EU`.
 7. `npm run typecheck && npm run lint && npm test` exits 0.
 
@@ -80,4 +80,16 @@ None.
 
 ## As built
 
+- `COMBATANT_INFO` follows `ENCOUNTER_START` at 0, not the header: the oracle and the core read raid members inside the pull.
+- Also skipped: `Dynamic dep`, `Major cooldown used`, swing `delayed by`, the empty last line, and `Tag: -1` auras (raid
+  debuffs with no caster, such as Faerie Fire 9907). Energy refunds (`OtherID: 8`) update the running energy only, like regen.
+- The sim's item uses become `cast`s of the spell the fixture logs: ItemID 7676 → 9512 "Restore Energy", 13965 →
+  1318944 "Blackhand's Breadth". 13976 and 14156 take the names of the fixture's other ranks (Initiative, Ruthlessness).
+- `testlog.ts` gained an encounter argument, `spellMissed`, a miss type, an energize power block and the refresh and
+  removed-dose aura kinds. Damage amounts are rounded to integers, as the game logs them.
+
 ## Verification log
+
+- 2026-12-17 task-verifier vs 35b57a4: BLOCKED on criterion 6 only. Its regex needs three hyphenated parts before `-EU`,
+  so it can never print `Testrogue-Realm-EU`; `[A-Z][a-z]+-[A-Za-z]+-EU` prints only that name. Criteria 1–5 and 7 PASS.
+  Arnau had the regex corrected and the task marked done.

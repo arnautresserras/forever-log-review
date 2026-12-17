@@ -100,7 +100,7 @@ Roadmap D3, D5, D7, D8, D12, D13 and D14 apply, as do BRIEF P4, plan 004 D1 and 
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
 | T01 | [Spell IDs per cast: `cast_ids` and history schema 3](tasks/T01-cast-ids.md) | M | done | — | no |
-| T02 | [WoWSims converter and the sample sim log](tasks/T02-converter.md) | M | todo | T01 | no |
+| T02 | [WoWSims converter and the sample sim log](tasks/T02-converter.md) | M | done | T01 | no |
 | T03 | [State check against the sim's CP and energy](tasks/T03-state-check.md) | S | todo | T02 | no |
 | T04 | [Score module and the rules `score` block](tasks/T04-score.md) | M | todo | T02 | no |
 | T05 | [Cast-below-top-rank finding](tasks/T05-low-rank.md) | S | todo | T01, T02 | no |
@@ -145,9 +145,18 @@ checks pending), `done`, `dropped`.
 
 - (T01, fixed) The RTK vitest wrapper writes an untracked `.vitest/` report folder; it is now in
   `.gitignore`, as Arnau agreed.
+- (T02, fixed) `scripts/timeline.test.ts` allowed timeline times only 0.01 s past `duration_s`, which is rounded to
+  0.1 s. The sim log ends at 175.71 s (`duration_s` 175.7) and failed it; the margin is now 0.05 s.
+- (T02, moved to T05) The sim also casts Restore Energy (Thistle Tea) and Blackhand's Breadth, both `cast`s, so D7's
+  `top_rank` lists them too.
+- (T02, won't fix) Regex criteria keep failing on their own wording (T02 criterion 6 needed three name parts before
+  `-EU`). Arnau wants to rethink how such checks are verified, for example by testing each regex against a sample
+  string when the plan is written.
 
 ## Changes
 
 - 2026-12-16: Plan created from the grill-me interview. The roadmap research question on Death Mark's
   spell ID was answered there: the fixture's 1316709 is rank 1, cast in the raid, and 1325758 is the
   top rank. That answer added the rank finding (D7, D8, T01, T05) to M6.
+- 2026-12-17: T02 criterion 6 read `grep -oE "[A-Z][a-z]+-[A-Za-z]+-[A-Za-z]+-EU"`, which cannot match
+  `Testrogue-Realm-EU`; corrected to `[A-Z][a-z]+-[A-Za-z]+-EU` at Arnau's request.

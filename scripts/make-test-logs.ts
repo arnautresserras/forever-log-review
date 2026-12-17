@@ -1,6 +1,7 @@
 // Writes the synthetic logs in test-logs/ (plan 003 D5). `npm run oracle` then writes their
 // oracle output next to them; both are committed and compared in CI.
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { convertSim } from './convert-sim.ts'
 import {
   aura, cast, CHILLHOWL, combatant, damage, died, encounterEnd, encounterStart, energize, header, res, swing, swingMissed,
   type Spell, type Unit,
@@ -375,4 +376,10 @@ const write = (path: string, lines: string[]) => writeFileSync(path, lines.join(
 mkdirSync('test-logs/errors', { recursive: true })
 for (const [name, lines] of Object.entries(scenarios)) write(`test-logs/${name}.txt`, lines)
 for (const [code, lines] of Object.entries(errors)) write(`test-logs/errors/${code}.txt`, lines)
-console.log(`wrote ${Object.keys(scenarios).length} logs and ${Object.keys(errors).length} error logs to test-logs/`)
+
+// WoWSims logs (plan 008 D5): test-logs/sim/deep-sub-baseline.csv becomes test-logs/sim-deep-sub.txt.
+const sims = readdirSync('test-logs/sim').filter((f) => f.endsWith('.csv')).sort()
+for (const f of sims) {
+  writeFileSync(`test-logs/sim-${f.replace(/(-baseline)?\.csv$/, '')}.txt`, convertSim(readFileSync(`test-logs/sim/${f}`, 'utf8')))
+}
+console.log(`wrote ${Object.keys(scenarios).length} logs, ${Object.keys(errors).length} error logs and ${sims.length} sim logs to test-logs/`)
