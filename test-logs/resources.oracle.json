@@ -36,6 +36,23 @@
     "Thistle Tea": 1,
     "Death Mark": 1
    },
+   "cast_ids": {
+    "Garrote": {
+     "703": 1
+    },
+    "Hemorrhage": {
+     "16511": 3
+    },
+    "Shank": {
+     "1000002": 1
+    },
+    "Thistle Tea": {
+     "7676": 1
+    },
+    "Death Mark": {
+     "1000001": 1
+    }
+   },
    "possible": {
     "Death Mark": 4,
     "Shank": 4,

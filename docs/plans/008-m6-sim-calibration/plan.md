@@ -99,7 +99,7 @@ Roadmap D3, D5, D7, D8, D12, D13 and D14 apply, as do BRIEF P4, plan 004 D1 and 
 
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
-| T01 | [Spell IDs per cast: `cast_ids` and history schema 3](tasks/T01-cast-ids.md) | M | todo | — | no |
+| T01 | [Spell IDs per cast: `cast_ids` and history schema 3](tasks/T01-cast-ids.md) | M | done | — | no |
 | T02 | [WoWSims converter and the sample sim log](tasks/T02-converter.md) | M | todo | T01 | no |
 | T03 | [State check against the sim's CP and energy](tasks/T03-state-check.md) | S | todo | T02 | no |
 | T04 | [Score module and the rules `score` block](tasks/T04-score.md) | M | todo | T02 | no |
@@ -142,6 +142,9 @@ checks pending), `done`, `dropped`.
 | What does a schema-2 night show for the rank check: nothing, or a note such as "Drop this night's log to check spell ranks"? | Arnau | T06 |
 
 ## Found while working
+
+- (T01, fixed) The RTK vitest wrapper writes an untracked `.vitest/` report folder; it is now in
+  `.gitignore`, as Arnau agreed.
 
 ## Changes
 

@@ -61,6 +61,11 @@
    "casts": {
     "Garrote": 1
    },
+   "cast_ids": {
+    "Garrote": {
+     "703": 1
+    }
+   },
    "possible": {
     "Death Mark": 1,
     "Shank": 1,

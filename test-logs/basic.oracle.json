@@ -36,6 +36,17 @@
     "Hemorrhage": 1,
     "Death Mark": 1
    },
+   "cast_ids": {
+    "Garrote": {
+     "703": 1
+    },
+    "Hemorrhage": {
+     "16511": 1
+    },
+    "Death Mark": {
+     "1000001": 1
+    }
+   },
    "possible": {
     "Death Mark": 4,
     "Shank": 4,

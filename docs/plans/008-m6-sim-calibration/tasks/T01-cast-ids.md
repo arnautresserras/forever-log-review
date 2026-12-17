@@ -1,7 +1,7 @@
 ---
 id: T01
 title: "Spell IDs per cast: cast_ids and history schema 3"
-status: todo
+status: done
 size: M
 depends_on: []
 ---
@@ -60,4 +60,11 @@ None.
 
 ## As built
 
+- The oracle writes each spell's IDs in ascending order, not first-cast order: a JS object always
+  orders integer-like keys ascending, so this is the only order TS can match.
+- `null` is allowed on the core `Pull` type itself (`castMetrics`), not only on the stored record:
+  `nightReport` feeds stored pulls to `buildFindings` as a `Report`.
+
 ## Verification log
+
+- 2026-12-17 task-verifier: PASS, 7/7 criteria, scope clean.

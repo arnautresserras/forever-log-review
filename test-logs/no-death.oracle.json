@@ -35,6 +35,20 @@
     "Shank": 3,
     "Rupture": 2
    },
+   "cast_ids": {
+    "Death Mark": {
+     "1000001": 3
+    },
+    "Ghostly Strike": {
+     "14278": 2
+    },
+    "Shank": {
+     "1000002": 3
+    },
+    "Rupture": {
+     "1943": 2
+    }
+   },
    "possible": {
     "Death Mark": 5,
     "Shank": 5,

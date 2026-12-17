@@ -134,7 +134,7 @@ for n, e in enumerate(encs, 1):
                 if cp == spent: cp_check['matched'] += 1
                 else: cp_check['misses'].append(dict(t_s=round(t - st, 1), spell=r[10], rebuilt=cp, spent=spent))
                 cp = 0
-            casts.append(dict(t=t, spell=r[10], cp_spent=spent,
+            casts.append(dict(t=t, spell=r[10], id=r[9], cp_spent=spent,
                               ctx=sorted(a for a in SPEC['bleed_context_auras'] if a in aura_on)))
             cp_timeline.append((t, cp))
         if k == 'SPELL_ENERGIZE':
@@ -221,6 +221,9 @@ for n, e in enumerate(encs, 1):
         damage_share={k: round(v / dmg_boss * 100, 1) for k, v in by_ability.most_common()},
         uptime_pct={k: round(aura_up[k] / alive * 100, 1) for k in SPEC['uptime_auras']},
         casts=dict(count),
+        # IDs in ascending order, the order a JS object keeps integer-like keys in.
+        cast_ids={s: dict(sorted(Counter(c['id'] for c in casts if c['spell'] == s).items(), key=lambda kv: int(kv[0])))
+                  for s in count},
         possible={s: int(alive // cd) + 1 for s, cd in CDS.items()},
         lateness_s={s: lateness(s, cd) for s, cd in CDS.items()},
         finisher_cp={s: dict(Counter(c['cp_spent'] for c in casts if c['spell'] == s)) for s in SPEC['tracked_finishers']},

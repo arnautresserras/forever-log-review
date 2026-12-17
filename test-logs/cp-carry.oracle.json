@@ -45,6 +45,20 @@
     "Death Mark": 3,
     "Shank": 1
    },
+   "cast_ids": {
+    "Rupture": {
+     "1943": 4
+    },
+    "Hemorrhage": {
+     "16511": 3
+    },
+    "Death Mark": {
+     "1000001": 3
+    },
+    "Shank": {
+     "1000002": 1
+    }
+   },
    "possible": {
     "Death Mark": 4,
     "Shank": 4,

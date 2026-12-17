@@ -5,7 +5,7 @@ import type { Timeline } from './specs/deep-sub/timeline.ts'
 
 // Plan 006 D3, plan 007 D3: bump with a migration whenever the top-level keys of `Pull` or the
 // `Timeline` shape change.
-export const HISTORY_SCHEMA = 2
+export const HISTORY_SCHEMA = 3
 export const HISTORY_FORMAT = 'forever-log-review/history'
 
 export interface PullRecord {
@@ -176,7 +176,7 @@ export const exportFile = (records: PullRecord[], exportedAt: string): ExportFil
 
 export function migrate(record: PullRecord): PullRecord {
   if (record.schema > HISTORY_SCHEMA) throw new HistoryError('newer-schema', record.key)
-  return record.schema === 1 ? { ...record, schema: 2 } : record
+  return record.schema < 3 ? { ...record, schema: 3, pull: { ...record.pull, cast_ids: null } } : record
 }
 
 const fields: [keyof PullRecord, string][] = [
@@ -193,8 +193,19 @@ const fields: [keyof PullRecord, string][] = [
 function isRecord(r: unknown): r is PullRecord {
   if (typeof r !== 'object' || r === null) return false
   const o = r as Record<string, unknown>
-  return fields.every(([k, t]) => typeof o[k] === t && o[k] !== null) && (o.timeline === undefined || isTimeline(o.timeline))
+  return (
+    fields.every(([k, t]) => typeof o[k] === t && o[k] !== null) &&
+    (o.timeline === undefined || isTimeline(o.timeline)) &&
+    // Below schema 3 the key is absent; migrate sets it to null.
+    ((o.schema as number) < 3 || isCastIds((o.pull as Record<string, unknown>).cast_ids))
+  )
 }
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+
+const isCastIds = (v: unknown) =>
+  v === null ||
+  (isObject(v) && Object.values(v).every((ids) => isObject(ids) && Object.values(ids).every((n) => typeof n === 'number')))
 
 const timelineKeys = ['alive', 'casts', 'cp', 'auras', 'deadly', 'energy'] as const
 

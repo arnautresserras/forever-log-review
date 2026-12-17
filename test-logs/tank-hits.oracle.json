@@ -49,6 +49,7 @@
     "Deadly Poison IV": 0.0
    },
    "casts": {},
+   "cast_ids": {},
    "possible": {
     "Death Mark": 3,
     "Shank": 3,
@@ -120,6 +121,7 @@
     "Deadly Poison IV": 0.0
    },
    "casts": {},
+   "cast_ids": {},
    "possible": {
     "Death Mark": 2,
     "Shank": 2,

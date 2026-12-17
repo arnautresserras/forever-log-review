@@ -32,6 +32,11 @@
    "casts": {
     "Death Mark": 2
    },
+   "cast_ids": {
+    "Death Mark": {
+     "1000001": 2
+    }
+   },
    "possible": {
     "Death Mark": 4,
     "Shank": 4,
@@ -104,6 +109,11 @@
    },
    "casts": {
     "Death Mark": 2
+   },
+   "cast_ids": {
+    "Death Mark": {
+     "1000001": 2
+    }
    },
    "possible": {
     "Death Mark": 4,
@@ -185,6 +195,11 @@
    },
    "casts": {
     "Death Mark": 2
+   },
+   "cast_ids": {
+    "Death Mark": {
+     "1000001": 2
+    }
    },
    "possible": {
     "Death Mark": 4,

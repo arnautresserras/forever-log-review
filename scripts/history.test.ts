@@ -42,6 +42,13 @@ const recordsA = toRecords(a.report, a.starts, meta, a.timelines)
 const recordsB = toRecords(b.report, b.starts, meta, b.timelines)
 const all = [...recordsB, ...recordsA]
 
+// A pull as stored before schema 3, with no cast_ids key.
+function withoutCastIds(r: PullRecord) {
+  const pull: Partial<PullRecord['pull']> = { ...r.pull }
+  delete pull.cast_ids
+  return pull as PullRecord['pull']
+}
+
 function codeOf(f: () => unknown) {
   try {
     f()
@@ -159,16 +166,25 @@ describe('export and import', () => {
     expect(parseImport(JSON.stringify(exportFile(recordsA, t)))).toEqual(recordsA)
   })
 
-  it('imports a schema-1 file as schema 2 without timelines', () => {
-    const pulls = recordsA.map((r) => ({ ...r, schema: 1, timeline: undefined }))
+  it('imports a schema-1 file as schema 3 without timelines or cast IDs', () => {
+    const pulls = recordsA.map((r) => ({ ...r, schema: 1, timeline: undefined, pull: withoutCastIds(r) }))
     const got = parseImport(file({ schema: 1, pulls }))
-    expect(got.map((r) => r.schema)).toEqual(recordsA.map(() => 2))
-    expect(got.every((r) => r.timeline === undefined)).toBe(true)
+    expect(got.map((r) => r.schema)).toEqual(recordsA.map(() => 3))
+    expect(got.every((r) => r.timeline === undefined && r.pull.cast_ids === null)).toBe(true)
   })
 
   it('refuses a record whose timeline is not the stored shape', () => {
     const pulls = [{ ...recordsA[0], timeline: { casts: 1 } }]
     expect(codeOf(() => parseImport(file({ pulls })))).toBe('bad-record')
+  })
+
+  it('refuses a schema-3 record whose cast_ids is not null or name → id → count', () => {
+    for (const cast_ids of [undefined, 1, { 'Death Mark': 2 }, { 'Death Mark': { 1325758: '2' } }]) {
+      const pulls = [{ ...recordsA[0], pull: { ...recordsA[0].pull, cast_ids } }]
+      expect(codeOf(() => parseImport(file({ pulls })))).toBe('bad-record')
+    }
+    const pulls = [{ ...recordsA[0], pull: { ...recordsA[0].pull, cast_ids: null } }]
+    expect(parseImport(file({ pulls }))[0].pull.cast_ids).toBeNull()
   })
 
   it('refuses what is not a history file', () => {
@@ -212,7 +228,7 @@ describe('mergeImport', () => {
     expect(merge(incoming)).toEqual({ put: [incoming], added: 0, replaced: 1, kept: 0 })
   })
 
-  it('replaces a stored schema-1 record with a schema-2 one', () => {
+  it('replaces a stored schema-1 record with a current one', () => {
     const old = { ...stored, schema: 1, timeline: undefined }
     expect(mergeImport([old], [stored])).toEqual({ put: [stored], added: 0, replaced: 1, kept: 0 })
   })
@@ -223,28 +239,39 @@ describe('mergeImport', () => {
   })
 })
 
-describe('schema 2 pin', () => {
+describe('schema 3 pin', () => {
   // A change to these lists changes the stored record shape (plan 006 D3, plan 007 D3): bump
   // HISTORY_SCHEMA, add a migration in src/history.ts, then update the list.
   it('pins the keys of Timeline', () => {
     expect(Object.keys(a.timelines[0]).sort()).toEqual(['alive', 'auras', 'casts', 'cp', 'deadly', 'energy'])
   })
 
-  it('migrates a schema-1 record to schema 2 with no timeline', () => {
-    const old: PullRecord = { ...recordsA[0], schema: 1 }
+  it('migrates a schema-1 record to schema 3 with no timeline and null cast IDs', () => {
+    const old: PullRecord = { ...recordsA[0], schema: 1, pull: withoutCastIds(recordsA[0]) }
     delete old.timeline
     const got = migrate(old)
-    expect(got.schema).toBe(2)
+    expect(got.schema).toBe(3)
     expect(got).not.toHaveProperty('timeline')
+    expect(got.pull.cast_ids).toBeNull()
+  })
+
+  it('migrates a schema-2 record to schema 3 with null cast IDs, keeping its timeline', () => {
+    const old: PullRecord = { ...recordsA[0], schema: 2, pull: withoutCastIds(recordsA[0]) }
+    const got = migrate(old)
+    expect(got.schema).toBe(3)
+    expect(got.pull.cast_ids === null).toBe(true)
+    expect(got.timeline).toEqual(recordsA[0].timeline)
+    expect({ ...got.pull, cast_ids: undefined }).toEqual({ ...recordsA[0].pull, cast_ids: undefined })
   })
 
   it('pins the top-level keys of Pull', () => {
-    expect(HISTORY_SCHEMA).toBe(2)
+    expect(HISTORY_SCHEMA).toBe(3)
     expect(Object.keys(a.report.pulls[0]).sort()).toEqual([
       'alive_s',
       'alive_segments',
       'avoidable_hits',
       'boss_dps_alive',
+      'cast_ids',
       'casts',
       'cp_check',
       'cp_wasted',

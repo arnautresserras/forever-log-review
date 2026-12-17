@@ -33,6 +33,14 @@
     "Death Mark": 4,
     "Rupture": 1
    },
+   "cast_ids": {
+    "Death Mark": {
+     "1000001": 4
+    },
+    "Rupture": {
+     "1943": 1
+    }
+   },
    "possible": {
     "Death Mark": 6,
     "Shank": 6,
