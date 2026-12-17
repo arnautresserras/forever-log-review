@@ -1,8 +1,8 @@
 # 008 M6 Sim-backed spec calibration — score each pull against ideal play
 
-Links: [ROADMAP.md](../ROADMAP.md) (M6, D13, D14) · [BRIEF.md](../../BRIEF.md) · [HANDOFF.md](../../HANDOFF.md) ·
-M3: [004](../implemented/004-m3-review-ui/plan.md) · M4: [006](../implemented/006-m4-history/plan.md) ·
-M5: [007](../implemented/007-m5-cast-timeline/plan.md)
+Links: [ROADMAP.md](../../ROADMAP.md) (M6, D13, D14) · [BRIEF.md](../../../BRIEF.md) · [HANDOFF.md](../../../HANDOFF.md) ·
+M3: [004](../004-m3-review-ui/plan.md) · M4: [006](../006-m4-history/plan.md) ·
+M5: [007](../007-m5-cast-timeline/plan.md)
 
 Design reference: `reference/design-score.html`, the mock Arnau approved in T06.
 
@@ -107,8 +107,8 @@ Roadmap D3, D5, D7, D8, D12, D13 and D14 apply, as do BRIEF P4, plan 004 D1 and 
 | T06 | [Design mock of the score and the rank finding](tasks/T06-design-mock.md) | S | done | T04, T05 | **yes, only** |
 | T07 | [Capture the baseline and calibrate](tasks/T07-calibrate.md) | M | done | T03, T04, T05 | yes |
 | T08 | [Score view shaping for card, summary and History](tasks/T08-view.md) | M | done | T04, T06 | no |
-| T09 | [Draw the score in the app](tasks/T09-render.md) | M | agent-verified | T07, T08 | yes |
-| T10 | [Close out M6](tasks/T10-close-out.md) | S | todo | T09 | no |
+| T09 | [Draw the score in the app](tasks/T09-render.md) | M | done | T07, T08 | yes |
+| T10 | [Close out M6](tasks/T10-close-out.md) | S | done | T09 | no |
 
 Status values: `todo`, `in-progress`, `agent-verified` (agent checks pass, human
 checks pending), `done`, `dropped`.

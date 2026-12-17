@@ -1,7 +1,7 @@
 ---
 id: T09
 title: Draw the score in the app
-status: agent-verified
+status: done
 size: M
 depends_on: [T07, T08]
 ---
@@ -58,4 +58,5 @@ matching the approved mock and using the calibrated baseline.
 
 ## Verification log
 
-- 2026-12-17 task-verifier: PASS (criteria 1–4; bench median 910 ms). Human checks pending.
+- 2026-12-17 task-verifier: PASS (criteria 1–4; bench median 910 ms).
+- 2026-12-17 Arnau: human checks PASS.

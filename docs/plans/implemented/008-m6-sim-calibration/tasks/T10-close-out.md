@@ -1,7 +1,7 @@
 ---
 id: T10
 title: Close out M6
-status: todo
+status: done
 size: S
 depends_on: [T09]
 ---
@@ -60,4 +60,11 @@ None.
 
 ## As built
 
+- The roadmap held no answered M6 open question to remove; plan 008's planning had already cleared them.
+- HANDOFF §5 metric 4 also defines `low-rank`, for criterion 3. CLAUDE.md Layout gains a `src/specs/deep-sub/` line
+  to hold the `score.ts` clause.
+- D7 also records T07's other rulings (Deadly drop to WATCH, near wait from 2 s, Ghostly Strike lateness removed).
+
 ## Verification log
+
+- 2026-12-17 task-verifier: PASS (criteria 1–7). check_plan.py warns that ROADMAP.md is 259 lines against a 250-line budget; not an error.

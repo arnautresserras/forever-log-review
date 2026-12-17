@@ -15,7 +15,8 @@ Domain facts (game rules, log format, metric definitions, caveats): [docs/HANDOF
 - `npm run oracle` — compares the TS core with the Python oracle on `fixtures/`. Local only,
   never in CI. Unimplemented keys are reported, not failed; `npm run oracle -- --strict`
   fails on them too. Also regenerates each `test-logs/<name>.oracle.json` and compares it.
-- `npm run test-logs` — regenerates `test-logs/` from `scripts/make-test-logs.ts`; then run
+- `npm run test-logs` — regenerates `test-logs/` from `scripts/make-test-logs.ts` and converts
+  each WoWSims log `test-logs/sim/*.csv` to `test-logs/sim-*.txt`; then run
   `npm run oracle` to refresh their `.oracle.json`, which are committed and compared in CI.
 - `npm run bench` — times read, parse, detect rogues and report on the fixture; local only,
   fixture needed; fails if the median of 3 runs exceeds 3000 ms (roadmap D10).
@@ -33,7 +34,10 @@ deploys `main` to GitHub Pages.
   `pull.tsx`; `rules.ts` bundles the rules files for the browser; `history.ts` holds the pure
   history records, nights, comparison and export; `db.ts` is the IndexedDB wrapper;
   `timeline.ts` shapes the pull card's timeline from the spec's stored primitives.
-- `scripts/` — Node scripts run directly by Node (the oracle runner).
+- `src/specs/deep-sub/` — the Deep Sub spec: `rules.json`, report and findings; `score.ts`
+  scores a pull against the sim baseline (plan 008 D3).
+- `scripts/` — Node scripts run directly by Node (the oracle runner); `convert-sim.ts` turns a
+  WoWSims log into combat-log lines (roadmap D13).
 - `oracle/` — `reference_metrics.py`, the Python oracle.
 - `fixtures/` — private combat logs, gitignored.
 - `docs/` — brief, research, plans.

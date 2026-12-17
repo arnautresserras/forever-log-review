@@ -46,8 +46,8 @@ wrong the review produces confident false findings.
 | D4 | Pure TS core under `src/core/` (no DOM, runs in Node). The Web Worker and the UI import it; nothing in the core imports from them | Logic in UI or Worker code | The oracle gate and unit tests run the core headless | **No** — retrofitting purity means untangling every metric |
 | D5 | Spec modules: core emits generic per-unit facts (casts, auras, resources, damage, deaths); each spec = `src/specs/<spec>/` with one rules config + checks. Deep Sub is the only module in v1 | Deep Sub hard-wired; a rule DSL | A second build is a new folder, without building generality now | Partly — the facts interface is shared by every spec |
 | D6 | Preact + TypeScript + Vite + Vitest; ESLint (flat config, typescript-eslint); hand-rolled SVG for charts | Vanilla TS; Svelte/React + chart library | Small, enough state handling for picker/history; chart libs fit cast lanes poorly | Yes while the core stays pure (D4) |
-| D7 | Severity in the Deep Sub rules config. FIX: Death Mark ready ≥3 s while at ≥4 CP (`ready_4cp_s`, plan 004 D3); Rupture cast while Death Mark ready; first Death Mark >6 s; death with avoidable damage in the 6 s before; Deadly drop `in_melee`; energy-capped >5% of alive time; Garrote or Rupture uptime <90%. WATCH: Death Mark ready 1.5–3 s while at ≥4 CP; any wasted CP; mean Shank lateness >2 s. INFO: Ghostly Strike lateness, possible casts | Two tiers | Agreed in interview; tuned in the config only | Yes |
-| D8 | History (M4) in IndexedDB stores per-pull metrics and, from M5, rule-free timeline primitives (plan 007 D2), not findings or drawn windows; pull key = player GUID + encounter start timestamp; stored format carries a version number from the first write; JSON export/import | Multi-log drop; no history | Week-to-week comparison without keeping old logs | **No** after first release with history — format changes need migrations |
+| D7 | Severity in the Deep Sub rules config. FIX: Death Mark ready ≥3 s while at ≥4 CP (`ready_4cp_s`, plan 004 D3); Rupture cast while Death Mark ready; first Death Mark >6 s; death with avoidable damage in the 6 s before; energy-capped >5% of alive time; Garrote or Rupture uptime <90%; a cast below the sim's top rank (`low-rank`, plan 008 D7). WATCH: Death Mark ready 2–3 s while at ≥4 CP; Deadly drop `in_melee`; any wasted CP; mean Shank lateness >2 s. INFO: possible casts | Two tiers | Agreed in interview; tuned in the config only; sim disagreements ruled by Arnau (D14, plan 008 T07) | Yes |
+| D8 | History (M4) in IndexedDB stores per-pull metrics, from M5 rule-free timeline primitives (plan 007 D2), and from M6 spell IDs per cast (`cast_ids`, plan 008 D7), not findings, drawn windows or scores; pull key = player GUID + encounter start timestamp; stored format carries a version number from the first write; JSON export/import | Multi-log drop; no history | Week-to-week comparison without keeping old logs | **No** after first release with history — format changes need migrations |
 | D9 | Boss knowledge in `rules/encounters/<instance>.json`, keyed by encounter ID, abilities by spell ID with name and tag (`avoidable` / `tank` / `unavoidable`); UI lists unclassified creature abilities with a paste-ready snippet | UI tagging in IndexedDB; hand-editing from WCL | Shared, reviewable, grows as progression goes | Yes |
 | D10 | Performance budget for the fixture: core ≤3 s in a Node benchmark; ≤5 s in the browser with a progress bar; file read as a stream, never as one string | No budget | Python takes 2.3 s; a slower app gets skipped | Yes |
 | D11 | Node runs the TS scripts and core directly (type stripping): relative imports use `.ts` extensions, `erasableSyntaxOnly` on | `tsx` / `ts-node` dependency | Zero extra dependency for the oracle runner | Yes |
@@ -65,7 +65,7 @@ wrong the review produces confident false findings.
 | M3 | Review UI (v1) | Drop a log on the live site, pick the rogue, read summary + pull cards with tiered findings and caveats | done | [004](implemented/004-m3-review-ui/) | M2 |
 | M4 | History | Nights persist in IndexedDB and the summary compares weeks; export/import works | done | [006](implemented/006-m4-history/) | M3 |
 | M5 | Cast timeline | Per-pull SVG timeline with Death Mark ready windows and bleed uptimes | done | [007](implemented/007-m5-cast-timeline/) | M3 |
-| M6 | Sim-backed spec calibration | A converted WoWSims log of ideal Deep Sub play checks the rebuilt state, sets a baseline for the rules, and the pull card shows an evaluation metric against it | planned | [008](008-m6-sim-calibration/) | M5 |
+| M6 | Sim-backed spec calibration | A converted WoWSims log of ideal Deep Sub play checks the rebuilt state, sets a baseline for the rules, and the pull card shows an evaluation metric against it | done | [008](implemented/008-m6-sim-calibration/) | M5 |
 | M7 | WCL report import | A public Warcraft Logs report link reviews like a dropped log | outline | — | M5 |
 | M8 | Player comparison | A pull is compared against other players on the same fight, showing where they did better | outline | — | M4; data source open |
 
@@ -242,9 +242,18 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
   too. The Death Mark spell ID question moves to research.
 - 2026-12-16: The score covers rotation and spell usage, not DPS, and History recomputes it
   (confirmed). WoWSims cannot be pinned, so the committed converted log is the baseline.
-- 2026-12-16: M6 planned as [008](008-m6-sim-calibration/). The following open questions are answered:
+- 2026-12-16: M6 planned as [008](implemented/008-m6-sim-calibration/). The following open questions are answered:
   - M6 comes before M7 and M8.
   - Death Mark 1316709 in the fixture is rank 1, and 1325758 is the top rank. M6 adds a FIX finding
     for a cast below the sim's rank, stored as `cast_ids` (history schema 3).
   - The score: capped 0–100, four equal groups (plan 008 D1, D2), with a History row.
   - The baseline is one ~180 s run with Arnau's gear, recaptured each Forever patch (plan 008 D11).
+- 2026-12-17: M6 done; [008](implemented/008-m6-sim-calibration/) moved to `implemented/`. The baseline is
+  one 175.7 s WoWSims run captured 2026-12-16 with Arnau's gear and talents, committed as
+  `test-logs/sim/deep-sub-baseline.csv`. On the fixture night (Karg, 14 Chillhowl wipes) pull scores range
+  37–72 and the night score is 60. Arnau's rulings on the sim (D14, plan 008 T07) changed D7, which read
+  "… FIX: …; Deadly drop `in_melee`; … WATCH: Death Mark ready 1.5–3 s while at ≥4 CP; … INFO: Ghostly Strike
+  lateness, possible casts": Deadly drop moves to WATCH, the near wait starts at 2 s, Ghostly Strike
+  lateness is no longer a finding, and `low-rank` is a new FIX. D8 read "stores per-pull metrics and, from
+  M5, rule-free timeline primitives (plan 007 D2), not findings or drawn windows"; it now also stores
+  `cast_ids` (history schema 3).
