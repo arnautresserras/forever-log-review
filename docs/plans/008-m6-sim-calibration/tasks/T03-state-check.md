@@ -1,7 +1,7 @@
 ---
 id: T03
 title: State check against the sim's CP and energy
-status: todo
+status: done
 size: S
 depends_on: [T02]
 ---
@@ -50,4 +50,11 @@ None.
 
 ## As built
 
+- The sim log has 125 CP lines at only 100 distinct times, so a per-time check reaches 101 points. The CP half
+  also matches each sim `a --> b` to a rebuild step at the same time, in log order; the 120 floor counts those.
+- `scripts/convert-sim.ts` exports `SPELLS` and `ITEMS`, so the test can tell `cast` Casting lines from procs.
+
 ## Verification log
+
+- 2026-12-17 task-verifier: PASS (criteria 1–4). Afterwards, a cast with a cost but no `Spent … energy` line
+  was made to fail the test instead of expecting `null`; test, typecheck and lint re-run green.

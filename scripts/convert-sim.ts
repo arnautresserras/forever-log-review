@@ -12,7 +12,7 @@ interface SimSpell extends Spell {
 
 // `cast` spells become SPELL_CAST_SUCCESS; `proc` spells only get their damage, energize and aura
 // lines. Names are the fixture's for the same spell ID, or for another rank of it.
-const SPELLS: Record<number, { name: string; kind: Kind }> = {
+export const SPELLS: Record<number, { name: string; kind: Kind }> = {
   1857: { name: 'Vanish', kind: 'cast' },
   10610: { name: 'Windfury Totem', kind: 'proc' },
   11275: { name: 'Rupture', kind: 'cast' },
@@ -34,7 +34,7 @@ const SPELLS: Record<number, { name: string; kind: Kind }> = {
 }
 
 // The sim names an item where the game logs the spell the item casts.
-const ITEMS: Record<number, SimSpell> = {
+export const ITEMS: Record<number, SimSpell> = {
   7676: { id: 9512, name: 'Restore Energy', kind: 'cast' },
   13965: { id: 1318944, name: "Blackhand's Breadth", kind: 'cast' },
 }
