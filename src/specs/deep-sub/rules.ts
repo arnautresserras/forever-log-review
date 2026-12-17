@@ -29,6 +29,8 @@ interface ScoreGroupRule<Item extends string> { label: string; items: Record<Ite
 export interface ScoreRules {
   captured: { date: string; source: string; length_s: number; gear: string; talents: string; provisional: boolean }
   min_alive_s: number
+  // A score, or a group's points as a % of its share, is FIX below `watch`, WATCH below `ok`, else OK.
+  bands: { watch: number; ok: number }
   groups: {
     uptimes: ScoreGroupRule<
       'garrote_uptime' | 'rupture_uptime' | 'hemorrhage_uptime' | 'death_mark_uptime' | 'deadly_at_5'
@@ -56,7 +58,6 @@ export interface FindingRules {
   'dm-wait-near': Kind & { min_s: number; max_s: number }
   'wasted-cp': Kind
   'shank-late': Kind & { spell: string; max_mean_s: number }
-  'ghostly-strike-late': Kind & { spell: string }
   'casts-vs-possible': Kind & { spell: string }
   'low-rank': Kind
 }

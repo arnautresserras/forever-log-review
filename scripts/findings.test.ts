@@ -29,7 +29,7 @@ const expected: Record<string, [number, string][]> = {
     [1, 'late-first-dm'], [1, 'avoidable-death'], [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'casts-vs-possible'], [1, 'low-rank'],
   ],
   'no-death': [
-    [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'shank-late'], [1, 'ghostly-strike-late'], [1, 'casts-vs-possible'], [1, 'low-rank'],
+    [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'shank-late'], [1, 'casts-vs-possible'], [1, 'low-rank'],
   ],
   'pet-and-avoidable': [
     [1, 'late-first-dm'], [1, 'tank-hit-while-tank-alive'], [1, 'energy-capped'], [1, 'bleed-uptime'],
@@ -62,7 +62,6 @@ describe('findings on the synthetic logs', () => {
     expect(one(oracle('pet-and-avoidable'), 'energy-capped')).toMatchObject({ value: 6.7 })
     expect(one(oracle('resources'), 'wasted-cp')).toMatchObject({ count: 1, value: 2 })
     expect(one(oracle('no-death'), 'shank-late')).toMatchObject({ tier: 'WATCH', value: 2.3 })
-    expect(one(oracle('no-death'), 'ghostly-strike-late')).toMatchObject({ tier: 'INFO', count: 1 })
     expect(one(oracle('early-death'), 'avoidable-death')).toMatchObject({ count: 1 })
     expect(one(oracle('deadly-drops'), 'deadly-drop-in-melee')).toMatchObject({ count: 1 })
     expect(one(oracle('cp-carry'), 'rupture-while-dm-ready')).toMatchObject({ count: 1 })

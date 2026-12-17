@@ -72,7 +72,6 @@ const checks: { [K in FindingKind]: Check<K> } = {
     const mean = round1(sum(late) / late.length)
     return mean > r.max_mean_s ? { count: 1, value: mean } : undefined
   },
-  'ghostly-strike-late': (p, r) => counted((p.lateness_s[r.spell] ?? []).filter((s) => s > 0).length),
   'casts-vs-possible': (p) => (p.alive_s > 0 ? { count: 1 } : undefined),
   'low-rank': (p, _r, rules) => counted(sum(lowRankCasts(p, rules).map((l) => l.count))),
 }

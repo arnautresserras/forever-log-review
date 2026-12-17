@@ -36,7 +36,7 @@ export function HistoryView({ grid, player }: { grid: BossHistory[]; player: str
                     </th>
                     {r.cells.map((c, i) => (
                       <td key={b.nights[i]} class={`num${c.fired ? '' : ' dim'}`}>
-                        {c.fired}/{c.pulls}
+                        {c.fired === null ? '—' : `${c.fired}/${c.pulls}`}
                       </td>
                     ))}
                   </tr>

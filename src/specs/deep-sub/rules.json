@@ -8,7 +8,7 @@
     "2026-12-17 deadly-drop-in-melee: the sim drops Deadly Poison in melee 3 times, so a drop is WATCH, not FIX",
     "2026-12-17 dm-wait-near: the sim holds Death Mark once for 1.9 s at 4+ CP, so min_s rises from 1.5 to 2",
     "2026-12-17 wasted-cp: the sim wastes 2 CP; kept as WATCH, and the Waste score item weighs the amount",
-    "2026-12-17 ghostly-strike-late: the sim casts Ghostly Strike only before a Garrote refresh, 5 of 6 late; the finding is removed (plan 008 T08)"
+    "2026-12-17 Late Ghostly Strike: the sim casts Ghostly Strike only before a Garrote refresh, 5 of 6 late; the finding is removed (plan 008 T08)"
   ],
   "detect_spells": ["Death Mark", "Garrote"],
   "cooldowns_s": { "Death Mark": 10, "Shank": 10, "Ghostly Strike": 20 },
@@ -48,7 +48,6 @@
     "dm-wait-near": { "tier": "WATCH", "label": "Death Mark held at 4+ CP, briefly", "min_s": 2, "max_s": 3 },
     "wasted-cp": { "tier": "WATCH", "label": "Wasted combo points" },
     "shank-late": { "tier": "WATCH", "label": "Late Shank", "spell": "Shank", "max_mean_s": 2 },
-    "ghostly-strike-late": { "tier": "INFO", "label": "Late Ghostly Strike", "spell": "Ghostly Strike" },
     "casts-vs-possible": { "tier": "INFO", "label": "Casts vs possible", "spell": "Death Mark" },
     "low-rank": { "tier": "FIX", "label": "Cast below top rank" }
   },
@@ -62,6 +61,7 @@
       "provisional": false
     },
     "min_alive_s": 60,
+    "bands": { "watch": 50, "ok": 80 },
     "groups": {
       "uptimes": {
         "label": "Uptimes",

@@ -106,7 +106,7 @@ Roadmap D3, D5, D7, D8, D12, D13 and D14 apply, as do BRIEF P4, plan 004 D1 and 
 | T05 | [Cast-below-top-rank finding](tasks/T05-low-rank.md) | S | done | T01, T02 | no |
 | T06 | [Design mock of the score and the rank finding](tasks/T06-design-mock.md) | S | done | T04, T05 | **yes, only** |
 | T07 | [Capture the baseline and calibrate](tasks/T07-calibrate.md) | M | done | T03, T04, T05 | yes |
-| T08 | [Score view shaping for card, summary and History](tasks/T08-view.md) | M | todo | T04, T06 | no |
+| T08 | [Score view shaping for card, summary and History](tasks/T08-view.md) | M | done | T04, T06 | no |
 | T09 | [Draw the score in the app](tasks/T09-render.md) | M | todo | T07, T08 | yes |
 | T10 | [Close out M6](tasks/T10-close-out.md) | S | todo | T09 | no |
 
@@ -160,6 +160,10 @@ None open.
 - (T07, moved to T08) Arnau ruled that `ghostly-strike-late` be removed, since the sim's rotation trips it 5 times
   out of 6. Removing it touches `findings.ts`, `rules.ts`, `card.ts`, `summary.ts` and their tests, beyond T07's
   rules-only change.
+- (T08, won't fix) A boss-night that mixes schema-2 and schema-3 pulls counts `low-rank` over the checked pulls but
+  shows it against all pulls, so `1/5` can hide unchecked pulls. Only two logs of one night stored at different
+  schemas produce it; a night entirely at schema 2 reads "—".
+- (T08, moved to T09) `night.tsx` gives a last-night "—" (unchecked `low-rank`) the `soft` class, not `dim`.
 
 ## Changes
 

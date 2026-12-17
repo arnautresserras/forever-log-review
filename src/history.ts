@@ -1,6 +1,7 @@
 import { buildFindings, type FindingKind } from './specs/deep-sub/findings.ts'
 import type { Pull, Report } from './specs/deep-sub/report.ts'
 import type { Rules, Tier } from './specs/deep-sub/rules.ts'
+import { bandOf, meanScore, type Band } from './specs/deep-sub/score.ts'
 import type { Timeline } from './specs/deep-sub/timeline.ts'
 
 // Plan 006 D3, plan 007 D3: bump with a migration whenever the top-level keys of `Pull` or the
@@ -95,41 +96,57 @@ export function nightReport(night: Night): Report {
 // Undefined for a pull saved under schema 1, before timelines were stored.
 export const nightTimelines = (night: Night): (Timeline | undefined)[] => night.records.map((r) => r.timeline)
 
+export interface ScoreValue { value: string; band: Band | undefined }
+
+export const scoreValue = (score: number | null, rules: Rules): ScoreValue =>
+  score === null ? { value: '—', band: undefined } : { value: String(score), band: bandOf(score, rules) }
+
 export interface LastNight {
   night: string
   pulls: number
-  fired: Partial<Record<FindingKind, number>>
+  // Null: the kind could not be checked on any of the night's pulls.
+  fired: Partial<Record<FindingKind, number | null>>
+  score: number | null
 }
 
 interface BossNight extends LastNight {
   encounter: string
   latest: number
+  list: Pull[]
 }
 
 export interface BossHistory {
   encounterId: string
   encounter: string
   nights: string[]
-  rows: { kind: FindingKind; tier: Tier; label: string; cells: { fired: number; pulls: number }[] }[]
+  score: ScoreValue[]
+  rows: { kind: FindingKind; tier: Tier; label: string; cells: { fired: number | null; pulls: number }[] }[]
 }
 
-// Per boss, its nights oldest first, with findings recomputed under the current rules.
+// Per boss, its nights oldest first, with findings and scores recomputed under the current rules.
 function bossNights(records: PullRecord[], guid: string, rules: Rules): Map<string, BossNight[]> {
   const out = new Map<string, BossNight[]>()
   for (const night of nightsOf(records, guid).reverse()) {
     const report = nightReport(night)
     const byBoss = new Map<string, BossNight>()
     report.pulls.forEach((p, i) => {
-      const b = byBoss.get(p.encounter_id) ?? { night: night.night, encounter: p.encounter, pulls: 0, latest: 0, fired: {} }
+      const b = byBoss.get(p.encounter_id) ??
+        { night: night.night, encounter: p.encounter, pulls: 0, latest: 0, fired: {}, score: null, list: [] }
       b.pulls++
       b.latest = night.records[i].start
+      b.list.push(p)
       byBoss.set(p.encounter_id, b)
     })
     for (const f of buildFindings(report, rules)) {
       const b = byBoss.get(report.pulls[f.pull - 1].encounter_id) as BossNight
       b.fired[f.kind] = (b.fired[f.kind] ?? 0) + 1
     }
-    for (const [id, b] of byBoss) out.set(id, [...(out.get(id) ?? []), b])
+    for (const [id, b] of byBoss) {
+      b.score = meanScore(b.list, rules)
+      // Stored before schema 3: no spell IDs, so ranks are unknown, not clean (plan 008 D8).
+      if (b.list.every((p) => p.cast_ids === null)) b.fired['low-rank'] = null
+      out.set(id, [...(out.get(id) ?? []), b])
+    }
   }
   return out
 }
@@ -147,11 +164,12 @@ export function historyGrid(records: PullRecord[], guid: string, rules: Rules, m
         encounterId,
         encounter: (all.at(-1) as BossNight).encounter,
         nights: shown.map((b) => b.night),
+        score: shown.map((b) => scoreValue(b.score, rules)),
         rows: ordered.map((kind) => ({
           kind,
           tier: findings[kind].tier,
           label: findings[kind].label,
-          cells: shown.map((b) => ({ fired: b.fired[kind] ?? 0, pulls: b.pulls })),
+          cells: shown.map((b) => ({ fired: b.fired[kind] === null ? null : (b.fired[kind] ?? 0), pulls: b.pulls })),
         })),
       }
     })
@@ -162,7 +180,7 @@ export function lastNight(records: PullRecord[], guid: string, before: string, r
   const out = new Map<string, LastNight>()
   for (const [id, all] of bossNights(records, guid, rules)) {
     const prev = all.findLast((b) => b.night < before)
-    if (prev) out.set(id, { night: prev.night, pulls: prev.pulls, fired: prev.fired })
+    if (prev) out.set(id, { night: prev.night, pulls: prev.pulls, fired: prev.fired, score: prev.score })
   }
   return out
 }

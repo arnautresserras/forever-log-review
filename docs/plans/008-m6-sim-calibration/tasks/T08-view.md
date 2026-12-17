@@ -1,7 +1,7 @@
 ---
 id: T08
 title: Score view shaping for card, summary and History
-status: todo
+status: done
 size: M
 depends_on: [T04, T06]
 ---
@@ -79,4 +79,16 @@ None.
 
 ## As built
 
+- `CardScore` also carries `band` and each group's `pct` (the bar fill). The short variant is
+  `{value: '—', note: 'Too short to score', alive, needs}`, for the mock's "Alive 22.4 s; a score needs 60 s alive".
+- Each hover row carries its own band (points ÷ of). The mock highlights short "You" values but does not say at which
+  cut-off; T09 picks. Per-minute rates show two decimals, so a 0 baseline reads "0.00", not the mock's "0".
+- `ScoreRow.evidence` leaves out the mock's "night 42;" prefix; T09 composes it from `night` so it can be coloured.
+- `bandOf` and `meanScore` live in `score.ts`; `ScoreValue`/`scoreValue` in `history.ts`. `history-view.tsx` renders a
+  `null` cell as "—" (one line), since the new `fired: number | null` type would otherwise draw "/3".
+- The `rules.json` `sim_rulings` note naming the removed kind now reads "Late Ghostly Strike", for criterion 5's grep.
+
 ## Verification log
+
+- 2026-12-17 task-verifier: PASS (criteria 1–5). Afterwards a missing space after `chart:` in `summary.ts`, flagged
+  by the verifier, was restored; whitespace only.

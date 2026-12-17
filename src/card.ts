@@ -2,7 +2,8 @@
 // Pure: no Preact, no DOM. The wait table reads the pull directly.
 import { lowRankCasts, type Finding, type FindingKind } from './specs/deep-sub/findings.ts'
 import type { Pull, Report } from './specs/deep-sub/report.ts'
-import type { Rules, Tier } from './specs/deep-sub/rules.ts'
+import type { Rules, ScoreItemRule, Tier } from './specs/deep-sub/rules.ts'
+import { bandOf, scorePull, type Band, type ItemValues, type ScoreGroupKey } from './specs/deep-sub/score.ts'
 import type { Timeline } from './specs/deep-sub/timeline.ts'
 import { and, f1, plural, range, TIERS } from './summary.ts'
 import { timelineView, type TimelineView } from './timeline.ts'
@@ -26,8 +27,17 @@ export interface Article {
   hits?: HitRow[]
 }
 
+// One row of a group's hover panel: your value, the sim's, and the points earned (plan 008 T06 mock).
+export interface ScoreItemView { label: string; value: string; baseline: string; points: string; of: string; band: Band }
+// `pct` is the group's points as a % of its `of`, the bar's fill.
+export interface ScoreGroupView { label: string; points: string; of: string; pct: number; band: Band; items: ScoreItemView[] }
+export type CardScore =
+  | { value: string; band: Band; groups: ScoreGroupView[] }
+  | { value: '—'; note: 'Too short to score'; alive: string; needs: string }
+
 export interface Card {
   pull: Pull
+  score: CardScore
   prev: number | undefined
   next: number | undefined
   position: string
@@ -195,14 +205,6 @@ const builders: Record<FindingKind, Build> = {
       body: [[`${plural(late.length, 'gap')}; worst ${f1(Math.max(...late))} s.`]],
     }
   },
-  'ghostly-strike-late': ({ p, rules }, f) => {
-    const spell = rules.spec.findings['ghostly-strike-late'].spell
-    const late = (p.lateness_s[spell] ?? []).filter((s) => s > 0)
-    return {
-      title: `${spell} late ${times(f.count)}`,
-      body: [[`${late.map((s) => `${f1(s)} s`).join(', ')} after its cooldown.`]],
-    }
-  },
   'casts-vs-possible': ({ p, rules }) => ({
     title: rules.spec.findings['casts-vs-possible'].label,
     body: [[Object.keys(rules.spec.cooldowns_s).map((s) => `${s} ${p.casts[s] ?? 0}/≤${p.possible[s] ?? 0}`).join(' · ') + '.']],
@@ -220,6 +222,49 @@ const builders: Record<FindingKind, Build> = {
 }
 
 const kinds = Object.keys(builders) as FindingKind[]
+
+const pct1 = (v: number) => `${f1(v)}%`
+const ratio = (v: number) => `${Math.round(v * 100)}%`
+const f2 = (v: number) => v.toFixed(2)
+const ofText = (of: number) => f1(of).replace(/\.0$/, '')
+
+// How each item's value and baseline read, as in the approved mock.
+const formats: { [G in ScoreGroupKey]: Record<keyof ItemValues[G], (v: number) => string> } = {
+  uptimes: { garrote_uptime: pct1, rupture_uptime: pct1, hemorrhage_uptime: pct1, death_mark_uptime: pct1, deadly_at_5: pct1 },
+  cooldowns: { death_mark_use: ratio, shank_use: ratio },
+  dm_timing: { held_4cp_per_min: f1, rupture_while_ready_per_min: f2, first_death_mark_s: f1 },
+  waste: { energy_capped_pct: pct1, cp_wasted_per_min: f2 },
+}
+
+function scoreView(p: Pull, rules: Rules): CardScore {
+  const r = rules.spec.score
+  const s = scorePull(p, rules)
+  if (s.score === null) return { value: '—', note: 'Too short to score', alive: `${f1(p.alive_s)} s`, needs: `${r.min_alive_s} s` }
+  const groups = r.groups as Record<ScoreGroupKey, { label: string; items: Record<string, ScoreItemRule> }>
+  return {
+    value: String(s.score),
+    band: bandOf(s.score, rules),
+    groups: s.groups.map((g) => {
+      const fmt = formats[g.group] as Record<string, (v: number) => string>
+      const pct = (g.points / g.of) * 100
+      return {
+        label: groups[g.group].label,
+        points: f1(g.points),
+        of: ofText(g.of),
+        pct,
+        band: bandOf(pct, rules),
+        items: g.items.map((i) => ({
+          label: groups[g.group].items[i.item].label,
+          value: fmt[i.item](i.value),
+          baseline: fmt[i.item](i.baseline),
+          points: f1(i.points),
+          of: ofText(i.of),
+          band: bandOf((i.points / i.of) * 100, rules),
+        })),
+      }
+    }),
+  }
+}
 
 // The label of each checked rule that did not fire. INFO kinds are not pass/fail; with no alive
 // time, energy and bleed uptime are not checked; with no stored spell IDs, ranks are not checked.
@@ -255,6 +300,7 @@ export function buildCard({ report, findings, rules, pull, timelines }: CardInpu
 
   return {
     pull: p,
+    score: scoreView(p, rules),
     prev: report.pulls[i - 1]?.pull,
     next: report.pulls[i + 1]?.pull,
     position: `${i + 1} of ${report.pulls.length}`,

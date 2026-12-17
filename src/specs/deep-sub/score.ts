@@ -63,3 +63,21 @@ export function scorePull(p: Pull, rules: Rules): Score {
   })
   return { score: Math.round(sum(groups.map((g) => g.points))), groups }
 }
+
+export type Band = 'FIX' | 'WATCH' | 'OK'
+
+// `pct` is a score, or a group's or item's points as a % of its `of`.
+export function bandOf(pct: number, rules: Rules): Band {
+  const b = rules.spec.score.bands
+  return pct >= b.ok ? 'OK' : pct >= b.watch ? 'WATCH' : 'FIX'
+}
+
+// The pulls' scores averaged with alive time as the weight, whole; null if none is scored (plan 008 D9).
+export function meanScore(pulls: Pull[], rules: Rules): number | null {
+  const scored = pulls.flatMap((p) => {
+    const s = scorePull(p, rules).score
+    return s === null ? [] : [{ s, w: p.alive_s }]
+  })
+  if (!scored.length) return null
+  return Math.round(sum(scored.map((x) => x.s * x.w)) / sum(scored.map((x) => x.w)))
+}

@@ -1,10 +1,11 @@
 // What the night summary shows, from the report, the findings and the rules (plan 004 D7).
 // Pure: no Preact, no DOM.
 import { snippetLine, type UnclassifiedEncounter, type UnclassifiedSpell } from './core/unclassified.ts'
-import type { LastNight } from './history.ts'
+import { scoreValue, type LastNight, type ScoreValue } from './history.ts'
 import { lowRankCasts, type Finding, type FindingKind } from './specs/deep-sub/findings.ts'
 import type { Pull, Report } from './specs/deep-sub/report.ts'
 import type { FindingRules, Rules, Tier } from './specs/deep-sub/rules.ts'
+import { bandOf, meanScore, scorePull, type Band } from './specs/deep-sub/score.ts'
 
 export const TIERS: Tier[] = ['FIX', 'WATCH', 'INFO']
 
@@ -50,6 +51,17 @@ export interface PullRow {
 
 export interface Unclassified { spells: UnclassifiedSpell[]; snippet: string; target: string }
 
+// The night's score row and tile (plan 008 D9). A pull too short to score is a gap in `spark`.
+export interface ScoreRow {
+  night: ScoreValue
+  delta: { text: string; sign: 'up' | 'down' | 'same' } | undefined
+  spark: { pull: number; score: number | null; band: Band | undefined }[]
+  scored: number
+  evidence: string
+  trend: Trend | undefined
+  last: ScoreValue | undefined
+}
+
 export interface BossSection {
   encounterId: string
   encounter: string
@@ -60,6 +72,7 @@ export interface BossSection {
   halves: string | undefined
   lastNight: string | undefined
   kpis: Kpi[]
+  score: ScoreRow
   chart: { pull: number; tiers: Record<Tier, number> }[]
   tables: TierTable[]
   uptimeAuras: string[]
@@ -77,11 +90,6 @@ export interface Summary {
 
 export const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
 const mean = (xs: number[]) => sum(xs) / xs.length
-const median = (xs: number[]) => {
-  const s = [...xs].sort((a, b) => a - b)
-  const m = s.length >> 1
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2
-}
 export const f1 = (x: number) => x.toFixed(1)
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 export const range = (xs: number[]) => {
@@ -223,13 +231,6 @@ const views: { [K in FindingKind]: KindView<K> } = {
     },
     trend: { of: (p, r) => meanLate(p, r.spell), unit: ' s' },
   },
-  'ghostly-strike-late': {
-    evidence: (pulls, r) => {
-      const late = pulls.flatMap((p) => (p.lateness_s[r.spell] ?? []).filter((s) => s > 0))
-      return late.length ? `${plural(late.length, 'late cast')}, median ${f1(median(late))} s` : 'no late casts'
-    },
-    trend: { of: (p, r) => (p.lateness_s[r.spell] ?? []).filter((s) => s > 0).length, unit: '' },
-  },
   'casts-vs-possible': {
     evidence: (pulls, r) => {
       const alive = pulls.filter((p) => p.alive_s > 0)
@@ -289,7 +290,38 @@ function row<K extends FindingKind>(kind: K, pulls: Pull[], fired: Set<string>, 
     fired: strip.filter((s) => s.hit).length,
     evidence: view.evidence(pulls, rule, ctx),
     trend: trendOf(kind, rule.tier, pulls, ctx),
-    last: prev && `${prev.fired[kind] ?? 0}/${prev.pulls}`,
+    last: prev && (prev.fired[kind] === null ? '—' : `${prev.fired[kind] ?? 0}/${prev.pulls}`),
+  }
+}
+
+const pullList = (ns: number[]) => `${ns.length === 1 ? 'pull' : 'pulls'} ${ns.join(', ')}`
+
+function scoreRow(pulls: Pull[], rules: Rules, prev: LastNight | undefined): ScoreRow {
+  const spark = pulls.map((p) => {
+    const score = scorePull(p, rules).score
+    return { pull: p.pull, score, band: score === null ? undefined : bandOf(score, rules) }
+  })
+  const scored = spark.flatMap((s) => (s.score === null ? [] : [{ pull: s.pull, score: s.score }]))
+  const night = meanScore(pulls, rules)
+  const at = (v: number) => pullList(scored.filter((s) => s.score === v).map((s) => s.pull))
+  const hi = Math.max(...scored.map((s) => s.score))
+  const lo = Math.min(...scored.map((s) => s.score))
+
+  const [a, b] = halvesOf(pulls).map((h) => meanScore(h, rules))
+  const trend: Trend | undefined =
+    pulls.length >= 2 && a !== null && b !== null
+      ? { from: String(a), to: String(b), arrow: a === b ? '=' : b > a ? '↑' : '↓', worse: b < a }
+      : undefined
+
+  const d = night !== null && prev && prev.score !== null ? night - prev.score : undefined
+  return {
+    night: scoreValue(night, rules),
+    delta: d === undefined ? undefined : { text: d > 0 ? `+${d}` : d < 0 ? `−${-d}` : '±0', sign: d > 0 ? 'up' : d < 0 ? 'down' : 'same' },
+    spark,
+    scored: scored.length,
+    evidence: scored.length ? `best ${hi} (${at(hi)}), worst ${lo} (${at(lo)})` : 'no pull long enough to score',
+    trend,
+    last: prev && scoreValue(prev.score, rules),
   }
 }
 
@@ -374,6 +406,7 @@ function section(id: string, pulls: Pull[], input: SummaryInput): BossSection {
     lastNight:
       prev && new Date(`${prev.night}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
     kpis,
+    score: scoreRow(pulls, rules, prev),
     chart: nums.map((n) => ({ pull: n, tiers: tierCounts(byPull(n)) })),
     tables: TIERS.map((tier) => {
       const rows = kinds.filter((k) => rules.spec.findings[k].tier === tier).map((k) => row(k, pulls, fired, ctx, prev))

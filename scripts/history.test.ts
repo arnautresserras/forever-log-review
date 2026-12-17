@@ -98,7 +98,7 @@ describe('nights', () => {
 
 describe('comparison', () => {
   const guid = a.report.guid
-  const cells = (row: { cells: { fired: number; pulls: number }[] }) => row.cells.map((c) => `${c.fired}/${c.pulls}`)
+  const cells = (row: { cells: { fired: number | null; pulls: number }[] }) => row.cells.map((c) => `${c.fired}/${c.pulls}`)
 
   it('grids one boss by night, FIX and WATCH kinds only', () => {
     const grid = historyGrid(all, guid, rules)
@@ -140,6 +140,7 @@ describe('comparison', () => {
       sections: s.sections.map((sec) => ({
         ...sec,
         lastNight: undefined,
+        score: { ...sec.score, last: undefined, delta: undefined },
         tables: sec.tables.map((t) => ({ ...t, rows: t.rows.map((r) => ({ ...r, last: undefined })) })),
       })),
     })
