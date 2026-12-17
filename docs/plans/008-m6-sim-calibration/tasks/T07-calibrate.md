@@ -1,7 +1,7 @@
 ---
 id: T07
 title: Capture the baseline and calibrate
-status: todo
+status: agent-verified
 size: M
 depends_on: [T03, T04, T05]
 ---
@@ -24,14 +24,9 @@ rulings with `captured.provisional` set to false.
 
 ## Changes
 
-- **Arnau** runs WoWSims with his current gear and talents: one Patchwerk-style target, about
-  180 s, logging on. He exports the log and records the date, length, gear and talent string.
-- Replace `test-logs/sim/deep-sub-baseline.csv` with it. Run `npm run test-logs` and
-  `npm run oracle`. For each spell ID the converter rejects, add a table row (`cast` or `proc`).
-  A new `cast` also goes into `top_rank`. Re-run T03's test; a CP failure follows the plan's risk
-  row.
-- Update every `score` baseline from the drift test's printed values, and `captured` from Arnau's
-  notes.
+- The T02 sample, `test-logs/sim/deep-sub-baseline.csv`, is Arnau's run with his current gear and
+  talents (confirmed by Arnau 2026-12-17), so it stays as the baseline and the `score` baselines
+  stay as the drift test pins them. `captured` records Arnau's talent string and his confirmation.
 - A scratch script, not committed, prints each fixture pull's item values and `alive_s`.
 - Write `docs/plans/008-m6-sim-calibration/reference/calibration.md` with three tables:
   1. **D7 thresholds:** each finding threshold, the baseline's value of that metric, and whether
@@ -48,10 +43,10 @@ rulings with `captured.provisional` set to false.
 
 1. `node -e "const r=require('./src/specs/deep-sub/rules.json');console.log(r.score.captured.provisional,r.score.captured.length_s>=150,Array.isArray(r.sim_rulings))"`
    prints `false true true`.
-2. `git diff <base> --stat -- test-logs/sim/deep-sub-baseline.csv` shows the file changed from the
-   T02 sample.
+2. `node -e "const r=require('./src/specs/deep-sub/rules.json');console.log(r.score.captured.talents)"`
+   prints `005320011-320003-035220231301101151`.
 3. `grep -c "^|" docs/plans/008-m6-sim-calibration/reference/calibration.md` prints at least 20,
-   and no ruling cell is empty: `grep -nE "\|\s*\|\s*$" docs/plans/008-m6-sim-calibration/reference/calibration.md`
+   and no ruling cell is empty: `grep -nE '[|][[:space:]]*[|][[:space:]]*$' docs/plans/008-m6-sim-calibration/reference/calibration.md`
    prints nothing.
 4. `npm run oracle -- --strict` exits 0.
 5. `npm run typecheck && npm run lint && npm test` exits 0, including T03's state check and T04's
@@ -64,4 +59,11 @@ rulings with `captured.provisional` set to false.
 
 ## As built
 
+- `scripts/findings.test.ts`'s `dm-wait-near` boundary cases hard-coded 1.5 s; they now read `min_s` from the rules,
+  so the 2 s ruling holds.
+- The `ghostly-strike-late` removal ruling is recorded in `sim_rulings` and carried by T08 (plan.md Found while
+  working).
+
 ## Verification log
+
+- 2026-12-17 task-verifier vs 167d49f: PASS (criteria 1–5). Human check pending.

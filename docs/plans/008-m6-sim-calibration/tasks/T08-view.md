@@ -22,6 +22,8 @@ shaped as the approved mock shows and covered by unit tests.
 - `src/card.ts`: `Card`, `buildCard`.
 - `src/summary.ts`: `PullRow`, `BossSection`, `buildSummary`, the last-night handling.
 - `src/history.ts`: `LastNight`, `lastNight`, `historyGrid`, `BossHistory`.
+- `src/specs/deep-sub/findings.ts`, `src/specs/deep-sub/rules.ts`, `scripts/findings.test.ts`: the
+  `ghostly-strike-late` entries only.
 - `scripts/history.test.ts`, `scripts/nights.test.ts`, `scripts/compare.test.ts`: test style.
 
 ## Changes
@@ -49,6 +51,11 @@ shaped as the approved mock shows and covered by unit tests.
     out and the summary row keeps "spell IDs not stored". `bossNights` (`src/history.ts`) must not count
     `low-rank` for a pull with `cast_ids` null, so History's cell and the summary's last-night value for
     such a night read "—", not 0.
+- **Remove the `ghostly-strike-late` finding** (Arnau's T07 ruling: the sim casts Ghostly Strike only
+  just before a Garrote refresh, so lateness carries no signal). Delete its entry from `rules.json`
+  `findings`, the `FindingRules` type in `rules.ts`, the check in `findings.ts`, the entries in
+  `card.ts` and `summary.ts`, and its cases in `scripts/findings.test.ts`. Findings are recomputed,
+  not stored, so no schema change follows.
 - Tests:
   - two scored pulls with alive 60 s and 180 s give the alive-weighted mean;
   - a null pull is left out of the mean and drawn as a gap;
@@ -64,6 +71,7 @@ shaped as the approved mock shows and covered by unit tests.
 2. `grep -nwE "preact|document|window" src/card.ts src/summary.ts src/history.ts` prints nothing.
 3. `grep -n "HISTORY_SCHEMA = 3" src/history.ts` still prints a hit: no schema change.
 4. `npm run typecheck && npm run lint && npm test` exits 0.
+5. `grep -rn "ghostly-strike-late" src scripts` prints nothing.
 
 ## Verify (human)
 

@@ -105,7 +105,7 @@ Roadmap D3, D5, D7, D8, D12, D13 and D14 apply, as do BRIEF P4, plan 004 D1 and 
 | T04 | [Score module and the rules `score` block](tasks/T04-score.md) | M | done | T02 | no |
 | T05 | [Cast-below-top-rank finding](tasks/T05-low-rank.md) | S | done | T01, T02 | no |
 | T06 | [Design mock of the score and the rank finding](tasks/T06-design-mock.md) | S | done | T04, T05 | **yes, only** |
-| T07 | [Capture the baseline and calibrate](tasks/T07-calibrate.md) | M | todo | T03, T04, T05 | yes |
+| T07 | [Capture the baseline and calibrate](tasks/T07-calibrate.md) | M | agent-verified | T03, T04, T05 | yes |
 | T08 | [Score view shaping for card, summary and History](tasks/T08-view.md) | M | todo | T04, T06 | no |
 | T09 | [Draw the score in the app](tasks/T09-render.md) | M | todo | T07, T08 | yes |
 | T10 | [Close out M6](tasks/T10-close-out.md) | S | todo | T09 | no |
@@ -157,6 +157,9 @@ None open.
 - (T06, moved to T08) `bossNights` in `src/history.ts` counts `low-rank` from `buildFindings`, which skips a pull with
   `cast_ids` null, so a night stored at schema 2 reads `0/N` in the History grid and `0` in the summary's
   last-night column: it reads as clean, against D8. Those cells should read "—".
+- (T07, moved to T08) Arnau ruled that `ghostly-strike-late` be removed, since the sim's rotation trips it 5 times
+  out of 6. Removing it touches `findings.ts`, `rules.ts`, `card.ts`, `summary.ts` and their tests, beyond T07's
+  rules-only change.
 
 ## Changes
 
@@ -175,3 +178,12 @@ None open.
     stored", and the History cell reads "—".
   - Arnau also chose the drawn hover panel (a table of item, your value, the sim's value and points) over a
     native `title` tooltip. T08 carries all of these.
+- 2026-12-17: Arnau confirmed that the T02 sample sim log was captured with his current gear and talents, so T07
+  keeps it as the baseline. T07's capture step read "Arnau runs WoWSims … Replace
+  `test-logs/sim/deep-sub-baseline.csv` with it. Run `npm run test-logs` and `npm run oracle` … Update every
+  `score` baseline from the drift test's printed values", and criterion 2 read "`git diff <base> --stat --
+  test-logs/sim/deep-sub-baseline.csv` shows the file changed from the T02 sample". Criterion 2 now checks
+  the talent string recorded in `captured`.
+- 2026-12-17: T07 criterion 3's empty-cell check read `grep -nE "\|\s*\|\s*$"`. GNU grep reads `\|` in `-E` as
+  alternation, so it matched every line; corrected to `grep -nE '[|][[:space:]]*[|][[:space:]]*$'` at Arnau's
+  request.

@@ -4,6 +4,12 @@
     "ConquestCapped, Deep Sub Rogue guide for WoW Forever (Dec 2026)",
     "Icy Veins, Deep Sub Rogue guide for WoW Forever (Dec 2026)"
   ],
+  "sim_rulings": [
+    "2026-12-17 deadly-drop-in-melee: the sim drops Deadly Poison in melee 3 times, so a drop is WATCH, not FIX",
+    "2026-12-17 dm-wait-near: the sim holds Death Mark once for 1.9 s at 4+ CP, so min_s rises from 1.5 to 2",
+    "2026-12-17 wasted-cp: the sim wastes 2 CP; kept as WATCH, and the Waste score item weighs the amount",
+    "2026-12-17 ghostly-strike-late: the sim casts Ghostly Strike only before a Garrote refresh, 5 of 6 late; the finding is removed (plan 008 T08)"
+  ],
   "detect_spells": ["Death Mark", "Garrote"],
   "cooldowns_s": { "Death Mark": 10, "Shank": 10, "Ghostly Strike": 20 },
   "tracked_finishers": ["Death Mark", "Rupture"],
@@ -36,10 +42,10 @@
     "late-first-dm": { "tier": "FIX", "label": "Late first Death Mark", "max_s": 6, "guide_s": 4 },
     "avoidable-death": { "tier": "FIX", "label": "Death to an avoidable ability" },
     "tank-hit-while-tank-alive": { "tier": "FIX", "label": "Hit by a tank ability while a tank was up" },
-    "deadly-drop-in-melee": { "tier": "FIX", "label": "Deadly Poison dropped in melee" },
+    "deadly-drop-in-melee": { "tier": "WATCH", "label": "Deadly Poison dropped in melee" },
     "energy-capped": { "tier": "FIX", "label": "Energy capped", "max_pct": 5 },
     "bleed-uptime": { "tier": "FIX", "label": "Low bleed uptime", "auras": ["Garrote", "Rupture"], "min_pct": 90 },
-    "dm-wait-near": { "tier": "WATCH", "label": "Death Mark held at 4+ CP, briefly", "min_s": 1.5, "max_s": 3 },
+    "dm-wait-near": { "tier": "WATCH", "label": "Death Mark held at 4+ CP, briefly", "min_s": 2, "max_s": 3 },
     "wasted-cp": { "tier": "WATCH", "label": "Wasted combo points" },
     "shank-late": { "tier": "WATCH", "label": "Late Shank", "spell": "Shank", "max_mean_s": 2 },
     "ghostly-strike-late": { "tier": "INFO", "label": "Late Ghostly Strike", "spell": "Ghostly Strike" },
@@ -51,35 +57,35 @@
       "date": "2026-12-16",
       "source": "test-logs/sim/deep-sub-baseline.csv",
       "length_s": 175.7,
-      "gear": "unknown: WoWSims sample log, not Arnau's gear",
-      "talents": "unknown: WoWSims sample log",
-      "provisional": true
+      "gear": "Arnau's current gear; he confirmed the sim run used it on 2026-12-17",
+      "talents": "005320011-320003-035220231301101151",
+      "provisional": false
     },
-    "min_alive_s": 30,
+    "min_alive_s": 60,
     "groups": {
       "uptimes": {
         "label": "Uptimes",
         "items": {
-          "garrote_uptime": { "label": "Garrote uptime", "baseline": 97.6, "zero": 50 },
-          "rupture_uptime": { "label": "Rupture uptime", "baseline": 90.2, "zero": 50 },
-          "hemorrhage_uptime": { "label": "Hemorrhage uptime", "baseline": 97.7, "zero": 50 },
-          "death_mark_uptime": { "label": "Death Mark uptime", "baseline": 53.8, "zero": 50 },
+          "garrote_uptime": { "label": "Garrote uptime", "baseline": 97.6, "zero": 70 },
+          "rupture_uptime": { "label": "Rupture uptime", "baseline": 90.2, "zero": 70 },
+          "hemorrhage_uptime": { "label": "Hemorrhage uptime", "baseline": 97.7, "zero": 70 },
+          "death_mark_uptime": { "label": "Death Mark uptime", "baseline": 53.8, "zero": 10 },
           "deadly_at_5": { "label": "Deadly Poison at 5 stacks", "baseline": 43, "zero": 0 }
         }
       },
       "cooldowns": {
         "label": "Cooldowns",
         "items": {
-          "death_mark_use": { "label": "Death Mark casts vs possible", "baseline": 0.89, "zero": 0.5 },
-          "shank_use": { "label": "Shank casts vs possible", "baseline": 0.94, "zero": 0.5 }
+          "death_mark_use": { "label": "Death Mark casts vs possible", "baseline": 0.89, "zero": 0.25 },
+          "shank_use": { "label": "Shank casts vs possible", "baseline": 0.94, "zero": 0.25 }
         }
       },
       "dm_timing": {
         "label": "DM timing",
         "items": {
-          "held_4cp_per_min": { "label": "Death Mark held at 4+ CP, s per minute", "baseline": 2.01, "zero": 10 },
-          "rupture_while_ready_per_min": { "label": "Ruptures while Death Mark ready, per minute", "baseline": 0, "zero": 1 },
-          "first_death_mark_s": { "label": "First Death Mark, s", "baseline": 2, "zero": 10 }
+          "held_4cp_per_min": { "label": "Death Mark held at 4+ CP, s per minute", "baseline": 2.01, "zero": 20 },
+          "rupture_while_ready_per_min": { "label": "Ruptures while Death Mark ready, per minute", "baseline": 0, "zero": 2 },
+          "first_death_mark_s": { "label": "First Death Mark, s", "baseline": 2, "zero": 20 }
         }
       },
       "waste": {

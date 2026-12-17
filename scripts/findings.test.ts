@@ -80,9 +80,11 @@ describe('boundaries on an edited report', () => {
   const tankHit = (tank_alive: boolean | null) => ({ at_s: 5, ability: 'Rime Slam', spell_id: 1302623, tank_alive })
   const kinds = (r: Report) => buildFindings(r, rules).map((f) => f.kind)
 
-  it('a wait of exactly 1.5 s at 4+ CP is dm-wait-near, not dm-wait', () => {
+  const nearMin = rules.spec.findings['dm-wait-near'].min_s
+
+  it('a wait of exactly dm-wait-near min_s at 4+ CP is dm-wait-near, not dm-wait', () => {
     const r = base()
-    r.pulls[0].death_mark_waits = [wait(1.5)]
+    r.pulls[0].death_mark_waits = [wait(nearMin)]
     expect(kinds(r)).toContain('dm-wait-near')
     expect(kinds(r)).not.toContain('dm-wait')
   })
@@ -94,9 +96,9 @@ describe('boundaries on an edited report', () => {
     expect(kinds(r)).not.toContain('dm-wait-near')
   })
 
-  it('a wait just under 1.5 s at 4+ CP is no finding', () => {
+  it('a wait just under dm-wait-near min_s at 4+ CP is no finding', () => {
     const r = base()
-    r.pulls[0].death_mark_waits = [wait(1.4)]
+    r.pulls[0].death_mark_waits = [wait(nearMin - 0.1)]
     expect(kinds(r)).not.toContain('dm-wait')
     expect(kinds(r)).not.toContain('dm-wait-near')
   })
