@@ -30,5 +30,50 @@
     "shank-late": { "tier": "WATCH", "label": "Late Shank", "spell": "Shank", "max_mean_s": 2 },
     "ghostly-strike-late": { "tier": "INFO", "label": "Late Ghostly Strike", "spell": "Ghostly Strike" },
     "casts-vs-possible": { "tier": "INFO", "label": "Casts vs possible", "spell": "Death Mark" }
+  },
+  "score": {
+    "captured": {
+      "date": "2026-12-16",
+      "source": "test-logs/sim/deep-sub-baseline.csv",
+      "length_s": 175.7,
+      "gear": "unknown: WoWSims sample log, not Arnau's gear",
+      "talents": "unknown: WoWSims sample log",
+      "provisional": true
+    },
+    "min_alive_s": 30,
+    "groups": {
+      "uptimes": {
+        "label": "Uptimes",
+        "items": {
+          "garrote_uptime": { "label": "Garrote uptime", "baseline": 97.6, "zero": 50 },
+          "rupture_uptime": { "label": "Rupture uptime", "baseline": 90.2, "zero": 50 },
+          "hemorrhage_uptime": { "label": "Hemorrhage uptime", "baseline": 97.7, "zero": 50 },
+          "death_mark_uptime": { "label": "Death Mark uptime", "baseline": 53.8, "zero": 50 },
+          "deadly_at_5": { "label": "Deadly Poison at 5 stacks", "baseline": 43, "zero": 0 }
+        }
+      },
+      "cooldowns": {
+        "label": "Cooldowns",
+        "items": {
+          "death_mark_use": { "label": "Death Mark casts vs possible", "baseline": 0.89, "zero": 0.5 },
+          "shank_use": { "label": "Shank casts vs possible", "baseline": 0.94, "zero": 0.5 }
+        }
+      },
+      "dm_timing": {
+        "label": "DM timing",
+        "items": {
+          "held_4cp_per_min": { "label": "Death Mark held at 4+ CP, s per minute", "baseline": 2.01, "zero": 10 },
+          "rupture_while_ready_per_min": { "label": "Ruptures while Death Mark ready, per minute", "baseline": 0, "zero": 1 },
+          "first_death_mark_s": { "label": "First Death Mark, s", "baseline": 2, "zero": 10 }
+        }
+      },
+      "waste": {
+        "label": "Waste",
+        "items": {
+          "energy_capped_pct": { "label": "Energy capped, % of alive time", "baseline": 0, "zero": 20 },
+          "cp_wasted_per_min": { "label": "Wasted CP per minute", "baseline": 0.68, "zero": 3 }
+        }
+      }
+    }
   }
 }

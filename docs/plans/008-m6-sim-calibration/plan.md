@@ -102,7 +102,7 @@ Roadmap D3, D5, D7, D8, D12, D13 and D14 apply, as do BRIEF P4, plan 004 D1 and 
 | T01 | [Spell IDs per cast: `cast_ids` and history schema 3](tasks/T01-cast-ids.md) | M | done | — | no |
 | T02 | [WoWSims converter and the sample sim log](tasks/T02-converter.md) | M | done | T01 | no |
 | T03 | [State check against the sim's CP and energy](tasks/T03-state-check.md) | S | done | T02 | no |
-| T04 | [Score module and the rules `score` block](tasks/T04-score.md) | M | todo | T02 | no |
+| T04 | [Score module and the rules `score` block](tasks/T04-score.md) | M | done | T02 | no |
 | T05 | [Cast-below-top-rank finding](tasks/T05-low-rank.md) | S | todo | T01, T02 | no |
 | T06 | [Design mock of the score and the rank finding](tasks/T06-design-mock.md) | S | todo | T04, T05 | **yes, only** |
 | T07 | [Capture the baseline and calibrate](tasks/T07-calibrate.md) | M | todo | T03, T04, T05 | yes |

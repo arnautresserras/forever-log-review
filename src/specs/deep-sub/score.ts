@@ -1,0 +1,65 @@
+import type { Pull } from './report.ts'
+import type { Rules, ScoreItemRule, ScoreRules } from './rules.ts'
+
+type Groups = ScoreRules['groups']
+export type ScoreGroupKey = keyof Groups
+export type ItemValues = { [G in ScoreGroupKey]: Record<keyof Groups[G]['items'], number> }
+
+export interface ScoredItem { item: string; value: number; baseline: number; points: number; of: number }
+export interface ScoredGroup { group: ScoreGroupKey; points: number; of: number; items: ScoredItem[] }
+export interface Score { score: number | null; groups: ScoredGroup[] }
+
+const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
+
+// No possible cast means nothing was missed.
+function use(p: Pull, spell: string): number {
+  const possible = p.possible[spell]
+  return possible === 0 ? 1 : (p.casts[spell] ?? 0) / possible
+}
+
+// Each item's raw value. "Per minute" is per alive minute, so long and short pulls compare (plan 008 D1).
+export function scoreItems(p: Pull): ItemValues {
+  const perMin = (x: number) => x / (p.alive_s / 60)
+  return {
+    uptimes: {
+      garrote_uptime: p.uptime_pct['Garrote'],
+      rupture_uptime: p.uptime_pct['Rupture'],
+      hemorrhage_uptime: p.uptime_pct['Hemorrhage'],
+      death_mark_uptime: p.uptime_pct['Death Mark'],
+      deadly_at_5: p.deadly.pct_at_5,
+    },
+    cooldowns: { death_mark_use: use(p, 'Death Mark'), shank_use: use(p, 'Shank') },
+    dm_timing: {
+      held_4cp_per_min: perMin(sum(p.death_mark_waits.map((w) => w.ready_4cp_s))),
+      rupture_while_ready_per_min: perMin(p.death_mark_waits.filter((w) => w.rupture_while_ready).length),
+      first_death_mark_s: p.first_death_mark_s,
+    },
+    waste: {
+      energy_capped_pct: (p.energy_capped_s / p.alive_s) * 100,
+      cp_wasted_per_min: perMin(sum(Object.values(p.cp_wasted))),
+    },
+  }
+}
+
+// Plan 008 D2: one formula for higher- and lower-is-better items, since `zero` may sit on either side.
+const earned = (value: number, r: ScoreItemRule, of: number) => of * clamp01((value - r.zero) / (r.baseline - r.zero))
+
+// The pull's 0–100 score against the sim baseline (plan 008 D3). Points stay unrounded.
+export function scorePull(p: Pull, rules: Rules): Score {
+  const spec = rules.spec.score
+  if (p.alive_s < spec.min_alive_s) return { score: null, groups: [] }
+  const values = scoreItems(p) as Record<ScoreGroupKey, Record<string, number>>
+  const entries = Object.entries(spec.groups) as [ScoreGroupKey, { items: Record<string, ScoreItemRule> }][]
+  const groupOf = 100 / entries.length
+  const groups = entries.map(([group, g]): ScoredGroup => {
+    const itemRules = Object.entries(g.items)
+    const of = groupOf / itemRules.length
+    const items = itemRules.map(([item, r]) => {
+      const value = values[group][item]
+      return { item, value, baseline: r.baseline, points: earned(value, r, of), of }
+    })
+    return { group, points: sum(items.map((i) => i.points)), of: groupOf, items }
+  })
+  return { score: Math.round(sum(groups.map((g) => g.points))), groups }
+}

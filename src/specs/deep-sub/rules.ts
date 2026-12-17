@@ -16,6 +16,25 @@ export interface SpecRules {
   timeline: { lanes: string[] }
   deadly: { aura: string; max_stacks: number; swing_window_s: number; movement_gap_s: number }
   findings: FindingRules
+  score: ScoreRules
+}
+
+export interface ScoreItemRule { label: string; baseline: number; zero: number }
+
+interface ScoreGroupRule<Item extends string> { label: string; items: Record<Item, ScoreItemRule> }
+
+// Groups and items in the order they are shown (plan 008 D1, D4).
+export interface ScoreRules {
+  captured: { date: string; source: string; length_s: number; gear: string; talents: string; provisional: boolean }
+  min_alive_s: number
+  groups: {
+    uptimes: ScoreGroupRule<
+      'garrote_uptime' | 'rupture_uptime' | 'hemorrhage_uptime' | 'death_mark_uptime' | 'deadly_at_5'
+    >
+    cooldowns: ScoreGroupRule<'death_mark_use' | 'shank_use'>
+    dm_timing: ScoreGroupRule<'held_4cp_per_min' | 'rupture_while_ready_per_min' | 'first_death_mark_s'>
+    waste: ScoreGroupRule<'energy_capped_pct' | 'cp_wasted_per_min'>
+  }
 }
 
 export type Tier = 'FIX' | 'WATCH' | 'INFO'

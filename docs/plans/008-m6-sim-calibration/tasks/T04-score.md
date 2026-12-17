@@ -1,7 +1,7 @@
 ---
 id: T04
 title: Score module and the rules score block
-status: todo
+status: done
 size: M
 depends_on: [T02]
 ---
@@ -76,4 +76,11 @@ None.
 
 ## As built
 
+- `scoreItems(pull)` takes no `spec`: no extractor reads the rules.
+- Below `min_alive_s`, `scorePull` returns `{score: null, groups: []}`.
+- `captured.gear` and `.talents` read "unknown" until T07's capture; the date is the sample's (2026-12-16).
+- Baselines are stored rounded to 2 decimals (`round2`); the drift test compares at that precision.
+
 ## Verification log
+
+- 2026-12-17 task-verifier vs 4f5357f: PASS (criteria 1–5).
