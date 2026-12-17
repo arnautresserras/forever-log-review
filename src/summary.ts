@@ -2,7 +2,7 @@
 // Pure: no Preact, no DOM.
 import { snippetLine, type UnclassifiedEncounter, type UnclassifiedSpell } from './core/unclassified.ts'
 import type { LastNight } from './history.ts'
-import type { Finding, FindingKind } from './specs/deep-sub/findings.ts'
+import { lowRankCasts, type Finding, type FindingKind } from './specs/deep-sub/findings.ts'
 import type { Pull, Report } from './specs/deep-sub/report.ts'
 import type { FindingRules, Rules, Tier } from './specs/deep-sub/rules.ts'
 
@@ -242,6 +242,18 @@ const views: { [K in FindingKind]: KindView<K> } = {
       unit: '%',
       better: 'up',
     },
+  },
+  'low-rank': {
+    evidence: (pulls, _r, { rules }) => {
+      const known = pulls.filter((p) => p.cast_ids !== null)
+      if (!known.length) return 'spell IDs not stored'
+      const low = known.flatMap((p) => lowRankCasts(p, rules))
+      if (!low.length) return 'all at top rank'
+      const by = new Map<string, number>()
+      for (const l of low) by.set(l.spell, (by.get(l.spell) ?? 0) + l.count)
+      return `${plural(sum([...by.values()]), 'cast')}: ${[...by].sort((a, b) => b[1] - a[1]).map(([s, n]) => `${s} ${n}`).join(', ')}`
+    },
+    trend: { of: (p, _r, { rules }) => (p.cast_ids === null ? undefined : sum(lowRankCasts(p, rules).map((l) => l.count))), unit: '' },
   },
 }
 

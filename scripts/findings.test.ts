@@ -9,32 +9,34 @@ const oracle = (name: string): Report => JSON.parse(readFileSync(`test-logs/${na
 const pairs = (r: Report) => buildFindings(r, rules).map((f) => [f.pull, f.kind])
 const one = (r: Report, kind: string) => buildFindings(r, rules).find((f) => f.kind === kind)
 
-// Derived by hand from each committed oracle output and the thresholds in rules.json.
+// Derived by hand from each committed oracle output and the thresholds in rules.json. The synthetic
+// logs cast placeholder or low-rank IDs (Death Mark 1000001, Garrote 703), so low-rank fires on
+// every log with casts.
 const expected: Record<string, [number, string][]> = {
-  basic: [[1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'casts-vs-possible']],
-  'battle-rez': [[1, 'tank-hit-while-tank-alive'], [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'casts-vs-possible']],
+  basic: [[1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'casts-vs-possible'], [1, 'low-rank']],
+  'battle-rez': [[1, 'tank-hit-while-tank-alive'], [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'casts-vs-possible'], [1, 'low-rank']],
   'cp-carry': [
-    [1, 'rupture-while-dm-ready'], [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'wasted-cp'], [1, 'casts-vs-possible'],
+    [1, 'rupture-while-dm-ready'], [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'wasted-cp'], [1, 'casts-vs-possible'], [1, 'low-rank'],
   ],
   'deadly-drops': [
-    [1, 'late-first-dm'], [1, 'deadly-drop-in-melee'], [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'casts-vs-possible'],
+    [1, 'late-first-dm'], [1, 'deadly-drop-in-melee'], [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'casts-vs-possible'], [1, 'low-rank'],
   ],
-  'deadly-never': [[1, 'bleed-uptime'], [1, 'casts-vs-possible']],
+  'deadly-never': [[1, 'bleed-uptime'], [1, 'casts-vs-possible'], [1, 'low-rank']],
   'dm-ready-cp': [
-    [1, 'dm-wait'], [1, 'rupture-while-dm-ready'], [1, 'bleed-uptime'], [1, 'dm-wait-near'], [1, 'casts-vs-possible'],
+    [1, 'dm-wait'], [1, 'rupture-while-dm-ready'], [1, 'bleed-uptime'], [1, 'dm-wait-near'], [1, 'casts-vs-possible'], [1, 'low-rank'],
   ],
   'early-death': [
-    [1, 'late-first-dm'], [1, 'avoidable-death'], [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'casts-vs-possible'],
+    [1, 'late-first-dm'], [1, 'avoidable-death'], [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'casts-vs-possible'], [1, 'low-rank'],
   ],
   'no-death': [
-    [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'shank-late'], [1, 'ghostly-strike-late'], [1, 'casts-vs-possible'],
+    [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'shank-late'], [1, 'ghostly-strike-late'], [1, 'casts-vs-possible'], [1, 'low-rank'],
   ],
   'pet-and-avoidable': [
     [1, 'late-first-dm'], [1, 'tank-hit-while-tank-alive'], [1, 'energy-capped'], [1, 'bleed-uptime'],
-    [1, 'casts-vs-possible'],
+    [1, 'casts-vs-possible'], [1, 'low-rank'],
   ],
   // Energy capped for exactly 5.0 % of alive time, which is not over the threshold.
-  resources: [[1, 'late-first-dm'], [1, 'bleed-uptime'], [1, 'wasted-cp'], [1, 'casts-vs-possible']],
+  resources: [[1, 'late-first-dm'], [1, 'bleed-uptime'], [1, 'wasted-cp'], [1, 'casts-vs-possible'], [1, 'low-rank']],
   'tank-hits': [
     [1, 'late-first-dm'], [1, 'tank-hit-while-tank-alive'], [1, 'energy-capped'], [1, 'bleed-uptime'],
     [1, 'casts-vs-possible'],
@@ -132,5 +134,32 @@ describe('boundaries on an edited report', () => {
     const edited = structuredClone(rules)
     edited.spec.findings['casts-vs-possible'].tier = 'WATCH'
     expect(buildFindings(base(), edited).find((f) => f.kind === 'casts-vs-possible')?.tier).toBe('WATCH')
+  })
+})
+
+describe('low-rank', () => {
+  const lowRank = (r: Report) => buildFindings(r, rules).filter((f) => f.kind === 'low-rank')
+
+  it('a pull with 5 rank-1 Death Marks raises one FIX with count 5', () => {
+    const r = oracle('basic')
+    r.pulls[0].cast_ids = { 'Death Mark': { 1316709: 5 } }
+    expect(lowRank(r)).toEqual([{ kind: 'low-rank', tier: 'FIX', pull: 1, count: 5 }])
+  })
+
+  it('the sim pull raises none', () => {
+    expect(lowRank(oracle('sim-deep-sub'))).toEqual([])
+  })
+
+  it('a null cast_ids raises none', () => {
+    const r = oracle('basic')
+    r.pulls[0].cast_ids = null
+    expect(lowRank(r)).toEqual([])
+  })
+
+  it('top_rank lists every spell the sim casts, at the IDs it casts', () => {
+    const [sim] = oracle('sim-deep-sub').pulls
+    const cast = Object.entries(sim.cast_ids ?? {}).map(([name, ids]) => [name, Object.keys(ids).map(Number).sort()])
+    const top = Object.entries(rules.spec.top_rank).map(([name, ids]) => [name, [...ids].sort()])
+    expect(Object.fromEntries(top)).toEqual(Object.fromEntries(cast))
   })
 })

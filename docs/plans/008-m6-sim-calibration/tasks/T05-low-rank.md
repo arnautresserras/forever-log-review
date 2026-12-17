@@ -1,7 +1,7 @@
 ---
 id: T05
 title: Cast-below-top-rank finding
-status: todo
+status: done
 size: S
 depends_on: [T01, T02]
 ---
@@ -59,4 +59,12 @@ None.
 
 ## As built
 
+- The synthetic `test-logs/` cast placeholder or rank-1 IDs, so `low-rank` now fires on every one with casts; the
+  expected table in `scripts/findings.test.ts` gained those rows.
+- A pull with `cast_ids: null` leaves "Cast below top rank" out of the card's passed list, and the summary row reads
+  "spell IDs not stored" until T06 settles that copy.
+
 ## Verification log
+
+- 2026-12-17 task-verifier vs HEAD (uncommitted tree): PASS, criteria 1–5. Noted: no test covers the card or summary
+  text for `low-rank` (T08 revises it).

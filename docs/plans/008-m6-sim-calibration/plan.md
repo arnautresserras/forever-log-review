@@ -103,7 +103,7 @@ Roadmap D3, D5, D7, D8, D12, D13 and D14 apply, as do BRIEF P4, plan 004 D1 and 
 | T02 | [WoWSims converter and the sample sim log](tasks/T02-converter.md) | M | done | T01 | no |
 | T03 | [State check against the sim's CP and energy](tasks/T03-state-check.md) | S | done | T02 | no |
 | T04 | [Score module and the rules `score` block](tasks/T04-score.md) | M | done | T02 | no |
-| T05 | [Cast-below-top-rank finding](tasks/T05-low-rank.md) | S | todo | T01, T02 | no |
+| T05 | [Cast-below-top-rank finding](tasks/T05-low-rank.md) | S | done | T01, T02 | no |
 | T06 | [Design mock of the score and the rank finding](tasks/T06-design-mock.md) | S | todo | T04, T05 | **yes, only** |
 | T07 | [Capture the baseline and calibrate](tasks/T07-calibrate.md) | M | todo | T03, T04, T05 | yes |
 | T08 | [Score view shaping for card, summary and History](tasks/T08-view.md) | M | todo | T04, T06 | no |
@@ -154,6 +154,9 @@ checks pending), `done`, `dropped`.
   string when the plan is written.
 - (T03, fixed) T03's CP floor of 120 did not fit "one check per sim time": the sim log has 100 CP times but 125
   CP lines. The test now also checks each line's step; see T03 As built.
+- (T05, won't fix) `scripts/testlog.ts` casts placeholder or rank-1 IDs (Death Mark 1000001, Garrote 703), so
+  `low-rank` fires on every synthetic log with casts. Switching it to top-rank IDs would regenerate every
+  `test-logs/*.txt` and `.oracle.json`.
 
 ## Changes
 

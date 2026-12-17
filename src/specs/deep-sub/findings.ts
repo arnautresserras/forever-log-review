@@ -18,6 +18,21 @@ type Check<K extends FindingKind> = (p: Pull, rule: FindingRules[K], rules: Rule
 const counted = (count: number): Hit => (count > 0 ? { count } : undefined)
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
 
+export interface LowRank { spell: string; id: number; count: number; top: number[] }
+
+// Casts of a spell listed in `top_rank` at an ID not listed for it. Empty for a pull stored before
+// schema 3 (`cast_ids` null); the caller tells that apart from a clean pull (plan 008 D8).
+export function lowRankCasts(p: Pull, rules: Rules): LowRank[] {
+  const top = rules.spec.top_rank
+  return Object.entries(p.cast_ids ?? {}).flatMap(([spell, ids]) =>
+    spell in top
+      ? Object.entries(ids)
+          .filter(([id]) => !top[spell].includes(Number(id)))
+          .map(([id, count]) => ({ spell, id: Number(id), count, top: top[spell] }))
+      : [],
+  )
+}
+
 // Key order is the order findings are listed in within a pull.
 const checks: { [K in FindingKind]: Check<K> } = {
   'dm-wait': (p, r) => {
@@ -59,6 +74,7 @@ const checks: { [K in FindingKind]: Check<K> } = {
   },
   'ghostly-strike-late': (p, r) => counted((p.lateness_s[r.spell] ?? []).filter((s) => s > 0).length),
   'casts-vs-possible': (p) => (p.alive_s > 0 ? { count: 1 } : undefined),
+  'low-rank': (p, _r, rules) => counted(sum(lowRankCasts(p, rules).map((l) => l.count))),
 }
 
 const kinds = Object.keys(checks) as FindingKind[]

@@ -15,6 +15,8 @@ export interface SpecRules {
   // Cast lanes in order; every other cast goes on one "Other" lane (plan 007 D5).
   timeline: { lanes: string[] }
   deadly: { aura: string; max_stacks: number; swing_window_s: number; movement_gap_s: number }
+  // Spell name → the IDs the sim casts it at; any other ID is below top rank (plan 008 D7).
+  top_rank: Record<string, number[]>
   findings: FindingRules
   score: ScoreRules
 }
@@ -56,6 +58,7 @@ export interface FindingRules {
   'shank-late': Kind & { spell: string; max_mean_s: number }
   'ghostly-strike-late': Kind & { spell: string }
   'casts-vs-possible': Kind & { spell: string }
+  'low-rank': Kind
 }
 
 export interface EncounterRules {

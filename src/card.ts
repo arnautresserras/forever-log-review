@@ -1,6 +1,6 @@
 // What a pull card shows, from the report, the findings and the rules (plan 004 T06).
 // Pure: no Preact, no DOM. The wait table reads the pull directly.
-import type { Finding, FindingKind } from './specs/deep-sub/findings.ts'
+import { lowRankCasts, type Finding, type FindingKind } from './specs/deep-sub/findings.ts'
 import type { Pull, Report } from './specs/deep-sub/report.ts'
 import type { Rules, Tier } from './specs/deep-sub/rules.ts'
 import type { Timeline } from './specs/deep-sub/timeline.ts'
@@ -207,15 +207,28 @@ const builders: Record<FindingKind, Build> = {
     title: rules.spec.findings['casts-vs-possible'].label,
     body: [[Object.keys(rules.spec.cooldowns_s).map((s) => `${s} ${p.casts[s] ?? 0}/≤${p.possible[s] ?? 0}`).join(' · ') + '.']],
   }),
+  'low-rank': ({ p, rules }) => {
+    const low = lowRankCasts(p, rules)
+    return {
+      title: `Cast below top rank: ${and([...new Set(low.map((l) => l.spell))])}`,
+      body: low.map((l) => [
+        { strong: l.spell },
+        ` ${plural(l.count, 'cast')} at ID ${l.id}; top rank is ${l.top.join(' or ')}.`,
+      ]),
+    }
+  },
 }
 
 const kinds = Object.keys(builders) as FindingKind[]
 
 // The label of each checked rule that did not fire. INFO kinds are not pass/fail; with no alive
-// time, energy and bleed uptime are not checked.
+// time, energy and bleed uptime are not checked; with no stored spell IDs, ranks are not checked.
 function passedLines({ p, rules, fired }: Ctx): string[] {
   const r = rules.spec.findings
-  const unchecked: FindingKind[] = p.alive_s > 0 ? [] : ['energy-capped', 'bleed-uptime']
+  const unchecked: FindingKind[] = [
+    ...(p.alive_s > 0 ? [] : (['energy-capped', 'bleed-uptime'] as const)),
+    ...(p.cast_ids === null ? (['low-rank'] as const) : []),
+  ]
   return kinds.filter((k) => r[k].tier !== 'INFO' && !fired.has(k) && !unchecked.includes(k)).map((k) => r[k].label)
 }
 
