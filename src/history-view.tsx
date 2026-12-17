@@ -29,6 +29,16 @@ export function HistoryView({ grid, player }: { grid: BossHistory[]; player: str
                 </tr>
               </thead>
               <tbody>
+                <tr class="score-row">
+                  <th scope="row" class="left">
+                    <span class="label-main">Score vs sim</span> <span class="small">· night average</span>
+                  </th>
+                  {b.score.map((v, i) => (
+                    <td key={b.nights[i]} class={`num heavy ${v.band ? `tone-${v.band.toLowerCase()}` : 'dim'}`}>
+                      {v.value}
+                    </td>
+                  ))}
+                </tr>
                 {b.rows.map((r) => (
                   <tr key={r.kind}>
                     <th scope="row" class="left">

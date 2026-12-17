@@ -1,14 +1,28 @@
-import type { BossSection, FindingRow, Summary, TierTable } from './summary.ts'
+import type { BossSection, FindingRow, ScoreRow, Summary, TierTable, Trend } from './summary.ts'
 import { TIERS } from './summary.ts'
 import type { Tier } from './specs/deep-sub/rules.ts'
+import type { Band } from './specs/deep-sub/score.ts'
 
 const chip = (t: Tier) => <span class={`chip ${t.toLowerCase()}`}>{t}</span>
 const legend: Record<Tier, string> = { FIX: 'mistake to fix', WATCH: 'near-miss', INFO: 'context, not a mistake' }
 const tally = (t: Record<Tier, number>) => TIERS.map((k) => t[k]).join('·')
 
+const tone = (band: Band | undefined) => (band ? `tone-${band.toLowerCase()}` : 'dim')
+
+function Delta({ d }: { d: ScoreRow['delta'] }) {
+  return d ? <span class={`delta ${d.sign}`}>{d.text}</span> : null
+}
+
 function Kpis({ s }: { s: BossSection }) {
+  const { night, delta } = s.score
   return (
     <div class="kpis">
+      <div class="kpi lead">
+        <span class="kpi-label">Night score</span>
+        <span class="kpi-value num">
+          <span class={tone(night.band)}>{night.value}</span> <Delta d={delta} />
+        </span>
+      </div>
       {s.kpis.map((k) => (
         <div class="kpi" key={k.label}>
           <span class="kpi-label">{k.label}</span>
@@ -57,6 +71,133 @@ function Chart({ s, prefix }: { s: BossSection; prefix: string }) {
   )
 }
 
+function TrendCell({ trend }: { trend: Trend | undefined }) {
+  return (
+    <td class="left nowrap">
+      {trend ? (
+        <>
+          <span class="num soft">{trend.from}</span> <span class="dim">→</span>{' '}
+          <span class={`num ${trend.worse ? 'worse' : 'soft'}`}>
+            {trend.to} {trend.arrow}
+          </span>
+        </>
+      ) : (
+        <span class="dim">—</span>
+      )}
+    </td>
+  )
+}
+
+// Sparkline box in px, as the T06 mock; scored pulls span the y range between the pads.
+const SPARK_W = 220
+const SPARK_H = 48
+const SPARK_X = 4
+const SPARK_TOP = 12
+const SPARK_BOTTOM = 41
+
+function Spark({ score, axis }: { score: ScoreRow; axis: number[] }) {
+  const pts = score.spark
+  const scored = pts.flatMap((p) => (p.score === null ? [] : [p.score]))
+  const lo = Math.min(...scored)
+  const hi = Math.max(...scored)
+  const x = (i: number) => (pts.length > 1 ? SPARK_X + (i * (SPARK_W - 2 * SPARK_X)) / (pts.length - 1) : SPARK_W / 2)
+  const y = (v: number) => (hi > lo ? SPARK_BOTTOM - ((v - lo) / (hi - lo)) * (SPARK_BOTTOM - SPARK_TOP) : (SPARK_TOP + SPARK_BOTTOM) / 2)
+  // A pull too short to score breaks the line.
+  const runs: string[][] = [[]]
+  pts.forEach((p, i) => {
+    if (p.score === null) runs.push([])
+    else (runs.at(-1) as string[]).push(`${x(i).toFixed(1)},${y(p.score).toFixed(1)}`)
+  })
+  const night = Number(score.night.value)
+  return (
+    <div class="strip">
+      <svg class="spark" width={SPARK_W} height={SPARK_H} role="img" aria-label={`Score per pull: ${pts.map((p) => p.score ?? '—').join(', ')}`}>
+        {scored.length > 0 && <line class="spark-night" x1={0} x2={SPARK_W} y1={y(night)} y2={y(night)} />}
+        {runs.filter((r) => r.length > 1).map((r, i) => (
+          <polyline key={i} class="spark-line" points={r.join(' ')} />
+        ))}
+        {pts.map((p, i) =>
+          p.score === null ? null : (
+            <circle key={p.pull} class={`spark-dot ${tone(p.band)}`} cx={x(i)} cy={y(p.score)} r={2.5}>
+              <title>
+                Pull {p.pull}: {p.score}
+              </title>
+            </circle>
+          ),
+        )}
+      </svg>
+      <div class="axis">
+        {axis.map((n) => (
+          <span key={n}>{n}</span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function ScoreBlock({ s }: { s: BossSection }) {
+  const sc = s.score
+  return (
+    <section class="block">
+      <div class="head">
+        <h3>Score</h3>
+      </div>
+      <div class="box">
+        <table class="t findings">
+          <thead>
+            <tr>
+              <th scope="col" class="left">Measure</th>
+              <th scope="col" class="left">{s.span}</th>
+              <th scope="col">Pulls</th>
+              <th scope="col" class="left">Evidence</th>
+              <th scope="col" class="left">{s.halves ?? 'Trend'}</th>
+              {s.lastNight && <th scope="col">Last night · {s.lastNight}</th>}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">
+                <div class="label">
+                  <span class="label-main">Score vs sim</span>
+                  <span class="small">night = average weighted by alive time</span>
+                </div>
+              </th>
+              <td class="left">
+                <Spark score={sc} axis={s.axis} />
+              </td>
+              <td>
+                <span class="num count strong">{sc.scored}</span>
+                <span class="num dim">/{sc.spark.length}</span>
+              </td>
+              <td class="left soft">
+                {sc.night.band && (
+                  <>
+                    night <span class={`num ${tone(sc.night.band)} heavy`}>{sc.night.value}</span>;{' '}
+                  </>
+                )}
+                {sc.evidence}
+              </td>
+              <TrendCell trend={sc.trend} />
+              {s.lastNight && (
+                <td class="num soft">
+                  {sc.last ? <span class={tone(sc.last.band)}>{sc.last.value}</span> : <span class="dim">—</span>}
+                  {sc.delta && (
+                    <>
+                      {' '}
+                      <span class={`delta ${sc.delta.sign}`}>({sc.delta.text})</span>
+                    </>
+                  )}
+                </td>
+              )}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <span class="small dim">Dashed line: the night score. Pulls too short to score break the line and stay out of every average.</span>
+    </section>
+  )
+}
+
 function Row({ r, tier, s }: { r: FindingRow; tier: Tier; s: BossSection }) {
   const hit = { FIX: 'hit', WATCH: 'w', INFO: 'i' }[tier]
   return (
@@ -85,19 +226,8 @@ function Row({ r, tier, s }: { r: FindingRow; tier: Tier; s: BossSection }) {
         <span class="num dim">/{r.strip.length}</span>
       </td>
       <td class="left soft">{r.evidence}</td>
-      <td class="left nowrap">
-        {r.trend ? (
-          <>
-            <span class="num soft">{r.trend.from}</span> <span class="dim">→</span>{' '}
-            <span class={`num ${r.trend.worse ? 'worse' : 'soft'}`}>
-              {r.trend.to} {r.trend.arrow}
-            </span>
-          </>
-        ) : (
-          <span class="dim">—</span>
-        )}
-      </td>
-      {s.lastNight && <td class={`num${r.last ? ' soft' : ' dim'}`}>{r.last ?? '—'}</td>}
+      <TrendCell trend={r.trend} />
+      {s.lastNight && <td class={`num${r.last && r.last !== '—' ? ' soft' : ' dim'}`}>{r.last ?? '—'}</td>}
     </tr>
   )
 }
@@ -274,6 +404,7 @@ export function Night({ summary, prefix }: { summary: Summary; prefix: string })
             </div>
           )}
           <Kpis s={s} />
+          <ScoreBlock s={s} />
           <Chart s={s} prefix={prefix} />
           {s.tables.map((t) => (
             <Tiers key={t.tier} t={t} s={s} />

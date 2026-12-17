@@ -1,7 +1,7 @@
 ---
 id: T09
 title: Draw the score in the app
-status: todo
+status: agent-verified
 size: M
 depends_on: [T07, T08]
 ---
@@ -49,4 +49,13 @@ matching the approved mock and using the calibrated baseline.
 
 ## As built
 
+- The items panel always shows one group: the first on load, then whichever group was last hovered, focused or
+  clicked, as the mock's default. A "You" value is highlighted when its item band is FIX (under 50% of its points).
+- The night score also gets a "Night score" KPI tile with its delta, as the mock's summary artboard shows.
+- The sparkline scales between the night's lowest and highest score; a pull too short to score breaks the line. Its
+  footnote names no threshold, since `min_alive_s` is not in the summary shape.
+- Also fixed plan.md's T08 item: a last-night "—" now reads `dim`.
+
 ## Verification log
+
+- 2026-12-17 task-verifier: PASS (criteria 1–4; bench median 910 ms). Human checks pending.

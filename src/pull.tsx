@@ -314,6 +314,101 @@ function Finding({ a, card }: { a: Article; card: Card }) {
   )
 }
 
+// Group rows are 36 px tall with 4 px between them; the caret points at the active one (T06 mock).
+const GROUP_ROW = 40
+
+function Score({ score }: { score: Card['score'] }) {
+  const [active, setActive] = useState(0)
+  if (!('groups' in score)) {
+    return (
+      <section class="card score" aria-label="Score">
+        <div class="score-total">
+          <span class="kpi-label">Score</span>
+          <span class="score-value dim">—</span>
+        </div>
+        <div class="score-short">
+          <strong>{score.note}</strong>
+          <p>
+            Alive <span class="num">{score.alive}</span>; a score needs <span class="num">{score.needs}</span> alive. Findings
+            below still apply.
+          </p>
+        </div>
+      </section>
+    )
+  }
+  const g = score.groups[Math.min(active, score.groups.length - 1)]
+  return (
+    <section class="card score" aria-label="Score">
+      <div class="score-total">
+        <span class="kpi-label">Score</span>
+        <div class="score-line">
+          <span class={`score-value num tone-${score.band.toLowerCase()}`}>{score.value}</span>
+          <span class="num score-of">/100</span>
+        </div>
+        <span class="small">against the sim baseline, play only, not gear</span>
+      </div>
+      <div class="score-groups">
+        {score.groups.map((x, i) => (
+          <button
+            type="button"
+            key={x.label}
+            class={`score-group${x === g ? ' active' : ''}`}
+            aria-pressed={x === g}
+            aria-controls="score-items"
+            onMouseEnter={() => setActive(i)}
+            onFocus={() => setActive(i)}
+            onClick={() => setActive(i)}
+          >
+            <span class="score-label">{x.label}</span>
+            <span class="score-track">
+              <span class={`score-fill tone-${x.band.toLowerCase()}`} style={{ width: `${Math.min(x.pct, 100)}%` }} />
+            </span>
+            <span class="num score-pts">
+              <strong>{x.points}</strong> / {x.of}
+            </span>
+          </button>
+        ))}
+        <span class="small dim">Hover a group for its items.</span>
+      </div>
+      <div class="score-pop" id="score-items" aria-live="polite">
+        <span class="score-caret" aria-hidden="true" style={{ top: `${score.groups.indexOf(g) * GROUP_ROW + 12}px` }} />
+        <div class="score-panel">
+          <div class="score-panel-head">
+            <span>{g.label}</span>
+            <span class="num">
+              {g.points} of {g.of}
+            </span>
+          </div>
+          <table class="t score-items">
+            <thead>
+              <tr>
+                <th scope="col" class="left">Item</th>
+                <th scope="col">You</th>
+                <th scope="col">Sim</th>
+                <th scope="col">Points</th>
+              </tr>
+            </thead>
+            <tbody>
+              {g.items.map((it) => (
+                <tr key={it.label}>
+                  <th scope="row" class="left">{it.label}</th>
+                  <td class={`num${it.band === 'FIX' ? ' short' : ''}`}>{it.value}</td>
+                  <td class="num muted">{it.baseline}</td>
+                  <td class="num">
+                    {it.points}
+                    <span class="dim">/{it.of}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <span class="small">Full points at the sim's value.</span>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function Side({ card }: { card: Card }) {
   return (
     <aside class="side">
@@ -376,6 +471,7 @@ export function PullCard({ card, prefix }: { card: Card; prefix: string }) {
         </div>
         <div class="tier-chips">{TIERS.map((t) => chip(t, `${card.tiers[t]} ${t}`))}</div>
       </div>
+      <Score score={card.score} />
       <div class="kpis">
         {card.kpis.map((k) => (
           <div class="kpi" key={k.label}>
