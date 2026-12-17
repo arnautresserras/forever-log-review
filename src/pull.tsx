@@ -372,38 +372,41 @@ function Score({ score }: { score: Card['score'] }) {
       </div>
       <div class="score-pop" id="score-items" aria-live="polite">
         <span class="score-caret" aria-hidden="true" style={{ top: `${score.groups.indexOf(g) * GROUP_ROW + 12}px` }} />
-        <div class="score-panel">
-          <div class="score-panel-head">
-            <span>{g.label}</span>
-            <span class="num">
-              {g.points} of {g.of}
-            </span>
-          </div>
-          <table class="t score-items">
-            <thead>
-              <tr>
-                <th scope="col" class="left">Item</th>
-                <th scope="col">You</th>
-                <th scope="col">Sim</th>
-                <th scope="col">Points</th>
-              </tr>
-            </thead>
-            <tbody>
-              {g.items.map((it) => (
-                <tr key={it.label}>
-                  <th scope="row" class="left">{it.label}</th>
-                  <td class={`num${it.band === 'FIX' ? ' short' : ''}`}>{it.value}</td>
-                  <td class="num muted">{it.baseline}</td>
-                  <td class="num">
-                    {it.points}
-                    <span class="dim">/{it.of}</span>
-                  </td>
+        {/* Every group's panel is laid out in one grid cell so the card keeps the tallest one's height on hover. */}
+        {score.groups.map((x) => (
+          <div class={`score-panel${x === g ? '' : ' idle'}`} key={x.label}>
+            <div class="score-panel-head">
+              <span>{x.label}</span>
+              <span class="num">
+                {x.points} of {x.of}
+              </span>
+            </div>
+            <table class="t score-items">
+              <thead>
+                <tr>
+                  <th scope="col" class="left">Item</th>
+                  <th scope="col">You</th>
+                  <th scope="col">Sim</th>
+                  <th scope="col">Points</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <span class="small">Full points at the sim's value.</span>
-        </div>
+              </thead>
+              <tbody>
+                {x.items.map((it) => (
+                  <tr key={it.label}>
+                    <th scope="row" class="left">{it.label}</th>
+                    <td class={`num${it.band === 'FIX' ? ' short' : ''}`}>{it.value}</td>
+                    <td class="num muted">{it.baseline}</td>
+                    <td class="num">
+                      {it.points}
+                      <span class="dim">/{it.of}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <span class="small">Full points at the sim's value.</span>
+          </div>
+        ))}
       </div>
     </section>
   )

@@ -329,7 +329,9 @@ code { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
 .score-fill.tone-ok { background: var(--ok); }
 .score-pts { text-align: right; font-size: 13px; color: var(--soft); }
 .score-pts strong { color: var(--strong); font-weight: 600; }
-.score-pop { flex: 1 1 360px; min-width: 0; position: relative; }
+.score-pop { flex: 1 1 360px; min-width: 0; position: relative; display: grid; }
+.score-pop > .score-panel { grid-area: 1 / 1; align-self: start; }
+.score-pop > .score-panel.idle { visibility: hidden; }
 .score-caret { position: absolute; left: -7px; width: 12px; height: 12px; background: #22262d; transform: rotate(45deg); box-shadow: -1px 1px 0 var(--edge); }
 .score-panel { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: #22262d; border-radius: 8px; box-shadow: 0 0 0 1px var(--edge), 0 8px 24px rgb(0 0 0 / .45); }
 .score-panel-head { display: flex; justify-content: space-between; gap: 12px; font: 600 13px/1.2 Inter, sans-serif; color: var(--strong); }
