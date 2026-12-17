@@ -1,0 +1,562 @@
+<!-- Approved M6 score mock (plan 008 T06): the six artboards of the Design canvas, in canvas order.
+     Each block below is one artboard's complete .dc.html source. Values come from fixture pulls scored
+     against the provisional baseline; made-up values are labelled on the artboards. -->
+
+<!-- ===== Artboard Main.dc.html: Pull card · pull 14 score ===== -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pull 14 score</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#121418}
+a{color:#9CC3F0}a:hover{color:#C9DEF7}
+.n{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.pt{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;font:13px/1.4 Inter,sans-serif;color:#E7E5E0}
+.pt th,.pt td{padding:7px 8px;border-bottom:1px solid #2b3038;text-align:right}
+.pt th[scope=col]{font:600 11px/1.2 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#A3A8B0}
+.pt th[scope=row]{text-align:left;font-weight:400;color:#C9CDD3}
+.pt tr:last-child td,.pt tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#121418;color:#E7E5E0;font-family:Inter,sans-serif">
+<main style="max-width:1200px;margin:0 auto;padding:32px 32px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<a href="#" style="display:inline-flex;align-items:center;min-height:44px;font:500 13px/1 Inter,sans-serif;text-decoration:none">← Night summary</a>
+<div style="display:flex;gap:8px">
+<a href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #3e444e;border-radius:6px;font:500 13px/1 Inter,sans-serif;text-decoration:none">← Pull 13</a>
+<span style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font:500 13px/1 Inter,sans-serif;color:#8E949D">Last pull</span>
+</div>
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font:600 12px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9CC3F0">Pull card · M6 score</span>
+<h1 style="margin:0;font:700 34px/1.1 'Space Grotesk',sans-serif;color:#F2F0EB">Pull 14 · Chillhowl</h1>
+<span style="font-size:15px;color:#C9CDD3">Wipe · 164.7 s · alive 139.0 s</span>
+</div>
+<div style="display:flex;gap:8px">
+<span style="display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:4px;background:#f08a4b;color:#1a1006;font:700 12px/1 Inter,sans-serif;letter-spacing:.08em">6 FIX</span>
+<span style="display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:4px;background:#e6c65a;color:#1a1506;font:700 12px/1 Inter,sans-serif;letter-spacing:.08em">3 WATCH</span>
+<span style="display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:4px;color:#9CC3F0;box-shadow:inset 0 0 0 1.5px #6e9bd1;font:700 12px/1 Inter,sans-serif;letter-spacing:.08em">2 INFO</span>
+</div>
+</div>
+
+<section aria-label="Score" style="display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start;padding:20px 24px;background:#1A1D23;border-radius:8px">
+<div style="flex:0 0 170px;display:flex;flex-direction:column;gap:6px">
+<span style="font:600 11px/1.2 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#A3A8B0">Score</span>
+<div style="display:flex;align-items:baseline;gap:4px"><span class="n" style="font:600 64px/1 'Space Grotesk',sans-serif;color:{{scoreColor}}">52</span><span class="n" style="font-size:18px;color:#8E949D">/100</span></div>
+<span style="font-size:12px;line-height:1.4;color:#A3A8B0">against the sim baseline, play only, not gear</span>
+</div>
+<div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:4px">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+<div style="{{g.rowStyle}}">
+<span style="font:500 13px/1.2 Inter,sans-serif;color:#EDEBE6">{{g.label}}</span>
+<span style="position:relative;display:block;height:10px;background:#2b3038;border-radius:2px"><span style="{{g.fillStyle}}"></span></span>
+<span class="n" style="text-align:right;font-size:13px;color:#C9CDD3"><span style="color:#EDEBE6;font-weight:600">{{g.pts}}</span> / 25</span>
+</div>
+</sc-for>
+<span style="margin-top:6px;font-size:12px;color:#8E949D">Hover a group for its items.</span>
+</div>
+<div style="flex:1 1 360px;min-width:0;position:relative">
+<span aria-hidden="true" style="{{caretStyle}}"></span>
+<div role="tooltip" style="display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:#22262d;border-radius:8px;box-shadow:0 0 0 1px #3e444e,0 8px 24px rgba(0,0,0,.45)">
+<div style="display:flex;justify-content:space-between;gap:12px;font:600 13px/1.2 Inter,sans-serif;color:#EDEBE6"><span>{{hov.label}}</span><span class="n">{{hov.pts}} of 25</span></div>
+<table class="pt">
+<thead><tr><th scope="col" style="text-align:left">Item</th><th scope="col">You</th><th scope="col">Sim</th><th scope="col">Points</th></tr></thead>
+<tbody>
+<sc-for list="{{hov.items}}" as="it" hint-placeholder-count="5">
+<tr><th scope="row">{{it.label}}</th><td class="n" style="{{it.youStyle}}">{{it.you}}</td><td class="n" style="color:#A3A8B0">{{it.sim}}</td><td class="n">{{it.pts}}<span style="color:#8E949D">/{{it.of}}</span></td></tr>
+</sc-for>
+</tbody>
+</table>
+<span style="font-size:12px;line-height:1.4;color:#A3A8B0">Full points at the sim's value.</span>
+</div>
+</div>
+</section>
+
+<div style="display:flex;align-items:center;justify-content:center;min-height:56px;border:1.5px dashed #3e444e;border-radius:8px;font-size:13px;color:#8E949D">KPIs and timeline, unchanged</div>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+<article style="display:flex;flex-direction:column;gap:10px;padding:16px 18px;background:#1A1D23;border-radius:8px">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+<span style="display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:22px;padding:0 8px;border-radius:4px;background:#f08a4b;color:#1a1006;font:700 11px/1 Inter,sans-serif;letter-spacing:.08em">FIX</span>
+<h3 style="margin:0;font:600 15px/1.3 Inter,sans-serif;color:#EDEBE6">Cast below top rank: Death Mark</h3>
+</div>
+<p style="margin:0;font-size:13px;line-height:1.55;color:#C9CDD3"><strong style="color:#EDEBE6">Death Mark</strong> 8 casts at ID 1316709; top rank is 1325758.</p>
+</article>
+<div style="display:flex;align-items:center;justify-content:center;min-height:44px;border:1.5px dashed #3e444e;border-radius:8px;font-size:13px;color:#8E949D">Other findings and the side panel, unchanged</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"hovered":{"editor":"enum","options":["uptimes","cooldowns","dm_timing","waste"],"default":"uptimes"},"bands":{"editor":"boolean","default":true},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const hovered = this.props.hovered ?? 'uptimes';
+    const G = [
+      { key: 'uptimes', label: 'Uptimes', pts: 16.6, raw: 16.59, items: [
+        ['Garrote uptime', '97.7%', '97.6%', 5.0, 5, 0], ['Rupture uptime', '90.9%', '90.2%', 5.0, 5, 0],
+        ['Hemorrhage uptime', '90.6%', '97.7%', 4.3, 5, 0], ['Death Mark uptime', '34.6%', '53.8%', 0.0, 5, 1],
+        ['Deadly Poison at 5 stacks', '20.1%', '43.0%', 2.3, 5, 1]] },
+      { key: 'cooldowns', label: 'Cooldowns', pts: 8.4, raw: 8.38, items: [
+        ['Death Mark casts vs possible', '57%', '89%', 2.3, 12.5, 1], ['Shank casts vs possible', '71%', '94%', 6.1, 12.5, 1]] },
+      { key: 'dm_timing', label: 'DM timing', pts: 3.4, raw: 3.42, items: [
+        ['Death Mark held at 4+ CP, s per minute', '7.8', '2.0', 2.3, 8.3, 1],
+        ['Ruptures while Death Mark ready, per minute', '0.86', '0', 1.1, 8.3, 1],
+        ['First Death Mark, s', '11.6', '2.0', 0.0, 8.3, 1]] },
+      { key: 'waste', label: 'Waste', pts: 23.8, raw: 23.79, items: [
+        ['Energy capped, % of alive time', '0.4%', '0.0%', 12.3, 12.5, 0], ['Wasted CP per minute', '0.86', '0.68', 11.5, 12.5, 0]] },
+    ];
+    const band = (pct) => (pct >= 80 ? '#9fd6a8' : pct >= 50 ? '#e6c65a' : '#f08a4b');
+    const idx = Math.max(0, G.findIndex((g) => g.key === hovered));
+    const groups = G.map((g, i) => ({
+      label: g.label,
+      pts: g.pts,
+      rowStyle: 'display:grid;grid-template-columns:96px minmax(0,1fr) 76px;align-items:center;gap:12px;height:36px;padding:0 10px;border-radius:6px;' + (i === idx ? 'background:#2b3038;box-shadow:inset 0 0 0 1px #3e444e' : ''),
+      fillStyle: 'position:absolute;left:0;top:0;bottom:0;border-radius:2px;width:' + (g.raw / 25 * 100).toFixed(1) + '%;background:' + band(g.raw / 25 * 100),
+    }));
+    const h = G[idx];
+    const hov = {
+      label: h.label,
+      pts: h.pts,
+      items: h.items.map(([label, you, sim, pts, of, short]) => ({
+        label, you, sim, pts: pts.toFixed(1), of: String(of).replace('.0', ''),
+        youStyle: short ? 'color:#F5A06C;font-weight:600' : 'color:#EDEBE6',
+      })),
+    };
+    const caretStyle = 'position:absolute;left:-7px;top:' + (idx * 40 + 12) + 'px;width:12px;height:12px;background:#22262d;transform:rotate(45deg);box-shadow:-1px 1px 0 #3e444e';
+    const scoreColor = (this.props.bands ?? true) ? band(52) : '#F2F0EB';
+    return { groups, hov, caretStyle, scoreColor };
+  }
+}
+</script>
+</body>
+</html>
+
+<!-- ===== Artboard TooShort.dc.html: Pull card · too short to score (made-up pull) ===== -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pull too short to score</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#121418}
+a{color:#9CC3F0}a:hover{color:#C9DEF7}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#121418;color:#E7E5E0;font-family:Inter,sans-serif">
+<main style="max-width:1200px;margin:0 auto;padding:32px 32px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font:600 12px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9CC3F0">Pull card · too short to score</span>
+<h1 style="margin:0;font:700 34px/1.1 'Space Grotesk',sans-serif;color:#F2F0EB">Pull 15 · Chillhowl</h1>
+<span style="font-size:15px;color:#C9CDD3">Wipe · 41.0 s · alive 22.4 s</span>
+</div>
+<div style="display:flex;gap:8px">
+<span style="display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:4px;background:#f08a4b;color:#1a1006;font:700 12px/1 Inter,sans-serif;letter-spacing:.08em">2 FIX</span>
+<span style="display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:4px;color:#9CC3F0;box-shadow:inset 0 0 0 1.5px #6e9bd1;font:700 12px/1 Inter,sans-serif;letter-spacing:.08em">1 INFO</span>
+</div>
+</div>
+
+<section aria-label="Score" style="display:flex;gap:32px;flex-wrap:wrap;align-items:center;padding:20px 24px;background:#1A1D23;border-radius:8px">
+<div style="flex:0 0 170px;display:flex;flex-direction:column;gap:6px">
+<span style="font:600 11px/1.2 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#A3A8B0">Score</span>
+<span style="font:600 64px/1 'Space Grotesk',sans-serif;color:#8E949D">—</span>
+</div>
+<div style="flex:1 1 420px;display:flex;flex-direction:column;gap:6px">
+<span style="font:600 15px/1.3 Inter,sans-serif;color:#EDEBE6">Too short to score</span>
+<span style="font-size:13px;line-height:1.55;color:#C9CDD3">Alive <span style="font-family:'JetBrains Mono',monospace">22.4 s</span>; a score needs <span style="font-family:'JetBrains Mono',monospace">30 s</span> alive. Findings below still apply.</span>
+</div>
+</section>
+
+<div style="display:flex;align-items:center;justify-content:center;min-height:56px;border:1.5px dashed #3e444e;border-radius:8px;font-size:13px;color:#8E949D">KPIs, timeline and findings, unchanged</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":480}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
+
+<!-- ===== Artboard Choices.dc.html: Open questions · colour, rounding, hover ===== -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Open questions for the score</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#121418}
+.n{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="width:1280px;min-height:900px;box-sizing:border-box;padding:40px 48px;background:#121418;color:#E7E5E0;font-family:Inter,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font:600 12px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9CC3F0">Your call · plan 008 open questions</span>
+<h1 style="margin:0;font:700 34px/1.1 'Space Grotesk',sans-serif;color:#F2F0EB">Colour, rounding and hover</h1>
+</div>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font:600 18px/1.2 'Space Grotesk',sans-serif;color:#EDEBE6">1 · Is the score coloured?</h2>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+<div style="display:flex;flex-direction:column;gap:12px;padding:18px 20px;background:#1A1D23;border-radius:8px">
+<span style="font:600 13px/1.2 Inter,sans-serif;color:#EDEBE6">A · Neutral <span style="font-weight:400;color:#A3A8B0"></span></span>
+<div style="display:flex;gap:28px;align-items:baseline">
+<span class="n" style="font:600 48px/1 'Space Grotesk',sans-serif;color:#F2F0EB">23</span>
+<span class="n" style="font:600 48px/1 'Space Grotesk',sans-serif;color:#F2F0EB">52</span>
+<span class="n" style="font:600 48px/1 'Space Grotesk',sans-serif;color:#F2F0EB">85</span>
+</div>
+<span style="font-size:12px;color:#A3A8B0">Pull 1 · pull 14 · made-up 85</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;padding:18px 20px;background:#1A1D23;border-radius:8px">
+<span style="font:600 13px/1.2 Inter,sans-serif;color:#EDEBE6">B · Bands, chosen <span style="font-weight:400;color:#A3A8B0">(&lt;50 FIX colour · 50–79 WATCH · 80+ green; cut-offs in rules.json). Pull, night and History scores by their value; each group bar by its % of 25</span></span>
+<div style="display:flex;gap:28px;align-items:baseline">
+<span class="n" style="font:600 48px/1 'Space Grotesk',sans-serif;color:#f08a4b">23</span>
+<span class="n" style="font:600 48px/1 'Space Grotesk',sans-serif;color:#e6c65a">52</span>
+<span class="n" style="font:600 48px/1 'Space Grotesk',sans-serif;color:#9fd6a8">85</span>
+</div>
+<span style="font-size:12px;color:#A3A8B0">Pull 1 · pull 14 · made-up 85</span>
+</div>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font:600 18px/1.2 'Space Grotesk',sans-serif;color:#EDEBE6">2 · How are group points rounded? <span style="font:400 14px Inter,sans-serif;color:#A3A8B0">Pull 1: groups 9.08 + 1.58 + 8.18 + 4.52 = 23.36, score 23</span></h2>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+<div style="display:flex;flex-direction:column;gap:10px;padding:18px 20px;background:#1A1D23;border-radius:8px">
+<span style="font:600 13px/1.2 Inter,sans-serif;color:#EDEBE6">A · Whole, each rounded</span>
+<span class="n" style="font-size:20px;color:#EDEBE6">9 + 2 + 8 + 5 = <span style="color:#F5A06C;font-weight:600">24</span></span>
+<span style="font-size:12px;line-height:1.4;color:#F5A06C">Bars add up to 24 next to a score of 23.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;padding:18px 20px;background:#1A1D23;border-radius:8px;box-shadow:inset 0 0 0 1.5px #3e444e">
+<span style="font:600 13px/1.2 Inter,sans-serif;color:#EDEBE6">B · Whole, made to add up</span>
+<span class="n" style="font-size:20px;color:#EDEBE6">9 + 2 + 8 + 4 = <span style="color:#9fd6a8;font-weight:600">23</span></span>
+<span style="font-size:12px;line-height:1.4;color:#A3A8B0">Largest remainders get the leftover points, so the bars always sum to the score.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;padding:18px 20px;background:#1A1D23;border-radius:8px">
+<span style="font:600 13px/1.2 Inter,sans-serif;color:#EDEBE6">C · One decimal, chosen</span>
+<span class="n" style="font-size:20px;color:#EDEBE6">9.1 + 1.6 + 8.2 + 4.5 = 23.4</span>
+<span style="font-size:12px;line-height:1.4;color:#A3A8B0">Exact, but next to a whole score of 23.</span>
+</div>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font:600 18px/1.2 'Space Grotesk',sans-serif;color:#EDEBE6">3 · What does the hover look like?</h2>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+<div style="display:flex;flex-direction:column;gap:10px;padding:18px 20px;background:#1A1D23;border-radius:8px">
+<span style="font:600 13px/1.2 Inter,sans-serif;color:#EDEBE6">A · Drawn popover with a table <span style="font-weight:400;color:#A3A8B0">(drawn on the pull card)</span></span>
+<span style="font-size:13px;line-height:1.55;color:#C9CDD3">Aligned columns, short values highlighted. Needs a small hover/focus component; also opens on keyboard focus.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;padding:18px 20px;background:#1A1D23;border-radius:8px">
+<span style="font:600 13px/1.2 Inter,sans-serif;color:#EDEBE6">B · Native tooltip <span style="font-weight:400;color:#A3A8B0">(as the timeline does, plan 007 D7)</span></span>
+<div style="align-self:flex-start;padding:5px 8px;background:#f0f0f0;border:1px solid #767676;color:#111;font:12px/1.45 system-ui,sans-serif;white-space:pre-line">Uptimes: 17 of 25
+Garrote uptime 97.7% (sim 97.6%): 5.0/5
+Rupture uptime 90.9% (sim 90.2%): 5.0/5
+Hemorrhage uptime 90.6% (sim 97.7%): 4.3/5
+Death Mark uptime 34.6% (sim 53.8%): 0.0/5
+Deadly Poison at 5 stacks 20.1% (sim 43.0%): 2.3/5</div>
+</div>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
+
+<!-- ===== Artboard Summary.dc.html: Night summary · score row ===== -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Night summary with score</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#121418}
+.n{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;min-width:900px;font:13px/1.4 Inter,sans-serif;color:#E7E5E0}
+.t th,.t td{padding:9px 10px;border-bottom:1px solid #2b3038;text-align:right;vertical-align:top}
+.t .l{text-align:left}
+.t th[scope=col]{font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#A3A8B0;white-space:nowrap}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.sq{width:14px;height:14px;border-radius:3px;background:#f08a4b}
+.ax{display:flex;justify-content:space-between;font:500 10px/1 Inter,sans-serif;color:#8E949D}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#121418;color:#E7E5E0;font-family:Inter,sans-serif">
+<main style="max-width:1200px;margin:0 auto;padding:32px 32px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font:600 12px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9CC3F0">Night summary · Deep Sub Rogue</span>
+<h1 style="margin:0;font:700 36px/1.1 'Space Grotesk',sans-serif;color:#F2F0EB">Chillhowl</h1>
+<span style="font-size:15px;color:#C9CDD3">14 Dec 2026 · 14 pulls, 14 wipes</span>
+</div>
+
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<div style="flex:1 1 150px;display:flex;flex-direction:column;gap:6px;padding:16px 18px;background:#1A1D23;border-radius:8px;box-shadow:inset 0 0 0 1.5px #3e444e"><span style="font:600 11px/1.2 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#A3A8B0">Night score</span><span class="n" style="font-size:24px;font-weight:600;color:#f08a4b">42 <span style="font-size:14px;color:#9fd6a8">+5</span></span></div>
+<div style="flex:1 1 150px;display:flex;flex-direction:column;gap:6px;padding:16px 18px;background:#1A1D23;border-radius:8px"><span style="font:600 11px/1.2 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#A3A8B0">Pulls with a FIX</span><span class="n" style="font-size:24px;font-weight:600;color:#EDEBE6">14/14</span></div>
+<div style="flex:1 1 150px;display:flex;flex-direction:column;gap:6px;padding:16px 18px;background:#1A1D23;border-radius:8px"><span style="font:600 11px/1.2 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#A3A8B0">Alive</span><span class="n" style="font-size:24px;font-weight:600;color:#EDEBE6">88%</span></div>
+<div style="flex:1 1 150px;display:flex;flex-direction:column;gap:6px;padding:16px 18px;background:#1A1D23;border-radius:8px"><span style="font:600 11px/1.2 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#A3A8B0">Died</span><span class="n" style="font-size:24px;font-weight:600;color:#EDEBE6">12/14 pulls</span></div>
+<div style="flex:1 1 150px;display:flex;flex-direction:column;gap:6px;padding:16px 18px;background:#1A1D23;border-radius:8px"><span style="font:600 11px/1.2 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#A3A8B0">Death Mark waits</span><span class="n" style="font-size:24px;font-weight:600;color:#EDEBE6">63</span></div>
+<div style="flex:1 1 150px;display:flex;flex-direction:column;gap:6px;padding:16px 18px;background:#1A1D23;border-radius:8px"><span style="font:600 11px/1.2 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#A3A8B0">Raid rank</span><span class="n" style="font-size:24px;font-weight:600;color:#EDEBE6">#1 in 10</span></div>
+</div>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+<h3 style="margin:0;font:600 20px/1.2 'Space Grotesk',sans-serif;color:#EDEBE6">Score</h3>
+<div style="overflow-x:auto;background:#1A1D23;border-radius:8px">
+<table class="t">
+<thead><tr><th scope="col" class="l" style="width:24%">Measure</th><th scope="col" class="l" style="width:23%">Pulls 1–14</th><th scope="col" style="width:8%">Pulls</th><th scope="col" class="l" style="width:23%">Evidence</th><th scope="col" class="l" style="width:12%">Pulls 1–7 → 8–14</th><th scope="col" style="width:10%">Last night · 7 Dec</th></tr></thead>
+<tbody><tr>
+<th scope="row" class="l" style="font-weight:400"><div style="display:flex;flex-direction:column;gap:3px"><span style="font:600 14px/1.35 Inter,sans-serif;color:#EDEBE6">Score vs sim</span><span style="font-size:12px;color:#A3A8B0">night = average weighted by alive time</span></div></th>
+<td class="l"><div style="display:flex;flex-direction:column;gap:4px;width:220px">
+<svg width="220" height="48" role="img" aria-label="Score per pull: 23, 35, 38, 43, 37, 49, 35, 35, 52, 43, 41, 46, 47, 52">
+<line x1="0" x2="220" y1="22" y2="22" stroke="#3e444e" stroke-dasharray="3 4"></line>
+<polyline fill="none" stroke="#5e8fc7" stroke-width="1.5" stroke-linejoin="round" points="4,41 20.3,29 36.6,26 52.9,21 69.2,27 85.5,15 101.8,29 118.1,29 134.4,12 150.7,21 167,23 183.3,18 199.6,17 215.9,12"></polyline>
+<circle cx="4" cy="41" r="2.5" fill="#f08a4b"><title>Pull 1: 23</title></circle><circle cx="20.3" cy="29" r="2.5" fill="#f08a4b"><title>Pull 2: 35</title></circle><circle cx="36.6" cy="26" r="2.5" fill="#f08a4b"><title>Pull 3: 38</title></circle><circle cx="52.9" cy="21" r="2.5" fill="#f08a4b"><title>Pull 4: 43</title></circle><circle cx="69.2" cy="27" r="2.5" fill="#f08a4b"><title>Pull 5: 37</title></circle><circle cx="85.5" cy="15" r="2.5" fill="#f08a4b"><title>Pull 6: 49</title></circle><circle cx="101.8" cy="29" r="2.5" fill="#f08a4b"><title>Pull 7: 35</title></circle><circle cx="118.1" cy="29" r="2.5" fill="#f08a4b"><title>Pull 8: 35</title></circle><circle cx="134.4" cy="12" r="2.5" fill="#e6c65a"><title>Pull 9: 52</title></circle><circle cx="150.7" cy="21" r="2.5" fill="#f08a4b"><title>Pull 10: 43</title></circle><circle cx="167" cy="23" r="2.5" fill="#f08a4b"><title>Pull 11: 41</title></circle><circle cx="183.3" cy="18" r="2.5" fill="#f08a4b"><title>Pull 12: 46</title></circle><circle cx="199.6" cy="17" r="2.5" fill="#f08a4b"><title>Pull 13: 47</title></circle><circle cx="215.9" cy="12" r="2.5" fill="#e6c65a"><title>Pull 14: 52</title></circle>
+
+</svg>
+<div class="ax"><span>1</span><span>7</span><span>14</span></div>
+</div></td>
+<td><span class="n" style="font-size:15px;font-weight:600;color:#EDEBE6">14</span><span class="n" style="color:#8E949D">/14</span></td>
+<td class="l" style="color:#C9CDD3">night <span class="n" style="color:#f08a4b;font-weight:600">42</span>; best 52 (pulls 9, 14), worst 23 (pull 1)</td>
+<td class="l" style="white-space:nowrap"><span class="n" style="color:#C9CDD3">39</span> <span style="color:#8E949D">→</span> <span class="n" style="color:#C9CDD3">45 ↑</span></td>
+<td class="n" style="color:#C9CDD3"><span style="color:#f08a4b">37</span> <span style="color:#9fd6a8">(+5)</span></td>
+</tr></tbody>
+</table>
+</div>
+<span style="font-size:12px;color:#8E949D">Dashed line: the night score. Pulls under 30 s alive show “—” and stay out of every average.</span>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+<h3 style="margin:0;font:600 20px/1.2 'Space Grotesk',sans-serif;color:#EDEBE6"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:22px;margin-right:10px;vertical-align:3px;border-radius:4px;background:#f08a4b;color:#1a1006;font:700 11px/1 Inter,sans-serif;letter-spacing:.08em">FIX</span>8 of 9 fired <span style="font:400 13px Inter,sans-serif;color:#8E949D">· 3 rows shown</span></h3>
+<div style="overflow-x:auto;background:#1A1D23;border-radius:8px">
+<table class="t">
+<thead><tr><th scope="col" class="l" style="width:24%">Finding</th><th scope="col" class="l" style="width:23%">Pulls 1–14</th><th scope="col" style="width:8%">Pulls</th><th scope="col" class="l" style="width:23%">Evidence</th><th scope="col" class="l" style="width:12%">Pulls 1–7 → 8–14</th><th scope="col" style="width:10%">Last night · 7 Dec</th></tr></thead>
+<tbody>
+<tr>
+<th scope="row" class="l" style="font:600 14px/1.35 Inter,sans-serif;color:#EDEBE6">Death Mark held at 4+ CP</th>
+<td class="l"><div style="display:flex;flex-direction:column;gap:4px;width:235px"><div style="display:flex;gap:3px"><sc-for list="{{squares}}" as="s" hint-placeholder-count="14"><span class="sq"></span></sc-for></div><div class="ax"><span>1</span><span>7</span><span>14</span></div></div></td>
+<td><span class="n" style="font-size:15px;font-weight:600;color:#F5A06C">14</span><span class="n" style="color:#8E949D">/14</span></td>
+<td class="l" style="color:#C9CDD3">43 waits; longest 17.4 s (pull 5)</td>
+<td class="l" style="white-space:nowrap"><span class="n" style="color:#C9CDD3">2.4</span> <span style="color:#8E949D">→</span> <span class="n" style="color:#F5A06C;font-weight:600">3.7 ↑</span></td>
+<td class="n" style="color:#C9CDD3">12</td>
+</tr>
+<tr>
+<th scope="row" class="l" style="font:600 14px/1.35 Inter,sans-serif;color:#EDEBE6">Late first Death Mark</th>
+<td class="l"><div style="display:flex;flex-direction:column;gap:4px;width:235px"><div style="display:flex;gap:3px"><sc-for list="{{squares}}" as="s" hint-placeholder-count="14"><span class="sq"></span></sc-for></div><div class="ax"><span>1</span><span>7</span><span>14</span></div></div></td>
+<td><span class="n" style="font-size:15px;font-weight:600;color:#F5A06C">14</span><span class="n" style="color:#8E949D">/14</span></td>
+<td class="l" style="color:#C9CDD3">10.0–13.6 s, best 10.0 s (pull 7)</td>
+<td class="l" style="white-space:nowrap"><span class="n" style="color:#C9CDD3">12.5 s</span> <span style="color:#8E949D">→</span> <span class="n" style="color:#C9CDD3">11.5 s ↓</span></td>
+<td class="n" style="color:#C9CDD3">12</td>
+</tr>
+<tr>
+<th scope="row" class="l" style="font:600 14px/1.35 Inter,sans-serif;color:#EDEBE6">Cast below top rank</th>
+<td class="l"><div style="display:flex;flex-direction:column;gap:4px;width:235px"><div style="display:flex;gap:3px"><sc-for list="{{squares}}" as="s" hint-placeholder-count="14"><span class="sq"></span></sc-for></div><div class="ax"><span>1</span><span>7</span><span>14</span></div></div></td>
+<td><span class="n" style="font-size:15px;font-weight:600;color:#F5A06C">14</span><span class="n" style="color:#8E949D">/14</span></td>
+<td class="l" style="color:#C9CDD3">96 casts: Death Mark 96</td>
+<td class="l" style="white-space:nowrap"><span class="n" style="color:#C9CDD3">5.4</span> <span style="color:#8E949D">→</span> <span class="n" style="color:#F5A06C;font-weight:600">8.3 ↑</span></td>
+<td class="n" style="color:#C9CDD3">12</td>
+</tr>
+</tbody>
+</table>
+</div>
+<span style="font-size:12px;color:#8E949D">Last night (7 Dec) values are made up: the fixture is one night. Everything else is the fixture.</span>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { squares: Array.from({ length: 14 }, (_, i) => i) };
+  }
+}
+</script>
+</body>
+</html>
+
+<!-- ===== Artboard History.dc.html: History · score row ===== -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>History with score row</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#121418}
+.n{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;font:13px/1.4 Inter,sans-serif;color:#E7E5E0}
+.t th,.t td{padding:9px 10px;border-bottom:1px solid #2b3038;text-align:right}
+.t .l{text-align:left;font-weight:400}
+.t th[scope=col]{font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#A3A8B0;white-space:nowrap}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.c{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:22px;margin-right:6px;padding:0 8px;border-radius:4px;font:700 11px/1 Inter,sans-serif;letter-spacing:.08em}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#121418;color:#E7E5E0;font-family:Inter,sans-serif">
+<main style="max-width:1200px;margin:0 auto;padding:32px 32px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font:600 12px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9CC3F0">History</span>
+<h1 style="margin:0;font:700 36px/1.1 'Space Grotesk',sans-serif;color:#F2F0EB">Karg-Threepeaks-PvP-EU</h1>
+</div>
+<section style="display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font:600 20px/1.2 'Space Grotesk',sans-serif;color:#EDEBE6">Chillhowl</h2>
+<div style="overflow-x:auto;background:#1A1D23;border-radius:8px">
+<table class="t">
+<thead><tr><th scope="col" class="l" style="width:61%">Finding</th><th scope="col" style="width:13%">30 Nov</th><th scope="col" style="width:13%">7 Dec</th><th scope="col" style="width:13%">14 Dec</th></tr></thead>
+<tbody>
+<tr style="background:#20242b">
+<th scope="row" class="l"><span style="font:600 14px/1.35 Inter,sans-serif;color:#EDEBE6">Score vs sim</span> <span style="font-size:12px;color:#A3A8B0">· night average</span></th>
+<td class="n" style="font-size:15px;font-weight:600;color:#f08a4b">33</td>
+<td class="n" style="font-size:15px;font-weight:600;color:#f08a4b">37</td>
+<td class="n" style="font-size:15px;font-weight:600;color:#f08a4b">42</td>
+</tr>
+<tr><th scope="row" class="l"><span class="c" style="background:#f08a4b;color:#1a1006">FIX</span> Death Mark held at 4+ CP</th><td class="n" style="color:#E7E5E0">10/10</td><td class="n" style="color:#E7E5E0">12/12</td><td class="n" style="color:#E7E5E0">14/14</td></tr>
+<tr><th scope="row" class="l"><span class="c" style="background:#f08a4b;color:#1a1006">FIX</span> Rupture while Death Mark was ready</th><td class="n" style="color:#E7E5E0">9/10</td><td class="n" style="color:#E7E5E0">11/12</td><td class="n" style="color:#E7E5E0">13/14</td></tr>
+<tr><th scope="row" class="l"><span class="c" style="background:#f08a4b;color:#1a1006">FIX</span> Late first Death Mark</th><td class="n" style="color:#E7E5E0">10/10</td><td class="n" style="color:#E7E5E0">12/12</td><td class="n" style="color:#E7E5E0">14/14</td></tr>
+<tr><th scope="row" class="l"><span class="c" style="background:#f08a4b;color:#1a1006">FIX</span> Death to an avoidable ability</th><td class="n" style="color:#E7E5E0">8/10</td><td class="n" style="color:#E7E5E0">9/12</td><td class="n" style="color:#E7E5E0">11/14</td></tr>
+<tr><th scope="row" class="l"><span class="c" style="background:#f08a4b;color:#1a1006">FIX</span> Hit by a tank ability while a tank was up</th><td class="n" style="color:#E7E5E0">1/10</td><td class="n" style="color:#E7E5E0">1/12</td><td class="n" style="color:#8E949D">0/14</td></tr>
+<tr><th scope="row" class="l"><span class="c" style="background:#f08a4b;color:#1a1006">FIX</span> Deadly Poison dropped in melee</th><td class="n" style="color:#E7E5E0">7/10</td><td class="n" style="color:#E7E5E0">10/12</td><td class="n" style="color:#E7E5E0">11/14</td></tr>
+<tr><th scope="row" class="l"><span class="c" style="background:#f08a4b;color:#1a1006">FIX</span> Energy capped</th><td class="n" style="color:#E7E5E0">6/10</td><td class="n" style="color:#E7E5E0">5/12</td><td class="n" style="color:#E7E5E0">4/14</td></tr>
+<tr><th scope="row" class="l"><span class="c" style="background:#f08a4b;color:#1a1006">FIX</span> Low bleed uptime</th><td class="n" style="color:#E7E5E0">7/10</td><td class="n" style="color:#E7E5E0">7/12</td><td class="n" style="color:#E7E5E0">6/14</td></tr>
+<tr><th scope="row" class="l"><span class="c" style="background:#f08a4b;color:#1a1006">FIX</span> Cast below top rank</th><td class="n" style="color:#8E949D">—</td><td class="n" style="color:#E7E5E0">12/12</td><td class="n" style="color:#E7E5E0">14/14</td></tr>
+<tr><th scope="row" class="l"><span class="c" style="background:#e6c65a;color:#1a1506">WATCH</span> Death Mark held at 4+ CP, briefly</th><td class="n" style="color:#E7E5E0">5/10</td><td class="n" style="color:#E7E5E0">6/12</td><td class="n" style="color:#E7E5E0">7/14</td></tr>
+<tr><th scope="row" class="l"><span class="c" style="background:#e6c65a;color:#1a1506">WATCH</span> Wasted combo points</th><td class="n" style="color:#E7E5E0">10/10</td><td class="n" style="color:#E7E5E0">12/12</td><td class="n" style="color:#E7E5E0">14/14</td></tr>
+<tr><th scope="row" class="l"><span class="c" style="background:#e6c65a;color:#1a1506">WATCH</span> Late Shank</th><td class="n" style="color:#E7E5E0">10/10</td><td class="n" style="color:#E7E5E0">12/12</td><td class="n" style="color:#E7E5E0">14/14</td></tr>
+</tbody>
+</table>
+</div>
+<span style="font-size:12px;line-height:1.5;color:#8E949D">30 Nov and 7 Dec are made up; 14 Dec is the fixture. 30 Nov is a schema-2 night with no spell IDs stored, so its rank cell reads “—”. Today’s grid would show 0/10 there, which reads as clean.</span>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
+
+<!-- ===== Artboard Schema2.dc.html: Schema-2 night · rank check ===== -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rank check on a schema-2 night</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#121418}
+.n{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.k{font:600 11px/1.2 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8E949D}
+.c{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:22px;padding:0 8px;border-radius:4px;background:#f08a4b;color:#1a1006;font:700 11px/1 Inter,sans-serif;letter-spacing:.08em}
+</style>
+</helmet>
+<div style="width:1280px;min-height:960px;box-sizing:border-box;padding:40px 48px;background:#121418;color:#E7E5E0;font-family:Inter,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font:600 12px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9CC3F0">Your call · stored night without spell IDs</span>
+<h1 style="margin:0;font:700 34px/1.1 'Space Grotesk',sans-serif;color:#F2F0EB">30 Nov, stored before ranks were checked</h1>
+<span style="font-size:15px;color:#C9CDD3">Opened from History. Its pulls have no <span class="n">cast_ids</span>, so the rank check cannot run. In both options the History cell reads “—”.</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px">
+<sc-for list="{{opts}}" as="o" hint-placeholder-count="2">
+<section style="display:flex;flex-direction:column;gap:16px;padding:20px;border-radius:10px;box-shadow:inset 0 0 0 1.5px #2b3038">
+<h2 style="margin:0;font:600 18px/1.2 'Space Grotesk',sans-serif;color:#EDEBE6">{{o.title}}</h2>
+
+<span class="k">Pull card · side panel</span>
+<div style="display:flex;flex-direction:column;gap:10px;padding:18px;background:#1A1D23;border-radius:8px">
+<h3 style="margin:0;font:600 15px/1.3 Inter,sans-serif;color:#EDEBE6">Passed</h3>
+<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7;color:#C9CDD3">
+<li>Hit by a tank ability while a tank was up</li>
+<li>Energy capped</li>
+<li>Low bleed uptime</li>
+</ul>
+<sc-if value="{{o.note}}" hint-placeholder-val="{{ true }}">
+<p style="margin:0;padding-top:10px;border-top:1px solid #2b3038;font-size:13px;line-height:1.55;color:#A3A8B0"><strong style="color:#EDEBE6;font-weight:600">Spell ranks not checked.</strong> Drop this night’s log to check them.</p>
+</sc-if>
+</div>
+
+<span class="k">Night summary · FIX table row</span>
+<div style="display:grid;grid-template-columns:minmax(0,1.2fr) 56px minmax(0,1.6fr);gap:12px;align-items:baseline;padding:14px 16px;background:#1A1D23;border-radius:8px;font-size:13px">
+<span style="font:600 14px/1.35 Inter,sans-serif;color:#8E949D">Cast below top rank</span>
+<span class="n" style="text-align:right;color:#8E949D">—</span>
+<span style="color:#A3A8B0">{{o.evidence}}</span>
+</div>
+
+<span class="k">History · rank cell</span>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#1A1D23;border-radius:8px;font-size:13px">
+<span><span class="c">FIX</span> <span style="margin-left:6px;color:#E7E5E0">Cast below top rank</span></span>
+<span class="n" style="color:#8E949D">—</span>
+</div>
+</section>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      opts: [
+        { title: 'A · Nothing (chosen)', note: false, evidence: 'spell IDs not stored' },
+        { title: 'B · A note (not chosen)', note: true, evidence: 'not checked: drop this night’s log to check spell ranks' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

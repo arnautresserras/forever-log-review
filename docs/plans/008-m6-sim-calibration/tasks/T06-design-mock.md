@@ -1,7 +1,7 @@
 ---
 id: T06
 title: Design mock of the score and the rank finding
-status: todo
+status: done
 size: S
 depends_on: [T04, T05]
 ---
@@ -63,4 +63,13 @@ plan's two open questions are answered.
 
 ## As built
 
+- Standalone Claude Design closed on 2026-12-14, so the canvas is a Design artifact in Claude. Its six
+  artboards are saved in `reference/design-score.html` one after another, each as its full `.dc.html` source.
+- An extra "Open questions" artboard put the options side by side. No fixture pull is under `min_alive_s`, so
+  the too-short card is a made-up pull 15.
+- At Arnau's request the bands also colour each group bar by its own %, and the night and History scores.
+
 ## Verification log
+
+- 2026-12-17 task-verifier vs 4389f64: PASS (criteria 1–4). Human: Arnau approved the mock, chose bands,
+  one-decimal points, nothing for schema-2 nights and the drawn hover panel.

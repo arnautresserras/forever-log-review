@@ -37,13 +37,25 @@ shaped as the approved mock shows and covered by unit tests.
   - `LastNight` gains the night score;
   - `historyGrid` gains one score row per boss, computed from stored records with the current rules.
     Nothing new is stored.
-- Apply the mock's answers recorded in plan.md Changes: score colour or bands, rounding, the
-  schema-2 rank note, and the `low-rank` copy.
+- Apply the mock's answers (plan.md Changes, 2026-12-17):
+  - **Bands.** `rules.json` `score` gains `bands` with the cut-offs 50 and 80 (roadmap D5). Each shaped
+    score carries its band (FIX below 50, WATCH 50–79, OK 80+): the pull score, the night score, the
+    last-night score and each History score cell by their own value, and each group bar by
+    `points / of × 100`.
+  - **Rounding.** Group and item points are formatted to one decimal; the score stays a whole number.
+  - **Hover.** The group's items feed a drawn panel (item, your value, the sim's value, points), not a
+    native `title`; T08 shapes the rows, T09 draws them.
+  - **Schema-2 nights.** Nothing new on the card or summary: the card already leaves the rank check
+    out and the summary row keeps "spell IDs not stored". `bossNights` (`src/history.ts`) must not count
+    `low-rank` for a pull with `cast_ids` null, so History's cell and the summary's last-night value for
+    such a night read "—", not 0.
 - Tests:
   - two scored pulls with alive 60 s and 180 s give the alive-weighted mean;
   - a null pull is left out of the mean and drawn as a gap;
   - the delta is signed;
-  - a History row recomputes after a `rules.json` baseline change, with no record rewritten.
+  - a History row recomputes after a `rules.json` baseline change, with no record rewritten;
+  - a night whose pulls have `cast_ids` null shows "—" for `low-rank` in the History grid and the
+    last-night value, not 0.
 
 ## Verify (agent)
 
