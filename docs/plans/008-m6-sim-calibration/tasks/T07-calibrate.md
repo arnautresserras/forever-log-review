@@ -1,7 +1,7 @@
 ---
 id: T07
 title: Capture the baseline and calibrate
-status: agent-verified
+status: done
 size: M
 depends_on: [T03, T04, T05]
 ---
@@ -66,4 +66,5 @@ rulings with `captured.provisional` set to false.
 
 ## Verification log
 
-- 2026-12-17 task-verifier vs 167d49f: PASS (criteria 1–5). Human check pending.
+- 2026-12-17 task-verifier vs 167d49f: PASS (criteria 1–5).
+- 2026-12-17 Arnau: human check PASS — every row ruled, fixture pull scores rank as he remembers.
