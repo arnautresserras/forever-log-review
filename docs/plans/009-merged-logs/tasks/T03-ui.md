@@ -1,7 +1,7 @@
 ---
 id: T03
 title: Night list, left-out note and the new empty state
-status: todo
+status: agent-verified
 size: M
 depends_on: [T02]
 ---
@@ -60,4 +60,11 @@ night's left-out pulls. A file without raid pulls says so instead of showing an 
 
 ## As built
 
+- The worker's `rogues` message carries `noRaid` from `noRaidPulls` (`src/review.ts`) for the empty
+  state, which adds the hint "Only raid pulls are reviewed. The log holds:" above the rows.
+- The way back is an "Other nights in this log" button above the summary, not inside it.
+
 ## Verification log
+
+- 2026-12-20 — PASS — all 7 agent criteria met; human checks pending. A headless-Chromium smoke run
+  on `test-logs/merged.txt` (dark theme) showed the night list, the four-row note and the empty state.

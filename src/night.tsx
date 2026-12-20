@@ -1,5 +1,5 @@
-import type { BossSection, FindingRow, ScoreRow, Summary, TierTable, Trend } from './summary.ts'
-import { TIERS } from './summary.ts'
+import type { BossSection, FindingRow, LeftOutRow, ScoreRow, Summary, TierTable, Trend } from './summary.ts'
+import { plural, TIERS } from './summary.ts'
 import type { Tier } from './specs/deep-sub/rules.ts'
 import type { Band } from './specs/deep-sub/score.ts'
 
@@ -385,6 +385,42 @@ function Unclassified({ s }: { s: BossSection }) {
   )
 }
 
+// The pulls of the log that are not reviewed, with why (plan 009 D7).
+export function LeftOutTable({ rows }: { rows: LeftOutRow[] }) {
+  return (
+    <table class="t">
+      <thead>
+        <tr>
+          <th scope="col" class="left">Boss</th>
+          <th scope="col">Time</th>
+          <th scope="col" class="left">Why</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.key}>
+            <th scope="row" class="left">
+              {r.encounter}
+            </th>
+            <td class="num">{r.time}</td>
+            <td class="left soft">{r.reason}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function LeftOut({ rows }: { rows: LeftOutRow[] }) {
+  if (rows.length === 0) return null
+  return (
+    <details class="card left-out">
+      <summary class="hint">{plural(rows.length, 'pull')} left out</summary>
+      <LeftOutTable rows={rows} />
+    </details>
+  )
+}
+
 // `prefix` is '' for a dropped log, `night-<date>/` for a stored night.
 export function Night({ summary, prefix }: { summary: Summary; prefix: string }) {
   const many = summary.sections.length > 1
@@ -395,6 +431,7 @@ export function Night({ summary, prefix }: { summary: Summary; prefix: string })
         <h1>{summary.title}</h1>
         <span class="lede">{summary.sub}</span>
       </div>
+      <LeftOut rows={summary.leftOut} />
       {summary.sections.map((s) => (
         <section class="boss" key={s.encounterId}>
           {many && (

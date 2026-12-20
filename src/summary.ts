@@ -1,11 +1,13 @@
 // What the night summary shows, from the report, the findings and the rules (plan 004 D7).
 // Pure: no Preact, no DOM.
+import type { LeftOutReason } from './core/pull.ts'
 import { snippetLine, type UnclassifiedEncounter, type UnclassifiedSpell } from './core/unclassified.ts'
 import { scoreValue, type LastNight, type ScoreValue } from './history.ts'
 import { lowRankCasts, type Finding, type FindingKind } from './specs/deep-sub/findings.ts'
 import type { Pull, Report } from './specs/deep-sub/report.ts'
 import type { FindingRules, Rules, Tier } from './specs/deep-sub/rules.ts'
 import { bandOf, meanScore, scorePull, type Band } from './specs/deep-sub/score.ts'
+import type { LeftOutPull } from './review.ts'
 
 export const TIERS: Tier[] = ['FIX', 'WATCH', 'INFO']
 
@@ -19,6 +21,8 @@ export interface SummaryInput {
   source: (encounterId: string) => Source
   startedAt?: number
   previous?: Map<string, LastNight>
+  // The night's left-out pulls (plan 009 D7); none for a night reopened from History.
+  leftOut?: LeftOutPull[]
 }
 
 export interface Kpi { label: string; value: string }
@@ -81,12 +85,31 @@ export interface BossSection {
   unclassified: Unclassified | undefined
 }
 
+export interface LeftOutRow { key: number; encounter: string; time: string; reason: string }
+
 export interface Summary {
   eyebrow: string
   title: string
   sub: string
   sections: BossSection[]
+  leftOut: LeftOutRow[]
 }
+
+// Plan 009 D1 reasons as shown on screen; the core knows only the codes.
+const LEFT_OUT_LABELS: Record<LeftOutReason, string> = {
+  'not-raid': 'not a raid pull',
+  'no-roster': 'no raid roster in the log',
+  'not-in-roster': "you weren't in this pull",
+}
+
+// Times are the log's own clock, which Facts store as UTC.
+export const leftOutRows = (pulls: LeftOutPull[]): LeftOutRow[] =>
+  pulls.map((l) => ({
+    key: l.index,
+    encounter: l.encounter,
+    time: new Date(l.start * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }),
+    reason: LEFT_OUT_LABELS[l.reason],
+  }))
 
 export const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
 const mean = (xs: number[]) => sum(xs) / xs.length
@@ -436,5 +459,6 @@ export function buildSummary(input: SummaryInput): Summary {
     title: [and(sections.map((s) => s.encounter)), ...instances].join(', '),
     sub: [date, outcome(report.pulls)].filter(Boolean).join(' · '),
     sections,
+    leftOut: leftOutRows(input.leftOut ?? []),
   }
 }

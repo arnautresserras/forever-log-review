@@ -1,12 +1,12 @@
 import { createParser, detectRogues, LogError, type Facts, type LogErrorCode } from './core/parse.ts'
-import { buildReview, type FileReview } from './review.ts'
+import { buildReview, noRaidPulls, type FileReview, type LeftOutPull } from './review.ts'
 import { rules } from './rules.ts'
 
 export type ToWorker = { type: 'open'; file: File } | { type: 'review'; guid: string }
 
 export type FromWorker =
   | { type: 'progress'; bytes: number; total: number }
-  | { type: 'rogues'; rogues: { guid: string; name: string }[] }
+  | { type: 'rogues'; rogues: { guid: string; name: string }[]; noRaid?: LeftOutPull[] }
   | ({ type: 'review'; ms: number } & FileReview)
   | { type: 'error'; code: LogErrorCode | 'unexpected'; line?: number; pull?: number; message: string }
 
@@ -33,7 +33,7 @@ async function open(file: File): Promise<void> {
     post({ type: 'progress', bytes, total: file.size })
   }
   facts = parser.finish()
-  post({ type: 'rogues', rogues: detectRogues(facts, rules.spec.detect_spells, rules.spec.pulls.min_raid_size) })
+  post({ type: 'rogues', rogues: detectRogues(facts, rules.spec.detect_spells, rules.spec.pulls.min_raid_size), noRaid: noRaidPulls(facts, rules) })
 }
 
 // Every night of the file, without findings: the page slices a night and builds them (plan 009 D5).

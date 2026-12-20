@@ -20,12 +20,12 @@ import {
   type PullRecord,
 } from './history.ts'
 import { HistoryView } from './history-view.tsx'
-import { Night } from './night.tsx'
+import { LeftOutTable, Night } from './night.tsx'
 import { PullCard } from './pull.tsx'
-import { nightReview, reviewNights } from './review.ts'
+import { nightReview, reviewNights, type LeftOutPull } from './review.ts'
 import { encounterSource, rules } from './rules.ts'
 import { buildFindings } from './specs/deep-sub/findings.ts'
-import { buildSummary } from './summary.ts'
+import { buildSummary, leftOutRows, plural } from './summary.ts'
 import type { FromWorker, ToWorker } from './worker.ts'
 
 type Rogue = { guid: string; name: string }
@@ -102,13 +102,20 @@ export function App() {
   const [file, setFile] = useState<{ name: string; size: number }>()
   const [progress, setProgress] = useState(0)
   const [rogues, setRogues] = useState<Rogue[]>()
+  const [noRaid, setNoRaid] = useState<LeftOutPull[]>()
+  const [pickedNight, setPickedNight] = useState<string>()
   const [player, setPlayer] = useState<Rogue>()
   const [review, setReview] = useState<Review>()
   const [elapsedMs, setElapsedMs] = useState(0)
   const [failure, setFailure] = useState<Failure>()
   const [hash, setHash] = useState(location.hash)
-  // The newest night of the file (plan 009 D5).
-  const shown = useMemo(() => (review ? nightReview(review, reviewNights(review)[0]?.night, rules) : undefined), [review])
+  // Plan 009 D6: with two or more nights in the file, the picked one; nothing until one is picked.
+  const fileNights = useMemo(() => (review ? reviewNights(review) : []), [review])
+  const choosing = fileNights.length > 1 && pickedNight === undefined
+  const shown = useMemo(
+    () => (review && !choosing ? nightReview(review, pickedNight ?? fileNights[0]?.night, rules) : undefined),
+    [review, choosing, pickedNight, fileNights],
+  )
   const summary = useMemo(() => {
     if (!shown) return undefined
     // A night with no reviewed pull has no start, so no night to compare.
@@ -228,9 +235,18 @@ export function App() {
 
   const send = (msg: ToWorker) => worker.current?.postMessage(msg)
 
+  // `night` undefined goes back to the night list.
+  function chooseNight(night: string | undefined): void {
+    setPickedNight(night)
+    history.replaceState(null, '', location.pathname + location.search)
+    setHash('')
+    window.scrollTo(0, 0)
+  }
+
   function pick(rogue: Rogue): void {
     setPlayer(rogue)
     setReview(undefined)
+    setPickedNight(undefined)
     setFailure(undefined)
     setStep('picking')
     localStorage.setItem(PLAYER_KEY, rogue.name)
@@ -244,6 +260,7 @@ export function App() {
     } else if (msg.type === 'rogues') {
       timing.current.readMs = performance.now() - timing.current.drop
       setRogues(msg.rogues)
+      setNoRaid(msg.noRaid)
       setStep('picking')
       const remembered = msg.rogues.find((r) => r.name === localStorage.getItem(PLAYER_KEY))
       if (remembered) pick(remembered)
@@ -271,6 +288,8 @@ export function App() {
     setFile({ name: f.name, size: f.size })
     setProgress(0)
     setRogues(undefined)
+    setNoRaid(undefined)
+    setPickedNight(undefined)
     setPlayer(undefined)
     setReview(undefined)
     setFailure(undefined)
@@ -424,7 +443,13 @@ export function App() {
         {step === 'picking' && !overlay && rogues && (
           <div class="card">
             <h2>Whose night is it?</h2>
-            {rogues.length === 0 ? (
+            {rogues.length === 0 && noRaid ? (
+              <>
+                <p class="lede">No raid pulls in this log.</p>
+                <p class="hint">Only raid pulls are reviewed. The log holds:</p>
+                <LeftOutTable rows={leftOutRows(noRaid)} />
+              </>
+            ) : rogues.length === 0 ? (
               <p class="lede">No rogue casting the Deep Sub spells was found in this log.</p>
             ) : (
               <>
@@ -446,6 +471,31 @@ export function App() {
               </>
             )}
           </div>
+        )}
+
+        {step === 'reviewed' && !overlay && choosing && (
+          <div class="card">
+            <h2>Which night?</h2>
+            <p class="hint">
+              {player?.name ?? 'This rogue'} raided on {fileNights.length} nights in this log. All of them are saved to
+              History.
+            </p>
+            <div class="rogues">
+              {fileNights.map((n) => (
+                <button key={n.night} type="button" class="btn" onClick={() => chooseNight(n.night)}>
+                  {day(n.night)} · {n.bosses.join(', ')} · {plural(n.pulls, 'pull')}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {step === 'reviewed' && !overlay && !card && fileNights.length > 1 && pickedNight !== undefined && (
+          <p class="hint">
+            <button type="button" class="btn" onClick={() => chooseNight(undefined)}>
+              Other nights in this log
+            </button>
+          </p>
         )}
 
         {step === 'reviewed' && !overlay && (card ? <PullCard card={card} prefix="" /> : summary && <Night summary={summary} prefix="" />)}

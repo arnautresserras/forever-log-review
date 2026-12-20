@@ -57,6 +57,14 @@ export function buildReview(facts: Facts, guid: string, rules: Rules): FileRevie
   }
 }
 
+// Every pull of a file without a raid pull that has a roster, for the picker's empty state (plan 009
+// D7); undefined when the file has none at all or holds a raid pull with a roster.
+export function noRaidPulls(facts: Facts, rules: Rules): LeftOutPull[] | undefined {
+  const { left_out } = selectPulls(facts, '', rules.spec.pulls.min_raid_size)
+  if (facts.encounters.length === 0 || left_out.some((l) => l.reason === 'not-in-roster')) return undefined
+  return left_out.map((l) => ({ ...l, start: facts.encounters[l.index - 1].start }))
+}
+
 // The nights of the file's reviewed pulls, newest first, under History's night rule (plan 009 D5).
 export function reviewNights(review: FileReview): FileNight[] {
   const nights = new Map<string, FileNight>()

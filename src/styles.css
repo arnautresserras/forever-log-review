@@ -349,3 +349,8 @@ code { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
 .score-row { background: #20242b; }
 
 footer { padding: 16px 32px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); }
+
+/* Left-out pulls of a log holding several runs (plan 009 D7). */
+.left-out { gap: 8px; }
+.left-out > summary { cursor: pointer; }
+.left-out[open] > summary { margin-bottom: 4px; }

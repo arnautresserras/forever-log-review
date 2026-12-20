@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createParser, findPlayer } from '../src/core/parse.ts'
 import { nightOf, toRecords } from '../src/history.ts'
-import { buildReview, nightReview, reviewNights } from '../src/review.ts'
+import { buildReview, nightReview, noRaidPulls, reviewNights } from '../src/review.ts'
+import { leftOutRows } from '../src/summary.ts'
 import { loadRules } from './rules.ts'
 
 // test-logs/merged.txt: night A holds two dungeon pulls, the player's raid pull and two left-out
@@ -57,5 +58,30 @@ describe('review nights', () => {
     const count = (night: string) =>
       nightReview(review, night, rules).unclassified.flatMap((u) => u.spells).find((s) => s.name === 'Rime Shard')?.pulls
     expect([count(older), count(newer)]).toEqual([1, 1])
+  })
+})
+
+describe('left-out rows and the no-raid state', () => {
+  it('labels each left-out pull with its log time and reason', () => {
+    const n = nightReview(review, older, rules)
+    expect(leftOutRows(n.leftOut).map((r) => [r.encounter, r.time, r.reason])).toEqual([
+      ['Testgatekeeper', '18:01', 'not a raid pull'],
+      ['Testgatekeeper', '19:01', 'not a raid pull'],
+      ['Chillhowl', '21:10', 'no raid roster in the log'],
+      ['Chillhowl', '21:20', "you weren't in this pull"],
+    ])
+  })
+
+  it('is undefined for a log with a raid pull that has a roster', () => {
+    expect(noRaidPulls(facts, rules)).toBeUndefined()
+  })
+
+  it('lists every pull of a log holding only dungeon runs', () => {
+    const text = readFileSync('test-logs/merged.txt', 'utf8')
+    const dungeons = createParser()
+    dungeons.push(text.slice(0, text.indexOf('ENCOUNTER_START,3491')).replace(/[^\n]*$/, ''))
+    const only = dungeons.finish()
+    expect(only.encounters).toHaveLength(2)
+    expect(noRaidPulls(only, rules)?.map((l) => l.reason)).toEqual(['not-raid', 'not-raid'])
   })
 })
