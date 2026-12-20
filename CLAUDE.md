@@ -32,7 +32,8 @@ deploys `main` to GitHub Pages.
 - `src/` — Preact UI. `worker.ts` reads the log and owns the Facts (plan 004 D4);
   `summary.ts` and `card.ts` shape the night summary and pull card for `night.tsx` and
   `pull.tsx`; `rules.ts` bundles the rules files for the browser; `history.ts` holds the pure
-  history records, nights, comparison and export; `db.ts` is the IndexedDB wrapper;
+  history records, nights, comparison and export; `review.ts` builds the worker's review of a file and
+  slices it into nights (plan 009 D5); `db.ts` is the IndexedDB wrapper;
   `timeline.ts` shapes the pull card's timeline from the spec's stored primitives.
 - `src/specs/deep-sub/` — the Deep Sub spec: `rules.json`, report and findings; `score.ts`
   scores a pull against the sim baseline (plan 008 D3).

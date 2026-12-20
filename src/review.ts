@@ -1,0 +1,93 @@
+import type { Facts } from './core/parse.ts'
+import { selectPulls, type LeftOut } from './core/pull.ts'
+import { unclassifiedAbilities, type UnclassifiedEncounter } from './core/unclassified.ts'
+import { nightOf } from './history.ts'
+import { buildFindings, type Finding } from './specs/deep-sub/findings.ts'
+import { buildReport, type Report } from './specs/deep-sub/report.ts'
+import type { Rules } from './specs/deep-sub/rules.ts'
+import { buildTimelines, type Timeline } from './specs/deep-sub/timeline.ts'
+
+// A left-out pull with its start, read from the encounter at its `index` (plan 009 D2).
+export interface LeftOutPull extends LeftOut {
+  start: number
+}
+
+// The worker's review of one rogue over the whole file (plan 009 D5). Findings are built per
+// night by nightReview, as the stored-night route builds them.
+export interface FileReview {
+  report: Report
+  timelines: Timeline[]
+  // One per `report.pulls` (plan 009 D4).
+  starts: number[]
+  leftOut: LeftOutPull[]
+  // Keyed by night, each from that night's reviewed pulls only.
+  unclassified: Record<string, UnclassifiedEncounter[]>
+}
+
+export interface FileNight {
+  night: string
+  bosses: string[]
+  pulls: number
+}
+
+export interface NightReview {
+  night: string | undefined
+  report: Report
+  timelines: Timeline[]
+  starts: number[]
+  findings: Finding[]
+  unclassified: UnclassifiedEncounter[]
+  leftOut: LeftOutPull[]
+}
+
+export function buildReview(facts: Facts, guid: string, rules: Rules): FileReview {
+  const report = buildReport(facts, guid, rules)
+  const { pulls } = selectPulls(facts, guid, rules.spec.pulls.min_raid_size)
+  const byNight = new Map<string, typeof pulls>()
+  for (const enc of pulls) {
+    const night = nightOf(enc.start)
+    byNight.set(night, [...(byNight.get(night) ?? []), enc])
+  }
+  return {
+    report,
+    timelines: buildTimelines(facts, guid, rules),
+    starts: pulls.map((e) => e.start),
+    leftOut: report.left_out.map((l) => ({ ...l, start: facts.encounters[l.index - 1].start })),
+    unclassified: Object.fromEntries([...byNight].map(([night, encs]) => [night, unclassifiedAbilities(facts, encs, rules.encounters)])),
+  }
+}
+
+// The nights of the file's reviewed pulls, newest first, under History's night rule (plan 009 D5).
+export function reviewNights(review: FileReview): FileNight[] {
+  const nights = new Map<string, FileNight>()
+  review.report.pulls.forEach((p, i) => {
+    const night = nightOf(review.starts[i])
+    let n = nights.get(night)
+    if (!n) nights.set(night, (n = { night, bosses: [], pulls: 0 }))
+    if (!n.bosses.includes(p.encounter)) n.bosses.push(p.encounter)
+    n.pulls++
+  })
+  return [...nights.values()].sort((a, b) => (a.night < b.night ? 1 : -1))
+}
+
+// One night of the file: its pulls renumbered 1…n, findings rebuilt under the current rules, and
+// the left-out pulls that fall on it. With no night, no pulls and every left-out pull.
+export function nightReview(review: FileReview, night: string | undefined, rules: Rules): NightReview {
+  const keep = review.starts.map((s, i) => (nightOf(s) === night ? i : -1)).filter((i) => i >= 0)
+  const onNight = (l: LeftOutPull) => night === undefined || nightOf(l.start) === night
+  const leftOut = review.leftOut.filter(onNight)
+  const report: Report = {
+    ...review.report,
+    pulls: keep.map((i, k) => ({ ...review.report.pulls[i], pull: k + 1 })),
+    left_out: review.report.left_out.filter((_, i) => onNight(review.leftOut[i])),
+  }
+  return {
+    night,
+    report,
+    timelines: keep.map((i) => review.timelines[i]),
+    starts: keep.map((i) => review.starts[i]),
+    findings: buildFindings(report, rules),
+    unclassified: night === undefined ? [] : (review.unclassified[night] ?? []),
+    leftOut,
+  }
+}

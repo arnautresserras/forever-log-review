@@ -1,7 +1,7 @@
 ---
 id: T02
 title: Review payload and nights, pure
-status: todo
+status: done
 size: M
 depends_on: [T01]
 ---
@@ -63,4 +63,9 @@ none
 
 ## As built
 
+- The `rogues` message no longer carries `startedAt`; the page title is set from the shown night's
+  first pull when the review arrives.
+
 ## Verification log
+
+- 2026-12-20 — PASS — all 6 agent criteria met.

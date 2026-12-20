@@ -22,6 +22,7 @@ import {
 import { HistoryView } from './history-view.tsx'
 import { Night } from './night.tsx'
 import { PullCard } from './pull.tsx'
+import { nightReview, reviewNights } from './review.ts'
 import { encounterSource, rules } from './rules.ts'
 import { buildFindings } from './specs/deep-sub/findings.ts'
 import { buildSummary } from './summary.ts'
@@ -105,19 +106,21 @@ export function App() {
   const [review, setReview] = useState<Review>()
   const [elapsedMs, setElapsedMs] = useState(0)
   const [failure, setFailure] = useState<Failure>()
-  const [startedAt, setStartedAt] = useState<number>()
   const [hash, setHash] = useState(location.hash)
+  // The newest night of the file (plan 009 D5).
+  const shown = useMemo(() => (review ? nightReview(review, reviewNights(review)[0]?.night, rules) : undefined), [review])
   const summary = useMemo(() => {
-    if (!review) return undefined
-    // A log with no completed encounter has no starts, so no night to compare.
-    const previous = review.starts.length ? lastNight(records, review.report.guid, nightOf(review.starts[0]), rules) : undefined
-    return buildSummary({ ...review, rules, source: encounterSource, startedAt, previous })
-  }, [review, startedAt, records])
+    if (!shown) return undefined
+    // A night with no reviewed pull has no start, so no night to compare.
+    const startedAt = shown.starts[0]
+    const previous = startedAt !== undefined ? lastNight(records, shown.report.guid, nightOf(startedAt), rules) : undefined
+    return buildSummary({ ...shown, rules, source: encounterSource, startedAt, previous })
+  }, [shown, records])
   const pullNo = /^#pull-(\d+)$/.exec(hash)?.[1]
   // An unknown pull number has no card, so the summary shows.
   const card = useMemo(
-    () => (review && pullNo !== undefined ? buildCard({ ...review, rules, pull: Number(pullNo) }) : undefined),
-    [review, pullNo],
+    () => (shown && pullNo !== undefined ? buildCard({ ...shown, rules, pull: Number(pullNo) }) : undefined),
+    [shown, pullNo],
   )
 
   const rememberedGuid = useMemo(() => {
@@ -162,6 +165,14 @@ export function App() {
     addEventListener('hashchange', onHash)
     return () => removeEventListener('hashchange', onHash)
   }, [])
+
+  // The title names the shown night's first pull, not the file's first encounter (plan 009 T02).
+  useEffect(() => {
+    const first = shown?.starts[0]
+    if (first === undefined) return
+    const date = new Date(first * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+    document.title = `Forever Log Review · ${date}`
+  }, [shown])
 
   useEffect(() => {
     allRecords()
@@ -232,13 +243,6 @@ export function App() {
       setProgress(msg.bytes / msg.total)
     } else if (msg.type === 'rogues') {
       timing.current.readMs = performance.now() - timing.current.drop
-      setStartedAt(msg.startedAt)
-      if (msg.startedAt !== undefined) {
-        const date = new Date(msg.startedAt * 1000).toLocaleDateString('en-GB', {
-          day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
-        })
-        document.title = `Forever Log Review · ${date}`
-      }
       setRogues(msg.rogues)
       setStep('picking')
       const remembered = msg.rogues.find((r) => r.name === localStorage.getItem(PLAYER_KEY))
