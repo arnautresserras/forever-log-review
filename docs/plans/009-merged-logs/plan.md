@@ -88,7 +88,7 @@ Reason labels on screen: `not-raid` "not a raid pull", `no-roster` "no raid rost
 
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
-| T01 | [Oracle and core leave out non-raid pulls](tasks/T01-select-pulls.md) | M | todo | — | no |
+| T01 | [Oracle and core leave out non-raid pulls](tasks/T01-select-pulls.md) | M | done | — | no |
 | T02 | [Review payload and nights, pure](tasks/T02-review-nights.md) | M | todo | T01 | no |
 | T03 | [Night list, left-out note and the new empty state](tasks/T03-ui.md) | M | todo | T02 | yes |
 | T04 | [Check on Gebe's merged log and close out](tasks/T04-close-out.md) | S | todo | T03 | no |
@@ -120,6 +120,9 @@ checks pending), `done`, `dropped`.
 | Should Arnau be able to hand-pick which pulls of a night are reviewed? Not in 009 | Arnau | a later plan |
 
 ## Found while working
+
+- (T01, moved to T02) `worker.ts` posts `startedAt: facts.encounters[0]?.start`, which can be a
+  left-out dungeon pull's start.
 
 ## Changes
 

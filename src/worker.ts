@@ -1,4 +1,5 @@
 import { createParser, detectRogues, LogError, type Facts, type LogErrorCode } from './core/parse.ts'
+import { selectPulls } from './core/pull.ts'
 import { unclassifiedAbilities, type UnclassifiedEncounter } from './core/unclassified.ts'
 import { buildFindings, type Finding } from './specs/deep-sub/findings.ts'
 import { rules } from './rules.ts'
@@ -44,7 +45,7 @@ async function open(file: File): Promise<void> {
     post({ type: 'progress', bytes, total: file.size })
   }
   facts = parser.finish()
-  post({ type: 'rogues', rogues: detectRogues(facts, rules.spec.detect_spells), startedAt: facts.encounters[0]?.start })
+  post({ type: 'rogues', rogues: detectRogues(facts, rules.spec.detect_spells, rules.spec.pulls.min_raid_size), startedAt: facts.encounters[0]?.start })
 }
 
 function review(guid: string): void {
@@ -52,8 +53,10 @@ function review(guid: string): void {
   const report = buildReport(facts as Facts, guid, rules)
   const timelines = buildTimelines(facts as Facts, guid, rules)
   const findings = buildFindings(report, rules)
-  const unclassified = unclassifiedAbilities(facts as Facts, rules.encounters)
-  const starts = (facts as Facts).encounters.map((e) => e.start)
+  const { pulls } = selectPulls(facts as Facts, guid, rules.spec.pulls.min_raid_size)
+  const unclassified = unclassifiedAbilities(facts as Facts, pulls, rules.encounters)
+  // One start per reviewed pull, as toRecords pairs them (plan 009 D4).
+  const starts = pulls.map((e) => e.start)
   post({ type: 'review', report, timelines, starts, findings, unclassified, ms: Math.round(performance.now() - t0) })
 }
 

@@ -1,5 +1,5 @@
-import { LogError, type Encounter, type Ev, type Facts } from '../../core/parse.ts'
-import { aliveSegments, aliveTime, bossGuid, pullEvents, raidMembers, type Segment } from '../../core/pull.ts'
+import type { Encounter, Ev, Facts } from '../../core/parse.ts'
+import { aliveSegments, aliveTime, bossGuid, pullEvents, raidMembers, selectPulls, type LeftOut, type Segment } from '../../core/pull.ts'
 import { auraMetrics } from './auras.ts'
 import { castMetrics, playerCasts, type Cast } from './casts.ts'
 import { cpMetrics, cpWalk, type CpWalk } from './cp.ts'
@@ -26,10 +26,8 @@ export interface PullCtx {
 
 function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules: Rules, cp: CpWalk) {
   const events = pullEvents(facts, enc)
-  // Refused, as the oracle does (plan 003 D6): raid rank and avoidable hits need the members.
+  // selectPulls kept only pulls whose roster holds the player (plan 009 D1).
   const raid = raidMembers(events)
-  if (raid.length === 0) throw new LogError('no-combatant-info', { pull: n })
-  if (!raid.includes(guid)) throw new LogError('player-not-in-pull', { pull: n })
   const segs = aliveSegments(events, enc, guid)
   const ctx: PullCtx = {
     enc,
@@ -66,10 +64,13 @@ export interface Report {
   player: string
   guid: string
   pulls: Pull[]
+  // Pulls of the file that are not reviewed, with why (plan 009 D2).
+  left_out: LeftOut[]
 }
 
 export function buildReport(facts: Facts, guid: string, rules: Rules): Report {
   const cp = cpWalk(facts, guid, rules.spec)
-  const pulls = facts.encounters.map((enc, i) => buildPull(facts, enc, i + 1, guid, rules, cp))
-  return { player: facts.players.get(guid) ?? guid, guid, pulls }
+  const { pulls: encs, left_out } = selectPulls(facts, guid, rules.spec.pulls.min_raid_size)
+  const pulls = encs.map((enc, i) => buildPull(facts, enc, i + 1, guid, rules, cp))
+  return { player: facts.players.get(guid) ?? guid, guid, pulls, left_out }
 }

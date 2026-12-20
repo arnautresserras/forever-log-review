@@ -1,4 +1,4 @@
-import type { Facts } from './parse.ts'
+import type { Encounter, Facts } from './parse.ts'
 import { pullEvents, raidMembers } from './pull.ts'
 
 export interface UnclassifiedSpell {
@@ -16,13 +16,15 @@ export interface UnclassifiedEncounter {
 
 const DAMAGE = new Set(['SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE'])
 
-// Creature spells that hit a pull's raid member and have no entry in that encounter's rules (plan 004 D8).
+// Creature spells that hit a pull's raid member and have no entry in that encounter's rules (plan 004
+// D8), over the reviewed `pulls` only (plan 009 D3).
 export function unclassifiedAbilities(
   facts: Facts,
+  pulls: Encounter[],
   encounters: Record<string, { abilities: Record<string, unknown> }>,
 ): UnclassifiedEncounter[] {
   const byEnc = new Map<string, { encounter: string; spells: Map<number, UnclassifiedSpell> }>()
-  for (const enc of facts.encounters) {
+  for (const enc of pulls) {
     const known = encounters[enc.id]?.abilities ?? {}
     const events = pullEvents(facts, enc)
     const raid = new Set(raidMembers(events))

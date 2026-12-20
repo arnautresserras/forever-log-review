@@ -42,7 +42,7 @@ ME = next(r[1] for t, r in events if len(r) > 2 and r[2] == PLAYER_NAME)
 
 encs, cur = [], None
 for i, (t, r) in enumerate(events):
-    if r[0] == 'ENCOUNTER_START': cur = dict(si=i, st=t, name=r[2], id=r[1])
+    if r[0] == 'ENCOUNTER_START': cur = dict(si=i, st=t, name=r[2], id=r[1], size=int(r[4]))
     elif r[0] == 'ENCOUNTER_END' and cur:
         cur.update(ei=i, en=t, success=r[5] == '1'); encs.append(cur); cur = None
 
@@ -89,15 +89,21 @@ def tank_hits(ev, st, raid, tank_spells):
     return [dict(at_s=round(t - st, 1), ability=a, spell_id=sid,
                  tank_alive=any(g not in d for g in tanks) if tanks else None) for t, a, sid, d in hits]
 
-report = []
-for n, e in enumerate(encs, 1):
+# Plan 009 D1: a log can hold several runs. Only raid pulls the player is in are reviewed; the rest
+# are left out with the first reason that applies. `index` counts every encounter of the file.
+MIN_RAID = SPEC['pulls']['min_raid_size']
+report, left_out = [], []
+for index, e in enumerate(encs, 1):
     ev = events[e['si']:e['ei'] + 1]; st, en = e['st'], e['en']
+    raid = raid_members(ev)
+    reason = ('not-raid' if e['size'] < MIN_RAID else 'no-roster' if not raid
+              else 'not-in-roster' if ME not in raid else None)
+    if reason:
+        left_out.append(dict(index=index, encounter=e['name'], encounter_id=e['id'], reason=reason)); continue
+    n = len(report) + 1
     boss = next(r[5] for t, r in ev if len(r) > 6 and r[6] == e['name'])
     segs = alive_segments(ev, st, en); alive = sum(b - a for a, b in segs)
     first_death = next((t for t, r in ev if r[0] == 'UNIT_DIED' and r[5] == ME), None)
-    raid = raid_members(ev)
-    # Refused, as the app does (plan 003 D6): without members, raid rank and avoidable hits mean nothing.
-    if not raid: sys.exit(f"pull {n} ({e['name']}): no COMBATANT_INFO")
     avoidable = {sid: a['name'] for sid, a in RULES.get(e['id'], {}).items() if a['tag'] == 'avoidable'}
 
     dmg_boss = 0.0; by_ability = Counter()
@@ -237,4 +243,4 @@ for n, e in enumerate(encs, 1):
         raid_rank=dict(rank=1 + sum(v > raid_dmg[ME] for v in raid_dmg.values()), of=len(raid)),
     ))
 
-json.dump(dict(player=PLAYER_NAME, guid=ME, pulls=report), sys.stdout, indent=1)
+json.dump(dict(player=PLAYER_NAME, guid=ME, pulls=report, left_out=left_out), sys.stdout, indent=1)

@@ -1,7 +1,7 @@
 ---
 id: T01
 title: Oracle and core leave out non-raid pulls
-status: todo
+status: done
 size: M
 depends_on: []
 ---
@@ -80,4 +80,12 @@ none
 
 ## As built
 
+- `buildTimelines` keeps its signature and calls `selectPulls` itself; `unclassifiedAbilities` takes
+  the pulls. The worker's `starts` already come from `selectPulls` (D4), ahead of T02.
+- The merged log adds Rime Shard (unlisted) on the mage in pulls 3, 5 and 6, so the unclassified
+  test proves a left-out raid pull stays out (`pulls: 2`).
+
 ## Verification log
+
+- 2026-12-20 — FAIL — criterion 9: no test showed a left-out raid pull kept out of the unclassified panel.
+- 2026-12-20 — PASS — all 9 agent criteria met.

@@ -4,13 +4,17 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { convertSim } from './convert-sim.ts'
 import {
   aura, cast, CHILLHOWL, combatant, damage, died, encounterEnd, encounterStart, energize, header, res, swing, swingMissed,
-  type Spell, type Unit,
+  type EncounterInfo, type Spell, type Unit,
 } from './testlog.ts'
 
 const ROGUE: Unit = { guid: 'Player-1-0000000A', name: 'Testrogue-Realm-EU' }
 const MAGE: Unit = { guid: 'Player-1-0000000B', name: 'Testmage-Realm-EU' }
 const DRUID: Unit = { guid: 'Player-1-0000000C', name: 'Testdruid-Realm-EU' }
 const HUNTER: Unit = { guid: 'Player-1-0000000D', name: 'Testhunter-Realm-EU' }
+const OTHER_ROGUE: Unit = { guid: 'Player-1-0000000E', name: 'Testother-Realm-EU' }
+// A made-up 5-man dungeon boss, absent from rules/encounters (plan 009 T01).
+const DUNGEON: EncounterInfo = { id: 9901, name: 'Testgatekeeper', instance: 9900 }
+const DUNGEON_BOSS: Unit = { guid: 'Creature-0-1-9900-1-1-0000000002', name: DUNGEON.name }
 const PET: Unit = { guid: 'Pet-0-1-3052-1-99-0000000009', name: 'Testwolf' }
 const BOSS: Unit = { guid: 'Creature-0-1-3052-1-1-0000000001', name: CHILLHOWL.name }
 
@@ -32,6 +36,8 @@ const S = {
   snowdrift: { id: 1305338, name: 'Snowdrift' },
   thistleTea: { id: 7676, name: 'Thistle Tea' },
   restoreEnergy: { id: 9512, name: 'Restore Energy' },
+  gateSlam: { id: 1399901, name: 'Gate Slam' },
+  rimeShard: { id: 1399902, name: 'Rime Shard' },
 } satisfies Record<string, Spell>
 
 const FINISHER = (cp: number, energy = 100) => ({ types: '3|4', cur: `${energy - 25}|0`, cost: `25|${cp}` })
@@ -60,7 +66,44 @@ const nightPull = (t: number, held: boolean) => [
   encounterEnd(t + 30, t, true),
 ]
 
+// A 5-man dungeon pull: `members` are its roster; the first one casts Garrote on the boss and takes a
+// Gate Slam, an ability no rules file lists.
+const dungeonPull = (t: number, members: Unit[]) => [
+  encounterStart(t, DUNGEON, 5),
+  ...members.map((u) => combatant(t, u)),
+  cast(t + 1, members[0], DUNGEON_BOSS, S.garrote),
+  swing(t + 2, members[0], DUNGEON_BOSS, 150),
+  damage(t + 3, DUNGEON_BOSS, members[0], S.gateSlam, 400),
+  encounterEnd(t + 20, t, true, DUNGEON, 5),
+]
+
+// `pull` with one more line just before its ENCOUNTER_END.
+const before = (pull: string[], extra: string) => [...pull.slice(0, -1), extra, pull[pull.length - 1]]
+
 const scenarios: Record<string, string[]> = {
+  // A file holding several runs (plan 009 T01). Night A: a dungeon run without the player, one with
+  // the player, then the raid: one pull with the player, one with no roster, one without the
+  // player. Night B: one raid pull. Reviewed: pulls 3 and 6. Rime Shard, which no rules file lists,
+  // hits the mage in pulls 3, 5 and 6; the unclassified panel must count it in 2 pulls.
+  merged: [
+    header(clock(0, 18, 0)),
+    ...dungeonPull(clock(0, 18, 1), [OTHER_ROGUE, MAGE]),
+    header(clock(0, 19, 0)),
+    ...dungeonPull(clock(0, 19, 1), [ROGUE, DRUID]),
+    header(clock(0, 20, 59)),
+    ...before(nightPull(clock(0, 21, 0), true), damage(clock(0, 21, 0) + 7, BOSS, MAGE, S.rimeShard, 300)),
+    encounterStart(clock(0, 21, 10)),
+    cast(clock(0, 21, 10) + 1, ROGUE, BOSS, S.garrote),
+    damage(clock(0, 21, 10) + 2, MAGE, BOSS, S.fireball, 800),
+    encounterEnd(clock(0, 21, 10) + 30, clock(0, 21, 10), false),
+    encounterStart(clock(0, 21, 20)),
+    combatant(clock(0, 21, 20), MAGE),
+    damage(clock(0, 21, 20) + 2, MAGE, BOSS, S.fireball, 800),
+    damage(clock(0, 21, 20) + 3, BOSS, MAGE, S.rimeShard, 300),
+    encounterEnd(clock(0, 21, 20) + 30, clock(0, 21, 20), false),
+    header(clock(1, 20, 59)),
+    ...before(nightPull(clock(1, 21, 0), false), damage(clock(1, 21, 0) + 7, BOSS, MAGE, S.rimeShard, 300)),
+  ],
   // Two nights a week apart (plan 006 T01). Night A runs past midnight and holds Death Mark in
   // every pull; night B only in pull 2.
   'night-a': [
@@ -351,22 +394,6 @@ const errors: Record<string, string[]> = {
     encounterStart(10),
     combatant(10, ROGUE),
     cast(11, ROGUE, BOSS, S.garrote),
-    encounterEnd(40, 10, true),
-  ],
-  'no-combatant-info': [
-    header(0),
-    encounterStart(10),
-    cast(11, ROGUE, BOSS, S.garrote),
-    swing(12, ROGUE, BOSS, 150),
-    encounterEnd(40, 10, true),
-  ],
-  'player-not-in-pull': [
-    header(0),
-    encounterStart(10),
-    combatant(10, MAGE),
-    cast(11, ROGUE, BOSS, S.garrote),
-    swing(12, ROGUE, BOSS, 150),
-    damage(13, MAGE, BOSS, S.fireball, 800),
     encounterEnd(40, 10, true),
   ],
 }

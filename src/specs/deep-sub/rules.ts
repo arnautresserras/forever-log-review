@@ -3,6 +3,8 @@ export interface SpecRules {
   spec: string
   sources: string[]
   detect_spells: string[]
+  // A pull is a raid pull when its ENCOUNTER_START group size is at least this (plan 009 D1).
+  pulls: { min_raid_size: number }
   cooldowns_s: Record<string, number>
   tracked_finishers: string[]
   uptime_auras: string[]

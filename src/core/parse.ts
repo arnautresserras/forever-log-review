@@ -4,8 +4,6 @@ export type LogErrorCode =
   | 'bad-line'
   | 'advanced-logging-off'
   | 'player-not-found'
-  | 'no-combatant-info'
-  | 'player-not-in-pull'
 
 export class LogError extends Error {
   code: LogErrorCode
@@ -42,8 +40,13 @@ export interface Ev {
 }
 
 export interface Encounter {
+  // 1-based position among the file's encounters, as the oracle's `left_out` `index`.
+  index: number
   id: string
   name: string
+  // From ENCOUNTER_START: group size and instance ID.
+  size: number
+  instance: string
   start: number
   end: number
   success: boolean
@@ -114,7 +117,7 @@ export function createParser(): Parser {
   const events: Ev[] = []
   const encounters: Encounter[] = []
   const players = new Map<string, string>()
-  let open: { id: string; name: string; start: number; first: number } | undefined
+  let open: { id: string; name: string; size: number; instance: string; start: number; first: number } | undefined
   let rest = ''
   let lineNo = 0
 
@@ -138,10 +141,10 @@ export function createParser(): Parser {
     const ev = toEvent(t, f)
     if (!ev) return
     if (ev.kind === 'ENCOUNTER_START') {
-      open = { id: f[1], name: f[2], start: t, first: events.length }
+      open = { id: f[1], name: f[2], size: Number(f[4]), instance: f[5], start: t, first: events.length }
     } else if (ev.kind === 'ENCOUNTER_END') {
       if (!open) return
-      encounters.push({ ...open, end: t, success: f[5] === '1', last: events.length })
+      encounters.push({ ...open, index: encounters.length + 1, end: t, success: f[5] === '1', last: events.length })
       open = undefined
     } else if (ev.kind !== 'COMBATANT_INFO') {
       addPlayer(ev.src, ev.srcName)
@@ -170,10 +173,16 @@ export function findPlayer(facts: Facts, name: string): string {
   return ev.src
 }
 
-export function detectRogues(facts: Facts, spells: string[]): { guid: string; name: string }[] {
+// Players who cast one of `spells` and are in the roster of at least one raid pull (plan 009 D3).
+export function detectRogues(facts: Facts, spells: string[], minRaidSize: number): { guid: string; name: string }[] {
+  const inRaid = new Set<string>()
+  for (const enc of facts.encounters) {
+    if (enc.size < minRaidSize) continue
+    for (const e of facts.events.slice(enc.first, enc.last + 1)) if (e.kind === 'COMBATANT_INFO') inRaid.add(e.src)
+  }
   const found = new Map<string, string>()
   for (const e of facts.events) {
-    if (e.kind === 'SPELL_CAST_SUCCESS' && e.src.startsWith('Player-') && !found.has(e.src) && spells.includes(e.spell as string)) {
+    if (e.kind === 'SPELL_CAST_SUCCESS' && inRaid.has(e.src) && !found.has(e.src) && spells.includes(e.spell as string)) {
       found.set(e.src, e.srcName)
     }
   }

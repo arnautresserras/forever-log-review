@@ -87,7 +87,15 @@ describe('createParser', () => {
 
 describe('picking the player', () => {
   it('detects the Death Mark caster, not the mage', () => {
-    expect(detectRogues(parse([LOG]), ['Death Mark', 'Garrote'])).toEqual([{ guid: ROGUE, name: 'Testrogue-Realm-EU' }])
+    expect(detectRogues(parse([LOG]), ['Death Mark', 'Garrote'], 6)).toEqual([{ guid: ROGUE, name: 'Testrogue-Realm-EU' }])
+  })
+
+  it('skips a caster who is only in pulls smaller than a raid', () => {
+    expect(detectRogues(parse([LOG]), ['Death Mark', 'Garrote'], 11)).toEqual([])
+  })
+
+  it('reads index, size and instance from ENCOUNTER_START', () => {
+    expect(parse([LOG]).encounters.map((e) => [e.index, e.size, e.instance])).toEqual([[1, 10, '3052'], [2, 10, '3052']])
   })
 
   it('finds a player by name and refuses an unknown one', () => {

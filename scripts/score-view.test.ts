@@ -17,6 +17,7 @@ const asReport = (pulls: Pull[]): Report => ({
   player: 'Testrogue-Realm-EU',
   guid: 'Player-1-0000000A',
   pulls: pulls.map((p, i) => ({ ...p, pull: i + 1 })),
+  left_out: [],
 })
 const summary = (r: Report, previous?: Map<string, LastNight>) =>
   buildSummary({ report: r, findings: buildFindings(r, rules), unclassified: [], rules, source: () => undefined, previous })

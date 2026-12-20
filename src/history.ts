@@ -47,7 +47,7 @@ export class HistoryError extends Error {
 
 export const pullKey = (guid: string, start: number) => `${guid}@${new Date(start * 1000).toISOString()}`
 
-// `starts[i]` is `facts.encounters[i].start`, the start of `report.pulls[i]`.
+// `starts[i]` is the start of `report.pulls[i]`, the encounter selectPulls kept for it (plan 009 D4).
 export function toRecords(
   report: Report,
   starts: number[],
@@ -90,6 +90,8 @@ export function nightReport(night: Night): Report {
     player: night.player,
     guid: night.records[0].guid,
     pulls: night.records.map((r, i) => ({ ...r.pull, pull: i + 1 })),
+    // Left-out pulls are not stored (plan 009 D4, D7).
+    left_out: [],
   }
 }
 

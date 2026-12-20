@@ -1,5 +1,5 @@
 import type { Facts } from '../../core/parse.ts'
-import { aliveSegments, bossGuid, pullEvents, sameLife } from '../../core/pull.ts'
+import { aliveSegments, bossGuid, pullEvents, sameLife, selectPulls } from '../../core/pull.ts'
 import { playerCasts } from './casts.ts'
 import { cpWalk } from './cp.ts'
 import { round4 } from './num.ts'
@@ -26,7 +26,7 @@ export interface Timeline {
 export function buildTimelines(facts: Facts, guid: string, rules: Rules): Timeline[] {
   const { spec } = rules
   const walk = cpWalk(facts, guid, spec)
-  return facts.encounters.map((enc) => {
+  return selectPulls(facts, guid, spec.pulls.min_raid_size).pulls.map((enc) => {
     const at = (t: number) => round4(t - enc.start)
     const events = pullEvents(facts, enc)
     const boss = bossGuid(events, enc)

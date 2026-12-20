@@ -73,25 +73,6 @@ const messages: Record<LogErrorCode | 'unexpected', (e: Failure, player?: string
       </p>
     </>
   ),
-  'no-combatant-info': (e) => (
-    <>
-      <h2>A pull has no raid roster</h2>
-      <p class="lede">
-        {where(e)} has no <code>COMBATANT_INFO</code> lines, so its raid members are unknown, and the raid
-        comparisons need them. The game writes these lines at every boss pull; a log that was cut or edited can
-        lack them.
-      </p>
-    </>
-  ),
-  'player-not-in-pull': (e, player) => (
-    <>
-      <h2>{player ?? 'This player'} is missing from a pull</h2>
-      <p class="lede">
-        {where(e)} has no <code>COMBATANT_INFO</code> line for {player ?? 'them'}, so they weren't in its raid.
-        The review covers every pull of the log. Pick another rogue, or drop a log of a night they raided in full.
-      </p>
-    </>
-  ),
   'player-not-found': () => (
     <>
       <h2>Player not found</h2>

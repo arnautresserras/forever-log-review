@@ -4,6 +4,30 @@ export type Segment = [start: number, end: number]
 
 export const pullEvents = (facts: Facts, enc: Encounter): Ev[] => facts.events.slice(enc.first, enc.last + 1)
 
+export type LeftOutReason = 'not-raid' | 'no-roster' | 'not-in-roster'
+
+export interface LeftOut {
+  index: number
+  encounter: string
+  encounter_id: string
+  reason: LeftOutReason
+}
+
+// Plan 009 D1, as the oracle: a log can hold several runs, so only raid pulls the player is in are
+// reviewed. The rest are left out with the first reason that applies.
+export function selectPulls(facts: Facts, guid: string, minRaidSize: number): { pulls: Encounter[]; left_out: LeftOut[] } {
+  const pulls: Encounter[] = []
+  const left_out: LeftOut[] = []
+  for (const enc of facts.encounters) {
+    const raid = enc.size < minRaidSize ? [] : raidMembers(pullEvents(facts, enc))
+    const reason: LeftOutReason | undefined =
+      enc.size < minRaidSize ? 'not-raid' : raid.length === 0 ? 'no-roster' : !raid.includes(guid) ? 'not-in-roster' : undefined
+    if (reason) left_out.push({ index: enc.index, encounter: enc.name, encounter_id: enc.id, reason })
+    else pulls.push(enc)
+  }
+  return { pulls, left_out }
+}
+
 // The destination of the pull's first event aimed at a unit named like the encounter, as the oracle.
 export const bossGuid = (events: Ev[], enc: Encounter): string | undefined => events.find((e) => e.dstName === enc.name)?.dst
 

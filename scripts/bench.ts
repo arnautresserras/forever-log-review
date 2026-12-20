@@ -24,7 +24,7 @@ for (let i = 1; i <= 3; i++) {
   const parser = createParser()
   for await (const chunk of createReadStream(fixture, 'utf8')) parser.push(chunk)
   const facts = parser.finish()
-  const rogues = detectRogues(facts, rules.spec.detect_spells)
+  const rogues = detectRogues(facts, rules.spec.detect_spells, rules.spec.pulls.min_raid_size)
   const guid = findPlayer(facts, player)
   buildReport(facts, guid, rules)
   buildTimelines(facts, guid, rules)

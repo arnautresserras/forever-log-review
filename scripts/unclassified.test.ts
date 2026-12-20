@@ -10,7 +10,8 @@ const barrow = JSON.parse(readFileSync('rules/encounters/barrow-deeps.json', 'ut
 function unclassified(name: string) {
   const parser = createParser()
   parser.push(readFileSync(`test-logs/${name}.txt`, 'utf8'))
-  return unclassifiedAbilities(parser.finish(), encounters)
+  const facts = parser.finish()
+  return unclassifiedAbilities(facts, facts.encounters, encounters)
 }
 
 describe('unclassifiedAbilities', () => {

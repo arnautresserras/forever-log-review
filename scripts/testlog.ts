@@ -62,11 +62,12 @@ const hit = (amount: number) => `${amount},${amount},-1,1,0,0,0,nil,nil,nil`
 export const header = (at: number, advanced = 1) =>
   line(at, `COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,${advanced},BUILD_VERSION,1.60.1,PROJECT_ID,18`)
 
-export const encounterStart = (at: number, enc = CHILLHOWL) =>
-  line(at, `ENCOUNTER_START,${enc.id},"${enc.name}",243,10,${enc.instance}`)
+// `size` is the group size: 10 for the raid, 5 for a dungeon (plan 009 D1).
+export const encounterStart = (at: number, enc = CHILLHOWL, size = 10) =>
+  line(at, `ENCOUNTER_START,${enc.id},"${enc.name}",243,${size},${enc.instance}`)
 
-export const encounterEnd = (at: number, startAt: number, kill: boolean, enc = CHILLHOWL) =>
-  line(at, `ENCOUNTER_END,${enc.id},"${enc.name}",243,10,${kill ? 1 : 0},${Math.round((at - startAt) * 1000)}`)
+export const encounterEnd = (at: number, startAt: number, kill: boolean, enc = CHILLHOWL, size = 10) =>
+  line(at, `ENCOUNTER_END,${enc.id},"${enc.name}",243,${size},${kill ? 1 : 0},${Math.round((at - startAt) * 1000)}`)
 
 export const combatant = (at: number, u: Unit) => line(at, `COMBATANT_INFO,${u.guid},0,100,100,100,100,0,0,0`)
 

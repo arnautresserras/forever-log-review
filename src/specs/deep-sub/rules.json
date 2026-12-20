@@ -11,6 +11,7 @@
     "2026-12-17 Late Ghostly Strike: the sim casts Ghostly Strike only before a Garrote refresh, 5 of 6 late; the finding is removed (plan 008 T08)"
   ],
   "detect_spells": ["Death Mark", "Garrote"],
+  "pulls": { "min_raid_size": 6 },
   "cooldowns_s": { "Death Mark": 10, "Shank": 10, "Ghostly Strike": 20 },
   "tracked_finishers": ["Death Mark", "Rupture"],
   "uptime_auras": ["Garrote", "Rupture", "Hemorrhage", "Death Mark", "Deadly Poison IV"],
