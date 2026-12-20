@@ -257,3 +257,8 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
   lateness is no longer a finding, and `low-rank` is a new FIX. D8 read "stores per-pull metrics and, from
   M5, rule-free timeline primitives (plan 007 D2), not findings or drawn windows"; it now also stores
   `cast_ids` (history schema 3).
+- 2026-12-20: Plan [009](009-merged-logs/) created, outside the milestones: Forever logs while
+  Advanced Combat Logging is on, so one file can hold several runs, and Gebe's raid log was refused
+  for a Scholomance run Arnau was not in. Only raid pulls the player is in are reviewed, the rest are
+  listed as left out, and a file with several nights offers a night list. This replaces plan 003 D6.
+  M8 waits: there is no other rogue in the guild, and comparing with top WCL rogues needs M7.
