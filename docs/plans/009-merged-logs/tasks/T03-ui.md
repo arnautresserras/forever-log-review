@@ -1,7 +1,7 @@
 ---
 id: T03
 title: Night list, left-out note and the new empty state
-status: agent-verified
+status: done
 size: M
 depends_on: [T02]
 ---
@@ -68,3 +68,5 @@ night's left-out pulls. A file without raid pulls says so instead of showing an 
 
 - 2026-12-20 — PASS — all 7 agent criteria met; human checks pending. A headless-Chromium smoke run
   on `test-logs/merged.txt` (dark theme) showed the night list, the four-row note and the empty state.
+- 2026-12-21 — PASS — human checks: Arnau confirmed the test log, Gebe's merged log and the light
+  and dark looks in the browser.

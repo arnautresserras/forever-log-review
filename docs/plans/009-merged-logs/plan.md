@@ -90,7 +90,7 @@ Reason labels on screen: `not-raid` "not a raid pull", `no-roster` "no raid rost
 |---|---|---|---|---|---|
 | T01 | [Oracle and core leave out non-raid pulls](tasks/T01-select-pulls.md) | M | done | — | no |
 | T02 | [Review payload and nights, pure](tasks/T02-review-nights.md) | M | done | T01 | no |
-| T03 | [Night list, left-out note and the new empty state](tasks/T03-ui.md) | M | agent-verified | T02 | yes |
+| T03 | [Night list, left-out note and the new empty state](tasks/T03-ui.md) | M | done | T02 | yes |
 | T04 | [Check on Gebe's merged log and close out](tasks/T04-close-out.md) | S | todo | T03 | no |
 
 Status values: `todo`, `in-progress`, `agent-verified` (agent checks pass, human
