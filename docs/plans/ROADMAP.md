@@ -269,3 +269,7 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
   instead. On Gebe's merged log (Karg) the oracle and TS agree on all 1821 keys, its 10 reviewed pulls equal the
   hand-split file's, and its 13 Scholomance pulls are left out as `not-raid`. The open question on
   hand-picking a night's pulls moves here.
+- 2026-12-21: Plan [010](implemented/010-night-overview/) created and done, outside the milestones: a
+  night is named by its instance, from the log's `ZONE_CHANGE` lines (history schema 4), an overview
+  table heads every night with its bosses folded below, and a header nav plus History date links give
+  every page a way back.

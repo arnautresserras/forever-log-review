@@ -1,6 +1,6 @@
 # 010 Night overview — a multi-boss night reads at a glance, and every page has a way back
 
-Links: [CLAUDE.md](../../../CLAUDE.md) · [ROADMAP.md](../ROADMAP.md) · parent: [009 merged logs](../implemented/009-merged-logs/plan.md)
+Links: [CLAUDE.md](../../../../CLAUDE.md) · [ROADMAP.md](../../ROADMAP.md) · parent: [009 merged logs](../009-merged-logs/plan.md)
 
 ## Goal and done means
 
@@ -19,22 +19,22 @@ the header nav goes back to Review, and a night's date opens that stored night.
 
 ## Current state
 
-- `buildSummary` ([src/summary.ts](../../../src/summary.ts)) titles a night with every boss name,
-  then the instance name from `encounterSource` ([src/rules.ts](../../../src/rules.ts)). The
+- `buildSummary` ([src/summary.ts](../../../../src/summary.ts)) titles a night with every boss name,
+  then the instance name from `encounterSource` ([src/rules.ts](../../../../src/rules.ts)). The
   instance name comes only from `rules/encounters/*.json`, and `barrow-deeps.json` lists only
   Chillhowl. Arnau's raid nights hold 4 Barrow Deeps bosses (Amethrax 3484, Elder Tangleclaw 3486,
   Khalith the Dreadspinner 3489, Chillhowl 3491), so three of them get no instance name.
 - The log names every zone: `ZONE_CHANGE,3052,"The Barrow Deeps",243`. The parser
-  ([src/core/parse.ts](../../../src/core/parse.ts)) drops these lines. `Encounter.instance` holds
+  ([src/core/parse.ts](../../../../src/core/parse.ts)) drops these lines. `Encounter.instance` holds
   the id from `ENCOUNTER_START` only.
-- `Night` ([src/night.tsx](../../../src/night.tsx)) renders every `BossSection` fully expanded:
+- `Night` ([src/night.tsx](../../../../src/night.tsx)) renders every `BossSection` fully expanded:
   KPIs, score, chart, tier tables, pulls and unclassified. Bosses are separated only by an `h2`.
 - The "Which night?" buttons (`app.tsx`, from `reviewNights` in
-  [src/review.ts](../../../src/review.ts)) and the drop page's Nights table both list boss names.
+  [src/review.ts](../../../../src/review.ts)) and the drop page's Nights table both list boss names.
 - On `#history` with no log open, the header shows only a History link. The brand is plain text,
   and every other card is hidden, so only the browser's back button leaves the page. A stored night
   (`#night-YYYY-MM-DD`) has the same problem. The History grid
-  ([src/history-view.tsx](../../../src/history-view.tsx)) has no links.
+  ([src/history-view.tsx](../../../../src/history-view.tsx)) has no links.
 - A pull card replaces `Night` in the tree, so any fold state kept inside `Night` is lost on
   "← Night summary". The `hashchange` handler scrolls to the top.
 - `HISTORY_SCHEMA` is 3. `PullRecord` has no instance name.
@@ -67,9 +67,9 @@ the header nav goes back to Review, and a night's date opens that stored night.
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
 | T01 | [Zone name from the log, saved with each pull](tasks/T01-zone-name.md) | M | done | — | no |
-| T02 | [Name nights by instance](tasks/T02-night-name.md) | S | agent-verified | T01 | yes |
-| T03 | [Overview table and folded bosses](tasks/T03-overview-folds.md) | M | agent-verified | T02 | yes |
-| T04 | [Header nav and History date links](tasks/T04-nav.md) | S | agent-verified | — | yes |
+| T02 | [Name nights by instance](tasks/T02-night-name.md) | S | done | T01 | yes |
+| T03 | [Overview table and folded bosses](tasks/T03-overview-folds.md) | M | done | T02 | yes |
+| T04 | [Header nav and History date links](tasks/T04-nav.md) | S | done | — | yes |
 
 Status values: `todo`, `in-progress`, `agent-verified` (agent checks pass, human
 checks pending), `done`, `dropped`.
@@ -108,3 +108,5 @@ None open.
   contradicted its own review test, where night B of `merged.txt` reads "The Barrow Deeps" through
   a later Winterspring change. Built and reworded as D1's other reading: the latest zone change
   *with the encounter's id*, kept across zone changes with other ids.
+- 2026-12-21: Plan done; Arnau passed the human checks of T02, T03 and T04, and the folder moved to
+  `implemented/`.

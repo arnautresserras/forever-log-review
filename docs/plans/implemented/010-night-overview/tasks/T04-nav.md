@@ -1,7 +1,7 @@
 ---
 id: T04
 title: Header nav and History date links
-status: agent-verified
+status: done
 size: S
 depends_on: []
 ---
@@ -57,3 +57,4 @@ Run `npm run dev` with history stored and no log open.
 ## Verification log
 
 - 2026-12-21 task-verifier: PASS, all 4 agent criteria. Human checks pending.
+- 2026-12-21 Arnau: human checks pass.

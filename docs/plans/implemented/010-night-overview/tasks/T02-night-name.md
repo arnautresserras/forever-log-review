@@ -1,7 +1,7 @@
 ---
 id: T02
 title: Name nights by instance
-status: agent-verified
+status: done
 size: S
 depends_on: [T01]
 ---
@@ -72,3 +72,4 @@ by its instance ("The Barrow Deeps") instead of its bosses.
 ## Verification log
 
 - 2026-12-21 task-verifier: PASS, 4/4 agent criteria. Human checks pending.
+- 2026-12-21 Arnau: human checks pass.

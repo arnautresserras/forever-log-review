@@ -1,7 +1,7 @@
 ---
 id: T03
 title: Overview table and folded bosses
-status: agent-verified
+status: done
 size: M
 depends_on: [T02]
 ---
@@ -97,3 +97,4 @@ Run `npm run dev`, drop `fixtures/merged-raid.txt` and pick the raid rogue.
 
 - 2026-12-21 task-verifier against 159d8b2: PASS (criteria 1–4). Its note that tier cells coloured
   only `fired` was fixed afterwards: the whole `fired/of` is now in the tier colour.
+- 2026-12-21 Arnau: human checks pass.
