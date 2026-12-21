@@ -67,7 +67,7 @@ the header nav goes back to Review, and a night's date opens that stored night.
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
 | T01 | [Zone name from the log, saved with each pull](tasks/T01-zone-name.md) | M | done | — | no |
-| T02 | [Name nights by instance](tasks/T02-night-name.md) | S | todo | T01 | yes |
+| T02 | [Name nights by instance](tasks/T02-night-name.md) | S | agent-verified | T01 | yes |
 | T03 | [Overview table and folded bosses](tasks/T03-overview-folds.md) | M | todo | T02 | yes |
 | T04 | [Header nav and History date links](tasks/T04-nav.md) | S | todo | — | yes |
 

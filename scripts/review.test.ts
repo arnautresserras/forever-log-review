@@ -13,14 +13,14 @@ const parser = createParser()
 parser.push(readFileSync('test-logs/merged.txt', 'utf8'))
 const facts = parser.finish()
 const review = buildReview(facts, findPlayer(facts, 'Testrogue-Realm-EU'), rules)
-const nights = reviewNights(review)
+const nights = reviewNights(review, () => undefined)
 const [newer, older] = nights.map((n) => n.night)
 
 describe('review nights', () => {
-  it('lists 2 nights, newest first, one Chillhowl pull each', () => {
+  it('lists 2 nights, newest first, one Barrow Deeps pull each', () => {
     expect(nights).toHaveLength(2)
     expect(newer > older).toBe(true)
-    expect(nights.map((n) => [n.bosses, n.pulls])).toEqual([[['Chillhowl'], 1], [['Chillhowl'], 1]])
+    expect(nights.map((n) => [n.name, n.pulls])).toEqual([['The Barrow Deeps', 1], ['The Barrow Deeps', 1]])
   })
 
   it('has one start per reviewed pull', () => {

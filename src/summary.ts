@@ -23,6 +23,8 @@ export interface SummaryInput {
   previous?: Map<string, LastNight>
   // The night's left-out pulls (plan 009 D7); none for a night reopened from History.
   leftOut?: LeftOutPull[]
+  // The log's zone name of each of `report.pulls` (plan 010 D1).
+  zones?: (string | undefined)[]
 }
 
 export interface Kpi { label: string; value: string }
@@ -123,6 +125,12 @@ export const range = (xs: number[]) => {
 const span = (ns: number[]) => (ns.length === 1 ? `${ns[0]}` : `${ns[0]}–${ns.at(-1)}`)
 const pullRange = (ns: number[]) => `${ns.length === 1 ? 'Pull' : 'Pulls'} ${span(ns)}`
 export const and = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`)
+
+// A night's instances in pull order: the log's zone, else the rules file's instance (plan 010 D3).
+export function nightName(pulls: { zone: string | undefined; encounterId: string }[], source: (id: string) => Source): string {
+  const names = pulls.map((p) => p.zone ?? source(p.encounterId)?.instance).filter((n) => n !== undefined)
+  return names.length ? and([...new Set(names)]) : 'Raid night'
+}
 
 // The pull holding the extreme of a per-pull value, first one on ties.
 function extreme(pulls: Pull[], of: (p: Pull) => number | undefined, pick: (a: number, b: number) => boolean) {
@@ -448,7 +456,6 @@ export function buildSummary(input: SummaryInput): Summary {
   for (const p of report.pulls) groups.set(p.encounter_id, [...(groups.get(p.encounter_id) ?? []), p])
   const sections = [...groups].map(([id, pulls]) => section(id, pulls, input))
 
-  const instances = [...new Set(sections.map((s) => input.source(s.encounterId)?.instance).filter((i) => i !== undefined))]
   const date =
     input.startedAt === undefined
       ? undefined
@@ -456,7 +463,7 @@ export function buildSummary(input: SummaryInput): Summary {
 
   return {
     eyebrow: `Night summary · ${rules.spec.spec}`,
-    title: [and(sections.map((s) => s.encounter)), ...instances].join(', '),
+    title: nightName(report.pulls.map((p, i) => ({ zone: input.zones?.[i], encounterId: p.encounter_id })), input.source),
     sub: [date, outcome(report.pulls)].filter(Boolean).join(' · '),
     sections,
     leftOut: leftOutRows(input.leftOut ?? []),

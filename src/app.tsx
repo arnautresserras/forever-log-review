@@ -25,7 +25,7 @@ import { PullCard } from './pull.tsx'
 import { nightReview, reviewNights, type LeftOutPull } from './review.ts'
 import { encounterSource, rules } from './rules.ts'
 import { buildFindings } from './specs/deep-sub/findings.ts'
-import { buildSummary, leftOutRows, plural } from './summary.ts'
+import { buildSummary, leftOutRows, nightName, plural } from './summary.ts'
 import type { FromWorker, ToWorker } from './worker.ts'
 
 type Rogue = { guid: string; name: string }
@@ -110,7 +110,7 @@ export function App() {
   const [failure, setFailure] = useState<Failure>()
   const [hash, setHash] = useState(location.hash)
   // Plan 009 D6: with two or more nights in the file, the picked one; nothing until one is picked.
-  const fileNights = useMemo(() => (review ? reviewNights(review) : []), [review])
+  const fileNights = useMemo(() => (review ? reviewNights(review, encounterSource) : []), [review])
   const choosing = fileNights.length > 1 && pickedNight === undefined
   const shown = useMemo(
     () => (review && !choosing ? nightReview(review, pickedNight ?? fileNights[0]?.night, rules) : undefined),
@@ -145,7 +145,8 @@ export function App() {
     const prefix = `night-${storedNight.night}/`
     const startedAt = storedNight.records[0].start
     const previous = lastNight(records, report.guid, nightOf(startedAt), rules)
-    const summary = buildSummary({ report, findings, unclassified: [], rules, source: encounterSource, startedAt, previous })
+    const zones = storedNight.records.map((r) => r.zone)
+    const summary = buildSummary({ report, findings, unclassified: [], rules, source: encounterSource, startedAt, previous, zones })
     return { prefix, report, findings, summary, timelines: nightTimelines(storedNight) }
   }, [storedNight, records])
   // Plan 006 D4: the picked rogue when a log is reviewed, otherwise the remembered one.
@@ -388,7 +389,9 @@ export function App() {
                       <th scope="row" class="left">
                         <a href={`#night-${n.night}`}>{day(n.night)}</a>
                       </th>
-                      <td class="left soft">{[...new Set(n.records.map((r) => r.pull.encounter))].join(', ')}</td>
+                      <td class="left soft">
+                        {nightName(n.records.map((r) => ({ zone: r.zone, encounterId: r.pull.encounter_id })), encounterSource)}
+                      </td>
                       <td class="num">
                         {n.records.length} {n.records.length === 1 ? 'pull' : 'pulls'},{' '}
                         {n.records.filter((r) => r.pull.kill).length} kills
@@ -483,7 +486,7 @@ export function App() {
             <div class="rogues">
               {fileNights.map((n) => (
                 <button key={n.night} type="button" class="btn" onClick={() => chooseNight(n.night)}>
-                  {day(n.night)} · {n.bosses.join(', ')} · {plural(n.pulls, 'pull')}
+                  {day(n.night)} · {n.name} · {plural(n.pulls, 'pull')}
                 </button>
               ))}
             </div>

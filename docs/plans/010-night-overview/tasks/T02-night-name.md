@@ -1,7 +1,7 @@
 ---
 id: T02
 title: Name nights by instance
-status: todo
+status: agent-verified
 size: S
 depends_on: [T01]
 ---
@@ -66,4 +66,9 @@ by its instance ("The Barrow Deeps") instead of its bosses.
 
 ## As built
 
+- The live `summary` memo passes `zones` through its existing `...shown` spread (`NightReview`
+  already carries them), not as an explicit `zones: shown.zones` key.
+
 ## Verification log
+
+- 2026-12-21 task-verifier: PASS, 4/4 agent criteria. Human checks pending.

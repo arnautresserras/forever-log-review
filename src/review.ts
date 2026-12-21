@@ -6,6 +6,7 @@ import { buildFindings, type Finding } from './specs/deep-sub/findings.ts'
 import { buildReport, type Report } from './specs/deep-sub/report.ts'
 import type { Rules } from './specs/deep-sub/rules.ts'
 import { buildTimelines, type Timeline } from './specs/deep-sub/timeline.ts'
+import { nightName, type Source } from './summary.ts'
 
 // A left-out pull with its start, read from the encounter at its `index` (plan 009 D2).
 export interface LeftOutPull extends LeftOut {
@@ -28,7 +29,7 @@ export interface FileReview {
 
 export interface FileNight {
   night: string
-  bosses: string[]
+  name: string
   pulls: number
 }
 
@@ -70,16 +71,15 @@ export function noRaidPulls(facts: Facts, rules: Rules): LeftOutPull[] | undefin
 }
 
 // The nights of the file's reviewed pulls, newest first, under History's night rule (plan 009 D5).
-export function reviewNights(review: FileReview): FileNight[] {
-  const nights = new Map<string, FileNight>()
+export function reviewNights(review: FileReview, source: (id: string) => Source): FileNight[] {
+  const nights = new Map<string, { zone: string | undefined; encounterId: string }[]>()
   review.report.pulls.forEach((p, i) => {
     const night = nightOf(review.starts[i])
-    let n = nights.get(night)
-    if (!n) nights.set(night, (n = { night, bosses: [], pulls: 0 }))
-    if (!n.bosses.includes(p.encounter)) n.bosses.push(p.encounter)
-    n.pulls++
+    nights.set(night, [...(nights.get(night) ?? []), { zone: review.zones[i], encounterId: p.encounter_id }])
   })
-  return [...nights.values()].sort((a, b) => (a.night < b.night ? 1 : -1))
+  return [...nights]
+    .map(([night, pulls]) => ({ night, name: nightName(pulls, source), pulls: pulls.length }))
+    .sort((a, b) => (a.night < b.night ? 1 : -1))
 }
 
 // One night of the file: its pulls renumbered 1…n, findings rebuilt under the current rules, and
