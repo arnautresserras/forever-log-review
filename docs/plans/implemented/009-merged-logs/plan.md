@@ -1,8 +1,8 @@
 # 009 Merged logs — review the raid inside a log that holds other runs
 
-Links: [ROADMAP.md](../ROADMAP.md) (D3, D5, D8, D12) · [HANDOFF.md](../../HANDOFF.md) ·
-M2: [003](../implemented/003-m2-core-parity/plan.md) (D6, replaced here) ·
-M4: [006](../implemented/006-m4-history/plan.md)
+Links: [ROADMAP.md](../../ROADMAP.md) (D3, D5, D8, D12) · [HANDOFF.md](../../../HANDOFF.md) ·
+M2: [003](../003-m2-core-parity/plan.md) (D6, replaced here) ·
+M4: [006](../006-m4-history/plan.md)
 
 ## Goal and done means
 
@@ -91,7 +91,7 @@ Reason labels on screen: `not-raid` "not a raid pull", `no-roster` "no raid rost
 | T01 | [Oracle and core leave out non-raid pulls](tasks/T01-select-pulls.md) | M | done | — | no |
 | T02 | [Review payload and nights, pure](tasks/T02-review-nights.md) | M | done | T01 | no |
 | T03 | [Night list, left-out note and the new empty state](tasks/T03-ui.md) | M | done | T02 | yes |
-| T04 | [Check on Gebe's merged log and close out](tasks/T04-close-out.md) | S | todo | T03 | no |
+| T04 | [Check on Gebe's merged log and close out](tasks/T04-close-out.md) | S | done | T03 | no |
 
 Status values: `todo`, `in-progress`, `agent-verified` (agent checks pass, human
 checks pending), `done`, `dropped`.
@@ -115,15 +115,20 @@ checks pending), `done`, `dropped`.
 
 ## Open questions
 
-| Question | Owner | Needed by |
-|---|---|---|
-| Should Arnau be able to hand-pick which pulls of a night are reviewed? Not in 009 | Arnau | a later plan |
+None open. Hand-picking a night's pulls is in ROADMAP Open questions.
 
 ## Found while working
 
 - (T01, moved to T02; fixed in T02) `worker.ts` posts `startedAt: facts.encounters[0]?.start`, which can be a
   left-out dungeon pull's start.
+- (T04, fixed in T04) `scripts/oracle.ts` cached every fixture's oracle output in the one file
+  `fixtures/oracle.json`, regenerated only when older than the fixture, the oracle or the rules.
+  Switching `FIXTURE=` compared TS with the previous fixture's output: the first merged-log run
+  showed 914 mismatches (oracle 14 pulls, TS 10). A `FIXTURE=` or `PLAYER=` run now
+  caches to `<fixture>.<player>.oracle.json`; the default keeps `fixtures/oracle.json`.
 
 ## Changes
 
 - 2026-12-20: Plan created from the grill-me interview.
+- 2026-12-21: The open question "Should Arnau be able to hand-pick which pulls of a night are
+  reviewed?" moved to ROADMAP Open questions (T04).

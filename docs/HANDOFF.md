@@ -62,6 +62,7 @@ Rules may change with Forever patches, so keep them in one rules config, not sca
 - `SPELL_ENERGIZE` ends with `amount, overEnergize, powerType, maxPower`. Combo-point gains are powerType 4, with the source spell named (Hemorrhage, Boot Knife, Initiative, Ruthlessness, Premeditation…). **overEnergize > 0 = wasted CP / energy.**
 - Aura stacks: `SPELL_AURA_APPLIED_DOSE` has the stack count as its last field.
 - Encounters: `ENCOUNTER_START,id,"Name",difficulty,size,instanceId` / `ENCOUNTER_END,id,"Name",difficulty,size,success(0/1),durationMs`. The boss GUID = first unit whose name equals the encounter name.
+- One file can hold several runs, because Forever logs the whole time Advanced Combat Logging is on (Gebe's raid log also held a Scholomance run). `ENCOUNTER_START`'s size is 5 in dungeons and 10 in Barrow Deeps. The review keeps only raid pulls the player is in and lists the rest as left out (plan 009 D1).
 - Deaths: `UNIT_DIED` (dst). Res: `SPELL_RESURRECT` (dst). Battle-rezzes happen mid-pull, so alive time is a list of segments.
 - `COMBATANT_INFO` appears at each encounter start (stats, talents, gear, aura list). The aura IDs haven't been mapped yet, so don't rely on them for consumable checks.
 - Known gaps: no off-hand flag on swings in this client (can't tell which hand a proc came from), and no combo-point field on builders (rebuild CP from energize and spend events).

@@ -1,7 +1,7 @@
 ---
 id: T04
 title: Check on Gebe's merged log and close out
-status: todo
+status: done
 size: S
 depends_on: [T03]
 ---
@@ -50,4 +50,16 @@ none
 
 ## As built
 
+- `scripts/oracle.ts` caches a `FIXTURE=` or `PLAYER=` run's oracle output in
+  `<fixture>.<player>.oracle.json` instead of the shared `fixtures/oracle.json`, which had made
+  criterion 2 compare against the default fixture's output (Arnau's call; see plan.md "Found while
+  working").
+- The two logs came from `fixtures/reviews/` and were copied to `fixtures/merged-raid.txt` and
+  `fixtures/split-raid.txt`.
+
 ## Verification log
+
+- 2026-12-21 — FAIL — criterion 2: 914 mismatches from the shared oracle cache; the other 5 met.
+- 2026-12-21 — PASS — all 6 agent criteria met after the per-fixture cache. Its two gaps (a fixture
+  not ending in `.txt` became its own cache path; `PLAYER=` was not keyed) were then closed, and
+  criteria 1–2, typecheck and lint rerun green.

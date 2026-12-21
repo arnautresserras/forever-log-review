@@ -12,7 +12,10 @@ const player = process.env.PLAYER ?? 'Karg-Threepeaks-PvP-EU'
 const python = process.env.PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3')
 const script = 'oracle/reference_metrics.py'
 const rulesDir = 'rules/encounters'
-const oracleJson = 'fixtures/oracle.json'
+// One cache per fixture and player: a shared file is judged fresh by mtime alone and would hold another
+// run's output. Appended, never replacing the extension, so the cache can't overwrite the log.
+// The default keeps its name because docs and task commands read fixtures/oracle.json.
+const oracleJson = process.env.FIXTURE || process.env.PLAYER ? `${fixture}.${player}.oracle.json` : 'fixtures/oracle.json'
 const strict = process.argv.includes('--strict')
 
 if (!existsSync(fixture)) {
