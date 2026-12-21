@@ -361,7 +361,9 @@ export function App() {
     >
       <header class="bar">
         <div class="bar-left">
-          <span class="brand">Forever Log Review</span>
+          <a class="brand" href="#">
+            Forever Log Review
+          </a>
           {storedNight && (
             <span class="file num">
               {storedNight.player} · stored night {day(storedNight.night)}
@@ -381,7 +383,14 @@ export function App() {
         </div>
         {(file || records.length > 0) && (
           <div class="bar-right">
-            {records.length > 0 && <a href="#history">History</a>}
+            <nav class="nav">
+              <a href="#" aria-current={hash === '#history' ? undefined : 'page'}>
+                Review
+              </a>
+              <a href="#history" aria-current={hash === '#history' ? 'page' : undefined}>
+                History
+              </a>
+            </nav>
             {file && rogues && rogues.length > 0 && (
               <button type="button" class="btn" onClick={() => setStep('picking')}>
                 {player ? player.name : 'Pick a rogue'} ▾

@@ -23,7 +23,7 @@ export function HistoryView({ grid, player }: { grid: BossHistory[]; player: str
                   <th scope="col" class="left">Finding</th>
                   {b.nights.map((n) => (
                     <th scope="col" key={n}>
-                      {short(n)}
+                      <a href={`#night-${n}`}>{short(n)}</a>
                     </th>
                   ))}
                 </tr>

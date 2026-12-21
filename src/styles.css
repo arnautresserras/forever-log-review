@@ -47,7 +47,13 @@ a:hover { color: #c9def7; }
 }
 .bar-left, .bar-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .bar-right { gap: 10px; }
-.brand { font: 700 16px/1 'Space Grotesk', sans-serif; color: var(--strong); letter-spacing: .01em; }
+.brand { font: 700 16px/1 'Space Grotesk', sans-serif; color: var(--strong); letter-spacing: .01em; text-decoration: none; }
+a.brand:hover { color: var(--strong); }
+.nav { display: flex; gap: 2px; }
+.nav a { display: inline-flex; align-items: center; height: 36px; padding: 0 10px; color: var(--muted); font: 500 13px/1 Inter, sans-serif; text-decoration: none; }
+.nav a:hover { color: var(--strong); }
+/* The current page is marked by more than colour. */
+.nav a[aria-current='page'] { color: var(--strong); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
 .file { font-size: 12px; color: var(--muted); }
 
 .btn {

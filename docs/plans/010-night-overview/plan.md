@@ -69,7 +69,7 @@ the header nav goes back to Review, and a night's date opens that stored night.
 | T01 | [Zone name from the log, saved with each pull](tasks/T01-zone-name.md) | M | done | — | no |
 | T02 | [Name nights by instance](tasks/T02-night-name.md) | S | agent-verified | T01 | yes |
 | T03 | [Overview table and folded bosses](tasks/T03-overview-folds.md) | M | agent-verified | T02 | yes |
-| T04 | [Header nav and History date links](tasks/T04-nav.md) | S | todo | — | yes |
+| T04 | [Header nav and History date links](tasks/T04-nav.md) | S | agent-verified | — | yes |
 
 Status values: `todo`, `in-progress`, `agent-verified` (agent checks pass, human
 checks pending), `done`, `dropped`.
