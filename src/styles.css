@@ -124,7 +124,26 @@ h2 { margin: 0; font: 600 20px/1.2 'Space Grotesk', sans-serif; color: var(--str
 h3 { margin: 0; font: 600 20px/1.2 'Space Grotesk', sans-serif; color: var(--strong); }
 h3 .chip { margin-right: 10px; vertical-align: 3px; }
 .intro { display: flex; flex-direction: column; gap: 8px; }
-.boss { display: flex; flex-direction: column; gap: 36px; }
+/* A boss is a framed box that folds under its header row (plan 010 D10). */
+.boss { display: flex; flex-direction: column; gap: 36px; padding: 0 20px; border: 1px solid var(--edge); border-radius: 8px; }
+.boss.open { padding-bottom: 24px; }
+.fold {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fold-mark { width: 1em; color: var(--muted); }
+.fold:focus-visible, .link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+.link:hover { color: #c9def7; }
 .block { display: flex; flex-direction: column; gap: 14px; }
 .head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .small { font-size: 12px; line-height: 1.4; color: var(--muted); }

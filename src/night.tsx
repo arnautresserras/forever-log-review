@@ -1,4 +1,5 @@
-import type { BossSection, FindingRow, LeftOutRow, ScoreRow, Summary, TierTable, Trend } from './summary.ts'
+import { useEffect } from 'preact/hooks'
+import type { BossSection, FindingRow, LeftOutRow, OverviewRow, ScoreRow, Summary, TierTable, Trend } from './summary.ts'
 import { plural, TIERS } from './summary.ts'
 import type { Tier } from './specs/deep-sub/rules.ts'
 import type { Band } from './specs/deep-sub/score.ts'
@@ -421,9 +422,65 @@ function LeftOut({ rows }: { rows: LeftOutRow[] }) {
   )
 }
 
+function Overview({ rows, onOpen }: { rows: OverviewRow[]; onOpen: (id: string) => void }) {
+  return (
+    <div class="box">
+      <table class="t overview">
+        <thead>
+          <tr>
+            <th scope="col" class="left">Boss</th>
+            <th scope="col">Pulls</th>
+            <th scope="col">Kills</th>
+            <th scope="col">Score</th>
+            {TIERS.map((t) => (
+              <th scope="col" key={t}>
+                {t}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.encounterId}>
+              <th scope="row" class="left">
+                <button type="button" class="link" onClick={() => onOpen(r.encounterId)}>
+                  {r.encounter}
+                </button>
+              </th>
+              <td class="num">{r.pulls}</td>
+              <td class="num">{r.kills}</td>
+              <td class="num">
+                <span class={tone(r.score.band)}>{r.score.value}</span> <Delta d={r.delta} />
+              </td>
+              {r.tiers.map((t) => (
+                <td class={`num ${t.tier.toLowerCase()}-text`} key={t.tier}>
+                  {t.fired}/{t.of}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export interface Folds {
+  open: ReadonlySet<string>
+  onToggle: (id: string) => void
+  onOpen: (id: string) => void
+  // The boss to scroll to after render; `onFocused` clears it once scrolled.
+  focus: string | undefined
+  onFocused: () => void
+}
+
 // `prefix` is '' for a dropped log, `night-<date>/` for a stored night.
-export function Night({ summary, prefix }: { summary: Summary; prefix: string }) {
-  const many = summary.sections.length > 1
+export function Night({ summary, prefix, open, onToggle, onOpen, focus, onFocused }: { summary: Summary; prefix: string } & Folds) {
+  useEffect(() => {
+    if (focus === undefined) return
+    document.getElementById(`boss-${focus}`)?.scrollIntoView({ block: 'start' })
+    onFocused()
+  }, [focus, onFocused])
   return (
     <>
       <div class="intro">
@@ -432,24 +489,35 @@ export function Night({ summary, prefix }: { summary: Summary; prefix: string })
         <span class="lede">{summary.sub}</span>
       </div>
       <LeftOut rows={summary.leftOut} />
-      {summary.sections.map((s) => (
-        <section class="boss" key={s.encounterId}>
-          {many && (
-            <div class="head">
-              <h2>{s.encounter}</h2>
-              <span class="hint">{s.note}</span>
-            </div>
-          )}
-          <Kpis s={s} />
-          <ScoreBlock s={s} />
-          <Chart s={s} prefix={prefix} />
-          {s.tables.map((t) => (
-            <Tiers key={t.tier} t={t} s={s} />
-          ))}
-          <Pulls s={s} prefix={prefix} />
-          <Unclassified s={s} />
-        </section>
-      ))}
+      <Overview rows={summary.overview} onOpen={onOpen} />
+      {summary.sections.map((s) => {
+        const isOpen = open.has(s.encounterId)
+        return (
+          <section class={`boss${isOpen ? ' open' : ''}`} id={`boss-${s.encounterId}`} key={s.encounterId}>
+            <h2>
+              <button type="button" class="fold" aria-expanded={isOpen} onClick={() => onToggle(s.encounterId)}>
+                <span class="fold-mark" aria-hidden="true">
+                  {isOpen ? '▾' : '▸'}
+                </span>
+                {s.encounter}
+                <span class="hint">{s.note}</span>
+              </button>
+            </h2>
+            {isOpen && (
+              <>
+                <Kpis s={s} />
+                <ScoreBlock s={s} />
+                <Chart s={s} prefix={prefix} />
+                {s.tables.map((t) => (
+                  <Tiers key={t.tier} t={t} s={s} />
+                ))}
+                <Pulls s={s} prefix={prefix} />
+                <Unclassified s={s} />
+              </>
+            )}
+          </section>
+        )
+      })}
     </>
   )
 }

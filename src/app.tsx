@@ -20,7 +20,7 @@ import {
   type PullRecord,
 } from './history.ts'
 import { HistoryView } from './history-view.tsx'
-import { LeftOutTable, Night } from './night.tsx'
+import { LeftOutTable, Night, type Folds } from './night.tsx'
 import { PullCard } from './pull.tsx'
 import { nightReview, reviewNights, type LeftOutPull } from './review.ts'
 import { encounterSource, rules } from './rules.ts'
@@ -164,6 +164,43 @@ export function App() {
     () => (stored && storedPull !== undefined ? buildCard({ ...stored, rules, pull: Number(storedPull) }) : undefined),
     [stored, storedPull],
   )
+  const cardBoss = card
+    ? shown?.report.pulls.find((p) => p.pull === Number(pullNo))?.encounter_id
+    : storedCard
+      ? stored?.report.pulls.find((p) => p.pull === Number(storedPull))?.encounter_id
+      : undefined
+
+  // Plan 010 D5, D6: which bosses are unfolded, and the one to scroll to once the summary renders.
+  const [openBosses, setOpenBosses] = useState<ReadonlySet<string>>(new Set())
+  const [focusBoss, setFocusBoss] = useState<string>()
+  const folds: Folds = {
+    open: openBosses,
+    onToggle: (id) =>
+      setOpenBosses((s) => {
+        const next = new Set(s)
+        if (!next.delete(id)) next.add(id)
+        return next
+      }),
+    onOpen: (id) => {
+      setOpenBosses((s) => new Set(s).add(id))
+      setFocusBoss(id)
+    },
+    focus: focusBoss,
+    onFocused: () => setFocusBoss(undefined),
+  }
+
+  // Must stay above the card effect: opening a stored pull's URL directly fires both at once.
+  // `shown` does not change when records refresh after a save, so a save keeps the folds.
+  useEffect(() => {
+    setOpenBosses(new Set())
+    setFocusBoss(undefined)
+  }, [shown, storedNight?.night])
+
+  useEffect(() => {
+    if (cardBoss === undefined) return
+    setOpenBosses((s) => new Set(s).add(cardBoss))
+    setFocusBoss(cardBoss)
+  }, [cardBoss])
 
   useEffect(() => {
     const onHash = () => {
@@ -362,7 +399,7 @@ export function App() {
           (storedCard ? (
             <PullCard card={storedCard} prefix={stored.prefix} />
           ) : (
-            <Night summary={stored.summary} prefix={stored.prefix} />
+            <Night summary={stored.summary} prefix={stored.prefix} {...folds} />
           ))}
 
         {step === 'empty' && !overlay && (
@@ -501,7 +538,7 @@ export function App() {
           </p>
         )}
 
-        {step === 'reviewed' && !overlay && (card ? <PullCard card={card} prefix="" /> : summary && <Night summary={summary} prefix="" />)}
+        {step === 'reviewed' && !overlay && (card ? <PullCard card={card} prefix="" /> : summary && <Night summary={summary} prefix="" {...folds} />)}
 
         {step === 'error' && !overlay && failure && <div class="card error">{messages[failure.code](failure, player?.name)}</div>}
       </main>

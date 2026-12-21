@@ -1,7 +1,7 @@
 ---
 id: T03
 title: Overview table and folded bosses
-status: todo
+status: agent-verified
 size: M
 depends_on: [T02]
 ---
@@ -88,4 +88,12 @@ Run `npm run dev`, drop `fixtures/merged-raid.txt` and pick the raid rogue.
 
 ## As built
 
+- `Night` takes a fifth fold prop, `onFocused()`, which `App` uses to clear `focus` after the
+  scroll; without it a second click on the same row would not scroll.
+- The header button sits inside the `h2` (button-in-heading accordion), since a heading inside a
+  button is invalid HTML.
+
 ## Verification log
+
+- 2026-12-21 task-verifier against 159d8b2: PASS (criteria 1–4). Its note that tier cells coloured
+  only `fired` was fixed afterwards: the whole `fired/of` is now in the tier colour.

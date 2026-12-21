@@ -89,10 +89,22 @@ export interface BossSection {
 
 export interface LeftOutRow { key: number; encounter: string; time: string; reason: string }
 
+// One row of the night's boss overview (plan 010 D4).
+export interface OverviewRow {
+  encounterId: string
+  encounter: string
+  pulls: number
+  kills: number
+  score: ScoreValue
+  delta: ScoreRow['delta']
+  tiers: { tier: Tier; fired: number; of: number }[]
+}
+
 export interface Summary {
   eyebrow: string
   title: string
   sub: string
+  overview: OverviewRow[]
   sections: BossSection[]
   leftOut: LeftOutRow[]
 }
@@ -465,6 +477,15 @@ export function buildSummary(input: SummaryInput): Summary {
     eyebrow: `Night summary · ${rules.spec.spec}`,
     title: nightName(report.pulls.map((p, i) => ({ zone: input.zones?.[i], encounterId: p.encounter_id })), input.source),
     sub: [date, outcome(report.pulls)].filter(Boolean).join(' · '),
+    overview: sections.map((s) => ({
+      encounterId: s.encounterId,
+      encounter: s.encounter,
+      pulls: s.pulls.length,
+      kills: (groups.get(s.encounterId) as Pull[]).filter((p) => p.kill).length,
+      score: s.score.night,
+      delta: s.score.delta,
+      tiers: s.tables.map((t) => ({ tier: t.tier, fired: t.fired, of: t.rows.length })),
+    })),
     sections,
     leftOut: leftOutRows(input.leftOut ?? []),
   }
