@@ -98,6 +98,24 @@ describe('picking the player', () => {
     expect(parse([LOG]).encounters.map((e) => [e.index, e.size, e.instance])).toEqual([[1, 10, '3052'], [2, 10, '3052']])
   })
 
+  it('names an encounter after the latest zone change with its instance id, and drops zone changes', () => {
+    const start = (at: string, instance: string) => `12/14/2026 21:00:${at}.0000  ENCOUNTER_START,3491,"Chillhowl",243,10,${instance}`
+    const end = (at: string) => `12/14/2026 21:00:${at}.0000  ENCOUNTER_END,3491,"Chillhowl",243,10,0,1000`
+    const zone = (at: string, id: string, name: string) => `12/14/2026 21:00:${at}.0000  ZONE_CHANGE,${id},"${name}",0`
+    const facts = parse([[
+      LOG.split('\r\n')[0],
+      start('01', '3052'), end('02'),
+      zone('03', '1', 'Winterspring'),
+      start('04', '3052'), end('05'),
+      zone('06', '3052', 'The Barrow Deeps'),
+      start('07', '3052'), end('08'),
+      zone('09', '1', 'Winterspring'),
+      start('10', '3052'), end('11'),
+    ].join('\n')])
+    expect(facts.encounters.map((e) => e.zone)).toEqual([undefined, undefined, 'The Barrow Deeps', 'The Barrow Deeps'])
+    expect(facts.events.map((e) => e.kind)).not.toContain('ZONE_CHANGE')
+  })
+
   it('finds a player by name and refuses an unknown one', () => {
     const facts = parse([LOG])
     expect(findPlayer(facts, 'Testrogue-Realm-EU')).toBe(ROGUE)

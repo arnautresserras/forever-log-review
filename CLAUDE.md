@@ -52,8 +52,9 @@ deploys `main` to GitHub Pages.
 - Relative imports end in `.ts`; erasable syntax only (D11).
 - No network calls carrying log data, no analytics (D12).
 - Spec rules and thresholds live only in the spec's rules config (D5, D7).
-- A change to the top-level keys of `Pull` or to the `Timeline` shape bumps `HISTORY_SCHEMA` in
-  `src/history.ts` and adds a migration (plan 006 D3, plan 007 D3).
+- A change to the top-level keys of `Pull`, to the `Timeline` shape or to the fields of `PullRecord`
+  bumps `HISTORY_SCHEMA` in `src/history.ts` and adds a migration (plan 006 D3, plan 007 D3,
+  plan 010 D2).
 - Remote git work targets github.com (`GH_HOST=github.com`), never the work GHE host.
 
 ## Plans

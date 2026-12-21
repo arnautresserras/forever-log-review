@@ -28,9 +28,15 @@ describe('review nights', () => {
     expect(review.timelines).toHaveLength(review.report.pulls.length)
   })
 
-  it('saves records on the same 2 nights', () => {
-    const records = toRecords(review.report, review.starts, { savedAt: '', commit: '' }, review.timelines)
+  it('names both raid pulls The Barrow Deeps, night B through Winterspring', () => {
+    expect(review.zones).toHaveLength(review.starts.length)
+    expect(review.zones).toEqual(['The Barrow Deeps', 'The Barrow Deeps'])
+  })
+
+  it('saves records on the same 2 nights, with their zone', () => {
+    const records = toRecords(review.report, review.starts, review.zones, { savedAt: '', commit: '' }, review.timelines)
     expect([...new Set(records.map((r) => nightOf(r.start)))].sort()).toEqual([older, newer])
+    expect(records.map((r) => r.zone)).toEqual(['The Barrow Deeps', 'The Barrow Deeps'])
   })
 
   it('gives each left-out pull the start of its encounter', () => {
@@ -50,6 +56,7 @@ describe('review nights', () => {
     const n = nightReview(review, newer, rules)
     expect(n.report.pulls.map((p) => p.pull)).toEqual([1])
     expect(n.starts).toEqual([review.starts[1]])
+    expect(n.zones).toEqual([review.zones[1]])
     expect(n.leftOut).toEqual([])
     expect(n.findings.some((f) => f.kind === 'dm-wait')).toBe(false)
   })

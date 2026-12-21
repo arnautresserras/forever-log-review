@@ -47,6 +47,8 @@ export interface Encounter {
   // From ENCOUNTER_START: group size and instance ID.
   size: number
   instance: string
+  // Name of the latest ZONE_CHANGE before ENCOUNTER_START with the same id as `instance` (plan 010 D1).
+  zone: string | undefined
   start: number
   end: number
   success: boolean
@@ -117,7 +119,8 @@ export function createParser(): Parser {
   const events: Ev[] = []
   const encounters: Encounter[] = []
   const players = new Map<string, string>()
-  let open: { id: string; name: string; size: number; instance: string; start: number; first: number } | undefined
+  const zones = new Map<string, string>()
+  let open: { id: string; name: string; size: number; instance: string; zone: string | undefined; start: number; first: number } | undefined
   let rest = ''
   let lineNo = 0
 
@@ -138,10 +141,14 @@ export function createParser(): Parser {
     if (f[0] === 'COMBAT_LOG_VERSION' && !(f[2] === 'ADVANCED_LOG_ENABLED' && f[3] === '1')) {
       throw new LogError('advanced-logging-off', { line: lineNo })
     }
+    if (f[0] === 'ZONE_CHANGE') {
+      zones.set(f[1], f[2])
+      return
+    }
     const ev = toEvent(t, f)
     if (!ev) return
     if (ev.kind === 'ENCOUNTER_START') {
-      open = { id: f[1], name: f[2], size: Number(f[4]), instance: f[5], start: t, first: events.length }
+      open = { id: f[1], name: f[2], size: Number(f[4]), instance: f[5], zone: zones.get(f[5]), start: t, first: events.length }
     } else if (ev.kind === 'ENCOUNTER_END') {
       if (!open) return
       encounters.push({ ...open, index: encounters.length + 1, end: t, success: f[5] === '1', last: events.length })

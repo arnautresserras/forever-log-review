@@ -1,7 +1,7 @@
 ---
 id: T01
 title: Zone name from the log, saved with each pull
-status: todo
+status: done
 size: M
 depends_on: []
 ---
@@ -27,10 +27,10 @@ saved history record. History is at schema 4, and v3 records and files still loa
 ## Changes
 
 - `parse.ts`: `Encounter` gains `zone: string | undefined`. In `line()`, before `toEvent`, a
-  `ZONE_CHANGE` line (`ZONE_CHANGE,<id>,"<name>",<difficulty>`) records its id and name as the
-  current zone. It does not become an event. On `ENCOUNTER_START`, `zone` is the current zone's
-  name when its id equals `f[5]`, else `undefined` (D1). The name is unquoted, as encounter names
-  are.
+  `ZONE_CHANGE` line (`ZONE_CHANGE,<id>,"<name>",<difficulty>`) records its name under its id. It
+  does not become an event. On `ENCOUNTER_START`, `zone` is the name last recorded under `f[5]`,
+  else `undefined` (D1): a later zone change with another id does not clear it. The name is
+  unquoted, as encounter names are.
 - `review.ts`: `FileReview` and `NightReview` gain `zones: (string | undefined)[]`, one per
   `report.pulls`, aligned with `starts`. `buildReview` fills it from the selected encounters, and
   `nightReview` slices it as it slices `starts`.
@@ -49,7 +49,8 @@ saved history record. History is at schema 4, and v3 records and files still loa
 - `CLAUDE.md` Rules: the `HISTORY_SCHEMA` rule also names a change to `PullRecord`'s fields.
 - Tests:
   - `parse.test.ts`: an encounter after a matching `ZONE_CHANGE` gets its name. One with no zone
-    change gets `undefined`. One whose latest zone change has another id gets `undefined`.
+    change gets `undefined`. One after only zone changes with another id gets `undefined`. One
+    after a matching zone change and then another id's keeps the matching name.
   - `review.test.ts`: `review.zones` has one entry per start, both raid pulls of `merged.txt` read
     "The Barrow Deeps" (night B through Winterspring), and `nightReview` slices `zones`.
   - `history.test.ts`: records from `toRecords` carry `zone`. A v3 record migrates to schema 4
@@ -76,4 +77,8 @@ None.
 
 ## As built
 
+- `scripts/score-view.test.ts` also calls `toRecords`; it passes its encounters' zones.
+
 ## Verification log
+
+- 2026-12-21 task-verifier: PASS against a18c502, all 6 agent criteria.

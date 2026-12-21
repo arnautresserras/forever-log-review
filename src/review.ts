@@ -19,6 +19,8 @@ export interface FileReview {
   timelines: Timeline[]
   // One per `report.pulls` (plan 009 D4).
   starts: number[]
+  // The log's zone name of each pull, aligned with `starts` (plan 010 D1).
+  zones: (string | undefined)[]
   leftOut: LeftOutPull[]
   // Keyed by night, each from that night's reviewed pulls only.
   unclassified: Record<string, UnclassifiedEncounter[]>
@@ -35,6 +37,7 @@ export interface NightReview {
   report: Report
   timelines: Timeline[]
   starts: number[]
+  zones: (string | undefined)[]
   findings: Finding[]
   unclassified: UnclassifiedEncounter[]
   leftOut: LeftOutPull[]
@@ -52,6 +55,7 @@ export function buildReview(facts: Facts, guid: string, rules: Rules): FileRevie
     report,
     timelines: buildTimelines(facts, guid, rules),
     starts: pulls.map((e) => e.start),
+    zones: pulls.map((e) => e.zone),
     leftOut: report.left_out.map((l) => ({ ...l, start: facts.encounters[l.index - 1].start })),
     unclassified: Object.fromEntries([...byNight].map(([night, encs]) => [night, unclassifiedAbilities(facts, encs, rules.encounters)])),
   }
@@ -94,6 +98,7 @@ export function nightReview(review: FileReview, night: string | undefined, rules
     report,
     timelines: keep.map((i) => review.timelines[i]),
     starts: keep.map((i) => review.starts[i]),
+    zones: keep.map((i) => review.zones[i]),
     findings: buildFindings(report, rules),
     unclassified: night === undefined ? [] : (review.unclassified[night] ?? []),
     leftOut,

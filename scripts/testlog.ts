@@ -62,6 +62,8 @@ const hit = (amount: number) => `${amount},${amount},-1,1,0,0,0,nil,nil,nil`
 export const header = (at: number, advanced = 1) =>
   line(at, `COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,${advanced},BUILD_VERSION,1.60.1,PROJECT_ID,18`)
 
+export const zoneChange = (at: number, id: number, zone: string) => line(at, `ZONE_CHANGE,${id},"${zone}",0`)
+
 // `size` is the group size: 10 for the raid, 5 for a dungeon (plan 009 D1).
 export const encounterStart = (at: number, enc = CHILLHOWL, size = 10) =>
   line(at, `ENCOUNTER_START,${enc.id},"${enc.name}",243,${size},${enc.instance}`)

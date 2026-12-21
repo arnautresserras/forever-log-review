@@ -126,7 +126,7 @@ describe('History score row and unchecked ranks', () => {
     const facts = parser.finish()
     const guid = findPlayer(facts, 'Testrogue-Realm-EU')
     const report = buildReport(facts, guid, rules)
-    return toRecords(report, facts.encounters.map((e) => e.start), meta, buildTimelines(facts, guid, rules))
+    return toRecords(report, facts.encounters.map((e) => e.start), facts.encounters.map((e) => e.zone), meta, buildTimelines(facts, guid, rules))
   }
   const recordsA = records('night-a')
   const recordsB = records('night-b')

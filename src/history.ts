@@ -4,9 +4,9 @@ import type { Rules, Tier } from './specs/deep-sub/rules.ts'
 import { bandOf, meanScore, type Band } from './specs/deep-sub/score.ts'
 import type { Timeline } from './specs/deep-sub/timeline.ts'
 
-// Plan 006 D3, plan 007 D3: bump with a migration whenever the top-level keys of `Pull` or the
-// `Timeline` shape change.
-export const HISTORY_SCHEMA = 3
+// Plan 006 D3, plan 007 D3, plan 010 D2: bump with a migration whenever the top-level keys of
+// `Pull`, the `Timeline` shape or the fields of `PullRecord` change.
+export const HISTORY_SCHEMA = 4
 export const HISTORY_FORMAT = 'forever-log-review/history'
 
 export interface PullRecord {
@@ -19,6 +19,8 @@ export interface PullRecord {
   commit: string
   pull: Pull
   timeline?: Timeline
+  // The log's zone name; absent when the log named none or the record predates schema 4.
+  zone?: string
 }
 
 export interface Night {
@@ -51,6 +53,7 @@ export const pullKey = (guid: string, start: number) => `${guid}@${new Date(star
 export function toRecords(
   report: Report,
   starts: number[],
+  zones: (string | undefined)[],
   meta: { savedAt: string; commit: string },
   timelines: Timeline[],
 ): PullRecord[] {
@@ -64,6 +67,7 @@ export function toRecords(
     commit: meta.commit,
     pull,
     timeline: timelines[i],
+    ...(zones[i] === undefined ? {} : { zone: zones[i] }),
   }))
 }
 
@@ -196,7 +200,10 @@ export const exportFile = (records: PullRecord[], exportedAt: string): ExportFil
 
 export function migrate(record: PullRecord): PullRecord {
   if (record.schema > HISTORY_SCHEMA) throw new HistoryError('newer-schema', record.key)
-  return record.schema < 3 ? { ...record, schema: 3, pull: { ...record.pull, cast_ids: null } } : record
+  if (record.schema >= HISTORY_SCHEMA) return record
+  return record.schema < 3
+    ? { ...record, schema: HISTORY_SCHEMA, pull: { ...record.pull, cast_ids: null } }
+    : { ...record, schema: HISTORY_SCHEMA }
 }
 
 const fields: [keyof PullRecord, string][] = [
@@ -216,6 +223,7 @@ function isRecord(r: unknown): r is PullRecord {
   return (
     fields.every(([k, t]) => typeof o[k] === t && o[k] !== null) &&
     (o.timeline === undefined || isTimeline(o.timeline)) &&
+    (o.zone === undefined || typeof o.zone === 'string') &&
     // Below schema 3 the key is absent; migrate sets it to null.
     ((o.schema as number) < 3 || isCastIds((o.pull as Record<string, unknown>).cast_ids))
   )

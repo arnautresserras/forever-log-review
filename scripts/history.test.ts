@@ -33,13 +33,14 @@ function review(name: string) {
   const facts = parser.finish()
   const guid = findPlayer(facts, 'Testrogue-Realm-EU')
   const report = buildReport(facts, guid, rules)
-  return { report, starts: facts.encounters.map((e) => e.start), timelines: buildTimelines(facts, guid, rules) }
+  const zones = facts.encounters.map((e) => e.zone)
+  return { report, starts: facts.encounters.map((e) => e.start), zones, timelines: buildTimelines(facts, guid, rules) }
 }
 
 const a = review('night-a')
 const b = review('night-b')
-const recordsA = toRecords(a.report, a.starts, meta, a.timelines)
-const recordsB = toRecords(b.report, b.starts, meta, b.timelines)
+const recordsA = toRecords(a.report, a.starts, a.zones, meta, a.timelines)
+const recordsB = toRecords(b.report, b.starts, b.zones, meta, b.timelines)
 const all = [...recordsB, ...recordsA]
 
 // A pull as stored before schema 3, with no cast_ids key.
@@ -66,9 +67,16 @@ describe('records', () => {
 
   it('gives the same keys for the same log, one record per pull', () => {
     const second = review('night-a')
-    const again = toRecords(second.report, second.starts, meta, second.timelines)
+    const again = toRecords(second.report, second.starts, second.zones, meta, second.timelines)
     expect(recordsA).toHaveLength(a.report.pulls.length)
     expect(again.map((r) => r.key)).toEqual(recordsA.map((r) => r.key))
+  })
+
+  it('carries each pull\'s zone, and no zone key when the log named none', () => {
+    const zones = a.starts.map((_, i) => (i === 0 ? undefined : 'The Barrow Deeps'))
+    const got = toRecords(a.report, a.starts, zones, meta, a.timelines)
+    expect(got[0]).not.toHaveProperty('zone')
+    expect(got.slice(1).map((r) => r.zone)).toEqual(['The Barrow Deeps', 'The Barrow Deeps'])
   })
 })
 
@@ -167,11 +175,26 @@ describe('export and import', () => {
     expect(parseImport(JSON.stringify(exportFile(recordsA, t)))).toEqual(recordsA)
   })
 
-  it('imports a schema-1 file as schema 3 without timelines or cast IDs', () => {
+  it('imports a schema-1 file as schema 4 without timelines or cast IDs', () => {
     const pulls = recordsA.map((r) => ({ ...r, schema: 1, timeline: undefined, pull: withoutCastIds(r) }))
     const got = parseImport(file({ schema: 1, pulls }))
-    expect(got.map((r) => r.schema)).toEqual(recordsA.map(() => 3))
+    expect(got.map((r) => r.schema)).toEqual(recordsA.map(() => 4))
     expect(got.every((r) => r.timeline === undefined && r.pull.cast_ids === null)).toBe(true)
+  })
+
+  it('imports a schema-3 file as schema 4 with no zone', () => {
+    const pulls = recordsA.map((r) => ({ ...r, schema: 3 }))
+    const got = parseImport(file({ schema: 3, pulls }))
+    expect(got).toEqual(recordsA)
+    expect(got.every((r) => r.schema === 4 && !('zone' in r))).toBe(true)
+  })
+
+  it('imports a zone and refuses a record whose zone is not a string', () => {
+    const named = [{ ...recordsA[0], zone: 'The Barrow Deeps' }]
+    expect(parseImport(file({ pulls: named }))[0].zone).toBe('The Barrow Deeps')
+    for (const zone of [null, 3052, { name: 'The Barrow Deeps' }]) {
+      expect(codeOf(() => parseImport(file({ pulls: [{ ...recordsA[0], zone }] })))).toBe('bad-record')
+    }
   })
 
   it('refuses a record whose timeline is not the stored shape', () => {
@@ -240,33 +263,39 @@ describe('mergeImport', () => {
   })
 })
 
-describe('schema 3 pin', () => {
+describe('schema 4 pin', () => {
   // A change to these lists changes the stored record shape (plan 006 D3, plan 007 D3): bump
   // HISTORY_SCHEMA, add a migration in src/history.ts, then update the list.
   it('pins the keys of Timeline', () => {
     expect(Object.keys(a.timelines[0]).sort()).toEqual(['alive', 'auras', 'casts', 'cp', 'deadly', 'energy'])
   })
 
-  it('migrates a schema-1 record to schema 3 with no timeline and null cast IDs', () => {
+  it('migrates a schema-1 record to schema 4 with no timeline and null cast IDs', () => {
     const old: PullRecord = { ...recordsA[0], schema: 1, pull: withoutCastIds(recordsA[0]) }
     delete old.timeline
     const got = migrate(old)
-    expect(got.schema).toBe(3)
+    expect(got.schema).toBe(4)
     expect(got).not.toHaveProperty('timeline')
     expect(got.pull.cast_ids).toBeNull()
   })
 
-  it('migrates a schema-2 record to schema 3 with null cast IDs, keeping its timeline', () => {
+  it('migrates a schema-3 record to schema 4 with no zone, changing nothing else', () => {
+    const got = migrate({ ...recordsA[0], schema: 3 })
+    expect(got).toEqual({ ...recordsA[0], schema: 4 })
+    expect(got).not.toHaveProperty('zone')
+  })
+
+  it('migrates a schema-2 record to schema 4 with null cast IDs, keeping its timeline', () => {
     const old: PullRecord = { ...recordsA[0], schema: 2, pull: withoutCastIds(recordsA[0]) }
     const got = migrate(old)
-    expect(got.schema).toBe(3)
+    expect(got.schema).toBe(4)
     expect(got.pull.cast_ids === null).toBe(true)
     expect(got.timeline).toEqual(recordsA[0].timeline)
     expect({ ...got.pull, cast_ids: undefined }).toEqual({ ...recordsA[0].pull, cast_ids: undefined })
   })
 
   it('pins the top-level keys of Pull', () => {
-    expect(HISTORY_SCHEMA).toBe(3)
+    expect(HISTORY_SCHEMA).toBe(4)
     expect(Object.keys(a.report.pulls[0]).sort()).toEqual([
       'alive_s',
       'alive_segments',

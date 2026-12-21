@@ -66,7 +66,7 @@ the header nav goes back to Review, and a night's date opens that stored night.
 
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
-| T01 | [Zone name from the log, saved with each pull](tasks/T01-zone-name.md) | M | todo | — | no |
+| T01 | [Zone name from the log, saved with each pull](tasks/T01-zone-name.md) | M | done | — | no |
 | T02 | [Name nights by instance](tasks/T02-night-name.md) | S | todo | T01 | yes |
 | T03 | [Overview table and folded bosses](tasks/T03-overview-folds.md) | M | todo | T02 | yes |
 | T04 | [Header nav and History date links](tasks/T04-nav.md) | S | todo | — | yes |
@@ -97,6 +97,14 @@ None open.
 
 ## Found while working
 
+- Both raid pulls of `merged.txt` share one zone, so the `nightReview` test of `zones` would not
+  catch a wrong slice index. (T01, won't fix)
+
 ## Changes
 
 - 2026-12-21: Plan created from the grill-me interview.
+- 2026-12-21 (T01): T01's parser text said `zone` is "the current zone's name when its id equals
+  `f[5]`", and its parse test wanted "latest zone change has another id → `undefined`". That
+  contradicted its own review test, where night B of `merged.txt` reads "The Barrow Deeps" through
+  a later Winterspring change. Built and reworded as D1's other reading: the latest zone change
+  *with the encounter's id*, kept across zone changes with other ids.

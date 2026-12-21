@@ -3,7 +3,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { convertSim } from './convert-sim.ts'
 import {
-  aura, cast, CHILLHOWL, combatant, damage, died, encounterEnd, encounterStart, energize, header, res, swing, swingMissed,
+  aura, cast, CHILLHOWL, combatant, damage, died, encounterEnd, encounterStart, energize, header, res, swing, swingMissed, zoneChange,
   type EncounterInfo, type Spell, type Unit,
 } from './testlog.ts'
 
@@ -83,14 +83,17 @@ const before = (pull: string[], extra: string) => [...pull.slice(0, -1), extra, 
 const scenarios: Record<string, string[]> = {
   // A file holding several runs (plan 009 T01). Night A: a dungeon run without the player, one with
   // the player, then the raid: one pull with the player, one with no roster, one without the
-  // player. Night B: one raid pull. Reviewed: pulls 3 and 6. Rime Shard, which no rules file lists,
+  // player. Night B: one raid pull, after a zone change to another zone; it still takes the Barrow
+  // Deeps name (plan 010 D1). Reviewed: pulls 3 and 6. Rime Shard, which no rules file lists,
   // hits the mage in pulls 3, 5 and 6; the unclassified panel must count it in 2 pulls.
   merged: [
     header(clock(0, 18, 0)),
+    zoneChange(clock(0, 18, 0), 289, 'Scholomance'),
     ...dungeonPull(clock(0, 18, 1), [OTHER_ROGUE, MAGE]),
     header(clock(0, 19, 0)),
     ...dungeonPull(clock(0, 19, 1), [ROGUE, DRUID]),
     header(clock(0, 20, 59)),
+    zoneChange(clock(0, 20, 59), 3052, 'The Barrow Deeps'),
     ...before(nightPull(clock(0, 21, 0), true), damage(clock(0, 21, 0) + 7, BOSS, MAGE, S.rimeShard, 300)),
     encounterStart(clock(0, 21, 10)),
     cast(clock(0, 21, 10) + 1, ROGUE, BOSS, S.garrote),
@@ -102,6 +105,7 @@ const scenarios: Record<string, string[]> = {
     damage(clock(0, 21, 20) + 3, BOSS, MAGE, S.rimeShard, 300),
     encounterEnd(clock(0, 21, 20) + 30, clock(0, 21, 20), false),
     header(clock(1, 20, 59)),
+    zoneChange(clock(1, 20, 59), 1, 'Winterspring'),
     ...before(nightPull(clock(1, 21, 0), false), damage(clock(1, 21, 0) + 7, BOSS, MAGE, S.rimeShard, 300)),
   ],
   // Two nights a week apart (plan 006 T01). Night A runs past midnight and holds Death Mark in
