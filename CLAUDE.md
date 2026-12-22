@@ -20,6 +20,9 @@ Domain facts (game rules, log format, metric definitions, caveats): [docs/HANDOF
   `npm run oracle` to refresh their `.oracle.json`, which are committed and compared in CI.
 - `npm run bench` — times read, parse, detect rogues and report on the fixture; local only,
   fixture needed; fails if the median of 3 runs exceeds 3000 ms (roadmap D10).
+- `npm run icons` — downloads the game icon of every spell the rules files name into `src/icons/`
+  and rewrites `src/icons.json`; run it after adding a spell or tagging a boss ability, and commit
+  the result. Sends spell IDs only. Behind a proxy, set `NODE_USE_ENV_PROXY=1`.
 - `npm run dev` — Vite dev server.
 
 Python runs as `python` on this PC (`python3` is a Store stub); set `$PYTHON` to override.
@@ -34,7 +37,10 @@ deploys `main` to GitHub Pages.
   `pull.tsx`; `rules.ts` bundles the rules files for the browser; `history.ts` holds the pure
   history records, nights, comparison and export; `review.ts` builds the worker's review of a file and
   slices it into nights (plan 009 D5); `db.ts` is the IndexedDB wrapper;
-  `timeline.ts` shapes the pull card's timeline from the spec's stored primitives.
+  `timeline.ts` shapes the pull card's timeline from the spec's stored primitives; `icon.tsx` holds
+  the spell icon and tier badge every view shares, with the icons inlined into the bundle.
+- `src/icons/`, `src/icons.json` — Blizzard's icons, and spell name → icon file. A rule's `icon` in
+  `rules.json` is a name in `icons.json`; a name with no icon shows the question mark.
 - `src/specs/deep-sub/` — the Deep Sub spec: `rules.json`, report and findings; `score.ts`
   scores a pull against the sim baseline (plan 008 D3).
 - `scripts/` — Node scripts run directly by Node (the oracle runner); `convert-sim.ts` turns a

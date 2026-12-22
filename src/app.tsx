@@ -19,6 +19,7 @@ import {
   type HistoryErrorCode,
   type PullRecord,
 } from './history.ts'
+import { Icon, Spell } from './icon.tsx'
 import { HistoryView } from './history-view.tsx'
 import { LeftOutTable, Night, type Folds } from './night.tsx'
 import { PullCard } from './pull.tsx'
@@ -365,7 +366,8 @@ export function App() {
             Forever Log Review
           </a>
           {storedNight && (
-            <span class="file num">
+            <span class="file num label-row">
+              <Icon name={rules.spec.class} size={16} />
               {storedNight.player} · stored night {day(storedNight.night)}
             </span>
           )}
@@ -393,7 +395,7 @@ export function App() {
             </nav>
             {file && rogues && rogues.length > 0 && (
               <button type="button" class="btn" onClick={() => setStep('picking')}>
-                {player ? player.name : 'Pick a rogue'} ▾
+                <Spell name={rules.spec.class}>{player ? player.name : 'Pick a rogue'} ▾</Spell>
               </button>
             )}
             {file && chooser('Open another log', true)}
@@ -413,6 +415,7 @@ export function App() {
 
         {step === 'empty' && !overlay && (
           <div class="card drop">
+            <Icon name={rules.spec.tree} size={56} />
             <span class="eyebrow">Deep Sub review</span>
             <h1>Drop a combat log</h1>
             <p class="lede">
@@ -512,7 +515,7 @@ export function App() {
                       disabled={r.guid === player?.guid && !review && !failure}
                       onClick={() => pick(r)}
                     >
-                      {r.name}
+                      <Spell name={rules.spec.class}>{r.name}</Spell>
                     </button>
                   ))}
                 </div>
@@ -553,7 +556,7 @@ export function App() {
       </main>
 
       <footer>
-        v{__APP_VERSION__} · {__COMMIT__}
+        v{__APP_VERSION__} · {__COMMIT__} · Icons © Blizzard Entertainment
       </footer>
     </div>
   )
