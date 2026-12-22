@@ -90,6 +90,28 @@ describe('scorePull', () => {
     expect(after.waste.cp_wasted_per_min).toBeCloseTo(3 / (p.alive_s / 60))
   })
 
+  it('a Crippling pull leaves Deadly out and shares its points (plan 011 D6)', () => {
+    const r = structuredClone(rules)
+    r.spec.score.min_alive_s = 10
+    const [p] = (JSON.parse(readFileSync('test-logs/add-swap.oracle.json', 'utf8')) as Report).pulls
+    expect(p.crippling_only).toBe(true)
+    const uptimes = scorePull(p, r).groups[0]
+    expect(uptimes.of).toBe(25)
+    expect(uptimes.items.map((i) => [i.item, i.of, i.skipped])).toEqual([
+      ['garrote_uptime', 6.25, undefined], ['rupture_uptime', 6.25, undefined], ['hemorrhage_uptime', 6.25, undefined],
+      ['death_mark_uptime', 6.25, undefined], ['deadly_at_5', 0, true],
+    ])
+    expect(uptimes.points).toBeCloseTo(uptimes.items.reduce((a, i) => a + i.points, 0))
+  })
+
+  it('without Crippling, a pull with no Deadly still loses its points', () => {
+    const p = { ...simPull(), deadly: { avg_stacks: 0, pct_at_5: 0, drops: [] } }
+    const item = (q: Pull) => scorePull(q, rules).groups[0].items.find((i) => i.item === 'deadly_at_5')
+    expect(item(p)).toMatchObject({ points: 0, of: 5 })
+    expect(item(p)).not.toHaveProperty('skipped')
+    expect(item({ ...p, crippling_only: true })).toMatchObject({ points: 0, of: 0, skipped: true })
+  })
+
   it('groups are 25 points each, in the rules\' order', () => {
     const s = scorePull(simPull(), rules)
     expect(s.groups.map((g) => [g.group, g.of])).toEqual([

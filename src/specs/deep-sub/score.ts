@@ -5,7 +5,8 @@ type Groups = ScoreRules['groups']
 export type ScoreGroupKey = keyof Groups
 export type ItemValues = { [G in ScoreGroupKey]: Record<keyof Groups[G]['items'], number> }
 
-export interface ScoredItem { item: string; value: number; baseline: number; points: number; of: number }
+// A skipped item does not apply to the pull: it is worth 0 of 0, and its group's other items share its points.
+export interface ScoredItem { item: string; value: number; baseline: number; points: number; of: number; skipped?: true }
 export interface ScoredGroup { group: ScoreGroupKey; points: number; of: number; items: ScoredItem[] }
 export interface Score { score: number | null; groups: ScoredGroup[] }
 
@@ -46,6 +47,9 @@ export function scoreItems(p: Pull): ItemValues {
 // Plan 008 D2: one formula for higher- and lower-is-better items, since `zero` may sit on either side.
 const earned = (value: number, r: ScoreItemRule, of: number) => of * clamp01((value - r.zero) / (r.baseline - r.zero))
 
+// Left out on a pull played with Crippling Poison instead, a team call (plan 011 D6).
+const DEADLY_ITEM: keyof Groups['uptimes']['items'] = 'deadly_at_5'
+
 // The pull's 0–100 score against the sim baseline (plan 008 D3). Points stay unrounded.
 export function scorePull(p: Pull, rules: Rules): Score {
   const spec = rules.spec.score
@@ -55,9 +59,11 @@ export function scorePull(p: Pull, rules: Rules): Score {
   const groupOf = 100 / entries.length
   const groups = entries.map(([group, g]): ScoredGroup => {
     const itemRules = Object.entries(g.items)
-    const of = groupOf / itemRules.length
-    const items = itemRules.map(([item, r]) => {
+    const skipped = (item: string) => p.crippling_only && item === DEADLY_ITEM
+    const of = groupOf / itemRules.filter(([item]) => !skipped(item)).length
+    const items = itemRules.map(([item, r]): ScoredItem => {
       const value = values[group][item]
+      if (skipped(item)) return { item, value, baseline: r.baseline, points: 0, of: 0, skipped: true }
       return { item, value, baseline: r.baseline, points: earned(value, r, of), of }
     })
     return { group, points: sum(items.map((i) => i.points)), of: groupOf, items }

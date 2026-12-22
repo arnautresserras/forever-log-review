@@ -1,7 +1,7 @@
 ---
 id: T04
 title: Boss time in the score, findings and card
-status: agent-verified
+status: done
 size: M
 depends_on: [T03]
 ---
@@ -66,4 +66,5 @@ The score and findings judge boss time only, and a pull with add time says how l
 
 - 2026-12-22 task-verifier: PASS against af42f09, all 5 agent criteria. The SVG shading has no automated
   test; the implementer opened the Tangleclaw kill in Chromium and saw the eight spans, with no console
-  errors. Human check pending.
+  errors.
+- 2026-12-22 human check: PASS. Arnau approved the Tangleclaw kill's card from a screenshot.

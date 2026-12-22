@@ -398,11 +398,11 @@ function Score({ score }: { score: Card['score'] }) {
                 {x.items.map((it) => (
                   <tr key={it.label}>
                     <th scope="row" class="left">{it.label}</th>
-                    <td class={`num${it.band === 'FIX' ? ' short' : ''}`}>{it.value}</td>
+                    <td class={it.band === undefined ? 'muted nowrap' : `num${it.band === 'FIX' ? ' short' : ''}`}>{it.value}</td>
                     <td class="num muted">{it.baseline}</td>
                     <td class="num">
                       {it.points}
-                      <span class="dim">/{it.of}</span>
+                      {it.of !== undefined && <span class="dim">/{it.of}</span>}
                     </td>
                   </tr>
                 ))}

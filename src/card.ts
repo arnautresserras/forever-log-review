@@ -28,7 +28,15 @@ export interface Article {
 }
 
 // One row of a group's hover panel: your value, the sim's, and the points earned (plan 008 T06 mock).
-export interface ScoreItemView { label: string; value: string; baseline: string; points: string; of: string; band: Band }
+// A skipped item has no `of` and no band.
+export interface ScoreItemView {
+  label: string
+  value: string
+  baseline: string
+  points: string
+  of: string | undefined
+  band: Band | undefined
+}
 // `pct` is the group's points as a % of its `of`, the bar's fill.
 export interface ScoreGroupView { label: string; points: string; of: string; pct: number; band: Band; items: ScoreItemView[] }
 export type CardScore =
@@ -259,11 +267,10 @@ function scoreView(p: Pull, rules: Rules): CardScore {
         band: bandOf(pct, rules),
         items: g.items.map((i) => ({
           label: groups[g.group].items[i.item].label,
-          value: fmt[i.item](i.value),
           baseline: fmt[i.item](i.baseline),
-          points: f1(i.points),
-          of: ofText(i.of),
-          band: bandOf((i.points / i.of) * 100, rules),
+          ...(i.skipped
+            ? { value: 'Crippling on', points: '—', of: undefined, band: undefined }
+            : { value: fmt[i.item](i.value), points: f1(i.points), of: ofText(i.of), band: bandOf((i.points / i.of) * 100, rules) }),
         })),
       }
     }),

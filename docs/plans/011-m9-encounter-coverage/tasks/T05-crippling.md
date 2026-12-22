@@ -1,7 +1,7 @@
 ---
 id: T05
 title: Leave Deadly Poison out of the score on Crippling pulls
-status: todo
+status: agent-verified
 size: S
 depends_on: [T04]
 ---
@@ -43,3 +43,7 @@ score panel says why.
 ## As built
 
 ## Verification log
+
+- 2026-12-22 task-verifier: PASS against 2f756c3, all 4 agent criteria. The panel's markup has no
+  automated test; the implementer opened the Khalith kill in Chromium and saw the row, with no console
+  errors. Human check pending.
