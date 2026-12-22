@@ -1,5 +1,7 @@
 {
   "spec": "Deep Sub Rogue",
+  "class": "Rogue",
+  "tree": "Subtlety",
   "sources": [
     "ConquestCapped, Deep Sub Rogue guide for WoW Forever (Dec 2026)",
     "Icy Veins, Deep Sub Rogue guide for WoW Forever (Dec 2026)"
@@ -38,19 +40,19 @@
     "Blackhand's Breadth": [1318944]
   },
   "findings": {
-    "dm-wait": { "tier": "FIX", "label": "Death Mark held at 4+ CP", "min_s": 3 },
-    "rupture-while-dm-ready": { "tier": "FIX", "label": "Rupture while Death Mark was ready" },
-    "late-first-dm": { "tier": "FIX", "label": "Late first Death Mark", "max_s": 6, "guide_s": 4 },
-    "avoidable-death": { "tier": "FIX", "label": "Death to an avoidable ability" },
-    "tank-hit-while-tank-alive": { "tier": "FIX", "label": "Hit by a tank ability while a tank was up" },
-    "deadly-drop-in-melee": { "tier": "WATCH", "label": "Deadly Poison dropped in melee" },
-    "energy-capped": { "tier": "FIX", "label": "Energy capped", "max_pct": 5 },
-    "bleed-uptime": { "tier": "FIX", "label": "Low bleed uptime", "auras": ["Garrote", "Rupture"], "min_pct": 90 },
-    "dm-wait-near": { "tier": "WATCH", "label": "Death Mark held at 4+ CP, briefly", "min_s": 2, "max_s": 3 },
-    "wasted-cp": { "tier": "WATCH", "label": "Wasted combo points" },
-    "shank-late": { "tier": "WATCH", "label": "Late Shank", "spell": "Shank", "max_mean_s": 2 },
-    "casts-vs-possible": { "tier": "INFO", "label": "Casts vs possible", "spell": "Death Mark" },
-    "low-rank": { "tier": "FIX", "label": "Cast below top rank" }
+    "dm-wait": { "tier": "FIX", "label": "Death Mark held at 4+ CP", "icon": "Death Mark", "min_s": 3 },
+    "rupture-while-dm-ready": { "tier": "FIX", "label": "Rupture while Death Mark was ready", "icon": "Rupture" },
+    "late-first-dm": { "tier": "FIX", "label": "Late first Death Mark", "icon": "Death Mark", "max_s": 6, "guide_s": 4 },
+    "avoidable-death": { "tier": "FIX", "label": "Death to an avoidable ability", "icon": "Death" },
+    "tank-hit-while-tank-alive": { "tier": "FIX", "label": "Hit by a tank ability while a tank was up", "icon": "Tank" },
+    "deadly-drop-in-melee": { "tier": "WATCH", "label": "Deadly Poison dropped in melee", "icon": "Deadly Poison" },
+    "energy-capped": { "tier": "FIX", "label": "Energy capped", "icon": "Energy", "max_pct": 5 },
+    "bleed-uptime": { "tier": "FIX", "label": "Low bleed uptime", "icon": "Garrote", "auras": ["Garrote", "Rupture"], "min_pct": 90 },
+    "dm-wait-near": { "tier": "WATCH", "label": "Death Mark held at 4+ CP, briefly", "icon": "Death Mark", "min_s": 2, "max_s": 3 },
+    "wasted-cp": { "tier": "WATCH", "label": "Wasted combo points", "icon": "Combo points" },
+    "shank-late": { "tier": "WATCH", "label": "Late Shank", "icon": "Shank", "spell": "Shank", "max_mean_s": 2 },
+    "casts-vs-possible": { "tier": "INFO", "label": "Casts vs possible", "icon": "Cast count", "spell": "Death Mark" },
+    "low-rank": { "tier": "FIX", "label": "Cast below top rank", "icon": "Spell rank" }
   },
   "score": {
     "captured": {
@@ -67,33 +69,33 @@
       "uptimes": {
         "label": "Uptimes",
         "items": {
-          "garrote_uptime": { "label": "Garrote uptime", "baseline": 97.6, "zero": 70 },
-          "rupture_uptime": { "label": "Rupture uptime", "baseline": 90.2, "zero": 70 },
-          "hemorrhage_uptime": { "label": "Hemorrhage uptime", "baseline": 97.7, "zero": 70 },
-          "death_mark_uptime": { "label": "Death Mark uptime", "baseline": 53.8, "zero": 10 },
-          "deadly_at_5": { "label": "Deadly Poison at 5 stacks", "baseline": 43, "zero": 0 }
+          "garrote_uptime": { "label": "Garrote uptime", "icon": "Garrote", "baseline": 97.6, "zero": 70 },
+          "rupture_uptime": { "label": "Rupture uptime", "icon": "Rupture", "baseline": 90.2, "zero": 70 },
+          "hemorrhage_uptime": { "label": "Hemorrhage uptime", "icon": "Hemorrhage", "baseline": 97.7, "zero": 70 },
+          "death_mark_uptime": { "label": "Death Mark uptime", "icon": "Death Mark", "baseline": 53.8, "zero": 10 },
+          "deadly_at_5": { "label": "Deadly Poison at 5 stacks", "icon": "Deadly Poison", "baseline": 43, "zero": 0 }
         }
       },
       "cooldowns": {
         "label": "Cooldowns",
         "items": {
-          "death_mark_use": { "label": "Death Mark casts vs possible", "baseline": 0.89, "zero": 0.25 },
-          "shank_use": { "label": "Shank casts vs possible", "baseline": 0.94, "zero": 0.25 }
+          "death_mark_use": { "label": "Death Mark casts vs possible", "icon": "Death Mark", "baseline": 0.89, "zero": 0.25 },
+          "shank_use": { "label": "Shank casts vs possible", "icon": "Shank", "baseline": 0.94, "zero": 0.25 }
         }
       },
       "dm_timing": {
         "label": "DM timing",
         "items": {
-          "held_4cp_per_min": { "label": "Death Mark held at 4+ CP, s per minute", "baseline": 2.01, "zero": 20 },
-          "rupture_while_ready_per_min": { "label": "Ruptures while Death Mark ready, per minute", "baseline": 0, "zero": 2 },
-          "first_death_mark_s": { "label": "First Death Mark, s", "baseline": 2, "zero": 20 }
+          "held_4cp_per_min": { "label": "Death Mark held at 4+ CP, s per minute", "icon": "Death Mark", "baseline": 2.01, "zero": 20 },
+          "rupture_while_ready_per_min": { "label": "Ruptures while Death Mark ready, per minute", "icon": "Rupture", "baseline": 0, "zero": 2 },
+          "first_death_mark_s": { "label": "First Death Mark, s", "icon": "Death Mark", "baseline": 2, "zero": 20 }
         }
       },
       "waste": {
         "label": "Waste",
         "items": {
-          "energy_capped_pct": { "label": "Energy capped, % of alive time", "baseline": 0, "zero": 20 },
-          "cp_wasted_per_min": { "label": "Wasted CP per minute", "baseline": 0.68, "zero": 3 }
+          "energy_capped_pct": { "label": "Energy capped, % of alive time", "icon": "Energy", "baseline": 0, "zero": 20 },
+          "cp_wasted_per_min": { "label": "Wasted CP per minute", "icon": "Combo points", "baseline": 0.68, "zero": 3 }
         }
       }
     }

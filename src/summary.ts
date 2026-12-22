@@ -27,12 +27,13 @@ export interface SummaryInput {
   zones?: (string | undefined)[]
 }
 
-export interface Kpi { label: string; value: string }
+export interface Kpi { label: string; icon?: string; value: string }
 export interface Trend { from: string; to: string; arrow: '↑' | '↓' | '='; worse: boolean }
 
 export interface FindingRow {
   kind: FindingKind
   label: string
+  icon: string
   strip: { pull: number; hit: boolean }[]
   fired: number
   evidence: string
@@ -51,7 +52,7 @@ export interface PullRow {
   uptimes: { value: string; bad: boolean }[]
   casts: string
   possible: string
-  diedTo: string | undefined
+  diedTo: { ability: string; at: string } | undefined
   tiers: Record<Tier, number>
 }
 
@@ -329,6 +330,7 @@ function row<K extends FindingKind>(kind: K, pulls: Pull[], fired: Set<string>, 
   return {
     kind,
     label: rule.label,
+    icon: rule.icon,
     strip,
     fired: strip.filter((s) => s.hit).length,
     evidence: view.evidence(pulls, rule, ctx),
@@ -389,7 +391,7 @@ function pullRow(p: Pull, findings: Finding[], rules: Rules): PullRow {
     }),
     casts: String(p.casts[spell] ?? 0),
     possible: `≤${p.possible[spell] ?? 0}`,
-    diedTo: p.died_at_s === null ? undefined : `${kb} · ${f1(p.died_at_s)} s`,
+    diedTo: p.died_at_s === null ? undefined : { ability: kb, at: `${f1(p.died_at_s)} s` },
     tiers: tierCounts(findings.filter((f) => f.pull === p.pull)),
   }
 }
@@ -432,7 +434,7 @@ function section(id: string, pulls: Pull[], input: SummaryInput): BossSection {
     { label: 'Pulls with a FIX', value: `${fixKinds.filter((n) => n > 0).length}/${pulls.length}` },
     { label: 'Alive', value: `${duration ? Math.round((alive / duration) * 100) : 0}%` },
     { label: 'Died', value: `${died.length}/${plural(pulls.length, 'pull')}` },
-    { label: `${spell} waits`, value: String(waits.length) },
+    { label: `${spell} waits`, icon: spell, value: String(waits.length) },
     { label: 'Raid rank', value: `#1 in ${pulls.filter((p) => p.raid_rank.rank === 1).length}` },
   ]
 

@@ -273,3 +273,7 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
   night is named by its instance, from the log's `ZONE_CHANGE` lines (history schema 4), an overview
   table heads every night with its bosses folded below, and a header nav plus History date links give
   every page a way back.
+- 2026-12-22: UI pass, outside the milestones and without a plan: class and spell icons on every view,
+  and a shape per tier besides its colour. The icons are Blizzard's, committed under `src/icons/` and
+  inlined into the bundle rather than loaded from an icon CDN, because a request per icon would tell
+  a third party which spells a log holds (D12). Each finding's icon is set in `rules.json` (D7).

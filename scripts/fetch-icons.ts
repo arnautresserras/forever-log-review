@@ -1,0 +1,93 @@
+// Downloads the icon of every spell the app names into src/icons/ and writes src/icons.json (name →
+// icon file). Run it after adding a spell to a rules file; the result is committed and bundled, so the
+// app itself never requests an icon. Sends only the spell IDs below and in the rules files.
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { loadRules } from './rules.ts'
+
+const TOOLTIP = 'https://nether.wowhead.com/forever/tooltip/spell/'
+const IMAGE = 'https://render.worldofwarcraft.com/us/icons/56/'
+const DIR = 'src/icons'
+
+// Spells a Rogue's log can name that no rules file lists. Poisons are keyed without their rank.
+const EXTRA: Record<string, number> = {
+  'Deadly Poison': 11354,
+  'Instant Poison': 11337,
+  'Windfury Totem': 10610,
+  'Boot Knife': 1329285,
+  Ruthlessness: 14156,
+  Initiative: 13976,
+  'Sinister Strike': 11294,
+  Ambush: 11269,
+  Backstab: 25300,
+  Eviscerate: 11300,
+  'Slice and Dice': 6774,
+  'Expose Armor': 11198,
+  'Kidney Shot': 8643,
+  'Cheap Shot': 1833,
+  Gouge: 11286,
+  Kick: 1769,
+  Feint: 25302,
+  Blind: 2094,
+  Distract: 1725,
+  Stealth: 1787,
+  Sprint: 11305,
+  Evasion: 5277,
+  'Cold Blood': 14177,
+  'Adrenaline Rush': 13750,
+  'Blade Flurry': 13877,
+}
+
+// Names that are not spells, and spells whose own icon is the game's "temp" placeholder.
+const FIXED: Record<string, string> = {
+  Unknown: 'inv_misc_questionmark',
+  Rogue: 'classicon_rogue',
+  Subtlety: 'ability_stealth',
+  Melee: 'ability_meleedamage',
+  Energy: 'spell_shadow_shadowworddominate',
+  'Combo points': 'ability_druid_disembowel',
+  Death: 'inv_misc_bone_humanskull_01',
+  Tank: 'ability_warrior_defensivestance',
+  'Spell rank': 'inv_misc_book_09',
+  'Cast count': 'inv_misc_pocketwatch_01',
+  'Thistle Tea': 'inv_drink_milk_05',
+  'Restore Energy': 'inv_drink_milk_05',
+  'Fiery Weapon': 'spell_fire_immolation',
+}
+
+async function get(url: string): Promise<Response> {
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`${res.status} ${url}`)
+  return res
+}
+
+const { spec, encounters } = loadRules()
+const ids: Record<string, number> = { ...EXTRA }
+for (const [name, [id]] of Object.entries(spec.top_rank)) ids[name] = id
+for (const e of Object.values(encounters)) {
+  for (const [id, a] of Object.entries(e.abilities)) ids[a.name] = Number(id)
+}
+
+const found = await Promise.all(
+  Object.entries(ids)
+    .filter(([name]) => !(name in FIXED))
+    .map(async ([name, id]) => {
+      const { icon } = (await (await get(TOOLTIP + id)).json()) as { icon?: string }
+      if (!icon || !/^[a-z0-9_-]+$/.test(icon)) throw new Error(`No icon for ${name} (${id})`)
+      if (icon === 'temp') throw new Error(`${name} (${id}) has a placeholder icon; add it to FIXED`)
+      return [name, icon]
+    }),
+)
+const icons: Record<string, string> = Object.fromEntries([...Object.entries(FIXED), ...found].sort(([a], [b]) => (a < b ? -1 : 1)))
+
+// Everything is downloaded before the folder is touched, so a failed run leaves it as it was.
+const files = await Promise.all(
+  [...new Set(Object.values(icons))].map(async (icon) => ({
+    file: `${icon}.jpg`,
+    data: new Uint8Array(await (await get(`${IMAGE}${icon}.jpg`)).arrayBuffer()),
+  })),
+)
+mkdirSync(DIR, { recursive: true })
+for (const f of readdirSync(DIR)) if (!files.some((x) => x.file === f)) rmSync(`${DIR}/${f}`)
+for (const { file, data } of files) writeFileSync(`${DIR}/${file}`, data)
+writeFileSync('src/icons.json', `${JSON.stringify(icons, null, 2)}\n`)
+console.log(`${Object.keys(icons).length} names, ${files.length} icons`)
