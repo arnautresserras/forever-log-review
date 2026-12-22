@@ -15,7 +15,8 @@
     "lint": "eslint .",
     "oracle": "node scripts/oracle.ts",
     "test-logs": "node scripts/make-test-logs.ts",
-    "bench": "node scripts/bench.ts"
+    "bench": "node scripts/bench.ts",
+    "survey": "node scripts/survey.ts"
   },
   "dependencies": {
     "preact": "^11.3.0"

@@ -20,6 +20,9 @@ Domain facts (game rules, log format, metric definitions, caveats): [docs/HANDOF
   `npm run oracle` to refresh their `.oracle.json`, which are committed and compared in CI.
 - `npm run bench` — times read, parse, detect rogues and report on the fixture; local only,
   fixture needed; fails if the median of 3 runs exceeds 3000 ms (roadmap D10).
+- `npm run survey -- <file or folder>...` — lists every raid encounter's units, spell IDs, debuffs,
+  interrupts and immunities into `docs/research/encounter-survey.md`, without player names; local
+  only, defaults to `fixtures/`.
 - `npm run dev` — Vite dev server.
 
 Python runs as `python` on this PC (`python3` is a Store stub); set `$PYTHON` to override.
