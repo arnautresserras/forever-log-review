@@ -40,6 +40,7 @@ deploys `main` to GitHub Pages.
   `timeline.ts` shapes the pull card's timeline from the spec's stored primitives.
 - `src/specs/deep-sub/` — the Deep Sub spec: `rules.json`, report and findings; `score.ts`
   scores a pull against the sim baseline (plan 008 D3).
+- `rules/encounters/` — one JSON per raid: each boss's ability tags, boss units and adds; read by the oracle too.
 - `scripts/` — Node scripts run directly by Node (the oracle runner); `convert-sim.ts` turns a
   WoWSims log into combat-log lines (roadmap D13).
 - `oracle/` — `reference_metrics.py`, the Python oracle.

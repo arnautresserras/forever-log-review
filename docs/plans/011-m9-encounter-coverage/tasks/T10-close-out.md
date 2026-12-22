@@ -1,7 +1,7 @@
 ---
 id: T10
 title: Close-out: HANDOFF, roadmap
-status: todo
+status: in-progress
 size: S
 depends_on: [T04, T05, T06, T08]
 ---
@@ -48,5 +48,10 @@ The domain reference and the roadmap describe the metrics as built, and the plan
 None.
 
 ## As built
+
+- Done in two parts. HANDOFF, ROADMAP D7–D9 and `CLAUDE.md` are updated; marking M9 `done` and moving the
+  folder wait for T09, whose log Arnau expects within hours.
+- ROADMAP D7's energy-capped rule now says boss time, and HANDOFF §7 also warns that `guide` tags are
+  unconfirmed.
 
 ## Verification log

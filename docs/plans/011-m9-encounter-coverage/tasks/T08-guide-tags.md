@@ -1,7 +1,7 @@
 ---
 id: T08
 title: Guide tags for the rest of the tier
-status: agent-verified
+status: done
 size: S
 depends_on: [T07]
 ---
@@ -56,4 +56,4 @@ Arnau, marked as coming from a guide.
 ## Verification log
 
 - 2026-12-22 task-verifier: PASS against e65a13b, all 5 agent criteria (48 table rows, 48 `guide` entries).
-  Human check pending: Arnau approved the nine unclear rows, not yet the whole table.
+- 2026-12-22 human check: PASS. Arnau read the tables in `guide-tags.md` and agrees with every tag.
