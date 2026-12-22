@@ -1,7 +1,7 @@
 ---
 id: T01
 title: Boss units: several, or none named like the encounter
-status: in-progress
+status: done
 size: M
 depends_on: []
 ---
@@ -63,4 +63,12 @@ None.
 
 ## As built
 
+- `bossGuids(events, names)` takes no `enc`: the names are all it needs.
+- `src/specs/deep-sub/boss-auras.ts` holds the aura pairing and Deadly stacks that `auras.ts` and
+  `timeline.ts` share.
+
 ## Verification log
+
+- 2026-12-22 task-verifier: PASS against 59e90fc, all 7 agent criteria. After it, a Deadly drop with two
+  bosses up was added to `two-bosses` and its test, because the verifier found it untested. Criteria 1
+  and 2 were then re-run by the implementer and pass; 216 tests.
