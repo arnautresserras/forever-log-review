@@ -29,6 +29,7 @@ for f in sorted((Path(__file__).resolve().parent.parent / 'rules' / 'encounters'
 # Deep Sub constants (plan 003 D3), shared with the TS spec module.
 SPEC = json.load(open(Path(__file__).resolve().parent.parent / 'src' / 'specs' / 'deep-sub' / 'rules.json', encoding='utf-8'))
 CDS, DEADLY = SPEC['cooldowns_s'], SPEC['deadly']
+CRIPPLING = DEADLY['crippling_aura']
 DP_AURA, DP_MAX, DP_WIN, DP_GAP = DEADLY['aura'], DEADLY['max_stacks'], DEADLY['swing_window_s'], DEADLY['movement_gap_s']
 
 def ts(s): return datetime.strptime(s, "%m/%d/%Y %H:%M:%S.%f").timestamp()
@@ -87,6 +88,31 @@ def boss_units(ev, names):
         if r[0] in BOSS_DAMAGE_AT and is_creature(r[5]): taken[r[5]] += float(r[BOSS_DAMAGE_AT[r[0]]])
     return {g for g, _ in taken.most_common(1)}
 
+def add_windows(ev, en, bosses, adds):
+    # Plan 011 D3: add time runs from my first swing or cast on a listed add to the next one on a boss
+    # unit, or to the pull's end. Half-open, so the hit that ends a window is on boss time.
+    wins, units, s = [], [], None
+    for t, r in ev:
+        if r[1] != ME or r[0] not in ('SWING_DAMAGE', 'SWING_MISSED', 'SPELL_CAST_SUCCESS'): continue
+        if r[5] in bosses:
+            if s is not None and t > s: wins.append((s, t))
+            s = None
+        elif r[6] in adds:
+            if s is None: s = t
+            if r[6] not in units: units.append(r[6])
+    if s is not None and en > s: wins.append((s, en))
+    return wins, units
+
+def without(segs, wins):
+    out = []
+    for a, b in segs:
+        for x, y in wins:
+            if y <= a or x >= b: continue
+            if x > a: out.append((a, x))
+            a = max(a, y)
+        if a < b: out.append((a, b))
+    return out
+
 def tank_hits(ev, st, raid, tank_spells):
     # Plan 004 D6: tanks are the other members hit by a tank ability until the first of them dies;
     # freezing the set then keeps out whoever the boss turns to next.
@@ -118,6 +144,12 @@ for index, e in enumerate(encs, 1):
     rules = RULES.get(e['id'], {}); tags = rules.get('abilities', {})
     bosses = boss_units(ev, rules.get('bosses', [e['name']]))
     segs = alive_segments(ev, st, en); alive = sum(b - a for a, b in segs)
+    adds, add_units = add_windows(ev, en, bosses, rules.get('adds', []))
+    # Boss time (D3): alive time minus add time. With no adds it is the alive values themselves.
+    bsegs = without(segs, adds) if adds else segs; boss_t = sum(b - a for a, b in bsegs) if adds else alive
+    def on_adds(t): return any(a <= t < b for a, b in adds)
+    def per_boss_time(x): return x / boss_t if boss_t else 0.0
+    applied = {r[10] for t, r in ev if r[0] == 'SPELL_AURA_APPLIED' and r[1] == ME and r[5] in bosses}
     first_death = next((t for t, r in ev if r[0] == 'UNIT_DIED' and r[5] == ME), None)
     avoidable = {sid: a['name'] for sid, a in tags.items() if a['tag'] == 'avoidable'}
 
@@ -131,14 +163,14 @@ for index, e in enumerate(encs, 1):
     dp_last, dp_area, dp5, dp_drops = st, 0.0, 0.0, []
     def dp_advance(t):
         global dp_last, dp_area, dp5
-        stacks = max(dp_on.values(), default=0); span = overlap(dp_last, t, segs)
+        stacks = max(dp_on.values(), default=0); span = overlap(dp_last, t, bsegs)
         dp_area += stacks * span
         if stacks >= DP_MAX: dp5 += span
         dp_last = t
     def aura_off(name, unit, t):
         if unit not in holders[name]: return
         holders[name].discard(unit)
-        if not holders[name]: aura_up[name] += overlap(aura_on.pop(name), t, segs)
+        if not holders[name]: aura_up[name] += overlap(aura_on.pop(name), t, bsegs)
     taken = []; avoid = defaultdict(Counter)
 
     for t, r in ev:
@@ -201,7 +233,7 @@ for index, e in enumerate(encs, 1):
                     dp_on[unit] = 1
                 elif k == 'SPELL_AURA_APPLIED_DOSE': dp_on[unit] = int(r[-1])
                 else: dp_on[unit], dp_removed_at[unit] = 0, t
-    for name, a in aura_on.items(): aura_up[name] += overlap(a, en, segs)
+    for name, a in aura_on.items(): aura_up[name] += overlap(a, en, bsegs)
     dp_advance(en)
 
     pet_owner, boss_by_src = {}, Counter()
@@ -216,7 +248,7 @@ for index, e in enumerate(encs, 1):
         g = pet_owner.get(src, src)
         if g in raid_dmg: raid_dmg[g] += amt
 
-    capped = sum(t2 - t1 for (t1, e1), (t2, e2) in zip(energy_samples, energy_samples[1:])
+    capped = sum(t2 - t1 - overlap(t1, t2, adds) for (t1, e1), (t2, e2) in zip(energy_samples, energy_samples[1:])
                  if e1 >= SPEC['energy_cap'] and e2 >= SPEC['energy_cap'] and overlap(t1, t2, segs) > 0)
 
     def same_life(a, b): return any(x <= a and b <= y for x, y in segs)
@@ -228,17 +260,19 @@ for index, e in enumerate(encs, 1):
     dm_waits = []
     for a, b in zip(dm_idx, dm_idx[1:]):
         ready = casts[a]['t'] + CDS['Death Mark']
-        if not same_life(casts[a]['t'], casts[b]['t']) or casts[b]['t'] - ready < SPEC['death_mark_wait_min_s']: continue
+        # Plan 011 D4: the wait and its held seconds count boss time only.
+        wait = overlap(ready, casts[b]['t'], bsegs)
+        if not same_life(casts[a]['t'], casts[b]['t']) or wait < SPEC['death_mark_wait_min_s']: continue
         cp_ready = max(((t, c) for t, c in cp_timeline if t <= ready), default=(0, 0))[1]
         # Plan 004 D3: seconds of the wait spent at >= death_mark_ready_cp, walking CP points in log order.
         held, cp_at, last = 0.0, cp_ready, ready
         for t, c in cp_timeline:
             if not ready < t < casts[b]['t']: continue
-            if cp_at >= SPEC['death_mark_ready_cp']: held += t - last
+            if cp_at >= SPEC['death_mark_ready_cp']: held += overlap(last, t, bsegs)
             cp_at, last = c, t
-        if cp_at >= SPEC['death_mark_ready_cp']: held += casts[b]['t'] - last
-        between = [c['spell'] for c in casts[a + 1:b] if c['t'] > ready]
-        dm_waits.append(dict(wait_s=round(casts[b]['t'] - ready, 1), cp_when_ready=cp_ready,
+        if cp_at >= SPEC['death_mark_ready_cp']: held += overlap(last, casts[b]['t'], bsegs)
+        between = [c['spell'] for c in casts[a + 1:b] if c['t'] > ready and not on_adds(c['t'])]
+        dm_waits.append(dict(wait_s=round(wait, 1), cp_when_ready=cp_ready,
                              rupture_while_ready='Rupture' in between, casts_while_ready=between,
                              ready_4cp_s=round(held, 1)))
 
@@ -253,23 +287,25 @@ for index, e in enumerate(encs, 1):
     report.append(dict(
         pull=n, encounter=e['name'], encounter_id=e['id'], kill=e['success'], duration_s=round(en - st, 1),
         alive_s=round(alive, 1), alive_segments=[[round(a - st, 1), round(b - st, 1)] for a, b in segs],
+        boss_s=round(boss_t, 1), add_segments=[[round(a - st, 1), round(b - st, 1)] for a, b in adds], add_units=add_units,
+        crippling_only=CRIPPLING in applied and DP_AURA not in applied,
         died_at_s=round(first_death - st, 1) if first_death else None, deaths=deaths,
         tank_hits=tank_hits(ev, st, raid, {sid for sid, a in tags.items() if a['tag'] == 'tank'}),
         boss_dps_alive=round(dmg_boss / alive, 1),
         damage_share={k: round(v / dmg_boss * 100, 1) for k, v in by_ability.most_common()},
-        uptime_pct={k: round(aura_up[k] / alive * 100, 1) for k in SPEC['uptime_auras']},
-        casts=dict(count),
+        uptime_pct={k: round(per_boss_time(aura_up[k]) * 100, 1) for k in SPEC['uptime_auras']},
+        casts=dict(count), casts_on_boss={s: sum(c['spell'] == s and not on_adds(c['t']) for c in casts) for s in CDS},
         # IDs in ascending order, the order a JS object keeps integer-like keys in.
         cast_ids={s: dict(sorted(Counter(c['id'] for c in casts if c['spell'] == s).items(), key=lambda kv: int(kv[0])))
                   for s in count},
-        possible={s: int(alive // cd) + 1 for s, cd in CDS.items()},
+        possible={s: int(boss_t // cd) + 1 for s, cd in CDS.items()},
         lateness_s={s: lateness(s, cd) for s, cd in CDS.items()},
         finisher_cp={s: dict(Counter(c['cp_spent'] for c in casts if c['spell'] == s)) for s in SPEC['tracked_finishers']},
         death_mark_bleed_ctx=dict(Counter('+'.join(c['ctx']) for c in casts if c['spell'] == 'Death Mark')),
         death_mark_waits=dm_waits, cp_check=cp_check,
         first_death_mark_s=round(next((c['t'] for c in casts if c['spell'] == 'Death Mark'), en) - st, 1),
         energy_capped_s=round(capped, 1), energy_wasted=round(energy_waste), cp_wasted=dict(cp_waste),
-        deadly=dict(avg_stacks=round(dp_area / alive, 2), pct_at_5=round(dp5 / alive * 100, 1), drops=dp_drops),
+        deadly=dict(avg_stacks=round(per_boss_time(dp_area), 2), pct_at_5=round(per_boss_time(dp5) * 100, 1), drops=dp_drops),
         avoidable_hits={name: dict(me=c[ME], raid_median=float(S.median([c[g] for g in raid])),
                                    raid_max=max(c[g] for g in raid)) for name, c in sorted(avoid.items())},
         raid_rank=dict(rank=1 + sum(v > raid_dmg[ME] for v in raid_dmg.values()), of=len(raid)),

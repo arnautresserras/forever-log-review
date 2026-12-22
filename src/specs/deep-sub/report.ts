@@ -1,5 +1,5 @@
 import type { Encounter, Ev, Facts } from '../../core/parse.ts'
-import { aliveSegments, aliveTime, bossGuids, pullEvents, raidMembers, selectPulls, type LeftOut, type Segment } from '../../core/pull.ts'
+import { addWindows, aliveSegments, aliveTime, bossGuids, pullEvents, raidMembers, selectPulls, without, type LeftOut, type Segment } from '../../core/pull.ts'
 import { auraMetrics } from './auras.ts'
 import { castMetrics, playerCasts, type Cast } from './casts.ts'
 import { cpMetrics, cpWalk, type CpWalk } from './cp.ts'
@@ -17,6 +17,10 @@ export interface PullCtx {
   bosses: Set<string>
   segs: Segment[]
   alive: number
+  // Add time, and alive time without it (plan 011 D3).
+  adds: Segment[]
+  bossSegs: Segment[]
+  bossTime: number
   casts: Cast[]
   cp: CpWalk
   raid: string[]
@@ -30,13 +34,19 @@ function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules:
   const raid = raidMembers(events)
   const segs = aliveSegments(events, enc, guid)
   const encounterRules = rules.encounters[enc.id]
+  const bosses = bossGuids(events, encounterRules?.bosses ?? [enc.name])
+  const { windows: adds, units } = addWindows(events, enc, guid, bosses, encounterRules?.adds ?? [])
+  const bossSegs = without(segs, adds)
   const ctx: PullCtx = {
     enc,
     events,
     guid,
-    bosses: bossGuids(events, encounterRules?.bosses ?? [enc.name]),
+    bosses,
     segs,
     alive: aliveTime(segs),
+    adds,
+    bossSegs,
+    bossTime: aliveTime(bossSegs),
     casts: playerCasts(events, guid),
     cp,
     raid,
@@ -50,6 +60,9 @@ function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules:
     kill: enc.success,
     duration_s: round1(enc.end - enc.start),
     ...lives(ctx),
+    boss_s: round1(ctx.bossTime),
+    add_segments: adds.map(([a, b]) => [round1(a - enc.start), round1(b - enc.start)]),
+    add_units: units,
     ...tankMetrics(ctx),
     ...damageMetrics(ctx),
     ...auraMetrics(ctx),

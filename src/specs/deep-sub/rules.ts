@@ -16,7 +16,8 @@ export interface SpecRules {
   death_recap_s: number
   // Cast lanes in order; every other cast goes on one "Other" lane (plan 007 D5).
   timeline: { lanes: string[] }
-  deadly: { aura: string; max_stacks: number; swing_window_s: number; movement_gap_s: number }
+  // `crippling_aura`: the poison a pull can be played with instead (plan 011 D6).
+  deadly: { aura: string; crippling_aura: string; max_stacks: number; swing_window_s: number; movement_gap_s: number }
   // Spell name → the IDs the sim casts it at; any other ID is below top rank (plan 008 D7).
   top_rank: Record<string, number[]>
   findings: FindingRules
@@ -68,6 +69,8 @@ export interface EncounterRules {
   name: string
   // The names of its boss units; the encounter's own name when absent (plan 011 D1).
   bosses?: string[]
+  // Units whose time counts as add time, not boss time (plan 011 D3).
+  adds?: string[]
   abilities: Record<string, { name: string; tag: string }>
 }
 

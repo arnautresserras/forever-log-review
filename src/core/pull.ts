@@ -94,6 +94,44 @@ export function overlap(a: number, b: number, segs: Segment[]): number {
   return sum
 }
 
+// Plan 011 D3, as the oracle: add time runs from the player's first swing or cast on a listed add to
+// the next one on a boss unit, or to the pull's end. Half-open: the hit that ends it is boss time.
+export function addWindows(events: Ev[], enc: Encounter, guid: string, bosses: Set<string>, names: string[]) {
+  const windows: Segment[] = []
+  const units: string[] = []
+  let from: number | null = null
+  for (const e of events) {
+    if (e.src !== guid || (e.kind !== 'SWING_DAMAGE' && e.kind !== 'SWING_MISSED' && e.kind !== 'SPELL_CAST_SUCCESS')) continue
+    if (bosses.has(e.dst)) {
+      if (from !== null && e.t > from) windows.push([from, e.t])
+      from = null
+    } else if (names.includes(e.dstName)) {
+      from ??= e.t
+      if (!units.includes(e.dstName)) units.push(e.dstName)
+    }
+  }
+  if (from !== null && enc.end > from) windows.push([from, enc.end])
+  return { windows, units }
+}
+
+// The segments with the windows, which are in time order, cut out.
+export function without(segs: Segment[], windows: Segment[]): Segment[] {
+  if (windows.length === 0) return segs
+  const out: Segment[] = []
+  for (const [start, end] of segs) {
+    let a = start
+    for (const [x, y] of windows) {
+      if (y <= a || x >= end) continue
+      if (x > a) out.push([a, x])
+      a = Math.max(a, y)
+    }
+    if (a < end) out.push([a, end])
+  }
+  return out
+}
+
+export const inWindow = (windows: Segment[], t: number): boolean => windows.some(([a, b]) => a <= t && t < b)
+
 export const aliveTime = (segs: Segment[]): number => segs.reduce((sum, [a, b]) => sum + (b - a), 0)
 
 export const sameLife = (segs: Segment[], a: number, b: number): boolean => segs.some(([x, y]) => x <= a && b <= y)

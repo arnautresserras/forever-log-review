@@ -15,6 +15,10 @@
      20.0
     ]
    ],
+   "boss_s": 20.0,
+   "add_segments": [],
+   "add_units": [],
+   "crippling_only": false,
    "died_at_s": null,
    "deaths": [],
    "tank_hits": [
@@ -49,6 +53,11 @@
     "Deadly Poison IV": 0.0
    },
    "casts": {},
+   "casts_on_boss": {
+    "Death Mark": 0,
+    "Shank": 0,
+    "Ghostly Strike": 0
+   },
    "cast_ids": {},
    "possible": {
     "Death Mark": 3,
@@ -99,6 +108,10 @@
      10.0
     ]
    ],
+   "boss_s": 10.0,
+   "add_segments": [],
+   "add_units": [],
+   "crippling_only": false,
    "died_at_s": null,
    "deaths": [],
    "tank_hits": [
@@ -121,6 +134,11 @@
     "Deadly Poison IV": 0.0
    },
    "casts": {},
+   "casts_on_boss": {
+    "Death Mark": 0,
+    "Shank": 0,
+    "Ghostly Strike": 0
+   },
    "cast_ids": {},
    "possible": {
     "Death Mark": 2,

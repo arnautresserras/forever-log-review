@@ -1,5 +1,5 @@
 import type { Ev } from '../../core/parse.ts'
-import { sameLife } from '../../core/pull.ts'
+import { inWindow, sameLife } from '../../core/pull.ts'
 import { floorDiv, round1, round2 } from './num.ts'
 import type { PullCtx } from './report.ts'
 
@@ -27,7 +27,7 @@ function count(items: (string | number)[]): Record<string, number> {
 
 type CastIds = Record<string, Record<string, number>>
 
-export function castMetrics({ casts, segs, alive, enc, spec }: PullCtx) {
+export function castMetrics({ casts, segs, adds, bossTime, enc, spec }: PullCtx) {
   const times = (spell: string) => casts.filter((c) => c.spell === spell).map((c) => c.t)
   const lateness = (spell: string, cd: number) => {
     const ts = times(spell)
@@ -43,9 +43,11 @@ export function castMetrics({ casts, segs, alive, enc, spec }: PullCtx) {
 
   return {
     casts: count(casts.map((c) => c.spell)),
+    // Of the spells in `possible`, the casts made on boss time.
+    casts_on_boss: Object.fromEntries(cds.map(([s]) => [s, times(s).filter((t) => !inWindow(adds, t)).length])),
     // Null on a pull stored before schema 3 (plan 008 D8): it reads as unknown, not as no casts.
     cast_ids: castIds as CastIds | null,
-    possible: Object.fromEntries(cds.map(([s, cd]) => [s, floorDiv(alive, cd) + 1])),
+    possible: Object.fromEntries(cds.map(([s, cd]) => [s, floorDiv(bossTime, cd) + 1])),
     lateness_s: Object.fromEntries(cds.map(([s, cd]) => [s, lateness(s, cd)])),
     finisher_cp: Object.fromEntries(spec.tracked_finishers.map((s) => [s, count(casts.filter((c) => c.spell === s).map((c) => c.cpSpent))])),
     first_death_mark_s: round1(firstDeathMark - enc.start),

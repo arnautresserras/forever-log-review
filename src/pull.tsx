@@ -83,7 +83,7 @@ function TimelineChart({ view, readyCp }: { view: TimelineView; readyCp: number 
                     ))}
                   </g>
                   <text class={`tl-wait num ${tier}`} x={(x(w.ready) + x(w.cast)) / 2} y={top + 14} text-anchor="middle">
-                    {f1(w.cast - w.ready)} s
+                    {f1(w.wait)} s
                   </text>
                 </Fragment>
               )

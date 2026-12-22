@@ -29,6 +29,11 @@ const ARRAX: Unit = { guid: 'Creature-0-1-3052-1-271308-0000000006', name: 'Broo
 
 const AMETHRAX_ENC: EncounterInfo = { id: 3484, name: 'Amethrax', instance: 3052 }
 const AMETHRAX: Unit = { guid: 'Creature-0-1-3052-1-13-0000000007', name: AMETHRAX_ENC.name }
+const TANGLECLAW_ENC: EncounterInfo = { id: 3486, name: 'Elder Tangleclaw', instance: 3052 }
+const TANGLECLAW: Unit = { guid: 'Creature-0-1-3052-1-15-0000000011', name: TANGLECLAW_ENC.name }
+const FIRE_TOTEM: Unit = { guid: 'Creature-0-1-3052-1-16-0000000012', name: 'Fire Totem' }
+const WIND_TOTEM: Unit = { guid: 'Creature-0-1-3052-1-17-0000000013', name: 'Wind Totem' }
+const UNLISTED_ADD: Unit = { guid: 'Creature-0-1-3052-1-18-0000000014', name: 'Testrumbler' }
 const VEHICLE: Unit = { guid: 'Vehicle-0-1-3052-1-14-0000000008', name: 'Testcart' }
 
 const S = {
@@ -44,6 +49,7 @@ const S = {
   premeditation: { id: 14183, name: 'Premeditation' },
   bootKnife: { id: 1000003, name: 'Boot Knife' },
   initiative: { id: 1000004, name: 'Initiative' },
+  crippling: { id: 3409, name: 'Crippling Poison' },
   deadly: { id: 11355, name: 'Deadly Poison IV' },
   autoShot: { id: 75, name: 'Auto Shot' },
   snowdrift: { id: 1305338, name: 'Snowdrift' },
@@ -462,6 +468,33 @@ const scenarios: Record<string, string[]> = {
     swing(27, VEHICLE, ROGUE, 300),
     died(28, ROGUE),
     encounterEnd(40, 10, false, AMETHRAX_ENC),
+  ],
+  // Add time (plan 011 D3) is 16-22 s and 34-40 s of the pull: 28 s of 40 on the boss. Death Mark is
+  // ready at 14 s and cast at 26 s, so 6 s of the wait are on the boss. Testrumbler is not a listed
+  // add, so its hits neither close the first window nor open one. Crippling only, no Deadly.
+  'add-swap': [
+    header(0),
+    encounterStart(10, TANGLECLAW_ENC),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    cast(11, ROGUE, TANGLECLAW, S.garrote, { cur: '50' }),
+    aura(11, 'SPELL_AURA_APPLIED', ROGUE, TANGLECLAW, S.garrote),
+    aura(12, 'SPELL_AURA_APPLIED', ROGUE, TANGLECLAW, S.crippling),
+    energize(12, ROGUE, S.premeditation, 5, 0, 4),
+    cast(14, ROGUE, TANGLECLAW, S.deathMark, FINISHER(5)),
+    energize(20, ROGUE, S.initiative, 5, 0, 4),
+    swing(25, ROGUE, TANGLECLAW, 200),
+    swingMissed(26, ROGUE, FIRE_TOTEM),
+    cast(28, ROGUE, FIRE_TOTEM, S.shank),
+    cast(29, ROGUE, FIRE_TOTEM, S.hemorrhage),
+    swing(30, ROGUE, UNLISTED_ADD, 200),
+    swing(32, ROGUE, TANGLECLAW, 200),
+    cast(33, ROGUE, TANGLECLAW, S.shank, { cur: '60' }),
+    swing(34, ROGUE, UNLISTED_ADD, 200, { cur: '40' }),
+    cast(36, ROGUE, TANGLECLAW, S.deathMark, FINISHER(5, 60)),
+    swing(44, ROGUE, WIND_TOTEM, 200, { cur: '40' }),
+    aura(48, 'SPELL_AURA_REMOVED', ROGUE, TANGLECLAW, S.garrote),
+    encounterEnd(50, 10, true, TANGLECLAW_ENC),
   ],
 }
 

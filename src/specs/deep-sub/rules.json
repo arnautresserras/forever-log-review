@@ -22,7 +22,7 @@
   "death_mark_ready_cp": 4,
   "death_recap_s": 6,
   "timeline": { "lanes": ["Death Mark", "Rupture", "Garrote", "Hemorrhage", "Shank", "Ghostly Strike"] },
-  "deadly": { "aura": "Deadly Poison IV", "max_stacks": 5, "swing_window_s": 12, "movement_gap_s": 4 },
+  "deadly": { "aura": "Deadly Poison IV", "crippling_aura": "Crippling Poison", "max_stacks": 5, "swing_window_s": 12, "movement_gap_s": 4 },
   "top_rank": {
     "Death Mark": [1325758],
     "Rupture": [11275],

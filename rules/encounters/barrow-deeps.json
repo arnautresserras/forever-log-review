@@ -23,6 +23,7 @@
     },
     "3486": {
       "name": "Elder Tangleclaw",
+      "adds": ["Fire Totem", "Wind Totem", "Earth Totem", "Water Totem", "Crushing Waters"],
       "abilities": {
         "1302131": { "name": "Chain Lightning", "tag": "unavoidable" },
         "1298920": { "name": "Flame Nova", "tag": "unavoidable" },

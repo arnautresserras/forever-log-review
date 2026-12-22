@@ -15,6 +15,10 @@
      18.0
     ]
    ],
+   "boss_s": 18.0,
+   "add_segments": [],
+   "add_units": [],
+   "crippling_only": false,
    "died_at_s": 18.0,
    "deaths": [
     {
@@ -59,6 +63,11 @@
     "Deadly Poison IV": 0.0
    },
    "casts": {},
+   "casts_on_boss": {
+    "Death Mark": 0,
+    "Shank": 0,
+    "Ghostly Strike": 0
+   },
    "cast_ids": {},
    "possible": {
     "Death Mark": 2,

@@ -23,6 +23,10 @@
      50.0
     ]
    ],
+   "boss_s": 29.5,
+   "add_segments": [],
+   "add_units": [],
+   "crippling_only": false,
    "died_at_s": 6.0,
    "deaths": [
     {
@@ -99,6 +103,11 @@
     "Garrote": 1,
     "Death Mark": 3,
     "Shank": 4
+   },
+   "casts_on_boss": {
+    "Death Mark": 3,
+    "Shank": 4,
+    "Ghostly Strike": 0
    },
    "cast_ids": {
     "Garrote": {

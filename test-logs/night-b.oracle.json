@@ -15,6 +15,10 @@
      30.0
     ]
    ],
+   "boss_s": 30.0,
+   "add_segments": [],
+   "add_units": [],
+   "crippling_only": false,
    "died_at_s": null,
    "deaths": [],
    "tank_hits": [],
@@ -31,6 +35,11 @@
    },
    "casts": {
     "Death Mark": 2
+   },
+   "casts_on_boss": {
+    "Death Mark": 2,
+    "Shank": 0,
+    "Ghostly Strike": 0
    },
    "cast_ids": {
     "Death Mark": {
@@ -93,6 +102,10 @@
      30.0
     ]
    ],
+   "boss_s": 30.0,
+   "add_segments": [],
+   "add_units": [],
+   "crippling_only": false,
    "died_at_s": null,
    "deaths": [],
    "tank_hits": [],
@@ -109,6 +122,11 @@
    },
    "casts": {
     "Death Mark": 2
+   },
+   "casts_on_boss": {
+    "Death Mark": 2,
+    "Shank": 0,
+    "Ghostly Strike": 0
    },
    "cast_ids": {
     "Death Mark": {
@@ -179,6 +197,10 @@
      30.0
     ]
    ],
+   "boss_s": 30.0,
+   "add_segments": [],
+   "add_units": [],
+   "crippling_only": false,
    "died_at_s": null,
    "deaths": [],
    "tank_hits": [],
@@ -195,6 +217,11 @@
    },
    "casts": {
     "Death Mark": 2
+   },
+   "casts_on_boss": {
+    "Death Mark": 2,
+    "Shank": 0,
+    "Ghostly Strike": 0
    },
    "cast_ids": {
     "Death Mark": {

@@ -1,5 +1,5 @@
 import type { Facts } from '../../core/parse.ts'
-import { sameLife } from '../../core/pull.ts'
+import { inWindow, overlap, sameLife } from '../../core/pull.ts'
 import { cpSpent } from './casts.ts'
 import { round1 } from './num.ts'
 import type { PullCtx } from './report.ts'
@@ -53,7 +53,7 @@ export function cpWalk(facts: Facts, guid: string, spec: SpecRules): CpWalk {
   return walk
 }
 
-export function cpMetrics({ enc, casts, segs, spec, cp }: PullCtx) {
+export function cpMetrics({ enc, casts, segs, adds, bossSegs, spec, cp }: PullCtx) {
   const inPull = <T extends { i: number }>(xs: T[]) => xs.filter((x) => x.i >= enc.first && x.i <= enc.last)
   const timeline = [{ t: enc.start, cp: cp.atEvent.get(enc.first) as number }, ...inPull(cp.points)]
   const finishers = inPull(cp.finishers)
@@ -66,7 +66,9 @@ export function cpMetrics({ enc, casts, segs, spec, cp }: PullCtx) {
     const a = casts[dm[k - 1]]
     const b = casts[dm[k]]
     const ready = a.t + cd
-    if (!sameLife(segs, a.t, b.t) || b.t - ready < spec.death_mark_wait_min_s) continue
+    // The wait and its held seconds count boss time only (plan 011 D4).
+    const wait = overlap(ready, b.t, bossSegs)
+    if (!sameLife(segs, a.t, b.t) || wait < spec.death_mark_wait_min_s) continue
     // The oracle takes max((t, cp)): the latest point at or before ready, the larger CP on a tie.
     let best: { t: number; cp: number } | undefined
     for (const p of timeline) {
@@ -79,14 +81,14 @@ export function cpMetrics({ enc, casts, segs, spec, cp }: PullCtx) {
     let last = ready
     for (const p of timeline) {
       if (!(ready < p.t && p.t < b.t)) continue
-      if (cpAt >= spec.death_mark_ready_cp) held += p.t - last
+      if (cpAt >= spec.death_mark_ready_cp) held += overlap(last, p.t, bossSegs)
       cpAt = p.cp
       last = p.t
     }
-    if (cpAt >= spec.death_mark_ready_cp) held += b.t - last
-    const between = casts.slice(dm[k - 1] + 1, dm[k]).filter((c) => c.t > ready).map((c) => c.spell)
+    if (cpAt >= spec.death_mark_ready_cp) held += overlap(last, b.t, bossSegs)
+    const between = casts.slice(dm[k - 1] + 1, dm[k]).filter((c) => c.t > ready && !inWindow(adds, c.t)).map((c) => c.spell)
     waits.push({
-      wait_s: round1(b.t - ready),
+      wait_s: round1(wait),
       cp_when_ready: best?.cp ?? 0,
       rupture_while_ready: between.includes('Rupture'),
       casts_while_ready: between,

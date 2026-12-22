@@ -4,9 +4,9 @@ import type { Rules, Tier } from './specs/deep-sub/rules.ts'
 import { bandOf, meanScore, type Band } from './specs/deep-sub/score.ts'
 import type { Timeline } from './specs/deep-sub/timeline.ts'
 
-// Plan 006 D3, plan 007 D3, plan 010 D2: bump with a migration whenever the top-level keys of
+// Plan 006 D3, plan 007 D3, plan 010 D2, plan 011 D12: bump with a migration whenever the top-level keys of
 // `Pull`, the `Timeline` shape or the fields of `PullRecord` change.
-export const HISTORY_SCHEMA = 4
+export const HISTORY_SCHEMA = 5
 export const HISTORY_FORMAT = 'forever-log-review/history'
 
 export interface PullRecord {
@@ -201,9 +201,19 @@ export const exportFile = (records: PullRecord[], exportedAt: string): ExportFil
 export function migrate(record: PullRecord): PullRecord {
   if (record.schema > HISTORY_SCHEMA) throw new HistoryError('newer-schema', record.key)
   if (record.schema >= HISTORY_SCHEMA) return record
-  return record.schema < 3
-    ? { ...record, schema: HISTORY_SCHEMA, pull: { ...record.pull, cast_ids: null } }
-    : { ...record, schema: HISTORY_SCHEMA }
+  // Below schema 5 add time was unknown: the pull reads as all boss time, so its numbers stay as they
+  // were stored (plan 011 D12).
+  const old = record.pull
+  const pull: Pull = {
+    ...old,
+    cast_ids: record.schema < 3 ? null : old.cast_ids,
+    boss_s: old.alive_s,
+    add_segments: [],
+    add_units: [],
+    casts_on_boss: Object.fromEntries(Object.keys(old.possible).map((s) => [s, old.casts[s] ?? 0])),
+    crippling_only: false,
+  }
+  return { ...record, schema: HISTORY_SCHEMA, pull, ...(record.timeline && { timeline: { ...record.timeline, adds: [] } }) }
 }
 
 const fields: [keyof PullRecord, string][] = [
@@ -222,7 +232,7 @@ function isRecord(r: unknown): r is PullRecord {
   const o = r as Record<string, unknown>
   return (
     fields.every(([k, t]) => typeof o[k] === t && o[k] !== null) &&
-    (o.timeline === undefined || isTimeline(o.timeline)) &&
+    (o.timeline === undefined || isTimeline(o.timeline, o.schema as number)) &&
     (o.zone === undefined || typeof o.zone === 'string') &&
     // Below schema 3 the key is absent; migrate sets it to null.
     ((o.schema as number) < 3 || isCastIds((o.pull as Record<string, unknown>).cast_ids))
@@ -237,10 +247,11 @@ const isCastIds = (v: unknown) =>
 
 const timelineKeys = ['alive', 'casts', 'cp', 'auras', 'deadly', 'energy'] as const
 
-function isTimeline(t: unknown): t is Timeline {
+function isTimeline(t: unknown, schema: number): t is Timeline {
   if (typeof t !== 'object' || t === null) return false
   const o = t as Record<string, unknown>
-  return timelineKeys.every((k) => Array.isArray(o[k]))
+  // Below schema 5 `adds` is absent; migrate sets it.
+  return timelineKeys.every((k) => Array.isArray(o[k])) && (schema < 5 || Array.isArray(o.adds))
 }
 
 // One bad record refuses the whole file (plan 006 D7).

@@ -1,7 +1,7 @@
 ---
 id: T03
 title: Boss time in the metrics, history schema 5
-status: todo
+status: done
 size: M
 depends_on: [T02]
 ---
@@ -77,4 +77,11 @@ None.
 
 ## As built
 
+- `ReadyWindow` gains `wait`, the wait on boss time. The timeline's wait label and tooltip show it.
+- A pull with no boss time at all reports 0% uptimes and 0 Deadly stacks.
+- `scripts/boss-time.test.ts` tests the `add-swap` numbers.
+
 ## Verification log
+
+- 2026-12-22 task-verifier: PASS against 4027605, all 8 agent criteria. It noted that the score, findings
+  and card still compare all casts, or alive time, with boss-time values until T04.

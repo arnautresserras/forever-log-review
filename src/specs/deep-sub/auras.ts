@@ -11,21 +11,22 @@ interface Drop {
 
 // One pass in log order, as the oracle: the bleed context of a Death Mark is the auras open when
 // it is cast, and a Deadly drop's cause looks at the swings its unit has taken so far.
-export function auraMetrics({ events, guid, bosses, enc, segs, alive, spec }: PullCtx) {
+export function auraMetrics({ events, guid, bosses, enc, bossSegs, bossTime, spec }: PullCtx) {
   const { deadly } = spec
   const up = new Map<string, number>()
-  const count = (name: string, from: number, to: number) => up.set(name, (up.get(name) ?? 0) + overlap(from, to, segs))
+  const count = (name: string, from: number, to: number) => up.set(name, (up.get(name) ?? 0) + overlap(from, to, bossSegs))
   const auras = new BossAuras(bosses, count)
   const stacks = new DeadlyStacks()
   const swings = new Map<string, number[]>([...bosses].map((b) => [b, []]))
   const removedAt = new Map<string, number>()
+  const applied = new Set<string>()
   const bleedCtx: Record<string, number> = {}
   let last = enc.start
   let area = 0
   let atMax = 0
   const drops: Drop[] = []
   const advance = (t: number) => {
-    const span = overlap(last, t, segs)
+    const span = overlap(last, t, bossSegs)
     area += stacks.max * span
     if (stacks.max >= deadly.max_stacks) atMax += span
     last = t
@@ -44,8 +45,10 @@ export function auraMetrics({ events, guid, bosses, enc, segs, alive, spec }: Pu
     }
     if (!e.kind.startsWith('SPELL_AURA') || !bosses.has(e.dst)) continue
     const name = e.spell as string
-    if (e.kind === 'SPELL_AURA_APPLIED') auras.apply(name, e.dst, e.t)
-    else if (e.kind === 'SPELL_AURA_REMOVED') auras.remove(name, e.dst, e.t)
+    if (e.kind === 'SPELL_AURA_APPLIED') {
+      applied.add(name)
+      auras.apply(name, e.dst, e.t)
+    } else if (e.kind === 'SPELL_AURA_REMOVED') auras.remove(name, e.dst, e.t)
     if (name !== deadly.aura) continue
     advance(e.t)
     if (e.kind === 'SPELL_AURA_APPLIED') {
@@ -73,9 +76,12 @@ export function auraMetrics({ events, guid, bosses, enc, segs, alive, spec }: Pu
   for (const [name, from] of auras.open) count(name, from, enc.end)
   advance(enc.end)
 
+  const perBossTime = (x: number) => (bossTime > 0 ? x / bossTime : 0)
   return {
-    uptime_pct: Object.fromEntries(spec.uptime_auras.map((a) => [a, round1(((up.get(a) ?? 0) / alive) * 100)])),
+    uptime_pct: Object.fromEntries(spec.uptime_auras.map((a) => [a, round1(perBossTime(up.get(a) ?? 0) * 100)])),
     death_mark_bleed_ctx: bleedCtx,
-    deadly: { avg_stacks: round2(area / alive), pct_at_5: round1((atMax / alive) * 100), drops },
+    deadly: { avg_stacks: round2(perBossTime(area)), pct_at_5: round1(perBossTime(atMax) * 100), drops },
+    // Played with Crippling Poison on the boss and no Deadly Poison at all (plan 011 D6).
+    crippling_only: applied.has(deadly.crippling_aura) && !applied.has(deadly.aura),
   }
 }
