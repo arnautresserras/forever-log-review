@@ -15,7 +15,8 @@ export const TIERS: Tier[] = ['FIX', 'WATCH', 'INFO']
 export type Source = { path: string; instance?: string; byName?: boolean } | undefined
 
 export interface EncounterFile {
-  instance?: { id: number; name: string }
+  // `id` is left out until a log shows it.
+  instance?: { id?: number; name: string }
   encounters: Record<string, EncounterRules>
 }
 

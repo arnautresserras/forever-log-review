@@ -37,6 +37,55 @@
         "1322304": { "name": "Crystal Breaker", "tag": "tank" },
         "1305867": { "name": "Geode Pulse", "tag": "unavoidable" }
       }
+    },
+    "Well of Sorrow": {
+      "name": "Well of Sorrow",
+      "abilities": {},
+      "guide": {
+        "Power Overwhelming": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/well-of-sorrow" },
+        "Merciless Flood": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/well-of-sorrow" },
+        "Hydraulic Press": { "tag": "tank", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/well-of-sorrow" },
+        "Violent Swell": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/well-of-sorrow" }
+      }
+    },
+    "Del'lynar Songwood": {
+      "name": "Del'lynar Songwood",
+      "abilities": {},
+      "guide": {
+        "Arcane Orb": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/dellynar-songwood" },
+        "Arcane Cascade": { "tag": "avoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/dellynar-songwood" },
+        "Inexorable Advance": { "tag": "avoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/dellynar-songwood" },
+        "Runic Tempest": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/dellynar-songwood" }
+      }
+    },
+    "Ravus and Darlissa": {
+      "name": "Ravus and Darlissa",
+      "bosses": ["Ravus", "Darlissa"],
+      "abilities": {},
+      "guide": {
+        "Ravish": { "tag": "tank", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/ravus-and-darlissa" },
+        "Passion Nova": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/ravus-and-darlissa" },
+        "Out With a Bang": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/ravus-and-darlissa" }
+      }
+    },
+    "Sonya Darkhallow": {
+      "name": "Sonya Darkhallow",
+      "abilities": {},
+      "guide": {
+        "Shadow Strike": { "tag": "tank", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/sonya-darkhallow" },
+        "Fan of Knives": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/sonya-darkhallow" },
+        "Enveloping Shadows": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/sonya-darkhallow" },
+        "Shadow Barrage": { "tag": "avoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/sonya-darkhallow" }
+      }
+    },
+    "Umbrinoth": {
+      "name": "Umbrinoth",
+      "abilities": {},
+      "guide": {
+        "Mark of Doom": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/umbrinoth" },
+        "Infernal Slash": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/umbrinoth" },
+        "Rain of Chaos": { "tag": "avoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/umbrinoth" }
+      }
     }
   }
 }

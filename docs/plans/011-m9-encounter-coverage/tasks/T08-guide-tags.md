@@ -1,7 +1,7 @@
 ---
 id: T08
 title: Guide tags for the rest of the tier
-status: todo
+status: agent-verified
 size: S
 depends_on: [T07]
 ---
@@ -49,4 +49,11 @@ Arnau, marked as coming from a guide.
 
 ## As built
 
+- Rotting Spit and Detonate stay untagged, as Arnau agreed, so Gharalis the Abyssal has no entry.
+- `scripts/encounters.test.ts` also asserts that a name key equals the encounter's `name`, and that no key is
+  in two files.
+
 ## Verification log
+
+- 2026-12-22 task-verifier: PASS against e65a13b, all 5 agent criteria (48 table rows, 48 `guide` entries).
+  Human check pending: Arnau approved the nine unclear rows, not yet the whole table.

@@ -1,0 +1,73 @@
+{
+  "instance": { "name": "Hyjal Summit" },
+  "encounters": {
+    "Bandalar": {
+      "name": "Bandalar",
+      "abilities": {},
+      "guide": {
+        "Wild Slash": { "tag": "tank", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/bandalar" },
+        "Heaven's Wrath": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/bandalar" },
+        "Thorns Aura": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/bandalar" }
+      }
+    },
+    "Ancient of Decay": {
+      "name": "Ancient of Decay",
+      "abilities": {},
+      "guide": {
+        "Rotting Breath": { "tag": "tank", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/ancient-of-decay" },
+        "Mycosis": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/ancient-of-decay" },
+        "Spore Explosion": { "tag": "avoidable", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/ancient-of-decay" },
+        "Putrefaction": { "tag": "avoidable", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/ancient-of-decay" }
+      }
+    },
+    "Time-Lost Battalion": {
+      "name": "Time-Lost Battalion",
+      "bosses": ["Vaelorian", "Basaltus", "Astraea"],
+      "abilities": {},
+      "guide": {
+        "Chaotic Attack": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/time-lost-battalion" },
+        "Fel Kindling": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/time-lost-battalion" },
+        "Boulder Toss": { "tag": "tank", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/time-lost-battalion" },
+        "Avalanche Wave": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/time-lost-battalion" },
+        "Arcane Bloom": { "tag": "avoidable", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/time-lost-battalion" }
+      }
+    },
+    "Anara Chillwind": {
+      "name": "Anara Chillwind",
+      "abilities": {},
+      "guide": {
+        "Lunar Mark": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/anara-chillwind" },
+        "Starfall": { "tag": "avoidable", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/anara-chillwind" },
+        "Lunar Cascade": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/anara-chillwind" },
+        "Singularity": { "tag": "avoidable", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/anara-chillwind" }
+      }
+    },
+    "Tracker Stillwind": {
+      "name": "Tracker Stillwind",
+      "abilities": {},
+      "guide": {
+        "Serrated Barb": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/tracker-stillwind" },
+        "Multi-Shot": { "tag": "avoidable", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/tracker-stillwind" },
+        "Burning Blade": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/tracker-stillwind" }
+      }
+    },
+    "Council of Thorns": {
+      "name": "Council of Thorns",
+      "abilities": {},
+      "guide": {
+        "Hurricane": { "tag": "avoidable", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/council-of-thorns" },
+        "Starsurge": { "tag": "tank", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/council-of-thorns" },
+        "Maul": { "tag": "tank", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/council-of-thorns" },
+        "Mass Insect Swarm": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/council-of-thorns" }
+      }
+    },
+    "The Wild King": {
+      "name": "The Wild King",
+      "abilities": {},
+      "guide": {
+        "Assimilation": { "tag": "avoidable", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/the-wild-king" },
+        "Dire Laceration": { "tag": "tank", "source": "https://wowforeverprogress.com/en/raids/hyjal-summit/the-wild-king" }
+      }
+    }
+  }
+}

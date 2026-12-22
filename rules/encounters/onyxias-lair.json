@@ -1,0 +1,16 @@
+{
+  "instance": { "name": "Onyxia's Lair" },
+  "encounters": {
+    "Onyxia": {
+      "name": "Onyxia",
+      "abilities": {},
+      "guide": {
+        "Flame Breath": { "tag": "tank", "source": "https://wowforeverprogress.com/en/raids/onyxias-lair/onyxia" },
+        "Wing Buffet": { "tag": "tank", "source": "https://wowforeverprogress.com/en/raids/onyxias-lair/onyxia" },
+        "Tail Sweep": { "tag": "avoidable", "source": "https://wowforeverprogress.com/en/raids/onyxias-lair/onyxia" },
+        "Knock Away": { "tag": "tank", "source": "https://wowforeverprogress.com/en/raids/onyxias-lair/onyxia" },
+        "Breath": { "tag": "avoidable", "source": "https://wowforeverprogress.com/en/raids/onyxias-lair/onyxia" }
+      }
+    }
+  }
+}
