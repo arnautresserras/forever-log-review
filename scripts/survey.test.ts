@@ -18,6 +18,7 @@ const council = [
   `SPELL_AURA_APPLIED,${boss('Bob', 12)},${boss('Bob', 12)},704,"Barkskin",0x8,BUFF`,
   `SPELL_MISSED,${rogue},${boss('Bob', 12)},16511,"Hemorrhage",0x1,IMMUNE,nil`,
   `SPELL_DAMAGE,${totem},${rogue},705,"Friendly Fire",0x4,${adv},9,9,-1,4,0,0,0,nil,nil,nil`,
+  `SPELL_ABSORBED,${boss('Bob', 12)},${rogue},Player-1-0000000B,"Testpriest-Realm-EU",0x512,0x0,17,"Shield",0x2,30,40`,
   `SPELL_CAST_SUCCESS,${boss('Image of Testrogue', 13)},${nobody},706,"Mock",0x1`,
   'ENCOUNTER_END,9001,"Council of Test",243,10,1,30000',
 ].map((l, i) => `12/14/2026 20:00:${String(i).padStart(2, '0')}.0000  ${l}`)
@@ -50,11 +51,16 @@ describe('survey', () => {
 
   it('never writes a player name', () => {
     expect(text).toContain('Image of <player>')
+    expect(text).not.toMatch(/Player-|Testpriest|Testrogue/)
     for (const log of ['merged', 'pet-and-avoidable', 'tank-hits', 'night-a']) {
       const r = run(readFileSync(`test-logs/${log}.txt`, 'utf8').split('\n'))
       expect(r.players.length).toBeGreaterThan(0)
       for (const p of r.players) expect(r.text).not.toContain(p)
     }
+  })
+
+  it('leaves out a pull whose end was never logged', () => {
+    expect(run([...council.slice(0, -1), ...council.map((l) => l.replace('12/14', '12/15'))]).text).toBe(text)
   })
 
   it('counts a pull repeated in a second file once and skips dungeon pulls', () => {
