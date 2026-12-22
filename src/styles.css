@@ -362,6 +362,8 @@ code { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
 .score-caret { position: absolute; left: -7px; width: 12px; height: 12px; background: #22262d; transform: rotate(45deg); box-shadow: -1px 1px 0 var(--edge); }
 .score-panel { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: #22262d; border-radius: 8px; box-shadow: 0 0 0 1px var(--edge), 0 8px 24px rgb(0 0 0 / .45); }
 .score-panel-head { display: flex; justify-content: space-between; gap: 12px; font: 600 13px/1.2 Inter, sans-serif; color: var(--strong); }
+/* Wrapped headings keep all four columns on a phone. */
+.t.hits th[scope=col] { white-space: normal; vertical-align: bottom; }
 .t.score-items th, .t.score-items td { padding: 7px 8px; vertical-align: baseline; }
 .t.score-items th[scope=row] { color: var(--soft); }
 .t.score-items td { color: var(--strong); }

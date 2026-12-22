@@ -55,6 +55,8 @@ export interface FindingRules {
   'rupture-while-dm-ready': Kind
   'late-first-dm': Kind & { max_s: number; guide_s: number }
   'avoidable-death': Kind
+  // Hits above the raid median, in one pull, from which an ability counts (plan 011 D10).
+  'avoidable-hits': Kind & { over_median: number }
   'tank-hit-while-tank-alive': Kind
   'deadly-drop-in-melee': Kind
   'energy-capped': Kind & { max_pct: number }

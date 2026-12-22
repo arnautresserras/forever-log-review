@@ -42,6 +42,7 @@
     "rupture-while-dm-ready": { "tier": "FIX", "label": "Rupture while Death Mark was ready" },
     "late-first-dm": { "tier": "FIX", "label": "Late first Death Mark", "max_s": 6, "guide_s": 4 },
     "avoidable-death": { "tier": "FIX", "label": "Death to an avoidable ability" },
+    "avoidable-hits": { "tier": "WATCH", "label": "Avoidable hits above the raid", "over_median": 2 },
     "tank-hit-while-tank-alive": { "tier": "FIX", "label": "Hit by a tank ability while a tank was up" },
     "deadly-drop-in-melee": { "tier": "WATCH", "label": "Deadly Poison dropped in melee" },
     "energy-capped": { "tier": "FIX", "label": "Energy capped", "max_pct": 5 },

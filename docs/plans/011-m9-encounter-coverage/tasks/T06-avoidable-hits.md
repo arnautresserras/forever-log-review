@@ -1,7 +1,7 @@
 ---
 id: T06
 title: WATCH for avoidable hits above the raid median
-status: todo
+status: agent-verified
 size: S
 depends_on: [T02]
 ---
@@ -47,4 +47,14 @@ WATCH finding with the hit table, even when nobody died.
 
 ## As built
 
+- The summary's evidence is the largest excess in one pull, and the trend adds up only the abilities at or
+  above `over_median`.
+- Red in the hit table marks the abilities this finding counts, also when the table sits under
+  `avoidable-death`. It used to mark any hit above the median.
+- `src/styles.css`: the hit table's headings wrap, so all four columns fit on a phone.
+
 ## Verification log
+
+- 2026-12-22 task-verifier: PASS against 550f39d, all 4 agent criteria. The implementer opened the
+  Amethrax kill in Chromium at 390 px and 1280 px wide: the table fits, with no console errors. Human
+  check pending.

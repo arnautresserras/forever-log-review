@@ -1,6 +1,6 @@
 // What a pull card shows, from the report, the findings and the rules (plan 004 T06).
 // Pure: no Preact, no DOM. The wait table reads the pull directly.
-import { lowRankCasts, type Finding, type FindingKind } from './specs/deep-sub/findings.ts'
+import { excessHits, lowRankCasts, type Finding, type FindingKind } from './specs/deep-sub/findings.ts'
 import type { Pull, Report } from './specs/deep-sub/report.ts'
 import type { Rules, ScoreItemRule, Tier } from './specs/deep-sub/rules.ts'
 import { bandOf, scorePull, type Band, type ItemValues, type ScoreGroupKey } from './specs/deep-sub/score.ts'
@@ -129,6 +129,18 @@ function deathEvidence(c: Ctx): DeathEvidence[] {
   })
 }
 
+// Red marks the abilities the avoidable-hits finding counts, whichever article carries the table.
+function hitRows({ p, rules }: Ctx): HitRow[] {
+  const over = new Set(excessHits(p, rules.spec.findings['avoidable-hits']).map((h) => h.ability))
+  return Object.entries(p.avoidable_hits).map(([ability, h]) => ({
+    ability,
+    me: h.me,
+    median: f1(h.raid_median),
+    max: h.raid_max,
+    bad: over.has(ability),
+  }))
+}
+
 type Build = (c: Ctx, f: Finding) => Omit<Article, 'tier' | 'kind'>
 
 // Key order is the order articles are listed in within a tier.
@@ -145,19 +157,24 @@ const builders: Record<FindingKind, Build> = {
     }
   },
   'avoidable-death': (c, f) => {
-    const { p } = c
     const deaths = deathEvidence(c)
     return {
       title: `Died ${deaths.length === 1 ? `at ${f1(deaths[0].at)} s` : times(f.count)} with avoidable damage first`,
       body: [],
       deaths,
-      hits: Object.entries(p.avoidable_hits).map(([ability, h]) => ({
-        ability,
-        me: h.me,
-        median: f1(h.raid_median),
-        max: h.raid_max,
-        bad: h.me > h.raid_median,
-      })),
+      // The table is shown once: the avoidable-hits article has it when that finding fires.
+      hits: c.fired.has('avoidable-hits') ? undefined : hitRows(c),
+    }
+  },
+  'avoidable-hits': (c) => {
+    const over = excessHits(c.p, c.rules.spec.findings['avoidable-hits'])
+    return {
+      title:
+        over.length === 1
+          ? `${over[0].me} ${over[0].ability} hits, raid median ${over[0].median}`
+          : `Avoidable hits above the raid: ${over.map((h) => h.ability).join(', ')}`,
+      body: [],
+      hits: hitRows(c),
     }
   },
   'tank-hit-while-tank-alive': ({ p }) => {

@@ -290,7 +290,7 @@ function Finding({ a, card }: { a: Article; card: Card }) {
       ))}
       {a.hits && a.hits.length > 0 && (
         <div class="inset">
-          <table class="t">
+          <table class="t hits">
             <thead>
               <tr>
                 <th scope="col" class="left">Avoidable ability</th>

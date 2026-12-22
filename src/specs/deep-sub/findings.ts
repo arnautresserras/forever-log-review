@@ -33,6 +33,16 @@ export function lowRankCasts(p: Pull, rules: Rules): LowRank[] {
   )
 }
 
+export interface ExcessHits { ability: string; me: number; median: number; over: number }
+
+// The avoidable abilities that hit the player well above the raid median, worst first (plan 011 D10).
+export function excessHits(p: Pull, rule: FindingRules['avoidable-hits']): ExcessHits[] {
+  return Object.entries(p.avoidable_hits)
+    .map(([ability, h]) => ({ ability, me: h.me, median: h.raid_median, over: h.me - h.raid_median }))
+    .filter((h) => h.over >= rule.over_median)
+    .sort((a, b) => b.over - a.over)
+}
+
 // Key order is the order findings are listed in within a pull.
 const checks: { [K in FindingKind]: Check<K> } = {
   'dm-wait': (p, r) => {
@@ -46,6 +56,10 @@ const checks: { [K in FindingKind]: Check<K> } = {
     const abilities = rules.encounters[p.encounter_id]?.abilities ?? {}
     const avoidable = (id: number | null) => id !== null && abilities[id]?.tag === 'avoidable'
     return counted(p.deaths.filter((d) => d.recap.some((h) => avoidable(h.spell_id))).length)
+  },
+  'avoidable-hits': (p, r) => {
+    const over = excessHits(p, r)
+    return over.length ? { count: over.length, value: over[0].over } : undefined
   },
   // Null means no tank could be identified, which counts as a tank being up (plan 004 D6).
   'tank-hit-while-tank-alive': (p) => counted(p.tank_hits.filter((h) => h.tank_alive !== false).length),

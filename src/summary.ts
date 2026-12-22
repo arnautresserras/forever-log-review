@@ -3,7 +3,7 @@
 import type { LeftOutReason } from './core/pull.ts'
 import { snippetLine, type UnclassifiedEncounter, type UnclassifiedSpell } from './core/unclassified.ts'
 import { scoreValue, type LastNight, type ScoreValue } from './history.ts'
-import { lowRankCasts, type Finding, type FindingKind } from './specs/deep-sub/findings.ts'
+import { excessHits, lowRankCasts, type Finding, type FindingKind } from './specs/deep-sub/findings.ts'
 import type { Pull, Report } from './specs/deep-sub/report.ts'
 import type { FindingRules, Rules, Tier } from './specs/deep-sub/rules.ts'
 import { bandOf, meanScore, scorePull, type Band } from './specs/deep-sub/score.ts'
@@ -217,6 +217,15 @@ const views: { [K in FindingKind]: KindView<K> } = {
       return `${avoidable.length} of ${plural(deaths.length, 'death')}${top ? `; most often ${top[0]}` : ''}`
     },
     trend: { of: (p, _r, { rules }) => p.deaths.filter((d) => avoidableAbility(p, rules)(d) !== undefined).length, unit: '' },
+  },
+  'avoidable-hits': {
+    evidence: (pulls, r) => {
+      const over = pulls.flatMap((p) => excessHits(p, r).map((h) => ({ ...h, pull: p.pull })))
+      if (!over.length) return 'none'
+      const top = over.reduce((a, b) => (b.over > a.over ? b : a))
+      return `${top.ability} ${top.me} (median ${top.median}, pull ${top.pull})`
+    },
+    trend: { of: (p, r) => sum(excessHits(p, r).map((h) => h.over)), unit: '' },
   },
   'tank-hit-while-tank-alive': {
     evidence: (pulls) => {
