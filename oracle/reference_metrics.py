@@ -73,13 +73,18 @@ def overlap(a, b, segs): return sum(max(0, min(b, y) - max(a, x)) for x, y in se
 
 def raid_members(ev): return list(dict.fromkeys(r[1] for t, r in ev if r[0] == 'COMBATANT_INFO'))
 
+NOBODY = '0000000000000000'
+def is_creature(guid): return guid.startswith(('Creature-', 'Vehicle-'))
+# Plan 011 D9: a hostile hit comes from a creature, or from no unit at all (a ground effect).
+def hostile(guid): return is_creature(guid) or guid == NOBODY
+
 def boss_units(ev, names):
     # Plan 011 D1: the first unit of each name; with none, the creature that took the most damage.
     units = {g for g in (next((r[5] for t, r in ev if len(r) > 6 and r[6] == n), None) for n in names) if g}
     if units: return units
     taken = Counter()
     for t, r in ev:
-        if r[0] in BOSS_DAMAGE_AT and r[5].startswith(('Creature-', 'Vehicle-')): taken[r[5]] += float(r[BOSS_DAMAGE_AT[r[0]]])
+        if r[0] in BOSS_DAMAGE_AT and is_creature(r[5]): taken[r[5]] += float(r[BOSS_DAMAGE_AT[r[0]]])
     return {g for g, _ in taken.most_common(1)}
 
 def tank_hits(ev, st, raid, tank_spells):
@@ -92,7 +97,7 @@ def tank_hits(ev, st, raid, tank_spells):
             if r[5] in tanks: frozen = True
             dead.add(r[5])
         elif k == 'SPELL_RESURRECT': dead.discard(r[5])
-        elif k in ('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE') and r[1].startswith('Creature') and r[9] in tank_spells:
+        elif k in ('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE') and hostile(r[1]) and r[9] in tank_spells:
             if r[5] == ME: hits.append((t, r[10], int(r[9]), set(dead)))
             elif r[5] in raid and not frozen and r[5] not in tanks: tanks.append(r[5])
     return [dict(at_s=round(t - st, 1), ability=a, spell_id=sid,
@@ -142,10 +147,10 @@ for index, e in enumerate(encs, 1):
             adv = SWING_ADV if k == 'SWING_DAMAGE' else SPELL_ADV
             amt = float(r[adv + ADV_LEN]); dmg_boss += amt
             by_ability['Melee' if k == 'SWING_DAMAGE' else r[10]] += amt
-        if k in ('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE') and r[1].startswith('Creature'):
+        if k in ('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE') and hostile(r[1]):
             if r[5] == ME: taken.append((t, r[10], int(r[9]), float(r[SPELL_ADV + ADV_LEN])))
             if r[5] in raid and r[9] in avoidable: avoid[avoidable[r[9]]][r[5]] += 1
-        if k == 'SWING_DAMAGE' and r[1].startswith('Creature') and r[5] == ME:
+        if k == 'SWING_DAMAGE' and hostile(r[1]) and r[5] == ME:
             taken.append((t, 'Melee', None, float(r[SWING_ADV + ADV_LEN])))
         if k == 'UNIT_DIED' and r[5] == ME: cp = 0; cp_timeline.append((t, cp))
         if k == 'UNIT_DIED' and r[5] in bosses:

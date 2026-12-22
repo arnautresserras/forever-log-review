@@ -16,7 +16,26 @@
     "3489": {
       "name": "Khalith the Dreadspinner",
       "bosses": ["Khalith the Dreadspinner", "Broodweaver Arrax"],
-      "abilities": {}
+      "abilities": {
+        "1292327": { "name": "Dreadful Pierce", "tag": "tank" },
+        "1292328": { "name": "Ruinous Blight", "tag": "unavoidable" }
+      }
+    },
+    "3486": {
+      "name": "Elder Tangleclaw",
+      "abilities": {
+        "1302131": { "name": "Chain Lightning", "tag": "unavoidable" },
+        "1298920": { "name": "Flame Nova", "tag": "unavoidable" },
+        "1301177": { "name": "Crushing Waters", "tag": "unavoidable" }
+      }
+    },
+    "3484": {
+      "name": "Amethrax",
+      "abilities": {
+        "1306262": { "name": "Unstable Amethyst", "tag": "avoidable" },
+        "1322304": { "name": "Crystal Breaker", "tag": "tank" },
+        "1305867": { "name": "Geode Pulse", "tag": "unavoidable" }
+      }
     }
   }
 }

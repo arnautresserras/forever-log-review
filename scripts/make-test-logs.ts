@@ -3,7 +3,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { convertSim } from './convert-sim.ts'
 import {
-  aura, cast, CHILLHOWL, combatant, damage, died, encounterEnd, encounterStart, energize, header, res, swing, swingMissed, zoneChange,
+  aura, cast, CHILLHOWL, combatant, damage, died, encounterEnd, encounterStart, energize, header, NOBODY, res, swing, swingMissed, zoneChange,
   type EncounterInfo, type Spell, type Unit,
 } from './testlog.ts'
 
@@ -27,6 +27,10 @@ const KHALITH_ENC: EncounterInfo = { id: 3489, name: 'Khalith the Dreadspinner',
 const KHALITH: Unit = { guid: 'Creature-0-1-3052-1-259902-0000000005', name: KHALITH_ENC.name }
 const ARRAX: Unit = { guid: 'Creature-0-1-3052-1-271308-0000000006', name: 'Broodweaver Arrax' }
 
+const AMETHRAX_ENC: EncounterInfo = { id: 3484, name: 'Amethrax', instance: 3052 }
+const AMETHRAX: Unit = { guid: 'Creature-0-1-3052-1-13-0000000007', name: AMETHRAX_ENC.name }
+const VEHICLE: Unit = { guid: 'Vehicle-0-1-3052-1-14-0000000008', name: 'Testcart' }
+
 const S = {
   garrote: { id: 703, name: 'Garrote' },
   hemorrhage: { id: 16511, name: 'Hemorrhage' },
@@ -45,6 +49,7 @@ const S = {
   snowdrift: { id: 1305338, name: 'Snowdrift' },
   thistleTea: { id: 7676, name: 'Thistle Tea' },
   restoreEnergy: { id: 9512, name: 'Restore Energy' },
+  unstableAmethyst: { id: 1306262, name: 'Unstable Amethyst' },
   gateSlam: { id: 1399901, name: 'Gate Slam' },
   rimeShard: { id: 1399902, name: 'Rime Shard' },
 } satisfies Record<string, Spell>
@@ -440,6 +445,23 @@ const scenarios: Record<string, string[]> = {
     aura(42, 'SPELL_AURA_APPLIED', ROGUE, ARRAX, S.deadly),
     died(50, ARRAX),
     encounterEnd(50, 10, true, KHALITH_ENC),
+  ],
+  // A ground effect has no source unit (plan 011 D9); it still counts as a hit and in the recap, as
+  // does a vehicle's swing.
+  'ground-effect': [
+    header(0),
+    encounterStart(10, AMETHRAX_ENC),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    combatant(10, DRUID),
+    swing(12, ROGUE, AMETHRAX, 200),
+    damage(15, NOBODY, ROGUE, S.unstableAmethyst, 700),
+    damage(15, NOBODY, MAGE, S.unstableAmethyst, 700),
+    damage(24, NOBODY, ROGUE, S.unstableAmethyst, 710),
+    damage(26, NOBODY, ROGUE, S.unstableAmethyst, 720, 'SPELL_PERIODIC_DAMAGE'),
+    swing(27, VEHICLE, ROGUE, 300),
+    died(28, ROGUE),
+    encounterEnd(40, 10, false, AMETHRAX_ENC),
   ],
 }
 

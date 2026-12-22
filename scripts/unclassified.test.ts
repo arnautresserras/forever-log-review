@@ -22,6 +22,16 @@ describe('unclassifiedAbilities', () => {
     expect(result[0].spells).toEqual([{ spellId: 1300001, name: 'Frost Breath', hits, pulls: 1 }])
   })
 
+  it('lists an untagged spell with no source unit', () => {
+    const parser = createParser()
+    parser.push(readFileSync('test-logs/ground-effect.txt', 'utf8'))
+    const facts = parser.finish()
+    expect(unclassifiedAbilities(facts, facts.encounters, encounters)).toEqual([])
+    expect(unclassifiedAbilities(facts, facts.encounters, {})[0].spells).toEqual([
+      { spellId: 1306262, name: 'Unstable Amethyst', hits: 4, pulls: 1 },
+    ])
+  })
+
   it('lists no spell ID that barrow-deeps.json classifies', () => {
     for (const name of ['battle-rez', 'early-death']) {
       for (const { encounterId, spells } of unclassified(name)) {

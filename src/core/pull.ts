@@ -28,6 +28,12 @@ export function selectPulls(facts: Facts, guid: string, minRaidSize: number): { 
   return { pulls, left_out }
 }
 
+const NOBODY = '0000000000000000'
+const isCreature = (guid: string): boolean => guid.startsWith('Creature-') || guid.startsWith('Vehicle-')
+
+// Plan 011 D9: a hostile hit comes from a creature, or from no unit at all (a ground effect).
+export const hostile = (guid: string): boolean => isCreature(guid) || guid === NOBODY
+
 // The damage raid rank counts, as the oracle's BOSS_DAMAGE_AT.
 export const BOSS_DAMAGE = new Set(['SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'RANGE_DAMAGE', 'DAMAGE_SHIELD', 'SWING_DAMAGE'])
 
@@ -38,7 +44,7 @@ export function bossGuids(events: Ev[], names: string[]): Set<string> {
   if (units.size) return units
   const taken = new Map<string, number>()
   for (const e of events) {
-    if (!BOSS_DAMAGE.has(e.kind) || !(e.dst.startsWith('Creature-') || e.dst.startsWith('Vehicle-'))) continue
+    if (!BOSS_DAMAGE.has(e.kind) || !isCreature(e.dst)) continue
     taken.set(e.dst, (taken.get(e.dst) ?? 0) + (e.amount as number))
   }
   // The sort is stable, so the first seen wins a tie.

@@ -67,7 +67,7 @@ A pull where no unit is named like the encounter shows real uptimes, not 0%.
 | ID | Task | Size | Status | Depends on | Human check |
 |---|---|---|---|---|---|
 | T01 | [Boss units: several, or none named like the encounter](tasks/T01-boss-units.md) | M | done | — | no |
-| T02 | [Hits without a source, and tags for three bosses](tasks/T02-sources-tags.md) | S | todo | T01 | no |
+| T02 | [Hits without a source, and tags for three bosses](tasks/T02-sources-tags.md) | S | done | T01 | no |
 | T03 | [Boss time in the metrics, history schema 5](tasks/T03-boss-time.md) | M | todo | T02 | no |
 | T04 | [Boss time in the score, findings and card](tasks/T04-boss-time-ui.md) | M | todo | T03 | yes |
 | T05 | [Leave Deadly Poison out of the score on Crippling pulls](tasks/T05-crippling.md) | S | todo | T04 | yes |
@@ -113,6 +113,8 @@ moves to ROADMAP Open questions.
 
 - The first survey script wrote three player names: a melee hit's `SPELL_ABSORBED` line has a player
   GUID where the spell ID goes. Any code reading raw lines must check that field. (planning, fixed)
+- On one Amethrax pull a trash mob, the Frost Giant, hit the raid with Frost Aura (1300230) and Frost
+  Nova (1300193). They stay untagged, so that night's Unclassified panel lists them. (T02)
 
 ## Changes
 

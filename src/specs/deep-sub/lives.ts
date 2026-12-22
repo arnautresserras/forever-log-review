@@ -1,3 +1,4 @@
+import { hostile } from '../../core/pull.ts'
 import { round1 } from './num.ts'
 import type { PullCtx } from './report.ts'
 
@@ -21,7 +22,7 @@ export function lives({ events, guid, enc, segs, alive, spec }: PullCtx) {
   for (const e of events) {
     if (e.dst !== guid) continue
     if (e.kind === 'UNIT_DIED') deathTimes.push(e.t)
-    else if (!e.src.startsWith('Creature')) continue
+    else if (!hostile(e.src)) continue
     else if (e.kind === 'SPELL_DAMAGE' || e.kind === 'SPELL_PERIODIC_DAMAGE') {
       taken.push({ t: e.t, ability: e.spell as string, spellId: e.spellId as number, amount: e.amount as number })
     } else if (e.kind === 'SWING_DAMAGE') {

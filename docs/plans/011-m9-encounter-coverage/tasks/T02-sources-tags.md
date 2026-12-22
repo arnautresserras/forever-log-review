@@ -1,7 +1,7 @@
 ---
 id: T02
 title: Hits without a source, and tags for three bosses
-status: todo
+status: done
 size: S
 depends_on: [T01]
 ---
@@ -57,3 +57,7 @@ None.
 ## As built
 
 ## Verification log
+
+- 2026-12-22 task-verifier: PASS against e969619, all 7 agent criteria. After it, a swing from a
+  `Vehicle-` unit was added to `ground-effect`, because the verifier found that source untested.
+  Criterion 1 and the oracle on the synthetic logs were then re-run by the implementer and pass.

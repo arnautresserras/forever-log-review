@@ -1,5 +1,5 @@
 import type { Encounter, Facts } from './parse.ts'
-import { pullEvents, raidMembers } from './pull.ts'
+import { hostile, pullEvents, raidMembers } from './pull.ts'
 
 export interface UnclassifiedSpell {
   spellId: number
@@ -16,7 +16,7 @@ export interface UnclassifiedEncounter {
 
 const DAMAGE = new Set(['SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE'])
 
-// Creature spells that hit a pull's raid member and have no entry in that encounter's rules (plan 004
+// Hostile spells that hit a pull's raid member and have no entry in that encounter's rules (plan 004
 // D8), over the reviewed `pulls` only (plan 009 D3).
 export function unclassifiedAbilities(
   facts: Facts,
@@ -32,8 +32,7 @@ export function unclassifiedAbilities(
     let group = byEnc.get(enc.id)
     if (!group) byEnc.set(enc.id, (group = { encounter: enc.name, spells: new Map() }))
     for (const e of events) {
-      if (!DAMAGE.has(e.kind) || !raid.has(e.dst)) continue
-      if (!e.src.startsWith('Creature-') && !e.src.startsWith('Vehicle-')) continue
+      if (!DAMAGE.has(e.kind) || !raid.has(e.dst) || !hostile(e.src)) continue
       const id = e.spellId as number
       if (String(id) in known) continue
       let spell = group.spells.get(id)
