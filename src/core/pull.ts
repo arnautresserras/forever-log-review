@@ -28,8 +28,22 @@ export function selectPulls(facts: Facts, guid: string, minRaidSize: number): { 
   return { pulls, left_out }
 }
 
-// The destination of the pull's first event aimed at a unit named like the encounter, as the oracle.
-export const bossGuid = (events: Ev[], enc: Encounter): string | undefined => events.find((e) => e.dstName === enc.name)?.dst
+// The damage raid rank counts, as the oracle's BOSS_DAMAGE_AT.
+export const BOSS_DAMAGE = new Set(['SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'RANGE_DAMAGE', 'DAMAGE_SHIELD', 'SWING_DAMAGE'])
+
+// The pull's boss units, as the oracle (plan 011 D1): the first unit of each name that an event is
+// aimed at. With none, the creature that took the most damage; empty if no creature took any.
+export function bossGuids(events: Ev[], names: string[]): Set<string> {
+  const units = new Set(names.flatMap((n) => events.find((e) => e.dstName === n)?.dst ?? []))
+  if (units.size) return units
+  const taken = new Map<string, number>()
+  for (const e of events) {
+    if (!BOSS_DAMAGE.has(e.kind) || !(e.dst.startsWith('Creature-') || e.dst.startsWith('Vehicle-'))) continue
+    taken.set(e.dst, (taken.get(e.dst) ?? 0) + (e.amount as number))
+  }
+  // The sort is stable, so the first seen wins a tie.
+  return new Set([...taken].sort((a, b) => b[1] - a[1]).slice(0, 1).map(([guid]) => guid))
+}
 
 // As the oracle: a death closes a segment and a res opens one. Only a segment still open at
 // pull end starts at the player's first cast after the res (or at pull end).

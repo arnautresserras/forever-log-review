@@ -66,6 +66,8 @@ export interface FindingRules {
 
 export interface EncounterRules {
   name: string
+  // The names of its boss units; the encounter's own name when absent (plan 011 D1).
+  bosses?: string[]
   abilities: Record<string, { name: string; tag: string }>
 }
 

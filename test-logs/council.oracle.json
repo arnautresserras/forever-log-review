@@ -1,0 +1,78 @@
+{
+ "player": "Testrogue-Realm-EU",
+ "guid": "Player-1-0000000A",
+ "pulls": [
+  {
+   "pull": 1,
+   "encounter": "Testcouncil",
+   "encounter_id": "9001",
+   "kill": true,
+   "duration_s": 30.0,
+   "alive_s": 30.0,
+   "alive_segments": [
+    [
+     0.0,
+     30.0
+    ]
+   ],
+   "died_at_s": null,
+   "deaths": [],
+   "tank_hits": [],
+   "boss_dps_alive": 13.3,
+   "damage_share": {
+    "Melee": 100.0
+   },
+   "uptime_pct": {
+    "Garrote": 60.0,
+    "Rupture": 0.0,
+    "Hemorrhage": 0.0,
+    "Death Mark": 0.0,
+    "Deadly Poison IV": 0.0
+   },
+   "casts": {
+    "Garrote": 1
+   },
+   "cast_ids": {
+    "Garrote": {
+     "703": 1
+    }
+   },
+   "possible": {
+    "Death Mark": 4,
+    "Shank": 4,
+    "Ghostly Strike": 2
+   },
+   "lateness_s": {
+    "Death Mark": [],
+    "Shank": [],
+    "Ghostly Strike": []
+   },
+   "finisher_cp": {
+    "Death Mark": {},
+    "Rupture": {}
+   },
+   "death_mark_bleed_ctx": {},
+   "death_mark_waits": [],
+   "cp_check": {
+    "matched": 0,
+    "total": 0,
+    "misses": []
+   },
+   "first_death_mark_s": 30.0,
+   "energy_capped_s": 3.0,
+   "energy_wasted": 0,
+   "cp_wasted": {},
+   "deadly": {
+    "avg_stacks": 0.0,
+    "pct_at_5": 0.0,
+    "drops": []
+   },
+   "avoidable_hits": {},
+   "raid_rank": {
+    "rank": 2,
+    "of": 2
+   }
+  }
+ ],
+ "left_out": []
+}

@@ -66,7 +66,7 @@ wrong the review produces confident false findings.
 | M4 | History | Nights persist in IndexedDB and the summary compares weeks; export/import works | done | [006](implemented/006-m4-history/) | M3 |
 | M5 | Cast timeline | Per-pull SVG timeline with Death Mark ready windows and bleed uptimes | done | [007](implemented/007-m5-cast-timeline/) | M3 |
 | M6 | Sim-backed spec calibration | A converted WoWSims log of ideal Deep Sub play checks the rebuilt state, sets a baseline for the rules, and the pull card shows an evaluation metric against it | done | [008](implemented/008-m6-sim-calibration/) | M5 |
-| M9 | Encounter coverage | Every boss of Barrow Deeps, Hyjal Summit and Onyxia's Lair is measured on its real boss units and has tagged abilities; team calls are not punished | planned | [011](011-m9-encounter-coverage/) | M6 |
+| M9 | Encounter coverage | Every boss of Barrow Deeps, Hyjal Summit and Onyxia's Lair is measured on its real boss units and has tagged abilities; team calls are not punished | in-progress | [011](011-m9-encounter-coverage/) | M6 |
 | M8 | Player comparison | A pull is compared against top rogues on the same fight, showing where they did better | outline | — | M9; WCL feasibility |
 | M10 | Encounter mechanics | Pulls are also judged on interrupts, avoidable debuffs and damage into immunity | outline | — | M9 |
 | M7 | WCL report import | A public Warcraft Logs report link reviews like a dropped log | outline | — | M8 |

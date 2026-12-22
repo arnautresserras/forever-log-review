@@ -1,5 +1,6 @@
-import type { Facts } from '../../core/parse.ts'
-import { aliveSegments, bossGuid, pullEvents, sameLife, selectPulls } from '../../core/pull.ts'
+import type { Ev, Facts } from '../../core/parse.ts'
+import { aliveSegments, bossGuids, pullEvents, sameLife, selectPulls } from '../../core/pull.ts'
+import { BossAuras, DeadlyStacks } from './boss-auras.ts'
 import { playerCasts } from './casts.ts'
 import { cpWalk } from './cp.ts'
 import { round4 } from './num.ts'
@@ -29,30 +30,35 @@ export function buildTimelines(facts: Facts, guid: string, rules: Rules): Timeli
   return selectPulls(facts, guid, spec.pulls.min_raid_size).pulls.map((enc) => {
     const at = (t: number) => round4(t - enc.start)
     const events = pullEvents(facts, enc)
-    const boss = bossGuid(events, enc)
+    const bosses = bossGuids(events, rules.encounters[enc.id]?.bosses ?? [enc.name])
 
-    // Paired as auraMetrics pairs them: APPLIED (re)starts the open interval, REMOVED closes an
-    // open one, and one still open closes at pull end. Not clipped to alive time.
+    // Paired as auraMetrics pairs them, across the boss units; an aura still open closes at pull end.
+    // Not clipped to alive time.
     const auras: Timeline['auras'] = []
     const deadly: Timeline['deadly'] = []
-    const open = new Map<string, number>()
+    const onBoss = new BossAuras(bosses, (aura, from, to) => {
+      if (spec.uptime_auras.includes(aura)) auras.push({ aura, from: at(from), to: at(to) })
+    })
+    const stacks = new DeadlyStacks()
+    const setStacks = (e: Ev, n: number) => {
+      stacks.set(e.dst, n)
+      deadly.push({ t: at(e.t), stacks: stacks.max })
+    }
     for (const e of events) {
-      if (e.src !== guid || e.dst !== boss || !e.kind.startsWith('SPELL_AURA')) continue
+      if (onBoss.died(e) && stacks.of(e.dst) > 0) setStacks(e, 0)
+      if (e.src !== guid || !bosses.has(e.dst) || !e.kind.startsWith('SPELL_AURA')) continue
       const name = e.spell as string
       if (name === spec.deadly.aura) {
-        if (e.kind === 'SPELL_AURA_APPLIED') deadly.push({ t: at(e.t), stacks: 1 })
-        else if (e.kind === 'SPELL_AURA_APPLIED_DOSE') deadly.push({ t: at(e.t), stacks: e.stacks as number })
-        else if (e.kind === 'SPELL_AURA_REMOVED') deadly.push({ t: at(e.t), stacks: 0 })
+        if (e.kind === 'SPELL_AURA_APPLIED') setStacks(e, 1)
+        else if (e.kind === 'SPELL_AURA_APPLIED_DOSE') setStacks(e, e.stacks as number)
+        else if (e.kind === 'SPELL_AURA_REMOVED') setStacks(e, 0)
       }
-      if (!spec.uptime_auras.includes(name)) continue
-      if (e.kind === 'SPELL_AURA_APPLIED') {
-        open.set(name, e.t)
-      } else if (e.kind === 'SPELL_AURA_REMOVED' && open.has(name)) {
-        auras.push({ aura: name, from: at(open.get(name) as number), to: at(e.t) })
-        open.delete(name)
-      }
+      if (e.kind === 'SPELL_AURA_APPLIED') onBoss.apply(name, e.dst, e.t)
+      else if (e.kind === 'SPELL_AURA_REMOVED') onBoss.remove(name, e.dst, e.t)
     }
-    for (const [name, from] of open) auras.push({ aura: name, from: at(from), to: at(enc.end) })
+    for (const [name, from] of onBoss.open) {
+      if (spec.uptime_auras.includes(name)) auras.push({ aura: name, from: at(from), to: at(enc.end) })
+    }
 
     const energy: Timeline['energy'] = []
     for (const e of events) {

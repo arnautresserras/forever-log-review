@@ -20,11 +20,11 @@ SWING_ADV = 9         # ... and here for SWING_* events
 BOSS_DAMAGE_AT = dict.fromkeys(('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'RANGE_DAMAGE', 'DAMAGE_SHIELD'), SPELL_ADV + ADV_LEN)
 BOSS_DAMAGE_AT['SWING_DAMAGE'] = SWING_ADV + ADV_LEN
 
-# Encounter rules (plan D3): encounter ID -> spell ID -> {name, tag}. Resolved from the script, not the cwd.
+# Encounter rules (plan D3): encounter ID -> {name, abilities: spell ID -> {name, tag}, bosses?: [unit name]}. Resolved from the script, not the cwd.
 RULES = {}
 for f in sorted((Path(__file__).resolve().parent.parent / 'rules' / 'encounters').glob('*.json')):
     for enc_id, enc in json.load(open(f, encoding='utf-8'))['encounters'].items():
-        RULES[enc_id] = enc['abilities']
+        RULES[enc_id] = enc
 
 # Deep Sub constants (plan 003 D3), shared with the TS spec module.
 SPEC = json.load(open(Path(__file__).resolve().parent.parent / 'src' / 'specs' / 'deep-sub' / 'rules.json', encoding='utf-8'))
@@ -73,6 +73,15 @@ def overlap(a, b, segs): return sum(max(0, min(b, y) - max(a, x)) for x, y in se
 
 def raid_members(ev): return list(dict.fromkeys(r[1] for t, r in ev if r[0] == 'COMBATANT_INFO'))
 
+def boss_units(ev, names):
+    # Plan 011 D1: the first unit of each name; with none, the creature that took the most damage.
+    units = {g for g in (next((r[5] for t, r in ev if len(r) > 6 and r[6] == n), None) for n in names) if g}
+    if units: return units
+    taken = Counter()
+    for t, r in ev:
+        if r[0] in BOSS_DAMAGE_AT and r[5].startswith(('Creature-', 'Vehicle-')): taken[r[5]] += float(r[BOSS_DAMAGE_AT[r[0]]])
+    return {g for g, _ in taken.most_common(1)}
+
 def tank_hits(ev, st, raid, tank_spells):
     # Plan 004 D6: tanks are the other members hit by a tank ability until the first of them dies;
     # freezing the set then keeps out whoever the boss turns to next.
@@ -101,22 +110,35 @@ for index, e in enumerate(encs, 1):
     if reason:
         left_out.append(dict(index=index, encounter=e['name'], encounter_id=e['id'], reason=reason)); continue
     n = len(report) + 1
-    boss = next(r[5] for t, r in ev if len(r) > 6 and r[6] == e['name'])
+    rules = RULES.get(e['id'], {}); tags = rules.get('abilities', {})
+    bosses = boss_units(ev, rules.get('bosses', [e['name']]))
     segs = alive_segments(ev, st, en); alive = sum(b - a for a, b in segs)
     first_death = next((t for t, r in ev if r[0] == 'UNIT_DIED' and r[5] == ME), None)
-    avoidable = {sid: a['name'] for sid, a in RULES.get(e['id'], {}).items() if a['tag'] == 'avoidable'}
+    avoidable = {sid: a['name'] for sid, a in tags.items() if a['tag'] == 'avoidable'}
 
     dmg_boss = 0.0; by_ability = Counter()
-    aura_on = {}; aura_up = defaultdict(float)
+    # Plan 011 D2: an aura is up while any boss unit holds it.
+    aura_on = {}; aura_up = defaultdict(float); holders = defaultdict(set); dead_bosses = set()
     casts = []; cp = cp_at_start[e['si']]; cp_timeline = [(st, cp)]; cp_check = dict(matched=0, total=0, misses=[])
     cp_waste = Counter(); energy_waste = 0.0; energy_samples = []
-    swings = []
-    dp_stacks, dp_last, dp_area, dp5, dp_removed_at, dp_drops = 0, st, 0.0, 0.0, None, []
+    # Deadly state per boss unit; the pull's stacks at any time are the highest of them.
+    swings = defaultdict(list); dp_on = dict.fromkeys(bosses, 0); dp_removed_at = {}
+    dp_last, dp_area, dp5, dp_drops = st, 0.0, 0.0, []
+    def dp_advance(t):
+        global dp_last, dp_area, dp5
+        stacks = max(dp_on.values(), default=0); span = overlap(dp_last, t, segs)
+        dp_area += stacks * span
+        if stacks >= DP_MAX: dp5 += span
+        dp_last = t
+    def aura_off(name, unit, t):
+        if unit not in holders[name]: return
+        holders[name].discard(unit)
+        if not holders[name]: aura_up[name] += overlap(aura_on.pop(name), t, segs)
     taken = []; avoid = defaultdict(Counter)
 
     for t, r in ev:
         k = r[0]
-        if k in ('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'SWING_DAMAGE') and r[1] == ME and r[5] == boss:
+        if k in ('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'SWING_DAMAGE') and r[1] == ME and r[5] in bosses:
             adv = SWING_ADV if k == 'SWING_DAMAGE' else SPELL_ADV
             amt = float(r[adv + ADV_LEN]); dmg_boss += amt
             by_ability['Melee' if k == 'SWING_DAMAGE' else r[10]] += amt
@@ -126,8 +148,14 @@ for index, e in enumerate(encs, 1):
         if k == 'SWING_DAMAGE' and r[1].startswith('Creature') and r[5] == ME:
             taken.append((t, 'Melee', None, float(r[SWING_ADV + ADV_LEN])))
         if k == 'UNIT_DIED' and r[5] == ME: cp = 0; cp_timeline.append((t, cp))
+        if k == 'UNIT_DIED' and r[5] in bosses:
+            # The auras of a dead boss unit end with it, unless it was the last one (the pull is over).
+            dead_bosses.add(r[5])
+            if len(dead_bosses) < len(bosses):
+                for name in list(holders): aura_off(name, r[5], t)
+                if dp_on[r[5]]: dp_advance(t); dp_on[r[5]] = 0
         if r[1] != ME: continue
-        if k in ('SWING_DAMAGE', 'SWING_MISSED') and r[5] == boss: swings.append(t)
+        if k in ('SWING_DAMAGE', 'SWING_MISSED') and r[5] in bosses: swings[r[5]].append(t)
         if k in ('SPELL_CAST_SUCCESS', 'SWING_DAMAGE'):
             adv = SPELL_ADV if k.startswith('SPELL') else SWING_ADV
             ptype = r[adv + 10].split(FINISHERS_POWER_SEP); curp = r[adv + 11].split(FINISHERS_POWER_SEP)
@@ -149,28 +177,27 @@ for index, e in enumerate(encs, 1):
                 cp = min(SPEC['cp_cap'], cp + int(amt)); cp_timeline.append((t, cp))
                 if over > 0: cp_waste[r[10]] += over
             if ptype == '3' and over > 0: energy_waste += over
-        if k.startswith('SPELL_AURA') and r[5] == boss:
-            name = r[10]
-            if k == 'SPELL_AURA_APPLIED': aura_on[name] = t
-            elif k == 'SPELL_AURA_REMOVED' and name in aura_on:
-                aura_up[name] += overlap(aura_on.pop(name), t, segs)
+        if k.startswith('SPELL_AURA') and r[5] in bosses:
+            name, unit = r[10], r[5]
+            if k == 'SPELL_AURA_APPLIED':
+                if not holders[name] - {unit}: aura_on[name] = t
+                holders[name].add(unit)
+            elif k == 'SPELL_AURA_REMOVED': aura_off(name, unit, t)
             if name == DP_AURA and k in ('SPELL_AURA_APPLIED', 'SPELL_AURA_APPLIED_DOSE', 'SPELL_AURA_REMOVED'):
-                dp_area += dp_stacks * overlap(dp_last, t, segs)
-                if dp_stacks >= DP_MAX: dp5 += overlap(dp_last, t, segs)
-                dp_last = t
+                dp_advance(t)
                 if k == 'SPELL_AURA_APPLIED':
-                    if dp_removed_at is not None:
-                        win = [s for s in swings if dp_removed_at - DP_WIN <= s <= dp_removed_at]
-                        pts = [dp_removed_at - DP_WIN] + win + [dp_removed_at]
+                    removed_at = dp_removed_at.pop(unit, None)
+                    if removed_at is not None:
+                        win = [s for s in swings[unit] if removed_at - DP_WIN <= s <= removed_at]
+                        pts = [removed_at - DP_WIN] + win + [removed_at]
                         maxgap = max(b - a for a, b in zip(pts, pts[1:]))
-                        dp_drops.append(dict(at=round(dp_removed_at - st, 1), off_s=round(t - dp_removed_at, 1),
+                        dp_drops.append(dict(at=round(removed_at - st, 1), off_s=round(t - removed_at, 1),
                                              cause='movement' if maxgap > DP_GAP else 'in_melee'))
-                    dp_stacks, dp_removed_at = 1, None
-                elif k == 'SPELL_AURA_APPLIED_DOSE': dp_stacks = int(r[-1])
-                else: dp_stacks, dp_removed_at = 0, t
+                    dp_on[unit] = 1
+                elif k == 'SPELL_AURA_APPLIED_DOSE': dp_on[unit] = int(r[-1])
+                else: dp_on[unit], dp_removed_at[unit] = 0, t
     for name, a in aura_on.items(): aura_up[name] += overlap(a, en, segs)
-    dp_area += dp_stacks * overlap(dp_last, en, segs)
-    if dp_stacks >= DP_MAX: dp5 += overlap(dp_last, en, segs)
+    dp_advance(en)
 
     pet_owner, boss_by_src = {}, Counter()
     for t, r in ev:
@@ -178,7 +205,7 @@ for index, e in enumerate(encs, 1):
         if k in ('SWING_DAMAGE', 'SPELL_CAST_SUCCESS') and not r[1].startswith('Player-'):
             owner = r[(SWING_ADV if k == 'SWING_DAMAGE' else SPELL_ADV) + 1]
             if owner in raid: pet_owner[r[1]] = owner
-        if k in BOSS_DAMAGE_AT and r[5] == boss: boss_by_src[r[1]] += float(r[BOSS_DAMAGE_AT[k]])
+        if k in BOSS_DAMAGE_AT and r[5] in bosses: boss_by_src[r[1]] += float(r[BOSS_DAMAGE_AT[k]])
     raid_dmg = dict.fromkeys(raid, 0.0)
     for src, amt in boss_by_src.items():
         g = pet_owner.get(src, src)
@@ -222,7 +249,7 @@ for index, e in enumerate(encs, 1):
         pull=n, encounter=e['name'], encounter_id=e['id'], kill=e['success'], duration_s=round(en - st, 1),
         alive_s=round(alive, 1), alive_segments=[[round(a - st, 1), round(b - st, 1)] for a, b in segs],
         died_at_s=round(first_death - st, 1) if first_death else None, deaths=deaths,
-        tank_hits=tank_hits(ev, st, raid, {sid for sid, a in RULES.get(e['id'], {}).items() if a['tag'] == 'tank'}),
+        tank_hits=tank_hits(ev, st, raid, {sid for sid, a in tags.items() if a['tag'] == 'tank'}),
         boss_dps_alive=round(dmg_boss / alive, 1),
         damage_share={k: round(v / dmg_boss * 100, 1) for k, v in by_ability.most_common()},
         uptime_pct={k: round(aura_up[k] / alive * 100, 1) for k in SPEC['uptime_auras']},

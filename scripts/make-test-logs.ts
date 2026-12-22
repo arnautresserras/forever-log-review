@@ -18,6 +18,15 @@ const DUNGEON_BOSS: Unit = { guid: 'Creature-0-1-9900-1-1-0000000002', name: DUN
 const PET: Unit = { guid: 'Pet-0-1-3052-1-99-0000000009', name: 'Testwolf' }
 const BOSS: Unit = { guid: 'Creature-0-1-3052-1-1-0000000001', name: CHILLHOWL.name }
 
+// Two bosses at once (plan 011 T01). The council is absent from rules/encounters and no unit has its
+// name; the other pair is Khalith's, listed in barrow-deeps.json.
+const COUNCIL: EncounterInfo = { id: 9001, name: 'Testcouncil', instance: 3052 }
+const ANN: Unit = { guid: 'Creature-0-1-3052-1-11-0000000003', name: 'Testann' }
+const BOB: Unit = { guid: 'Creature-0-1-3052-1-12-0000000004', name: 'Testbob' }
+const KHALITH_ENC: EncounterInfo = { id: 3489, name: 'Khalith the Dreadspinner', instance: 3052 }
+const KHALITH: Unit = { guid: 'Creature-0-1-3052-1-259902-0000000005', name: KHALITH_ENC.name }
+const ARRAX: Unit = { guid: 'Creature-0-1-3052-1-271308-0000000006', name: 'Broodweaver Arrax' }
+
 const S = {
   garrote: { id: 703, name: 'Garrote' },
   hemorrhage: { id: 16511, name: 'Hemorrhage' },
@@ -388,6 +397,49 @@ const scenarios: Record<string, string[]> = {
     cast(20, ROGUE, BOSS, S.deathMark, { ...FINISHER(5), cur: '75|0' }),
     swing(21, ROGUE, BOSS, 170, { cur: '85' }),
     encounterEnd(40, 10, true),
+  ],
+  // No unit is named like the encounter: Testbob took the most damage, so it is the boss.
+  council: [
+    header(0),
+    encounterStart(10, COUNCIL),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    damage(10.5, MAGE, ANN, S.fireball, 900),
+    cast(11, ROGUE, BOB, S.garrote),
+    aura(11, 'SPELL_AURA_APPLIED', ROGUE, BOB, S.garrote),
+    swing(12, ROGUE, BOB, 200),
+    damage(13, MAGE, BOB, S.fireball, 800),
+    swing(14, ROGUE, BOB, 200),
+    aura(29, 'SPELL_AURA_REMOVED', ROGUE, BOB, S.garrote),
+    encounterEnd(40, 10, true, COUNCIL),
+  ],
+  // Garrote overlaps on both bosses (1-15 and 10-25 s: up 24 s, not 29). Khalith dies at 28 s with
+  // Hemorrhage and Deadly on it and no REMOVED. Deadly drops off Arrax at 30 s for 2 s, after 12 s of swings on Khalith only.
+  'two-bosses': [
+    header(0),
+    encounterStart(10, KHALITH_ENC),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    cast(11, ROGUE, KHALITH, S.garrote),
+    aura(11, 'SPELL_AURA_APPLIED', ROGUE, KHALITH, S.garrote),
+    swing(12, ROGUE, KHALITH, 200),
+    aura(12, 'SPELL_AURA_APPLIED', ROGUE, KHALITH, S.deadly),
+    aura(13, 'SPELL_AURA_APPLIED_DOSE', ROGUE, KHALITH, S.deadly, 5),
+    damage(13, MAGE, ARRAX, S.fireball, 800),
+    cast(16, ROGUE, KHALITH, S.hemorrhage),
+    aura(16, 'SPELL_AURA_APPLIED', ROGUE, KHALITH, S.hemorrhage),
+    cast(20, ROGUE, ARRAX, S.garrote),
+    aura(20, 'SPELL_AURA_APPLIED', ROGUE, ARRAX, S.garrote),
+    swing(21, ROGUE, ARRAX, 300),
+    aura(21, 'SPELL_AURA_APPLIED', ROGUE, ARRAX, S.deadly),
+    aura(25, 'SPELL_AURA_REMOVED', ROGUE, KHALITH, S.garrote),
+    aura(35, 'SPELL_AURA_REMOVED', ROGUE, ARRAX, S.garrote),
+    ...[29, 32, 35, 37].map((t) => swingMissed(t, ROGUE, KHALITH)),
+    died(38, KHALITH),
+    aura(40, 'SPELL_AURA_REMOVED', ROGUE, ARRAX, S.deadly),
+    aura(42, 'SPELL_AURA_APPLIED', ROGUE, ARRAX, S.deadly),
+    died(50, ARRAX),
+    encounterEnd(50, 10, true, KHALITH_ENC),
   ],
 }
 

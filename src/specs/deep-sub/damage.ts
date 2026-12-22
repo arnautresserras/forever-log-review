@@ -1,10 +1,9 @@
 import type { Ev } from '../../core/parse.ts'
-import { petOwners } from '../../core/pull.ts'
+import { BOSS_DAMAGE, petOwners } from '../../core/pull.ts'
 import { round1 } from './num.ts'
 import type { PullCtx } from './report.ts'
 
 const PLAYER_DAMAGE = new Set(['SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'SWING_DAMAGE'])
-const RAID_DAMAGE = new Set(['SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'RANGE_DAMAGE', 'DAMAGE_SHIELD', 'SWING_DAMAGE'])
 
 const add = <K>(m: Map<K, number>, k: K, v: number) => m.set(k, (m.get(k) ?? 0) + v)
 
@@ -14,7 +13,7 @@ function median(xs: number[]): number {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2
 }
 
-export function damageMetrics({ events, guid, boss, alive, raid, encounterRules }: PullCtx) {
+export function damageMetrics({ events, guid, bosses, alive, raid, encounterRules }: PullCtx) {
   const byAbility = new Map<string, number>()
   let total = 0
   const bySrc = new Map<string, number>()
@@ -24,11 +23,11 @@ export function damageMetrics({ events, guid, boss, alive, raid, encounterRules 
 
   for (const e of events) {
     const amount = e.amount as number
-    if (PLAYER_DAMAGE.has(e.kind) && e.src === guid && e.dst === boss) {
+    if (PLAYER_DAMAGE.has(e.kind) && e.src === guid && bosses.has(e.dst)) {
       total += amount
       add(byAbility, e.kind === 'SWING_DAMAGE' ? 'Melee' : (e.spell as string), amount)
     }
-    if (RAID_DAMAGE.has(e.kind) && e.dst === boss) add(bySrc, e.src, amount)
+    if (BOSS_DAMAGE.has(e.kind) && bosses.has(e.dst)) add(bySrc, e.src, amount)
     const name = avoidable.get(String(e.spellId))
     if (name !== undefined && isCreatureSpellHit(e) && raid.includes(e.dst)) {
       if (!avoid.has(name)) avoid.set(name, new Map())

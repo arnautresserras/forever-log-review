@@ -12,6 +12,11 @@
         "1302846": { "name": "Snowlder Toss", "tag": "avoidable" },
         "1302623": { "name": "Rime Slam", "tag": "tank" }
       }
+    },
+    "3489": {
+      "name": "Khalith the Dreadspinner",
+      "bosses": ["Khalith the Dreadspinner", "Broodweaver Arrax"],
+      "abilities": {}
     }
   }
 }

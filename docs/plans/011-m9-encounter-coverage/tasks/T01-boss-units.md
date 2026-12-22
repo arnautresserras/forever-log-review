@@ -1,7 +1,7 @@
 ---
 id: T01
 title: Boss units: several, or none named like the encounter
-status: todo
+status: in-progress
 size: M
 depends_on: []
 ---

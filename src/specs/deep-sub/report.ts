@@ -1,5 +1,5 @@
 import type { Encounter, Ev, Facts } from '../../core/parse.ts'
-import { aliveSegments, aliveTime, bossGuid, pullEvents, raidMembers, selectPulls, type LeftOut, type Segment } from '../../core/pull.ts'
+import { aliveSegments, aliveTime, bossGuids, pullEvents, raidMembers, selectPulls, type LeftOut, type Segment } from '../../core/pull.ts'
 import { auraMetrics } from './auras.ts'
 import { castMetrics, playerCasts, type Cast } from './casts.ts'
 import { cpMetrics, cpWalk, type CpWalk } from './cp.ts'
@@ -14,7 +14,7 @@ export interface PullCtx {
   enc: Encounter
   events: Ev[]
   guid: string
-  boss: string | undefined
+  bosses: Set<string>
   segs: Segment[]
   alive: number
   casts: Cast[]
@@ -29,18 +29,19 @@ function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules:
   // selectPulls kept only pulls whose roster holds the player (plan 009 D1).
   const raid = raidMembers(events)
   const segs = aliveSegments(events, enc, guid)
+  const encounterRules = rules.encounters[enc.id]
   const ctx: PullCtx = {
     enc,
     events,
     guid,
-    boss: bossGuid(events, enc),
+    bosses: bossGuids(events, encounterRules?.bosses ?? [enc.name]),
     segs,
     alive: aliveTime(segs),
     casts: playerCasts(events, guid),
     cp,
     raid,
     spec: rules.spec,
-    encounterRules: rules.encounters[enc.id],
+    encounterRules,
   }
   return {
     pull: n,
