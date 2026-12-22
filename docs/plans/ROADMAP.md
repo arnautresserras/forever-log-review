@@ -51,7 +51,7 @@ wrong the review produces confident false findings.
 | D9 | Boss knowledge in `rules/encounters/<instance>.json`, keyed by encounter ID, abilities by spell ID with name and tag (`avoidable` / `tank` / `unavoidable`); UI lists unclassified creature abilities with a paste-ready snippet | UI tagging in IndexedDB; hand-editing from WCL | Shared, reviewable, grows as progression goes | Yes |
 | D10 | Performance budget for the fixture: core ≤3 s in a Node benchmark; ≤5 s in the browser with a progress bar; file read as a stream, never as one string | No budget | Python takes 2.3 s; a slower app gets skipped | Yes |
 | D11 | Node runs the TS scripts and core directly (type stripping): relative imports use `.ts` extensions, `erasableSyntaxOnly` on | `tsx` / `ts-node` dependency | Zero extra dependency for the oracle runner | Yes |
-| D12 | No network calls carrying log data, no analytics | Telemetry | Logs contain other players' names | **No** — a privacy promise once made |
+| D12 | Nothing from a dropped log ever leaves the browser, and no analytics. The one network call allowed, from M8 on, is a fetch from Warcraft Logs that the user explicitly asks for; it sends only the query (a report code, or an encounter and spec), never log content | Telemetry; no network calls at all | Logs contain other players' names; M8 needs other rogues' data | **No** — a privacy promise once made |
 | D13 | Sim logs (WoWSims) enter through a converter script in `scripts/` that writes combat-log lines; the oracle and the TS core read them unchanged | A second parser into Facts | Keeps one input path that the oracle checks (D3) | Partly — every spec's sim baselines depend on the converter |
 | D14 | The sim is evidence for a spec's thresholds, not the definition of its rules. Each disagreement between sim and guide is reviewed by Arnau case by case and recorded in the rules config | Sim wins; guide wins | Sims are solid, but their rotation is one reading of the guides | Yes |
 
@@ -66,8 +66,12 @@ wrong the review produces confident false findings.
 | M4 | History | Nights persist in IndexedDB and the summary compares weeks; export/import works | done | [006](implemented/006-m4-history/) | M3 |
 | M5 | Cast timeline | Per-pull SVG timeline with Death Mark ready windows and bleed uptimes | done | [007](implemented/007-m5-cast-timeline/) | M3 |
 | M6 | Sim-backed spec calibration | A converted WoWSims log of ideal Deep Sub play checks the rebuilt state, sets a baseline for the rules, and the pull card shows an evaluation metric against it | done | [008](implemented/008-m6-sim-calibration/) | M5 |
-| M7 | WCL report import | A public Warcraft Logs report link reviews like a dropped log | outline | — | M5 |
-| M8 | Player comparison | A pull is compared against other players on the same fight, showing where they did better | outline | — | M4; data source open |
+| M9 | Encounter coverage | Every boss of Barrow Deeps, Hyjal Summit and Onyxia's Lair is measured on its real boss units and has tagged abilities; team calls are not punished | planned | [011](011-m9-encounter-coverage/) | M6 |
+| M8 | Player comparison | A pull is compared against top rogues on the same fight, showing where they did better | outline | — | M9; WCL feasibility |
+| M10 | Encounter mechanics | Pulls are also judged on interrupts, avoidable debuffs and damage into immunity | outline | — | M9 |
+| M7 | WCL report import | A public Warcraft Logs report link reviews like a dropped log | outline | — | M8 |
+
+Rows are in the order they are planned: M9, then M8, then M10 (plan 012) and M7.
 
 Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 
@@ -137,8 +141,7 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 
 - Paste a public Warcraft Logs report link; the app fetches the report and reviews it like a
   dropped `.txt`.
-- Conflicts with D12 as written: a fetch that returns log data is a network call carrying log
-  data. D12 is marked irreversible, so it needs an explicit amendment before planning.
+- D12 allows the fetch: it is asked for explicitly and sends only the report code.
 - WCL's API (v2, GraphQL) needs OAuth; a static Pages site cannot hold a client secret.
 - WCL returns its own event JSON, not combat-log lines, so the core needs a second input that
   produces the same Facts (D5), and the oracle (which reads `.txt`) cannot check that path as is.
@@ -146,24 +149,38 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 
 ### M8 — Player comparison
 
-- For one encounter, compare Arnau's metrics with other players' on the same fight and show
-  where theirs were better.
-- Where the other players' data comes from is open (see below); if it is WCL, M8 depends on M7.
+- For one encounter, compare Arnau's metrics with top rogues' on the same fight and show where
+  theirs were better. There is no other rogue in the guild, so the data comes from WCL.
+- Comes before M7, and first tries a light version: only what WCL serves as totals (cast counts,
+  uptimes), without turning WCL events into Facts.
+- Starts with a feasibility check on `forever.warcraftlogs.com`: which fields its API returns, and
+  whether a static page can log in with PKCE and no client secret.
+- Compares boss time only (plan 011 D3): top rogues ignore Elder Tangleclaw's totems, so their
+  whole-pull uptimes are not comparable with a pull that helped the raid.
+
+### M9 — Encounter coverage
+
+- Planned as [011](011-m9-encounter-coverage/): several boss units, add time left out, guide tags
+  matched by name, a WATCH for avoidable hits, and no Deadly Poison score on Crippling pulls.
+
+### M10 — Encounter mechanics
+
+- Plan 012. Interrupts (own, the raid's, and casts that got through), debuffs gained by standing wrong,
+  and time spent hitting an immune target.
+- The four bosses in Arnau's logs show no interrupt, and his only immune hits are poisons and bleeds,
+  mostly on totems. It needs a log of a fight that has these, such as Council of Thorns or Sonya
+  Darkhallow.
 
 ## Open questions
 
 | Question | Owner | Needed by |
 |---|---|---|
-| Which Barrow Deeps bosses' abilities count as avoidable beyond Chillhowl? | user | after M3 (the unclassified panel lists unknowns) |
-| Which comes first after M6: M7 or M8? | user | before planning M7 |
 | M6: one baseline per spec, or per fight length too? Short pulls skew uptimes (6 s Rupture opener gap). Kept open | user | after the first baseline |
 | Which spec or class comes after Deep Sub? | user | before planning that milestone |
-| M7: how is D12 amended? Fetching from WCL only, on an explicit paste, nothing sent but the report code? | user | before planning M7 |
-| M7: does WCL host Forever reports, and does its API expose what the metrics need (resources, CP, auras, advanced fields)? | research | before planning M7 |
-| M7: how does the app authenticate to WCL without a backend: user-supplied client credentials, PKCE user login, or something else? | research + user | before planning M7 |
+| M8, M7: what does the API of `forever.warcraftlogs.com` expose: cast and uptime totals for M8; resources, CP, auras and advanced fields for M7? | research | before planning M8 |
+| M8, M7: how does the app authenticate to WCL without a backend: PKCE user login (documented; whether it works without a client secret is unconfirmed), user-supplied credentials, or something else? | research + user | before planning M8 |
 | M7: are WCL-imported nights saved to History like dropped logs? | user | before planning M7 |
-| M8: whose data: guildmates' rogues in the same log, other WCL reports of the same encounter, top parses, or a mix? | user | before planning M8 |
-| M8: compare only the same spec, or any rogue/class on the fight? Kills only, or wipes too? | user | before planning M8 |
+| M8: which top rogues: the best parses, or those with similar gear or kill time? Only Deep Sub? Kills only, or wipes too? | user | before planning M8 |
 | M8: which metrics are compared, and is the comparison a finding (FIX/WATCH/INFO) or a separate view? | user | before planning M8 |
 | M8: other players' names would be shown and maybe stored; is that acceptable under the D12 privacy promise? | user | before planning M8 |
 | Should Arnau be able to hand-pick which pulls of a night are reviewed? (from plan 009) | user | a later plan |
@@ -273,3 +290,13 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
   night is named by its instance, from the log's `ZONE_CHANGE` lines (history schema 4), an overview
   table heads every night with its bosses folded below, and a header nav plus History date links give
   every page a way back.
+- 2026-12-22: M9 (encounter coverage) added and planned as [011](011-m9-encounter-coverage/), from two of
+  Arnau's logs and community guides; M10 (encounter mechanics) added as an outline. Arnau ruled that a
+  call made for the team (killing totems, Crippling Poison on Khalith) is never a mistake, though its
+  cost stays visible.
+- 2026-12-22: M8 comes before M7, and its data is top rogues from WCL. M8 read "compared against other
+  players on the same fight", depending on "M4; data source open", and M7 depended on M5. D12 read "No
+  network calls carrying log data, no analytics", instead of "Telemetry"; Arnau amended it to allow
+  WCL fetches on explicit request that send nothing from his logs.
+- 2026-12-22: "Which Barrow Deeps bosses' abilities count as avoidable beyond Chillhowl?" moves to plan
+  011 (T02, T08, T09).
