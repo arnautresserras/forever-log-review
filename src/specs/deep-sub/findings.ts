@@ -1,6 +1,6 @@
 import { round1 } from './num.ts'
 import type { Pull, Report } from './report.ts'
-import type { FindingRules, Rules, Tier } from './rules.ts'
+import { encounterRules, tagOf, type FindingRules, type Rules, type Tier } from './rules.ts'
 
 export type FindingKind = keyof FindingRules
 
@@ -53,9 +53,8 @@ const checks: { [K in FindingKind]: Check<K> } = {
   'late-first-dm': (p, r) => (p.first_death_mark_s > r.max_s ? { count: 1, value: p.first_death_mark_s } : undefined),
   // A `tank` ability never counts here: tank hits are their own finding (plan 004 D6).
   'avoidable-death': (p, _r, rules) => {
-    const abilities = rules.encounters[p.encounter_id]?.abilities ?? {}
-    const avoidable = (id: number | null) => id !== null && abilities[id]?.tag === 'avoidable'
-    return counted(p.deaths.filter((d) => d.recap.some((h) => avoidable(h.spell_id))).length)
+    const enc = encounterRules(rules, p.encounter_id, p.encounter)
+    return counted(p.deaths.filter((d) => d.recap.some((h) => tagOf(enc, h.spell_id, h.ability) === 'avoidable')).length)
   },
   'avoidable-hits': (p, r) => {
     const over = excessHits(p, r)

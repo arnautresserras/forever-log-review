@@ -1,7 +1,7 @@
 ---
 id: T07
 title: Match guide abilities by name
-status: todo
+status: done
 size: M
 depends_on: [T03, T06]
 ---
@@ -57,4 +57,14 @@ None.
 
 ## As built
 
+- `test-guide.json` also lists a second "Test Pool" ID as `unavoidable`, so the oracle comparison covers an
+  ID entry winning over `guide`.
+- `encounterSource` calls the pure `sourceIn` in `src/summary.ts`, because Node tests cannot import
+  `src/rules.ts` (`import.meta.glob`).
+- `nightName`, `reviewNights` and their callers pass the encounter's name too.
+
 ## Verification log
+
+- 2026-12-22 task-verifier: PASS against 701afa4, all 5 agent criteria. The implementer also opened the
+  panel in Chromium on a scratch copy of `guide-tags` with a Garrote cast added (the scenario's rogue
+  casts no detect spell): the tags and the key to replace show, with no console errors. Bench median 704 ms.

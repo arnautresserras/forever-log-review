@@ -2,6 +2,7 @@ import type { Ev } from '../../core/parse.ts'
 import { BOSS_DAMAGE, hostile, petOwners } from '../../core/pull.ts'
 import { round1 } from './num.ts'
 import type { PullCtx } from './report.ts'
+import { tagOf } from './rules.ts'
 
 const PLAYER_DAMAGE = new Set(['SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'SWING_DAMAGE'])
 
@@ -13,12 +14,10 @@ function median(xs: number[]): number {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2
 }
 
-export function damageMetrics({ events, guid, bosses, alive, raid, encounterRules }: PullCtx) {
+export function damageMetrics({ events, guid, bosses, alive, raid, encRules }: PullCtx) {
   const byAbility = new Map<string, number>()
   let total = 0
   const bySrc = new Map<string, number>()
-  const avoidable = new Map<string, string>()
-  for (const [id, a] of Object.entries(encounterRules?.abilities ?? {})) if (a.tag === 'avoidable') avoidable.set(id, a.name)
   const avoid = new Map<string, Map<string, number>>()
 
   for (const e of events) {
@@ -28,8 +27,8 @@ export function damageMetrics({ events, guid, bosses, alive, raid, encounterRule
       add(byAbility, e.kind === 'SWING_DAMAGE' ? 'Melee' : (e.spell as string), amount)
     }
     if (BOSS_DAMAGE.has(e.kind) && bosses.has(e.dst)) add(bySrc, e.src, amount)
-    const name = avoidable.get(String(e.spellId))
-    if (name !== undefined && isHostileSpellHit(e) && raid.includes(e.dst)) {
+    if (isHostileSpellHit(e) && raid.includes(e.dst) && tagOf(encRules, e.spellId as number, e.spell as string) === 'avoidable') {
+      const name = encRules?.abilities[e.spellId as number]?.name ?? (e.spell as string)
       if (!avoid.has(name)) avoid.set(name, new Map())
       add(avoid.get(name) as Map<string, number>, e.dst, 1)
     }
@@ -66,9 +65,7 @@ export interface TankHit {
 
 // Plan 004 D6: tanks are the other members hit by a tank ability until the first of them dies;
 // freezing the set then keeps out whoever the boss turns to next.
-export function tankMetrics({ events, guid, enc, raid, encounterRules }: PullCtx) {
-  const tankSpells = new Set<string>()
-  for (const [id, a] of Object.entries(encounterRules?.abilities ?? {})) if (a.tag === 'tank') tankSpells.add(id)
+export function tankMetrics({ events, guid, enc, raid, encRules }: PullCtx) {
   const tanks: string[] = []
   const dead = new Set<string>()
   const hits: { t: number; ability: string; spellId: number; dead: Set<string> }[] = []
@@ -78,7 +75,7 @@ export function tankMetrics({ events, guid, enc, raid, encounterRules }: PullCtx
       if (tanks.includes(e.dst)) frozen = true
       dead.add(e.dst)
     } else if (e.kind === 'SPELL_RESURRECT') dead.delete(e.dst)
-    else if (isHostileSpellHit(e) && tankSpells.has(String(e.spellId))) {
+    else if (isHostileSpellHit(e) && tagOf(encRules, e.spellId as number, e.spell as string) === 'tank') {
       if (e.dst === guid) hits.push({ t: e.t, ability: e.spell as string, spellId: e.spellId as number, dead: new Set(dead) })
       else if (raid.includes(e.dst) && !frozen && !tanks.includes(e.dst)) tanks.push(e.dst)
     }

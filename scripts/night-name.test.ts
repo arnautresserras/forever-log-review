@@ -6,7 +6,7 @@ import { loadRules } from './rules.ts'
 
 const source = (id: string): Source =>
   ({ '3491': { path: 'rules/encounters/barrow-deeps.json', instance: 'The Barrow Deeps' } })[id]
-const pull = (zone: string | undefined, encounterId: string) => ({ zone, encounterId })
+const pull = (zone: string | undefined, encounterId: string) => ({ zone, encounterId, encounter: 'Testboss' })
 
 describe('nightName', () => {
   it('a log zone wins over the rules name', () => {

@@ -1,0 +1,14 @@
+{
+  "encounters": {
+    "Testguide": {
+      "name": "Testguide",
+      "abilities": {
+        "1399905": { "name": "Test Pool", "tag": "unavoidable" }
+      },
+      "guide": {
+        "Test Pool": { "tag": "avoidable", "source": "https://example.com/testguide#pool" },
+        "Test Slam": { "tag": "tank", "source": "https://example.com/testguide#slam" }
+      }
+    }
+  }
+}

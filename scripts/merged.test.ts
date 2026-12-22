@@ -5,6 +5,7 @@ import { selectPulls } from '../src/core/pull.ts'
 import { unclassifiedAbilities } from '../src/core/unclassified.ts'
 import { buildReport } from '../src/specs/deep-sub/report.ts'
 import { buildTimelines } from '../src/specs/deep-sub/timeline.ts'
+import { abilityLookup } from '../src/specs/deep-sub/rules.ts'
 import { loadRules } from './rules.ts'
 
 // test-logs/merged.txt holds two dungeon pulls, four raid pulls on one night and one on the next
@@ -40,13 +41,13 @@ describe('merged log', () => {
 
   it('counts unclassified abilities over the reviewed pulls only', () => {
     const { pulls } = selectPulls(facts, guid, min)
-    const result = unclassifiedAbilities(facts, pulls, rules.encounters)
+    const result = unclassifiedAbilities(facts, pulls, abilityLookup(rules))
     expect(result.map((u) => u.encounter)).not.toContain('Testgatekeeper')
     // Rime Shard also hits the mage in pull 5 of the file, which is left out.
     const shard = result.flatMap((u) => u.spells).find((s) => s.name === 'Rime Shard')
     expect(shard).toMatchObject({ pulls: 2, hits: 2 })
     // Over every encounter the dungeon's Gate Slam would show up.
-    expect(unclassifiedAbilities(facts, facts.encounters, rules.encounters).map((u) => u.encounter)).toContain('Testgatekeeper')
+    expect(unclassifiedAbilities(facts, facts.encounters, abilityLookup(rules)).map((u) => u.encounter)).toContain('Testgatekeeper')
   })
 
   it('lists the raid rogue but not a rogue seen only in a dungeon pull', () => {

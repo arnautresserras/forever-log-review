@@ -1,7 +1,7 @@
 ---
 id: T06
 title: WATCH for avoidable hits above the raid median
-status: agent-verified
+status: done
 size: S
 depends_on: [T02]
 ---
@@ -56,5 +56,5 @@ WATCH finding with the hit table, even when nobody died.
 ## Verification log
 
 - 2026-12-22 task-verifier: PASS against 550f39d, all 4 agent criteria. The implementer opened the
-  Amethrax kill in Chromium at 390 px and 1280 px wide: the table fits, with no console errors. Human
-  check pending.
+  Amethrax kill in Chromium at 390 px and 1280 px wide: the table fits, with no console errors.
+- 2026-12-22 human check: PASS. Arnau approved the Amethrax kill's WATCH from phone and desktop screenshots.

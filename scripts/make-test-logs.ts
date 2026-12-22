@@ -34,6 +34,9 @@ const TANGLECLAW: Unit = { guid: 'Creature-0-1-3052-1-15-0000000011', name: TANG
 const FIRE_TOTEM: Unit = { guid: 'Creature-0-1-3052-1-16-0000000012', name: 'Fire Totem' }
 const WIND_TOTEM: Unit = { guid: 'Creature-0-1-3052-1-17-0000000013', name: 'Wind Totem' }
 const UNLISTED_ADD: Unit = { guid: 'Creature-0-1-3052-1-18-0000000014', name: 'Testrumbler' }
+// Keyed by name in rules/encounters/test-guide.json, with its abilities known from a guide (plan 011 D7).
+const GUIDE_ENC: EncounterInfo = { id: 9002, name: 'Testguide', instance: 3052 }
+const GUIDE_BOSS: Unit = { guid: 'Creature-0-1-3052-1-19-0000000015', name: GUIDE_ENC.name }
 const VEHICLE: Unit = { guid: 'Vehicle-0-1-3052-1-14-0000000008', name: 'Testcart' }
 
 const S = {
@@ -58,6 +61,10 @@ const S = {
   unstableAmethyst: { id: 1306262, name: 'Unstable Amethyst' },
   gateSlam: { id: 1399901, name: 'Gate Slam' },
   rimeShard: { id: 1399902, name: 'Rime Shard' },
+  testPool: { id: 1399903, name: 'Test Pool' },
+  testSlam: { id: 1399904, name: 'Test Slam' },
+  // Its ID is listed as unavoidable, which wins over the guide's tag for the name.
+  testPoolListed: { id: 1399905, name: 'Test Pool' },
 } satisfies Record<string, Spell>
 
 const FINISHER = (cp: number, energy = 100) => ({ types: '3|4', cur: `${energy - 25}|0`, cost: `25|${cp}` })
@@ -495,6 +502,26 @@ const scenarios: Record<string, string[]> = {
     swing(44, ROGUE, WIND_TOTEM, 200, { cur: '40' }),
     aura(48, 'SPELL_AURA_REMOVED', ROGUE, TANGLECLAW, S.garrote),
     encounterEnd(50, 10, true, TANGLECLAW_ENC),
+  ],
+  // The guide's names tag Test Pool (3 avoidable hits on the player) and Test Slam (the druid tanks,
+  // then the player is hit once). The hits by the listed Test Pool ID at 14 s are not avoidable.
+  'guide-tags': [
+    header(0),
+    encounterStart(10, GUIDE_ENC),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    combatant(10, DRUID),
+    swing(12, ROGUE, GUIDE_BOSS, 200),
+    damage(13, GUIDE_BOSS, DRUID, S.testSlam, 900),
+    damage(14, GUIDE_BOSS, ROGUE, S.testPoolListed, 100),
+    damage(14, GUIDE_BOSS, MAGE, S.testPoolListed, 100),
+    damage(15, GUIDE_BOSS, ROGUE, S.testPool, 700),
+    damage(15, GUIDE_BOSS, MAGE, S.testPool, 700),
+    damage(24, NOBODY, ROGUE, S.testPool, 710),
+    damage(25, GUIDE_BOSS, ROGUE, S.testSlam, 800),
+    damage(26, NOBODY, ROGUE, S.testPool, 720, 'SPELL_PERIODIC_DAMAGE'),
+    died(28, ROGUE),
+    encounterEnd(40, 10, false, GUIDE_ENC),
   ],
 }
 

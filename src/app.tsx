@@ -436,7 +436,7 @@ export function App() {
                         <a href={`#night-${n.night}`}>{day(n.night)}</a>
                       </th>
                       <td class="left soft">
-                        {nightName(n.records.map((r) => ({ zone: r.zone, encounterId: r.pull.encounter_id })), encounterSource)}
+                        {nightName(n.records.map((r) => ({ zone: r.zone, encounterId: r.pull.encounter_id, encounter: r.pull.encounter })), encounterSource)}
                       </td>
                       <td class="num">
                         {n.records.length} {n.records.length === 1 ? 'pull' : 'pulls'},{' '}

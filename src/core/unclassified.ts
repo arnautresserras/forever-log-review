@@ -6,6 +6,8 @@ export interface UnclassifiedSpell {
   name: string
   hits: number
   pulls: number
+  // From a guide, matched by name (plan 011 D8).
+  tag?: string
 }
 
 export interface UnclassifiedEncounter {
@@ -16,16 +18,18 @@ export interface UnclassifiedEncounter {
 
 const DAMAGE = new Set(['SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE'])
 
-// Hostile spells that hit a pull's raid member and have no entry in that encounter's rules (plan 004
+// What the rules say of a spell in an encounter: `confirmed` when they list its ID.
+export type AbilityLookup = (enc: Encounter, spellId: number, spell: string) => { confirmed: boolean; tag?: string }
+
+// Hostile spells that hit a pull's raid member and whose ID that encounter's rules lack (plan 004
 // D8), over the reviewed `pulls` only (plan 009 D3).
 export function unclassifiedAbilities(
   facts: Facts,
   pulls: Encounter[],
-  encounters: Record<string, { abilities: Record<string, unknown> }>,
+  lookup: AbilityLookup,
 ): UnclassifiedEncounter[] {
   const byEnc = new Map<string, { encounter: string; spells: Map<number, UnclassifiedSpell> }>()
   for (const enc of pulls) {
-    const known = encounters[enc.id]?.abilities ?? {}
     const events = pullEvents(facts, enc)
     const raid = new Set(raidMembers(events))
     const hitHere = new Set<number>()
@@ -34,9 +38,11 @@ export function unclassifiedAbilities(
     for (const e of events) {
       if (!DAMAGE.has(e.kind) || !raid.has(e.dst) || !hostile(e.src)) continue
       const id = e.spellId as number
-      if (String(id) in known) continue
+      const name = e.spell as string
+      const { confirmed, tag } = lookup(enc, id, name)
+      if (confirmed) continue
       let spell = group.spells.get(id)
-      if (!spell) group.spells.set(id, (spell = { spellId: id, name: e.spell as string, hits: 0, pulls: 0 }))
+      if (!spell) group.spells.set(id, (spell = { spellId: id, name, hits: 0, pulls: 0, tag }))
       spell.hits++
       if (!hitHere.has(id)) {
         hitHere.add(id)
@@ -52,5 +58,5 @@ export function unclassifiedAbilities(
 }
 
 // One entry for the `abilities` object of rules/encounters/*.json.
-export const snippetLine = (spell: Pick<UnclassifiedSpell, 'spellId' | 'name'>): string =>
-  `${JSON.stringify(String(spell.spellId))}: { "name": ${JSON.stringify(spell.name)}, "tag": "unavoidable" }`
+export const snippetLine = (spell: Pick<UnclassifiedSpell, 'spellId' | 'name' | 'tag'>): string =>
+  `${JSON.stringify(String(spell.spellId))}: { "name": ${JSON.stringify(spell.name)}, "tag": ${JSON.stringify(spell.tag ?? 'unavoidable')} }`

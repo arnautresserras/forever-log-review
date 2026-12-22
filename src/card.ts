@@ -2,7 +2,7 @@
 // Pure: no Preact, no DOM. The wait table reads the pull directly.
 import { excessHits, lowRankCasts, type Finding, type FindingKind } from './specs/deep-sub/findings.ts'
 import type { Pull, Report } from './specs/deep-sub/report.ts'
-import type { Rules, ScoreItemRule, Tier } from './specs/deep-sub/rules.ts'
+import { encounterRules, tagOf, type Rules, type ScoreItemRule, type Tier } from './specs/deep-sub/rules.ts'
 import { bandOf, scorePull, type Band, type ItemValues, type ScoreGroupKey } from './specs/deep-sub/score.ts'
 import type { Timeline } from './specs/deep-sub/timeline.ts'
 import { and, f1, plural, range, TIERS } from './summary.ts'
@@ -106,9 +106,9 @@ function waitsArticle(c: Ctx, f: Finding): Omit<Article, 'tier' | 'kind'> {
 
 function deathEvidence(c: Ctx): DeathEvidence[] {
   const { p, rules } = c
-  const abilities = rules.encounters[p.encounter_id]?.abilities ?? {}
-  const tag = (id: number | null) => (id === null ? undefined : abilities[id]?.tag)
-  const qualifying = p.deaths.filter((d) => d.recap.some((h) => tag(h.spell_id) === 'avoidable'))
+  const enc = encounterRules(rules, p.encounter_id, p.encounter)
+  const tag = (h: Pull['deaths'][number]['recap'][number]) => tagOf(enc, h.spell_id, h.ability)
+  const qualifying = p.deaths.filter((d) => d.recap.some((h) => tag(h) === 'avoidable'))
   return qualifying.map((d) => {
     const kb = d.killing_blow
     const text: Text = kb
@@ -122,8 +122,8 @@ function deathEvidence(c: Ctx): DeathEvidence[] {
         dt: `${f1(h.dt)} s`,
         ability: h.ability,
         amount: thousands(h.amount),
-        tag: tag(h.spell_id) ?? (h.spell_id === null ? 'melee' : 'unclassified'),
-        avoidable: tag(h.spell_id) === 'avoidable',
+        tag: tag(h) ?? (h.spell_id === null ? 'melee' : 'unclassified'),
+        avoidable: tag(h) === 'avoidable',
       })),
     }
   })

@@ -5,7 +5,7 @@ import { playerCasts } from './casts.ts'
 import { cpWalk } from './cp.ts'
 import { round4 } from './num.ts'
 import { ENERGY } from './resources.ts'
-import type { Rules, SpecRules } from './rules.ts'
+import { encounterRules, type Rules, type SpecRules } from './rules.ts'
 
 // Rule-free primitives of one pull (plan 007 D2), stored with the pull in History. Times are
 // seconds from pull start, rounded to 0.0001, the log's own resolution: any coarser and a finisher
@@ -32,7 +32,8 @@ export function buildTimelines(facts: Facts, guid: string, rules: Rules): Timeli
   return selectPulls(facts, guid, spec.pulls.min_raid_size).pulls.map((enc) => {
     const at = (t: number) => round4(t - enc.start)
     const events = pullEvents(facts, enc)
-    const bosses = bossGuids(events, rules.encounters[enc.id]?.bosses ?? [enc.name])
+    const encRules = encounterRules(rules, enc.id, enc.name)
+    const bosses = bossGuids(events, encRules?.bosses ?? [enc.name])
 
     // Paired as auraMetrics pairs them, across the boss units; an aura still open closes at pull end.
     // Not clipped to alive time.
@@ -73,7 +74,7 @@ export function buildTimelines(facts: Facts, guid: string, rules: Rules): Timeli
     const inPull = walk.points.filter((p) => p.i >= enc.first && p.i <= enc.last)
     return {
       alive: aliveSegments(events, enc, guid).map(([a, b]): [number, number] => [at(a), at(b)]),
-      adds: addWindows(events, enc, guid, bosses, rules.encounters[enc.id]?.adds ?? []).windows.map(([a, b]): [number, number] => [at(a), at(b)]),
+      adds: addWindows(events, enc, guid, bosses, encRules?.adds ?? []).windows.map(([a, b]): [number, number] => [at(a), at(b)]),
       casts: playerCasts(events, guid).map((c) => ({ t: at(c.t), spell: c.spell, cp: c.cpSpent })),
       cp: [{ t: 0, cp: walk.atEvent.get(enc.first) as number }, ...inPull.map((p) => ({ t: at(p.t), cp: p.cp }))],
       auras,

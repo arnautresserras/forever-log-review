@@ -71,8 +71,8 @@ A pull where no unit is named like the encounter shows real uptimes, not 0%.
 | T03 | [Boss time in the metrics, history schema 5](tasks/T03-boss-time.md) | M | done | T02 | no |
 | T04 | [Boss time in the score, findings and card](tasks/T04-boss-time-ui.md) | M | done | T03 | yes |
 | T05 | [Leave Deadly Poison out of the score on Crippling pulls](tasks/T05-crippling.md) | S | done | T04 | yes |
-| T06 | [WATCH for avoidable hits above the raid median](tasks/T06-avoidable-hits.md) | S | agent-verified | T02 | yes |
-| T07 | [Match guide abilities by name](tasks/T07-guide-matching.md) | M | todo | T03, T06 | no |
+| T06 | [WATCH for avoidable hits above the raid median](tasks/T06-avoidable-hits.md) | S | done | T02 | yes |
+| T07 | [Match guide abilities by name](tasks/T07-guide-matching.md) | M | done | T03, T06 | no |
 | T08 | [Guide tags for the rest of the tier](tasks/T08-guide-tags.md) | S | todo | T07 | yes |
 | T09 | [Confirm the two bosses in Gebe's log](tasks/T09-gebe-log.md) | S | todo | T08 | yes |
 | T10 | [Close-out: HANDOFF, roadmap](tasks/T10-close-out.md) | S | todo | T04, T05, T06, T08 | no |

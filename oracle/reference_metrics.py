@@ -20,11 +20,18 @@ SWING_ADV = 9         # ... and here for SWING_* events
 BOSS_DAMAGE_AT = dict.fromkeys(('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'RANGE_DAMAGE', 'DAMAGE_SHIELD'), SPELL_ADV + ADV_LEN)
 BOSS_DAMAGE_AT['SWING_DAMAGE'] = SWING_ADV + ADV_LEN
 
-# Encounter rules (plan D3): encounter ID -> {name, abilities: spell ID -> {name, tag}, bosses?: [unit name]}. Resolved from the script, not the cwd.
+# Encounter rules (plan D3): encounter ID, or name when the ID is unknown -> {name, abilities: spell ID -> {name, tag},
+# guide?: spell name -> {tag, source}, bosses?: [unit name], adds?: [unit name]}. Resolved from the script, not the cwd.
 RULES = {}
 for f in sorted((Path(__file__).resolve().parent.parent / 'rules' / 'encounters').glob('*.json')):
     for enc_id, enc in json.load(open(f, encoding='utf-8'))['encounters'].items():
         RULES[enc_id] = enc
+
+# Plan 011 D7: by ID first, then by name; `guide` applies only to a spell ID that `abilities` lacks.
+def encounter_rules(enc_id, name): return RULES.get(enc_id) or RULES.get(name) or {}
+def tag_of(rules, sid, spell):
+    a = rules.get('abilities', {}).get(sid) or rules.get('guide', {}).get(spell)
+    return a['tag'] if a else None
 
 # Deep Sub constants (plan 003 D3), shared with the TS spec module.
 SPEC = json.load(open(Path(__file__).resolve().parent.parent / 'src' / 'specs' / 'deep-sub' / 'rules.json', encoding='utf-8'))
@@ -113,7 +120,7 @@ def without(segs, wins):
         if a < b: out.append((a, b))
     return out
 
-def tank_hits(ev, st, raid, tank_spells):
+def tank_hits(ev, st, raid, rules):
     # Plan 004 D6: tanks are the other members hit by a tank ability until the first of them dies;
     # freezing the set then keeps out whoever the boss turns to next.
     tanks, frozen, dead, hits = [], False, set(), []
@@ -123,7 +130,7 @@ def tank_hits(ev, st, raid, tank_spells):
             if r[5] in tanks: frozen = True
             dead.add(r[5])
         elif k == 'SPELL_RESURRECT': dead.discard(r[5])
-        elif k in ('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE') and hostile(r[1]) and r[9] in tank_spells:
+        elif k in ('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE') and hostile(r[1]) and tag_of(rules, r[9], r[10]) == 'tank':
             if r[5] == ME: hits.append((t, r[10], int(r[9]), set(dead)))
             elif r[5] in raid and not frozen and r[5] not in tanks: tanks.append(r[5])
     return [dict(at_s=round(t - st, 1), ability=a, spell_id=sid,
@@ -141,7 +148,7 @@ for index, e in enumerate(encs, 1):
     if reason:
         left_out.append(dict(index=index, encounter=e['name'], encounter_id=e['id'], reason=reason)); continue
     n = len(report) + 1
-    rules = RULES.get(e['id'], {}); tags = rules.get('abilities', {})
+    rules = encounter_rules(e['id'], e['name']); tags = rules.get('abilities', {})
     bosses = boss_units(ev, rules.get('bosses', [e['name']]))
     segs = alive_segments(ev, st, en); alive = sum(b - a for a, b in segs)
     adds, add_units = add_windows(ev, en, bosses, rules.get('adds', []))
@@ -151,7 +158,6 @@ for index, e in enumerate(encs, 1):
     def per_boss_time(x): return x / boss_t if boss_t else 0.0
     applied = {r[10] for t, r in ev if r[0] == 'SPELL_AURA_APPLIED' and r[1] == ME and r[5] in bosses}
     first_death = next((t for t, r in ev if r[0] == 'UNIT_DIED' and r[5] == ME), None)
-    avoidable = {sid: a['name'] for sid, a in tags.items() if a['tag'] == 'avoidable'}
 
     dmg_boss = 0.0; by_ability = Counter()
     # Plan 011 D2: an aura is up while any boss unit holds it.
@@ -181,7 +187,8 @@ for index, e in enumerate(encs, 1):
             by_ability['Melee' if k == 'SWING_DAMAGE' else r[10]] += amt
         if k in ('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE') and hostile(r[1]):
             if r[5] == ME: taken.append((t, r[10], int(r[9]), float(r[SPELL_ADV + ADV_LEN])))
-            if r[5] in raid and r[9] in avoidable: avoid[avoidable[r[9]]][r[5]] += 1
+            if r[5] in raid and tag_of(rules, r[9], r[10]) == 'avoidable':
+                avoid[tags[r[9]]['name'] if r[9] in tags else r[10]][r[5]] += 1
         if k == 'SWING_DAMAGE' and hostile(r[1]) and r[5] == ME:
             taken.append((t, 'Melee', None, float(r[SWING_ADV + ADV_LEN])))
         if k == 'UNIT_DIED' and r[5] == ME: cp = 0; cp_timeline.append((t, cp))
@@ -290,7 +297,7 @@ for index, e in enumerate(encs, 1):
         boss_s=round(boss_t, 1), add_segments=[[round(a - st, 1), round(b - st, 1)] for a, b in adds], add_units=add_units,
         crippling_only=CRIPPLING in applied and DP_AURA not in applied,
         died_at_s=round(first_death - st, 1) if first_death else None, deaths=deaths,
-        tank_hits=tank_hits(ev, st, raid, {sid for sid, a in tags.items() if a['tag'] == 'tank'}),
+        tank_hits=tank_hits(ev, st, raid, rules),
         boss_dps_alive=round(dmg_boss / alive, 1),
         damage_share={k: round(v / dmg_boss * 100, 1) for k, v in by_ability.most_common()},
         uptime_pct={k: round(per_boss_time(aura_up[k]) * 100, 1) for k in SPEC['uptime_auras']},

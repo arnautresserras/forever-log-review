@@ -7,7 +7,7 @@ import { damageMetrics, tankMetrics } from './damage.ts'
 import { lives } from './lives.ts'
 import { round1 } from './num.ts'
 import { resourceMetrics } from './resources.ts'
-import type { EncounterRules, Rules, SpecRules } from './rules.ts'
+import { encounterRules, type EncounterRules, type Rules, type SpecRules } from './rules.ts'
 
 // What every metric of one pull reads.
 export interface PullCtx {
@@ -25,7 +25,7 @@ export interface PullCtx {
   cp: CpWalk
   raid: string[]
   spec: SpecRules
-  encounterRules: EncounterRules | undefined
+  encRules: EncounterRules | undefined
 }
 
 function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules: Rules, cp: CpWalk) {
@@ -33,9 +33,9 @@ function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules:
   // selectPulls kept only pulls whose roster holds the player (plan 009 D1).
   const raid = raidMembers(events)
   const segs = aliveSegments(events, enc, guid)
-  const encounterRules = rules.encounters[enc.id]
-  const bosses = bossGuids(events, encounterRules?.bosses ?? [enc.name])
-  const { windows: adds, units } = addWindows(events, enc, guid, bosses, encounterRules?.adds ?? [])
+  const encRules = encounterRules(rules, enc.id, enc.name)
+  const bosses = bossGuids(events, encRules?.bosses ?? [enc.name])
+  const { windows: adds, units } = addWindows(events, enc, guid, bosses, encRules?.adds ?? [])
   const bossSegs = without(segs, adds)
   const ctx: PullCtx = {
     enc,
@@ -51,7 +51,7 @@ function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules:
     cp,
     raid,
     spec: rules.spec,
-    encounterRules,
+    encRules,
   }
   return {
     pull: n,

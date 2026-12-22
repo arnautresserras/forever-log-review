@@ -5,20 +5,36 @@ import { snippetLine, type UnclassifiedEncounter, type UnclassifiedSpell } from 
 import { scoreValue, type LastNight, type ScoreValue } from './history.ts'
 import { excessHits, lowRankCasts, type Finding, type FindingKind } from './specs/deep-sub/findings.ts'
 import type { Pull, Report } from './specs/deep-sub/report.ts'
-import type { FindingRules, Rules, Tier } from './specs/deep-sub/rules.ts'
+import { encounterRules, tagOf, type EncounterRules, type FindingRules, type Rules, type Tier } from './specs/deep-sub/rules.ts'
 import { bandOf, meanScore, scorePull, type Band } from './specs/deep-sub/score.ts'
 import type { LeftOutPull } from './review.ts'
 
 export const TIERS: Tier[] = ['FIX', 'WATCH', 'INFO']
 
-export type Source = { path: string; instance?: string } | undefined
+// `byName`: the file keys the encounter by its name, so its ID is not confirmed yet (plan 011 D7).
+export type Source = { path: string; instance?: string; byName?: boolean } | undefined
+
+export interface EncounterFile {
+  instance?: { id: number; name: string }
+  encounters: Record<string, EncounterRules>
+}
+
+// The file that tags an encounter's abilities, as a repo path, and its instance name. `files` is keyed
+// by path relative to src/. Looked up as encounterRules does: by ID, then by name.
+export function sourceIn(files: Record<string, EncounterFile>, id: string, name: string): Source {
+  const holding = (key: string) => Object.keys(files).sort().findLast((p) => key in files[p].encounters)
+  const byId = holding(id)
+  const path = byId ?? holding(name)
+  if (path === undefined) return undefined
+  return { path: path.replace(/^\.\.\//, ''), instance: files[path].instance?.name, byName: byId === undefined }
+}
 
 export interface SummaryInput {
   report: Report
   findings: Finding[]
   unclassified: UnclassifiedEncounter[]
   rules: Rules
-  source: (encounterId: string) => Source
+  source: (encounterId: string, encounter: string) => Source
   startedAt?: number
   previous?: Map<string, LastNight>
   // The night's left-out pulls (plan 009 D7); none for a night reopened from History.
@@ -55,7 +71,13 @@ export interface PullRow {
   tiers: Record<Tier, number>
 }
 
-export interface Unclassified { spells: UnclassifiedSpell[]; snippet: string; target: string }
+export interface Unclassified {
+  spells: UnclassifiedSpell[]
+  snippet: string
+  target: string
+  // The file keys the encounter by name; the log gives the ID to key it by.
+  rekey: { from: string; to: string } | undefined
+}
 
 // The night's score row and tile (plan 008 D9). A pull too short to score is a gap in `spark`.
 export interface ScoreRow {
@@ -139,8 +161,11 @@ const pullRange = (ns: number[]) => `${ns.length === 1 ? 'Pull' : 'Pulls'} ${spa
 export const and = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`)
 
 // A night's instances in pull order: the log's zone, else the rules file's instance (plan 010 D3).
-export function nightName(pulls: { zone: string | undefined; encounterId: string }[], source: (id: string) => Source): string {
-  const names = pulls.map((p) => p.zone ?? source(p.encounterId)?.instance).filter((n) => n !== undefined)
+export function nightName(
+  pulls: { zone: string | undefined; encounterId: string; encounter: string }[],
+  source: (id: string, name: string) => Source,
+): string {
+  const names = pulls.map((p) => p.zone ?? source(p.encounterId, p.encounter)?.instance).filter((n) => n !== undefined)
   return names.length ? and([...new Set(names)]) : 'Raid night'
 }
 
@@ -166,9 +191,8 @@ const meanLate = (p: Pull, spell: string) => {
   return late.length ? mean(late) : undefined
 }
 const avoidableAbility = (p: Pull, rules: Rules) => {
-  const abilities = rules.encounters[p.encounter_id]?.abilities ?? {}
-  return (d: Pull['deaths'][number]) =>
-    d.recap.findLast((h) => h.spell_id !== null && abilities[h.spell_id]?.tag === 'avoidable')?.ability
+  const enc = encounterRules(rules, p.encounter_id, p.encounter)
+  return (d: Pull['deaths'][number]) => d.recap.findLast((h) => tagOf(enc, h.spell_id, h.ability) === 'avoidable')?.ability
 }
 const mostOften = (names: string[]) => {
   const counts = new Map<string, number>()
@@ -412,11 +436,12 @@ function pullRow(p: Pull, findings: Finding[], rules: Rules): PullRow {
 
 function unclassifiedOf(u: UnclassifiedEncounter | undefined, id: string, source: Source): Unclassified | undefined {
   if (!u?.spells.length) return undefined
-  const where = `under "encounters" → "${id}" → "abilities"`
+  const where = `under "encounters" → "${source?.byName ? u.encounter : id}" → "abilities"`
   return {
     spells: u.spells,
     snippet: u.spells.map(snippetLine).join(',\n'),
     target: source ? `${source.path}, ${where}` : `a new file in rules/encounters/, ${where}`,
+    rekey: source?.byName ? { from: u.encounter, to: id } : undefined,
   }
 }
 
@@ -474,7 +499,7 @@ function section(id: string, pulls: Pull[], input: SummaryInput): BossSection {
     uptimeAuras: bleed.auras,
     castsSpell: spell,
     rows: pulls.map((p) => pullRow(p, mine, rules)),
-    unclassified: unclassifiedOf(input.unclassified.find((u) => u.encounterId === id), id, input.source(id)),
+    unclassified: unclassifiedOf(input.unclassified.find((u) => u.encounterId === id), id, input.source(id, pulls[0].encounter)),
   }
 }
 
@@ -491,7 +516,7 @@ export function buildSummary(input: SummaryInput): Summary {
 
   return {
     eyebrow: `Night summary · ${rules.spec.spec}`,
-    title: nightName(report.pulls.map((p, i) => ({ zone: input.zones?.[i], encounterId: p.encounter_id })), input.source),
+    title: nightName(report.pulls.map((p, i) => ({ zone: input.zones?.[i], encounterId: p.encounter_id, encounter: p.encounter })), input.source),
     sub: [date, outcome(report.pulls)].filter(Boolean).join(' · '),
     overview: sections.map((s) => ({
       encounterId: s.encounterId,

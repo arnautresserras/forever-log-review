@@ -75,10 +75,31 @@ export interface EncounterRules {
   bosses?: string[]
   // Units whose time counts as add time, not boss time (plan 011 D3).
   adds?: string[]
+  // Keyed by spell ID, confirmed by a log.
   abilities: Record<string, { name: string; tag: string }>
+  // A guide's tags, keyed by spell name, for spells whose ID no log has confirmed (plan 011 D7).
+  guide?: Record<string, { tag: string; source: string }>
 }
 
 export interface Rules {
   spec: SpecRules
+  // Keyed by encounter ID, or by name while the ID is unknown (plan 011 D7).
   encounters: Record<string, EncounterRules>
 }
+
+export const encounterRules = (rules: Rules, id: string, name: string): EncounterRules | undefined =>
+  rules.encounters[id] ?? rules.encounters[name]
+
+// The tag by spell ID, or by name from the guide. A null ID is a melee hit, which has no tag.
+export function tagOf(enc: EncounterRules | undefined, spellId: number | null, spell: string): string | undefined {
+  if (spellId === null) return undefined
+  return (enc?.abilities[spellId] ?? enc?.guide?.[spell])?.tag
+}
+
+// What the Unclassified panel asks of a spell: whether its ID is confirmed, and its tag so far.
+export const abilityLookup =
+  (rules: Rules) =>
+  (pull: { id: string; name: string }, spellId: number, spell: string): { confirmed: boolean; tag?: string } => {
+    const enc = encounterRules(rules, pull.id, pull.name)
+    return { confirmed: enc?.abilities[spellId] !== undefined, tag: tagOf(enc, spellId, spell) }
+  }
