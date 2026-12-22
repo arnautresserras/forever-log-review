@@ -171,8 +171,8 @@ const builders: Record<FindingKind, Build> = {
     }
   },
   'energy-capped': ({ p }, f) => ({
-    title: `Energy capped ${f1(f.value ?? 0)}% of alive time`,
-    body: [[`${f1(p.energy_capped_s)} s capped of ${f1(p.alive_s)} s alive.` + (p.energy_wasted > 0 ? ` ${p.energy_wasted} energy wasted.` : '')]],
+    title: `Energy capped ${f1(f.value ?? 0)}% of ${p.add_segments.length ? 'the time on the boss' : 'alive time'}`,
+    body: [[`${f1(p.energy_capped_s)} s capped of ${f1(p.boss_s)} s ${p.add_segments.length ? 'on the boss' : 'alive'}.` + (p.energy_wasted > 0 ? ` ${p.energy_wasted} energy wasted.` : '')]],
   }),
   'bleed-uptime': ({ p, rules }) => {
     const r = rules.spec.findings['bleed-uptime']
@@ -207,7 +207,7 @@ const builders: Record<FindingKind, Build> = {
   },
   'casts-vs-possible': ({ p, rules }) => ({
     title: rules.spec.findings['casts-vs-possible'].label,
-    body: [[Object.keys(rules.spec.cooldowns_s).map((s) => `${s} ${p.casts[s] ?? 0}/≤${p.possible[s] ?? 0}`).join(' · ') + '.']],
+    body: [[Object.keys(rules.spec.cooldowns_s).map((s) => `${s} ${p.casts_on_boss[s]}/≤${p.possible[s] ?? 0}`).join(' · ') + '.']],
   }),
   'low-rank': ({ p, rules }) => {
     const low = lowRankCasts(p, rules)
@@ -219,6 +219,10 @@ const builders: Record<FindingKind, Build> = {
       ]),
     }
   },
+  'add-time': ({ p }, f) => ({
+    title: `${f1(f.value ?? 0)} s on adds`,
+    body: [[`${p.add_units.join(', ')}. Left out of uptimes, Death Mark holds, possible casts, energy capping and the score.`]],
+  }),
 }
 
 const kinds = Object.keys(builders) as FindingKind[]
@@ -239,7 +243,7 @@ const formats: { [G in ScoreGroupKey]: Record<keyof ItemValues[G], (v: number) =
 function scoreView(p: Pull, rules: Rules): CardScore {
   const r = rules.spec.score
   const s = scorePull(p, rules)
-  if (s.score === null) return { value: '—', note: 'Too short to score', alive: `${f1(p.alive_s)} s`, needs: `${r.min_alive_s} s` }
+  if (s.score === null) return { value: '—', note: 'Too short to score', alive: `${f1(p.boss_s)} s`, needs: `${r.min_alive_s} s` }
   const groups = r.groups as Record<ScoreGroupKey, { label: string; items: Record<string, ScoreItemRule> }>
   return {
     value: String(s.score),
@@ -266,12 +270,12 @@ function scoreView(p: Pull, rules: Rules): CardScore {
   }
 }
 
-// The label of each checked rule that did not fire. INFO kinds are not pass/fail; with no alive
+// The label of each checked rule that did not fire. INFO kinds are not pass/fail; with no boss
 // time, energy and bleed uptime are not checked; with no stored spell IDs, ranks are not checked.
 function passedLines({ p, rules, fired }: Ctx): string[] {
   const r = rules.spec.findings
   const unchecked: FindingKind[] = [
-    ...(p.alive_s > 0 ? [] : (['energy-capped', 'bleed-uptime'] as const)),
+    ...(p.boss_s > 0 ? [] : (['energy-capped', 'bleed-uptime'] as const)),
     ...(p.cast_ids === null ? (['low-rank'] as const) : []),
   ]
   return kinds.filter((k) => r[k].tier !== 'INFO' && !fired.has(k) && !unchecked.includes(k)).map((k) => r[k].label)
@@ -293,7 +297,6 @@ export function buildCard({ report, findings, rules, pull, timelines }: CardInpu
       .map((k) => ({ tier, kind: k, ...builders[k](c, fired.get(k) as Finding) })),
   )
 
-  const castDm = p.casts[dm] ?? 0
   const bleed = rules.spec.findings['bleed-uptime']
   const shares = Object.entries(p.damage_share)
   const top = Math.max(0, ...shares.map(([, v]) => v))
@@ -310,8 +313,8 @@ export function buildCard({ report, findings, rules, pull, timelines }: CardInpu
     kpis: [
       { label: 'DPS while alive', value: alive ? f1(p.boss_dps_alive) : '—' },
       { label: 'Raid rank', value: `${p.raid_rank.rank}/${p.raid_rank.of}` },
-      { label: `First ${dm}`, value: castDm ? `${f1(p.first_death_mark_s)} s` : 'none', bad: fired.has('late-first-dm') },
-      { label: `${dm} casts`, value: String(castDm), of: alive ? ` / ≤${p.possible[dm] ?? 0}` : undefined },
+      { label: `First ${dm}`, value: p.casts[dm] ? `${f1(p.first_death_mark_s)} s` : 'none', bad: fired.has('late-first-dm') },
+      { label: `${dm} casts`, value: String(p.casts_on_boss[dm]), of: p.boss_s > 0 ? ` / ≤${p.possible[dm] ?? 0}` : undefined },
     ],
     aliveNote: `${f1(p.alive_s)}/${f1(p.duration_s)} s`,
     timeline: timelineView(p, timelines?.[pull - 1], rules),
@@ -319,7 +322,7 @@ export function buildCard({ report, findings, rules, pull, timelines }: CardInpu
     readyCp: rules.spec.death_mark_ready_cp,
     waitFix: rules.spec.findings['dm-wait'].min_s,
     waitNear: [rules.spec.findings['dm-wait-near'].min_s, rules.spec.findings['dm-wait-near'].max_s],
-    uptimes: alive
+    uptimes: p.boss_s > 0
       ? rules.spec.uptime_auras.map((a) => {
           const u = p.uptime_pct[a] ?? 0
           const line = bleed.auras.includes(a)

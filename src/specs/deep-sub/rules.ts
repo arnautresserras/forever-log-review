@@ -31,6 +31,7 @@ interface ScoreGroupRule<Item extends string> { label: string; items: Record<Ite
 // Groups and items in the order they are shown (plan 008 D1, D4).
 export interface ScoreRules {
   captured: { date: string; source: string; length_s: number; gear: string; talents: string; provisional: boolean }
+  // Seconds alive on the boss below which a pull has no score.
   min_alive_s: number
   // A score, or a group's points as a % of its share, is FIX below `watch`, WATCH below `ok`, else OK.
   bands: { watch: number; ok: number }
@@ -63,6 +64,7 @@ export interface FindingRules {
   'shank-late': Kind & { spell: string; max_mean_s: number }
   'casts-vs-possible': Kind & { spell: string }
   'low-rank': Kind
+  'add-time': Kind
 }
 
 export interface EncounterRules {

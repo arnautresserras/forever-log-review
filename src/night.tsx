@@ -160,7 +160,7 @@ function ScoreBlock({ s }: { s: BossSection }) {
               <th scope="row">
                 <div class="label">
                   <span class="label-main">Score vs sim</span>
-                  <span class="small">night = average weighted by alive time</span>
+                  <span class="small">night = average weighted by time on the boss</span>
                 </div>
               </th>
               <td class="left">

@@ -16,7 +16,7 @@ const asReport = (pulls: Pull[]): Report => ({
 
 describe('night overview', () => {
   const first = sim().encounter_id
-  const other = (kill: boolean): Pull => ({ ...sim(), encounter_id: '9999', encounter: 'Second Boss', kill, alive_s: 60 })
+  const other = (kill: boolean): Pull => ({ ...sim(), encounter_id: '9999', encounter: 'Second Boss', kill, alive_s: 60, boss_s: 60 })
   // Boss A, boss B, boss A: rows follow first appearance, as the sections do.
   const report = asReport([{ ...sim(), kill: false }, other(true), { ...sim(), kill: true }, other(true), other(false)])
   const s = buildSummary({ report, findings: buildFindings(report, rules), unclassified: [], rules, source: () => undefined })

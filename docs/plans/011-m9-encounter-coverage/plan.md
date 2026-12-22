@@ -69,7 +69,7 @@ A pull where no unit is named like the encounter shows real uptimes, not 0%.
 | T01 | [Boss units: several, or none named like the encounter](tasks/T01-boss-units.md) | M | done | — | no |
 | T02 | [Hits without a source, and tags for three bosses](tasks/T02-sources-tags.md) | S | done | T01 | no |
 | T03 | [Boss time in the metrics, history schema 5](tasks/T03-boss-time.md) | M | done | T02 | no |
-| T04 | [Boss time in the score, findings and card](tasks/T04-boss-time-ui.md) | M | todo | T03 | yes |
+| T04 | [Boss time in the score, findings and card](tasks/T04-boss-time-ui.md) | M | agent-verified | T03 | yes |
 | T05 | [Leave Deadly Poison out of the score on Crippling pulls](tasks/T05-crippling.md) | S | todo | T04 | yes |
 | T06 | [WATCH for avoidable hits above the raid median](tasks/T06-avoidable-hits.md) | S | todo | T02 | yes |
 | T07 | [Match guide abilities by name](tasks/T07-guide-matching.md) | M | todo | T03, T06 | no |

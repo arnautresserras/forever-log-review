@@ -51,12 +51,12 @@ const checks: { [K in FindingKind]: Check<K> } = {
   'tank-hit-while-tank-alive': (p) => counted(p.tank_hits.filter((h) => h.tank_alive !== false).length),
   'deadly-drop-in-melee': (p) => counted(p.deadly.drops.filter((d) => d.cause === 'in_melee').length),
   'energy-capped': (p, r) => {
-    if (p.alive_s === 0) return undefined
-    const pct = round1((p.energy_capped_s / p.alive_s) * 100)
+    if (p.boss_s === 0) return undefined
+    const pct = round1((p.energy_capped_s / p.boss_s) * 100)
     return pct > r.max_pct ? { count: 1, value: pct } : undefined
   },
   'bleed-uptime': (p, r) => {
-    if (p.alive_s === 0) return undefined
+    if (p.boss_s === 0) return undefined
     const low = r.auras.map((a) => p.uptime_pct[a]).filter((u) => u !== undefined && u < r.min_pct)
     return low.length ? { count: low.length, value: Math.min(...low) } : undefined
   },
@@ -72,8 +72,10 @@ const checks: { [K in FindingKind]: Check<K> } = {
     const mean = round1(sum(late) / late.length)
     return mean > r.max_mean_s ? { count: 1, value: mean } : undefined
   },
-  'casts-vs-possible': (p) => (p.alive_s > 0 ? { count: 1 } : undefined),
+  'casts-vs-possible': (p) => (p.boss_s > 0 ? { count: 1 } : undefined),
   'low-rank': (p, _r, rules) => counted(sum(lowRankCasts(p, rules).map((l) => l.count))),
+  // The cost of a team call stays visible, never a mistake (plan 011 D5).
+  'add-time': (p) => (p.add_segments.length ? { count: p.add_segments.length, value: round1(p.alive_s - p.boss_s) } : undefined),
 }
 
 const kinds = Object.keys(checks) as FindingKind[]

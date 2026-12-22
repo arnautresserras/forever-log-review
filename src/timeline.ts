@@ -23,6 +23,7 @@ export interface TimelineView {
   ticks: number[]
   minWidth: number
   dead: [number, number][]
+  adds: Span[]
   markers: Marker[]
   missing: boolean
   // The lane that carries the ready windows, and the finishers highlighted inside them.
@@ -99,6 +100,7 @@ export function timelineView(p: Pull, tl: Timeline | undefined, rules: Rules): T
     ticks: Array.from({ length: Math.floor(duration / step) + 1 }, (_, i) => i * step),
     minWidth: duration * PX_PER_S_MIN,
     dead,
+    adds: (tl?.adds ?? []).map(([a, b]) => ({ from: a, to: Math.min(b, duration), title: `On adds ${span(a, b)}` })),
     markers: markers(p, alive),
     missing: !tl,
     dm,

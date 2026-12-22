@@ -1,7 +1,7 @@
 ---
 id: T04
 title: Boss time in the score, findings and card
-status: todo
+status: agent-verified
 size: M
 depends_on: [T03]
 ---
@@ -54,8 +54,16 @@ The score and findings judge boss time only, and a pull with add time says how l
 
 - Drop the 17 December log on the dev server and open the Tangleclaw kill. Pass: the INFO finding names
   the totems and 90.0 s, the score is 71, the casts line reads Death Mark 12/≤18, and the
-  timeline shades eight add spans that can be told apart from dead time, in light and dark mode.
+  timeline shades eight add spans that can be told apart from dead time.
 
 ## As built
 
+- `casts-vs-possible`, the uptime bars and the uptime cells are also skipped when `boss_s` is 0.
+- `scripts/boss-time.test.ts` holds the `add-swap` tests of the card, summary and timeline.
+- The human check no longer asks for light mode: the app has only a dark theme.
+
 ## Verification log
+
+- 2026-12-22 task-verifier: PASS against af42f09, all 5 agent criteria. The SVG shading has no automated
+  test; the implementer opened the Tangleclaw kill in Chromium and saw the eight spans, with no console
+  errors. Human check pending.

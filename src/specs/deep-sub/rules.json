@@ -50,7 +50,8 @@
     "wasted-cp": { "tier": "WATCH", "label": "Wasted combo points" },
     "shank-late": { "tier": "WATCH", "label": "Late Shank", "spell": "Shank", "max_mean_s": 2 },
     "casts-vs-possible": { "tier": "INFO", "label": "Casts vs possible", "spell": "Death Mark" },
-    "low-rank": { "tier": "FIX", "label": "Cast below top rank" }
+    "low-rank": { "tier": "FIX", "label": "Cast below top rank" },
+    "add-time": { "tier": "INFO", "label": "Time on adds" }
   },
   "score": {
     "captured": {
@@ -92,7 +93,7 @@
       "waste": {
         "label": "Waste",
         "items": {
-          "energy_capped_pct": { "label": "Energy capped, % of alive time", "baseline": 0, "zero": 20 },
+          "energy_capped_pct": { "label": "Energy capped, % of time on the boss", "baseline": 0, "zero": 20 },
           "cp_wasted_per_min": { "label": "Wasted CP per minute", "baseline": 0.68, "zero": 3 }
         }
       }

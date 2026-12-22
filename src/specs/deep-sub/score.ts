@@ -15,12 +15,13 @@ const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
 // No possible cast means nothing was missed.
 function use(p: Pull, spell: string): number {
   const possible = p.possible[spell]
-  return possible === 0 ? 1 : (p.casts[spell] ?? 0) / possible
+  return possible === 0 ? 1 : p.casts_on_boss[spell] / possible
 }
 
-// Each item's raw value. "Per minute" is per alive minute, so long and short pulls compare (plan 008 D1).
+// Each item's raw value. Rates are per minute, so long and short pulls compare (plan 008 D1): of boss
+// time, except wasted CP, which add time also earns and spends (plan 011 D4).
 export function scoreItems(p: Pull): ItemValues {
-  const perMin = (x: number) => x / (p.alive_s / 60)
+  const perMin = (x: number, s: number) => x / (s / 60)
   return {
     uptimes: {
       garrote_uptime: p.uptime_pct['Garrote'],
@@ -31,13 +32,13 @@ export function scoreItems(p: Pull): ItemValues {
     },
     cooldowns: { death_mark_use: use(p, 'Death Mark'), shank_use: use(p, 'Shank') },
     dm_timing: {
-      held_4cp_per_min: perMin(sum(p.death_mark_waits.map((w) => w.ready_4cp_s))),
-      rupture_while_ready_per_min: perMin(p.death_mark_waits.filter((w) => w.rupture_while_ready).length),
+      held_4cp_per_min: perMin(sum(p.death_mark_waits.map((w) => w.ready_4cp_s)), p.boss_s),
+      rupture_while_ready_per_min: perMin(p.death_mark_waits.filter((w) => w.rupture_while_ready).length, p.boss_s),
       first_death_mark_s: p.first_death_mark_s,
     },
     waste: {
-      energy_capped_pct: (p.energy_capped_s / p.alive_s) * 100,
-      cp_wasted_per_min: perMin(sum(Object.values(p.cp_wasted))),
+      energy_capped_pct: (p.energy_capped_s / p.boss_s) * 100,
+      cp_wasted_per_min: perMin(sum(Object.values(p.cp_wasted)), p.alive_s),
     },
   }
 }
@@ -48,7 +49,7 @@ const earned = (value: number, r: ScoreItemRule, of: number) => of * clamp01((va
 // The pull's 0–100 score against the sim baseline (plan 008 D3). Points stay unrounded.
 export function scorePull(p: Pull, rules: Rules): Score {
   const spec = rules.spec.score
-  if (p.alive_s < spec.min_alive_s) return { score: null, groups: [] }
+  if (p.boss_s < spec.min_alive_s) return { score: null, groups: [] }
   const values = scoreItems(p) as Record<ScoreGroupKey, Record<string, number>>
   const entries = Object.entries(spec.groups) as [ScoreGroupKey, { items: Record<string, ScoreItemRule> }][]
   const groupOf = 100 / entries.length
@@ -72,11 +73,12 @@ export function bandOf(pct: number, rules: Rules): Band {
   return pct >= b.ok ? 'OK' : pct >= b.watch ? 'WATCH' : 'FIX'
 }
 
-// The pulls' scores averaged with alive time as the weight, whole; null if none is scored (plan 008 D9).
+// The pulls' scores averaged with boss time as the weight, whole; null if none is scored (plan 008 D9,
+// plan 011 D4).
 export function meanScore(pulls: Pull[], rules: Rules): number | null {
   const scored = pulls.flatMap((p) => {
     const s = scorePull(p, rules).score
-    return s === null ? [] : [{ s, w: p.alive_s }]
+    return s === null ? [] : [{ s, w: p.boss_s }]
   })
   if (!scored.length) return null
   return Math.round(sum(scored.map((x) => x.s * x.w)) / sum(scored.map((x) => x.w)))

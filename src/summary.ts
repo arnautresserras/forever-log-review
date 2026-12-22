@@ -154,9 +154,10 @@ function extreme(pulls: Pull[], of: (p: Pull) => number | undefined, pick: (a: n
   return best
 }
 
-const capPct = (p: Pull) => (p.alive_s > 0 ? (p.energy_capped_s / p.alive_s) * 100 : undefined)
+const capPct = (p: Pull) => (p.boss_s > 0 ? (p.energy_capped_s / p.boss_s) * 100 : undefined)
+const addTime = (p: Pull) => p.alive_s - p.boss_s
 const lowBleed = (p: Pull, r: FindingRules['bleed-uptime']) => {
-  if (p.alive_s === 0) return undefined
+  if (p.boss_s === 0) return undefined
   const ups = r.auras.map((a) => p.uptime_pct[a]).filter((u) => u !== undefined)
   return ups.length ? Math.min(...ups) : undefined
 }
@@ -276,13 +277,13 @@ const views: { [K in FindingKind]: KindView<K> } = {
   },
   'casts-vs-possible': {
     evidence: (pulls, r) => {
-      const alive = pulls.filter((p) => p.alive_s > 0)
-      const casts = sum(alive.map((p) => p.casts[r.spell] ?? 0))
-      const possible = sum(alive.map((p) => p.possible[r.spell] ?? 0))
+      const onBoss = pulls.filter((p) => p.boss_s > 0)
+      const casts = sum(onBoss.map((p) => p.casts_on_boss[r.spell]))
+      const possible = sum(onBoss.map((p) => p.possible[r.spell] ?? 0))
       return `${casts} of ≤${possible}`
     },
     trend: {
-      of: (p, r) => (p.alive_s > 0 && p.possible[r.spell] ? ((p.casts[r.spell] ?? 0) / p.possible[r.spell]) * 100 : undefined),
+      of: (p, r) => (p.boss_s > 0 && p.possible[r.spell] ? (p.casts_on_boss[r.spell] / p.possible[r.spell]) * 100 : undefined),
       unit: '%',
       better: 'up',
     },
@@ -298,6 +299,13 @@ const views: { [K in FindingKind]: KindView<K> } = {
       return `${plural(sum([...by.values()]), 'cast')}: ${[...by].sort((a, b) => b[1] - a[1]).map(([s, n]) => `${s} ${n}`).join(', ')}`
     },
     trend: { of: (p, _r, { rules }) => (p.cast_ids === null ? undefined : sum(lowRankCasts(p, rules).map((l) => l.count))), unit: '' },
+  },
+  'add-time': {
+    evidence: (pulls) => {
+      const s = sum(pulls.map(addTime))
+      return s > 0 ? `${f1(s)} s in ${plural(pulls.filter((p) => p.add_segments.length).length, 'pull')}` : 'none'
+    },
+    trend: { of: addTime, unit: ' s' },
   },
 }
 
@@ -375,19 +383,18 @@ function tierCounts(findings: Finding[]): Record<Tier, number> {
 function pullRow(p: Pull, findings: Finding[], rules: Rules): PullRow {
   const bleed = rules.spec.findings['bleed-uptime']
   const spell = rules.spec.findings['casts-vs-possible'].spell
-  const dead = p.alive_s === 0
   const kb = p.deaths[0]?.killing_blow?.ability ?? 'unknown'
   return {
     pull: p.pull,
     segments: p.alive_segments.map(([a, b]) => ({ left: (a / p.duration_s) * 100, width: ((b - a) / p.duration_s) * 100 })),
     alive: `${f1(p.alive_s)}/${f1(p.duration_s)} s`,
-    dps: dead ? '—' : f1(p.boss_dps_alive),
+    dps: p.alive_s === 0 ? '—' : f1(p.boss_dps_alive),
     rank: `${p.raid_rank.rank}/${p.raid_rank.of}`,
     uptimes: bleed.auras.map((a) => {
       const u = p.uptime_pct[a]
-      return dead || u === undefined ? { value: '—', bad: false } : { value: f1(u), bad: u < bleed.min_pct }
+      return p.boss_s === 0 || u === undefined ? { value: '—', bad: false } : { value: f1(u), bad: u < bleed.min_pct }
     }),
-    casts: String(p.casts[spell] ?? 0),
+    casts: String(p.casts_on_boss[spell]),
     possible: `≤${p.possible[spell] ?? 0}`,
     diedTo: p.died_at_s === null ? undefined : `${kb} · ${f1(p.died_at_s)} s`,
     tiers: tierCounts(findings.filter((f) => f.pull === p.pull)),

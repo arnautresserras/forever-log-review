@@ -26,13 +26,13 @@ const scoreOf = (p: Pull) => scorePull(p, rules).score as number
 // The sim pull, alive 60 s, with every uptime at 0: it loses the Uptimes group.
 function weak(): Pull {
   const p = sim()
-  p.alive_s = 60
+  p.alive_s = p.boss_s = 60
   p.uptime_pct = Object.fromEntries(Object.keys(p.uptime_pct).map((k) => [k, 0]))
   p.deadly = { ...p.deadly, pct_at_5: 0 }
   return p
 }
-const strong = (): Pull => ({ ...sim(), alive_s: 180 })
-const short = (): Pull => ({ ...sim(), alive_s: rules.spec.score.min_alive_s - 1 })
+const strong = (): Pull => ({ ...sim(), alive_s: 180, boss_s: 180 })
+const short = (): Pull => ({ ...sim(), alive_s: rules.spec.score.min_alive_s - 1, boss_s: rules.spec.score.min_alive_s - 1 })
 
 describe('pull card score', () => {
   const card = (p: Pull) => buildCard({ report: asReport([p]), findings: [], rules, pull: 1 })!.score
