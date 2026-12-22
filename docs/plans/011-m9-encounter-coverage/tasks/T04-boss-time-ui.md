@@ -16,8 +16,10 @@ The score and findings judge boss time only, and a pull with add time says how l
 
 - `src/specs/deep-sub/score.ts`, `findings.ts`, `rules.ts`, `rules.json`.
 - `src/card.ts`: `builders`, `casts-vs-possible`, `energy-capped`, the KPIs, `passedLines`.
+- `src/timeline.ts` (`timelineView`, `dead`), `src/pull.tsx` (the timeline SVG and legend), `src/styles.css`.
 - `src/summary.ts`: `capPct`, `lowBleed`, `views`, and the pull and boss rows that print casts/possible.
-- `scripts/score.test.ts`, `scripts/score-view.test.ts`, `scripts/findings.test.ts`, `scripts/overview.test.ts`.
+- `scripts/score.test.ts`, `scripts/score-view.test.ts`, `scripts/findings.test.ts`, `scripts/overview.test.ts`,
+  `scripts/timeline-view.test.ts`.
 
 ## Changes
 
@@ -32,14 +34,16 @@ The score and findings judge boss time only, and a pull with add time says how l
   the score." Summary evidence: total seconds. Trend: seconds per pull.
 - Every "casts/≤possible" pair shown in `card.ts` and `summary.ts` uses `casts_on_boss`.
 - `energy-capped` body reads "… s capped of … s on the boss." when the pull has add time.
-- Answer the plan's open question on shading add time with Arnau before building. If he wants it, add
-  the shading to `src/timeline.ts` and `src/pull.tsx` in this task and note it in plan.md Changes.
+- Timeline (D5): `timelineView` gains `adds: Span[]` from the stored `Timeline.adds`, titled "On adds
+  18.3–24.4 s". `pull.tsx` shades them across all lanes, as `dead` is, in a tone that differs from dead
+  time, with an entry in the legend. A stored timeline with no adds draws as today.
 
 ## Verify (agent)
 
 1. `npm run typecheck`, `npm run lint` and `npm test`: all exit 0.
 2. A test builds the `add-swap` report and asserts the `add-time` finding, its value and its unit names,
-   and that a pull without adds has none.
+   and that a pull without adds has none. Another asserts `timelineView(…).adds` for `add-swap`, and that
+   it is empty for `night-a`.
 3. A test asserts that `scorePull` gives the same score as before this task for `night-a` and
    `sim-deep-sub`.
 4. Local, on `$F17`, `scorePull` rounds to: pull 1 → 77, pull 2 → 59, pull 3 → 71, pull 8 → 73,
@@ -49,7 +53,8 @@ The score and findings judge boss time only, and a pull with add time says how l
 ## Verify (human)
 
 - Drop the 17 December log on the dev server and open the Tangleclaw kill. Pass: the INFO finding names
-  the totems and 90.0 s, the score is 71, and the casts line reads Death Mark 12/≤18.
+  the totems and 90.0 s, the score is 71, the casts line reads Death Mark 12/≤18, and the
+  timeline shades eight add spans that can be told apart from dead time, in light and dark mode.
 
 ## As built
 

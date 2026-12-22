@@ -53,12 +53,12 @@ A pull where no unit is named like the encounter shows real uptimes, not 0%.
 | D2 | A bleed is up while it is on at least one boss unit. Deadly stacks are the highest on any boss unit. Boss damage and raid rank sum all boss units | Current target only; one main boss; hiding uptimes | Arnau's choice: target swaps between bosses are not punished | Yes |
 | D3 | An encounter's rules may list `adds` (unit names). Add time runs from the player's first swing or cast on a listed add to the next one on a boss unit, or to the pull's end. **Boss time** = alive time minus add time. A moment is add time if `start ≤ t < end` | Punishing the swap; hiding the findings | Arnau's choice: a team call is never a mistake | Yes |
 | D4 | Boss time replaces alive time in uptimes, Deadly stacks, Death Mark waits, possible casts, energy capping and the score. Boss DPS, Shank lateness, wasted CP, the opener and raid rank keep the whole pull | Boss time everywhere | The first list is what Arnau confirmed; the rest are also earned on adds, or show the cost | Yes |
-| D5 | The cost stays visible: a new INFO finding `add-time` names the adds and the seconds | Dropping the time silently | Arnau's choice | Yes |
+| D5 | The cost stays visible: a new INFO finding `add-time` names the adds and the seconds, and the timeline shades add time | Dropping the time silently; leaving the timeline as is | Arnau's choice | Yes |
 | D6 | A pull where the player's Crippling Poison was on a boss unit and Deadly Poison never was is `crippling_only`. The score then drops the Deadly item, and the other four uptime items share its points | Scoring 0; a manual switch | Arnau's choice; the log shows it | Yes |
 | D7 | Rules look an encounter up by ID, then by name. A new `guide` block maps spell **name** → tag and source URL. It applies only when the spell's ID is not in `abilities` | Guide IDs as facts; waiting for logs | Arnau's choice: unconfirmed until a log shows the ID | Yes |
 | D8 | An ability matched through `guide` stays in the "Unclassified abilities" panel, and its snippet carries the guide's tag instead of `unavoidable` | A new "unconfirmed" badge | The panel is already how IDs get confirmed (roadmap D9) | Yes |
 | D9 | A hostile spell hit comes from a `Creature-` or `Vehicle-` unit, or from the nil GUID | `Creature-` only | Ground effects such as Unstable Amethyst have no source | Yes |
-| D10 | New WATCH finding `avoidable-hits`: an avoidable ability that hit the player more than the raid median in that pull. The margin is `over_median` in the rules config | Any hit; a table without a finding | Arnau's choice | Yes |
+| D10 | New WATCH finding `avoidable-hits`: an avoidable ability that hit the player at least 2 times more than the raid median in that pull. The margin is `over_median` in the rules config | Any hit; any hit above the median, which would have fired on 16 of 18 pulls; a table without a finding | Arnau's choice; a margin of 2 fires on 8 of those 18 | Yes |
 | D11 | A frontal the tank should face away is tagged `tank` (Crystal Breaker, Flame Breath). Being hit is a FIX while a tank is alive | `avoidable`, as HANDOFF §5 reads today | Confirmed by Arnau; the tank is hit by design, so a raid median says nothing | Yes |
 | D12 | New `Pull` keys: `boss_s`, `add_segments`, `add_units`, `casts_on_boss`, `crippling_only`. `Timeline` gains `adds`. `HISTORY_SCHEMA` 4 → 5; old records migrate to "no adds, not Crippling", so their numbers do not change | Several bumps | One migration for the plan | **No** — stored records need another migration |
 
@@ -98,18 +98,15 @@ moves to ROADMAP Open questions.
 
 | Risk | Tripwire | Response |
 |---|---|---|
-| `avoidable-hits` is nearly always on: it would have fired on 16 of the 18 pulls with tagged abilities, and on 8 with a margin of 2 | T06 human check: Arnau stops reading it | Raise `over_median`; see Open questions |
+| `avoidable-hits` is still too noisy with a margin of 2 (8 of the 18 pulls with tagged abilities) | It fires on most pulls of a real night after T06 | Raise `over_median` with Arnau |
 | The unit names of a council differ from the guide's | `add_segments` is empty, or uptimes are far below the bleeds cast | D1's fallback still measures one boss; fix the names from the survey |
 | A guide tag is wrong, so a good pull gets a FIX | A finding on a Hyjal or Onyxia night that Arnau disputes | Correct the `guide` entry; tags are recomputed except `avoidable_hits` and `tank_hits`, which need the log again |
-| Listing Arrax as a boss lowers Khalith raid ranks (pull 6: 1st → 4th), because others hit Arrax | Arnau disputes the rank | Remove Arrax from `bosses`; uptimes barely move |
 
 ## Open questions
 
 | Question | Owner | Needed by |
 |---|---|---|
-| Should `avoidable-hits` need at least 2 hits above the median, instead of any? It would fire on 8 of 18 pulls instead of 16 | Arnau | T06 |
 | Nine draft tags are marked "ask" in [guide-tags.md](reference/guide-tags.md). Which are avoidable for a rogue? | Arnau | T08 |
-| Should the timeline shade add time? Today's Death Mark windows would still span it | Arnau | T04 |
 | Which two other Barrow Deeps bosses has Arnau killed? | Arnau | T09 |
 
 ## Found while working
@@ -120,3 +117,7 @@ moves to ROADMAP Open questions.
 ## Changes
 
 - 2026-12-22: Plan created from the grill-me interview and two of Arnau's logs.
+- 2026-12-22: Arnau answered three open questions. D10 needs 2 hits above the raid median; it read "more
+  than the raid median", with any hit above it counting. The timeline shades add time (D5, T04). Arrax
+  stays a boss unit of Khalith, although Arnau's raid rank drops there on pulls 4 and 6, so that risk is
+  gone.
