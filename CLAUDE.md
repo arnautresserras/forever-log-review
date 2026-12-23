@@ -14,7 +14,9 @@ Domain facts (game rules, log format, metric definitions, caveats): [docs/HANDOF
 - `npm run build` — typecheck + Vite build to `dist/`.
 - `npm run oracle` — compares the TS core with the Python oracle on `fixtures/`. Local only,
   never in CI. Unimplemented keys are reported, not failed; `npm run oracle -- --strict`
-  fails on them too. Also regenerates each `test-logs/<name>.oracle.json` and compares it.
+  fails on them too. Also regenerates each `test-logs/<name>.oracle.json` and compares it, and
+  `test-logs/enhancement/`'s as Enhancement. `FIXTURE`, `PLAYER` and `SPEC` (`deep-sub` or
+  `enhancement`) pick another fixture run.
 - `npm run test-logs` — regenerates `test-logs/` from `scripts/make-test-logs.ts` and converts
   each WoWSims log in `test-logs/sim/`: Deep Sub's to `test-logs/sim-deep-sub.txt`, Enhancement's
   to `test-logs/enhancement/`; then run

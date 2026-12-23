@@ -1,0 +1,167 @@
+{
+ "player": "Testshaman-Realm-EU",
+ "guid": "Player-1-0000000F",
+ "pulls": [
+  {
+   "pull": 1,
+   "encounter": "Elder Tangleclaw",
+   "encounter_id": "3486",
+   "kill": false,
+   "duration_s": 50.0,
+   "alive_s": 42.0,
+   "alive_segments": [
+    [
+     0.0,
+     6.0
+    ],
+    [
+     14.0,
+     50.0
+    ]
+   ],
+   "boss_s": 38.0,
+   "add_segments": [
+    [
+     31.0,
+     35.0
+    ]
+   ],
+   "add_units": [
+    "Fire Totem"
+   ],
+   "died_at_s": 6.0,
+   "deaths": [
+    {
+     "at_s": 6.0,
+     "killing_blow": null,
+     "recap": []
+    }
+   ],
+   "tank_hits": [],
+   "boss_dps_alive": 21.4,
+   "damage_share": {
+    "Melee": 100.0
+   },
+   "uptime_pct": {
+    "Flame Shock": 31.6
+   },
+   "casts": {
+    "Stormstrike": 3,
+    "Flame Shock": 1,
+    "Lightning Bolt": 1,
+    "Fire Nova": 1,
+    "Earth Shock": 1
+   },
+   "casts_on_boss": {
+    "Stormstrike": 3,
+    "Fire Nova": 1,
+    "Rage of the Farseer": 0,
+    "Blood Fury": 0,
+    "Blackhand's Breadth": 0,
+    "Lucky Shovelnose Snout": 0
+   },
+   "cast_ids": {
+    "Stormstrike": {
+     "17364": 3
+    },
+    "Flame Shock": {
+     "10448": 1
+    },
+    "Lightning Bolt": {
+     "15208": 1
+    },
+    "Fire Nova": {
+     "408345": 1
+    },
+    "Earth Shock": {
+     "10414": 1
+    }
+   },
+   "possible": {
+    "Stormstrike": 5,
+    "Fire Nova": 7,
+    "Rage of the Farseer": 1,
+    "Blood Fury": 1,
+    "Blackhand's Breadth": 1,
+    "Lucky Shovelnose Snout": 1
+   },
+   "lateness_s": {
+    "Stormstrike": [
+     3.0
+    ],
+    "Fire Nova": [],
+    "Rage of the Farseer": [],
+    "Blood Fury": [],
+    "Blackhand's Breadth": [],
+    "Lucky Shovelnose Snout": []
+   },
+   "stormstrike_holds": [
+    {
+     "ready_s": 22.0,
+     "held_s": 3.0
+    }
+   ],
+   "maelstrom_holds": [
+    {
+     "from_s": 16.0,
+     "held_s": 2.2,
+     "used": true
+    },
+    {
+     "from_s": 42.0,
+     "held_s": 8.0,
+     "used": false
+    }
+   ],
+   "shocks": {
+    "casts": 1,
+    "possible": 7
+   },
+   "shock_idle_s": {
+    "10": 22.0,
+    "20": 14.0,
+    "30": 9.0,
+    "40": 9.0
+   },
+   "windfury": {
+    "procs": 0,
+    "longest_gap_s": 38.0
+   },
+   "totems": [
+    {
+     "at_s": -5.0,
+     "spell": "Mana Spring Totem"
+    },
+    {
+     "at_s": -4.0,
+     "spell": "Windfury Totem"
+    },
+    {
+     "at_s": 2.0,
+     "spell": "Magma Totem"
+    }
+   ],
+   "mana": {
+    "min_pct": 4.0,
+    "end_pct": 4.0
+   },
+   "self_uptime_pct": {
+    "Flurry": 0.0,
+    "Improved Stormstrike": 15.8,
+    "Lightning Shield": 73.7
+   },
+   "avoidable_hits": {},
+   "raid_rank": {
+    "rank": 1,
+    "of": 2
+   }
+  }
+ ],
+ "left_out": [],
+ "builds": [
+  {
+   "class": "Shaman",
+   "tree": "Enhancement"
+  }
+ ]
+}

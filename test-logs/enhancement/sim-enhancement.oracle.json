@@ -1,0 +1,352 @@
+{
+ "player": "Testshaman-Realm-EU",
+ "guid": "Player-1-0000000F",
+ "pulls": [
+  {
+   "pull": 1,
+   "encounter": "Sim target",
+   "encounter_id": "90001",
+   "kill": true,
+   "duration_s": 181.3,
+   "alive_s": 181.3,
+   "alive_segments": [
+    [
+     0.0,
+     181.3
+    ]
+   ],
+   "boss_s": 181.3,
+   "add_segments": [],
+   "add_units": [],
+   "died_at_s": null,
+   "deaths": [],
+   "tank_hits": [],
+   "boss_dps_alive": 634.7,
+   "damage_share": {
+    "Melee": 29.8,
+    "Windfury Weapon": 17.9,
+    "Lightning Bolt": 13.3,
+    "Earth Shock": 8.3,
+    "Windfury Totem": 8.2,
+    "Stormstrike": 7.4,
+    "Flame Shock": 6.9,
+    "Magma Totem": 5.2,
+    "Fire Nova": 2.9,
+    "Frostbolt": 0.2
+   },
+   "uptime_pct": {
+    "Flame Shock": 81.1
+   },
+   "casts": {
+    "Blood Fury": 2,
+    "Blackhand's Breadth": 1,
+    "Rage of the Farseer": 2,
+    "Haste": 1,
+    "Flame Shock": 7,
+    "Stormstrike": 19,
+    "Fire Nova": 8,
+    "Demonic Rune": 2,
+    "Earth Shock": 11,
+    "Lightning Bolt": 14,
+    "Magma Totem": 2
+   },
+   "casts_on_boss": {
+    "Stormstrike": 19,
+    "Fire Nova": 8,
+    "Rage of the Farseer": 2,
+    "Blood Fury": 2,
+    "Blackhand's Breadth": 1,
+    "Lucky Shovelnose Snout": 0
+   },
+   "cast_ids": {
+    "Blood Fury": {
+     "20572": 2
+    },
+    "Blackhand's Breadth": {
+     "1318944": 1
+    },
+    "Rage of the Farseer": {
+     "425336": 2
+    },
+    "Haste": {
+     "13494": 1
+    },
+    "Flame Shock": {
+     "10448": 7
+    },
+    "Stormstrike": {
+     "17364": 19
+    },
+    "Fire Nova": {
+     "408345": 8
+    },
+    "Demonic Rune": {
+     "16666": 2
+    },
+    "Earth Shock": {
+     "10414": 11
+    },
+    "Lightning Bolt": {
+     "15208": 14
+    },
+    "Magma Totem": {
+     "10587": 2
+    }
+   },
+   "possible": {
+    "Stormstrike": 23,
+    "Fire Nova": 31,
+    "Rage of the Farseer": 2,
+    "Blood Fury": 2,
+    "Blackhand's Breadth": 1,
+    "Lucky Shovelnose Snout": 1
+   },
+   "lateness_s": {
+    "Stormstrike": [
+     0.99,
+     0.0,
+     0.0,
+     0.91,
+     0.99,
+     0.38,
+     4.46,
+     4.68,
+     0.0,
+     3.57,
+     4.59,
+     0.0,
+     0.91,
+     0.0,
+     2.58,
+     4.57,
+     0.0,
+     3.57
+    ],
+    "Fire Nova": [
+     0.01,
+     0.0,
+     1.95,
+     3.47,
+     0.0,
+     2.94,
+     0.9
+    ],
+    "Rage of the Farseer": [
+     0.08
+    ],
+    "Blood Fury": [
+     0.05
+    ],
+    "Blackhand's Breadth": [],
+    "Lucky Shovelnose Snout": []
+   },
+   "stormstrike_holds": [
+    {
+     "ready_s": 9.5,
+     "held_s": 1.0
+    },
+    {
+     "ready_s": 18.5,
+     "held_s": 0
+    },
+    {
+     "ready_s": 26.5,
+     "held_s": 0
+    },
+    {
+     "ready_s": 34.5,
+     "held_s": 0.9
+    },
+    {
+     "ready_s": 43.4,
+     "held_s": 1.0
+    },
+    {
+     "ready_s": 52.4,
+     "held_s": 0.4
+    },
+    {
+     "ready_s": 60.8,
+     "held_s": 4.5
+    },
+    {
+     "ready_s": 73.2,
+     "held_s": 4.7
+    },
+    {
+     "ready_s": 85.9,
+     "held_s": 0
+    },
+    {
+     "ready_s": 93.9,
+     "held_s": 3.6
+    },
+    {
+     "ready_s": 105.5,
+     "held_s": 4.6
+    },
+    {
+     "ready_s": 118.0,
+     "held_s": 0
+    },
+    {
+     "ready_s": 126.0,
+     "held_s": 0.9
+    },
+    {
+     "ready_s": 135.0,
+     "held_s": 0
+    },
+    {
+     "ready_s": 143.0,
+     "held_s": 2.6
+    },
+    {
+     "ready_s": 153.5,
+     "held_s": 4.6
+    },
+    {
+     "ready_s": 166.1,
+     "held_s": 0
+    },
+    {
+     "ready_s": 174.1,
+     "held_s": 3.6
+    }
+   ],
+   "maelstrom_holds": [
+    {
+     "from_s": 10.9,
+     "held_s": 1.1,
+     "used": true
+    },
+    {
+     "from_s": 19.0,
+     "held_s": 1.0,
+     "used": true
+    },
+    {
+     "from_s": 28.5,
+     "held_s": 0.9,
+     "used": true
+    },
+    {
+     "from_s": 42.7,
+     "held_s": 0.2,
+     "used": true
+    },
+    {
+     "from_s": 61.9,
+     "held_s": 0.1,
+     "used": true
+    },
+    {
+     "from_s": 83.5,
+     "held_s": 0.2,
+     "used": true
+    },
+    {
+     "from_s": 92.5,
+     "held_s": 1.0,
+     "used": true
+    },
+    {
+     "from_s": 110.1,
+     "held_s": 1.5,
+     "used": true
+    },
+    {
+     "from_s": 120.8,
+     "held_s": 0.2,
+     "used": true
+    },
+    {
+     "from_s": 129.8,
+     "held_s": 0.1,
+     "used": true
+    },
+    {
+     "from_s": 149.0,
+     "held_s": 0.1,
+     "used": true
+    },
+    {
+     "from_s": 164.4,
+     "held_s": 0.1,
+     "used": true
+    },
+    {
+     "from_s": 172.6,
+     "held_s": 1.2,
+     "used": true
+    },
+    {
+     "from_s": 180.7,
+     "held_s": 0.1,
+     "used": true
+    }
+   ],
+   "shocks": {
+    "casts": 18,
+    "possible": 31
+   },
+   "shock_idle_s": {
+    "10": 1.5,
+    "20": 0.5,
+    "30": 0.5,
+    "40": 0.5
+   },
+   "windfury": {
+    "procs": 18,
+    "longest_gap_s": 42.8
+   },
+   "totems": [
+    {
+     "at_s": -4.0,
+     "spell": "Windfury Totem"
+    },
+    {
+     "at_s": -3.0,
+     "spell": "Mana Spring Totem"
+    },
+    {
+     "at_s": -2.0,
+     "spell": "Strength of Earth Totem"
+    },
+    {
+     "at_s": -1.0,
+     "spell": "Magma Totem"
+    },
+    {
+     "at_s": 37.1,
+     "spell": "Magma Totem"
+    },
+    {
+     "at_s": 124.5,
+     "spell": "Magma Totem"
+    }
+   ],
+   "mana": {
+    "min_pct": 0.0,
+    "end_pct": 1.4
+   },
+   "self_uptime_pct": {
+    "Flurry": 75.5,
+    "Improved Stormstrike": 99.2,
+    "Lightning Shield": 0.0
+   },
+   "avoidable_hits": {},
+   "raid_rank": {
+    "rank": 1,
+    "of": 1
+   }
+  }
+ ],
+ "left_out": [],
+ "builds": [
+  {
+   "class": "Shaman",
+   "tree": "Enhancement"
+  }
+ ]
+}

@@ -8,6 +8,8 @@ History for this plan. Agents add to it; nobody reads it to do a task.
   player goes on casting: merged raid, Amethrax pull 9, died at 114.3 s, casts from 121.0 s, died again at 230.1 s.
   `alive_segments` in `oracle/shared.py` only opens a segment on `SPELL_RESURRECT`.
 - (T04, won't fix) `mana.min_pct` goes down to -1.0 on two pulls (merged raid, pulls 7 and 9). Cause not looked into.
+- (T06, fixed) `aura_spans` in `oracle/specs/enhancement.py` counted a refresh or stack change as the aura's first event,
+  so a buff up since the log's start was lost. Gebe's Lightning Shield starts that way in the 14 Dec log.
 
 ## Changes
 

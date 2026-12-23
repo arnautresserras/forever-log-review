@@ -99,7 +99,7 @@ Computed by `oracle/specs/enhancement.py`, with the constants in `src/specs/enha
 - **Windfury Totem** (`windfury: {procs, longest_gap_s}`): hits and misses of spell 10610 by any raid member. The pull's start and end count as gap ends.
 - **Totems** (`totems: [{at_s, spell}]`): the player's `SPELL_SUMMON`s, Totemic Call included, plus the last one of each spell in the 120 s before the pull (negative `at_s`) unless Totemic Recall followed.
 - **Mana** (`mana: {min_pct, end_pct}`): from the samples inside the pull; null without any.
-- **Self buffs** (`self_uptime_pct`): Flurry, Improved Stormstrike and Lightning Shield, tracked across the whole log. A buff whose first event is its removal was up when the log began.
+- **Self buffs** (`self_uptime_pct`): Flurry, Improved Stormstrike and Lightning Shield, tracked across the whole log. A buff removed before it was ever applied was up when the log began.
 
 ## 6. Verification oracle
 

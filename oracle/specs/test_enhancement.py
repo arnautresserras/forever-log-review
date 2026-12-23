@@ -88,6 +88,10 @@ def buff_from_before_the_log():
     k = pull_keys([(-30, swing(100)), (15, aura('REMOVED', 'Lightning Shield'))])
     equal(k['self_uptime_pct']['Lightning Shield'], 25.0)
 
+def buff_from_before_the_log_loses_a_stack_first():
+    k = pull_keys([(-30, swing(100)), (5, aura('REMOVED_DOSE', 'Lightning Shield')), (15, aura('REMOVED', 'Lightning Shield'))])
+    equal(k['self_uptime_pct']['Lightning Shield'], 25.0)
+
 def totems_from_before_the_pull():
     early = [(-130, summon('Searing Totem')), (-50, summon('Windfury Totem')), (-20, summon('Windfury Totem'))]
     late = [(5, summon('Totemic Call'))]
@@ -97,6 +101,7 @@ def totems_from_before_the_pull():
 
 TESTS = [no_stormstrike, stormstrike_held, death_between_two_casts, maelstrom_spent_or_lost, maelstrom_open_at_the_end,
          no_mana_samples, shock_idle_needs_mana_and_a_free_slot, no_windfury_procs, windfury_procs_of_the_raid,
-         buff_from_before_the_pull, buff_from_before_the_log, totems_from_before_the_pull]
+         buff_from_before_the_pull, buff_from_before_the_log, buff_from_before_the_log_loses_a_stack_first,
+         totems_from_before_the_pull]
 for test in TESTS: test()
 print(f'{len(TESTS)} passed')

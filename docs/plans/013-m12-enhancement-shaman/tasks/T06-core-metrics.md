@@ -1,7 +1,7 @@
 ---
 id: T06
 title: Enhancement metrics in TS
-status: todo
+status: done
 size: M
 depends_on: [T05]
 verifier: default
@@ -57,4 +57,11 @@ The TS core reports every Enhancement metric, equal to the oracle's.
 
 ## As built
 
+- Oracle fixed first (roadmap D3): a refresh or stack change before the first removal hid a self buff that was up when
+  the log began. No number changes on the two real logs.
+- `Facts` gained `start`, the first line's time, for a buff that was up when the log began.
+- A swing's mana cost is not read: it is 0 on every swing of Gebe's in both real logs.
+
 ## Verification log
+
+- 2026-12-23 PASS (default model), 1 gap fixed

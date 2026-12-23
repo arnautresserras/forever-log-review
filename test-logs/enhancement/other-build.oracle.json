@@ -1,0 +1,197 @@
+{
+ "player": "Testshaman-Realm-EU",
+ "guid": "Player-1-0000000F",
+ "pulls": [
+  {
+   "pull": 1,
+   "encounter": "Chillhowl",
+   "encounter_id": "3491",
+   "kill": false,
+   "duration_s": 30.0,
+   "alive_s": 30.0,
+   "alive_segments": [
+    [
+     0.0,
+     30.0
+    ]
+   ],
+   "boss_s": 30.0,
+   "add_segments": [],
+   "add_units": [],
+   "died_at_s": null,
+   "deaths": [],
+   "tank_hits": [],
+   "boss_dps_alive": 18.3,
+   "damage_share": {
+    "Melee": 54.5,
+    "Windfury Totem": 45.5
+   },
+   "uptime_pct": {
+    "Flame Shock": 0.0
+   },
+   "casts": {
+    "Stormstrike": 2
+   },
+   "casts_on_boss": {
+    "Stormstrike": 2,
+    "Fire Nova": 0,
+    "Rage of the Farseer": 0,
+    "Blood Fury": 0,
+    "Blackhand's Breadth": 0,
+    "Lucky Shovelnose Snout": 0
+   },
+   "cast_ids": {
+    "Stormstrike": {
+     "17364": 2
+    }
+   },
+   "possible": {
+    "Stormstrike": 4,
+    "Fire Nova": 6,
+    "Rage of the Farseer": 1,
+    "Blood Fury": 1,
+    "Blackhand's Breadth": 1,
+    "Lucky Shovelnose Snout": 1
+   },
+   "lateness_s": {
+    "Stormstrike": [
+     2.0
+    ],
+    "Fire Nova": [],
+    "Rage of the Farseer": [],
+    "Blood Fury": [],
+    "Blackhand's Breadth": [],
+    "Lucky Shovelnose Snout": []
+   },
+   "stormstrike_holds": [
+    {
+     "ready_s": 9.0,
+     "held_s": 2.0
+    }
+   ],
+   "maelstrom_holds": [],
+   "shocks": {
+    "casts": 0,
+    "possible": 6
+   },
+   "shock_idle_s": {
+    "10": 29.0,
+    "20": 29.0,
+    "30": 29.0,
+    "40": 29.0
+   },
+   "windfury": {
+    "procs": 2,
+    "longest_gap_s": 22.0
+   },
+   "totems": [],
+   "mana": {
+    "min_pct": 82.0,
+    "end_pct": 82.0
+   },
+   "self_uptime_pct": {
+    "Flurry": 0.0,
+    "Improved Stormstrike": 0.0,
+    "Lightning Shield": 0.0
+   },
+   "avoidable_hits": {
+    "Snowdrift": {
+     "me": 1,
+     "raid_median": 0.5,
+     "raid_max": 1
+    }
+   },
+   "raid_rank": {
+    "rank": 1,
+    "of": 2
+   }
+  },
+  {
+   "pull": 2,
+   "encounter": "Chillhowl",
+   "encounter_id": "3491",
+   "kill": true,
+   "duration_s": 30.0,
+   "alive_s": 30.0,
+   "alive_segments": [
+    [
+     0.0,
+     30.0
+    ]
+   ],
+   "boss_s": 30.0,
+   "add_segments": [],
+   "add_units": [],
+   "died_at_s": null,
+   "deaths": [],
+   "tank_hits": [],
+   "boss_dps_alive": 6.7,
+   "damage_share": {
+    "Melee": 100.0
+   },
+   "uptime_pct": {
+    "Flame Shock": 0.0
+   },
+   "casts": {
+    "Stormstrike": 2,
+    "Chain Heal": 1
+   },
+   "casts_on_boss": {
+    "Stormstrike": 2,
+    "Fire Nova": 0,
+    "Rage of the Farseer": 0,
+    "Blood Fury": 0,
+    "Blackhand's Breadth": 0,
+    "Lucky Shovelnose Snout": 0
+   },
+   "cast_ids": {
+    "Stormstrike": {
+     "17364": 2
+    },
+    "Chain Heal": {
+     "10623": 1
+    }
+   },
+   "possible": {
+    "Stormstrike": 4,
+    "Fire Nova": 6,
+    "Rage of the Farseer": 1,
+    "Blood Fury": 1,
+    "Blackhand's Breadth": 1,
+    "Lucky Shovelnose Snout": 1
+   },
+   "lateness_s": {
+    "Stormstrike": [
+     3.0
+    ],
+    "Fire Nova": [],
+    "Rage of the Farseer": [],
+    "Blood Fury": [],
+    "Blackhand's Breadth": [],
+    "Lucky Shovelnose Snout": []
+   },
+   "avoidable_hits": {
+    "Snowdrift": {
+     "me": 2,
+     "raid_median": 1.0,
+     "raid_max": 2
+    }
+   },
+   "raid_rank": {
+    "rank": 1,
+    "of": 2
+   }
+  }
+ ],
+ "left_out": [],
+ "builds": [
+  {
+   "class": "Shaman",
+   "tree": "Enhancement"
+  },
+  {
+   "class": "Shaman",
+   "tree": "Restoration"
+  }
+ ]
+}

@@ -3,7 +3,14 @@
   "class": "Shaman",
   "tree": "Enhancement",
   "pulls": { "min_raid_size": 6 },
-  "cooldowns_s": { "Stormstrike": 8, "Fire Nova": 6, "Rage of the Farseer": 180, "Blood Fury": 120 },
+  "cooldowns_s": {
+    "Stormstrike": 8,
+    "Fire Nova": 6,
+    "Rage of the Farseer": 180,
+    "Blood Fury": 120,
+    "Blackhand's Breadth": 300,
+    "Lucky Shovelnose Snout": 300
+  },
   "uptime_auras": ["Flame Shock"],
   "death_recap_s": 6,
   "maelstrom": { "aura_id": 408501, "spender": "Lightning Bolt", "spend_window_s": 0.3 },

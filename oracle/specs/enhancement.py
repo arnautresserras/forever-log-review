@@ -13,12 +13,13 @@ KEY_ORDER = (
 )
 
 def aura_spans(p, matches):
-    # Read from the whole log, so an aura put on before the pull counts. One whose first event is its removal was up
+    # Read from the whole log, so an aura put on before the pull counts. One removed before it was ever applied was up
     # when the log began. A span still open at the pull's end closes there: `removed` is None.
     spans, on, seen = [], None, False
     for t, r in p.log.events:
         if t > p.en: break
-        if not r[0].startswith('SPELL_AURA') or r[1] != p.me or r[5] != p.me or not matches(r): continue
+        # Refreshes and stack changes are left out: one before the first removal must not set `seen`.
+        if r[0] not in ('SPELL_AURA_APPLIED', 'SPELL_AURA_REMOVED') or r[1] != p.me or r[5] != p.me or not matches(r): continue
         if r[0] == 'SPELL_AURA_APPLIED' and on is None: on = t
         elif r[0] == 'SPELL_AURA_REMOVED':
             if on is None and not seen: on = p.log.events[0][0]

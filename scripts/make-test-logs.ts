@@ -3,7 +3,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { convertSim, DEEP_SUB, ENHANCEMENT, SUBTLETY, type SimProfile } from './convert-sim.ts'
 import {
-  aura, cast, CHILLHOWL, combatant, damage, died, encounterEnd, encounterStart, energize, header, NOBODY, res, swing, swingMissed, zoneChange,
+  aura, cast, CHILLHOWL, combatant, damage, died, encounterEnd, encounterStart, energize, header, NOBODY, res, spellMissed, summon, swing, swingMissed, zoneChange,
   type EncounterInfo, type Spell, type Unit,
 } from './testlog.ts'
 
@@ -545,6 +545,96 @@ const scenarios: Record<string, string[]> = {
   ],
 }
 
+const SHAMAN = ENHANCEMENT.player
+// Made up, most points in Restoration.
+const RESTORATION: [node: number, rank: number][] = [[104724, 5], [104730, 5], [104740, 3], [104757, 2]]
+const SH = {
+  stormstrike: { id: 17364, name: 'Stormstrike' },
+  earthShock: { id: 10414, name: 'Earth Shock' },
+  flameShock: { id: 10448, name: 'Flame Shock' },
+  fireNova: { id: 408345, name: 'Fire Nova' },
+  lightningBolt: { id: 15208, name: 'Lightning Bolt' },
+  chainHeal: { id: 10623, name: 'Chain Heal' },
+  strengthTotem: { id: 10442, name: 'Strength of Earth Totem' },
+  manaTotem: { id: 10497, name: 'Mana Spring Totem' },
+  windfuryTotem: { id: 10614, name: 'Windfury Totem' },
+  magmaTotem: { id: 10587, name: 'Magma Totem' },
+  recall: { id: 1000005, name: 'Totemic Recall' },
+  maelstromReady: { id: 408501, name: 'Maelstrom Ready!' },
+  lightningShield: { id: 10432, name: 'Lightning Shield' },
+  improvedStormstrike: { id: 1238931, name: 'Improved Stormstrike' },
+} satisfies Record<string, Spell>
+const TOTEM: Unit = { guid: 'Creature-0-1-3052-1-20-0000000016', name: 'Testtotem' }
+const MANA = (cur: number, cost = 0) => ({ types: '0', cur: String(cur), max: '5000', cost: String(cost) })
+
+// Testshaman's logs, reviewed as Enhancement.
+const enhancementScenarios: Record<string, string[]> = {
+  // Before the pull: Strength of Earth is recalled, Windfury is dropped twice and Mana Spring once, and
+  // Lightning Shield goes up. Improved Stormstrike was up when the log began: a refresh comes first.
+  // In the pull: a death between two Stormstrikes, a spent and an open Maelstrom, a Magma Totem, a swap to
+  // a Fire Totem with an Earth Shock on it, mana down to 4%, and no Windfury proc.
+  edges: [
+    header(0),
+    summon(1, SHAMAN, TOTEM, SH.strengthTotem),
+    aura(2, 'SPELL_AURA_APPLIED', SHAMAN, SHAMAN, SH.lightningShield),
+    cast(3, SHAMAN, NOBODY, SH.recall, MANA(4900)),
+    summon(4, SHAMAN, TOTEM, SH.windfuryTotem),
+    summon(5, SHAMAN, TOTEM, SH.manaTotem),
+    summon(6, SHAMAN, TOTEM, SH.windfuryTotem),
+    aura(7, 'SPELL_AURA_REFRESH', SHAMAN, SHAMAN, SH.improvedStormstrike),
+    encounterStart(10, TANGLECLAW_ENC),
+    combatant(10, SHAMAN, ENHANCEMENT.talents),
+    combatant(10, DRUID),
+    cast(11, SHAMAN, TANGLECLAW, SH.stormstrike, MANA(4800, 300)),
+    summon(12, SHAMAN, TOTEM, SH.magmaTotem),
+    cast(13, SHAMAN, TANGLECLAW, SH.flameShock, MANA(4500, 400)),
+    aura(13, 'SPELL_AURA_APPLIED', SHAMAN, TANGLECLAW, SH.flameShock),
+    swing(14, SHAMAN, TANGLECLAW, 300, MANA(4100)),
+    died(16, SHAMAN),
+    aura(16, 'SPELL_AURA_REMOVED', SHAMAN, SHAMAN, SH.improvedStormstrike),
+    res(22, DRUID, SHAMAN),
+    cast(24, SHAMAN, TANGLECLAW, SH.stormstrike, MANA(2500, 300)),
+    aura(26, 'SPELL_AURA_APPLIED', SHAMAN, SHAMAN, SH.maelstromReady),
+    cast(28, SHAMAN, TANGLECLAW, SH.lightningBolt, MANA(2200, 200)),
+    aura(28.2, 'SPELL_AURA_REMOVED', SHAMAN, SHAMAN, SH.maelstromReady),
+    cast(30, SHAMAN, TANGLECLAW, SH.fireNova, MANA(1800, 200)),
+    aura(33, 'SPELL_AURA_REMOVED', SHAMAN, TANGLECLAW, SH.flameShock),
+    cast(35, SHAMAN, TANGLECLAW, SH.stormstrike, MANA(1300, 300)),
+    swing(41, SHAMAN, FIRE_TOTEM, 200, MANA(1100)),
+    cast(42, SHAMAN, FIRE_TOTEM, SH.earthShock, MANA(1000, 300)),
+    swing(45, SHAMAN, TANGLECLAW, 300, MANA(700)),
+    aura(50, 'SPELL_AURA_REMOVED', SHAMAN, SHAMAN, SH.lightningShield),
+    aura(52, 'SPELL_AURA_APPLIED', SHAMAN, SHAMAN, SH.maelstromReady),
+    swing(56, SHAMAN, TANGLECLAW, 300, MANA(200)),
+    encounterEnd(60, 10, false, TANGLECLAW_ENC),
+  ],
+  // The same boss in two builds: Enhancement, then Restoration. Snowdrift hits in both, and the second
+  // pull's Stormstrikes must not bring the Enhancement keys back.
+  'other-build': [
+    header(0),
+    encounterStart(10),
+    combatant(10, SHAMAN, ENHANCEMENT.talents),
+    combatant(10, MAGE),
+    cast(11, SHAMAN, BOSS, SH.stormstrike, MANA(4800, 300)),
+    swing(12, SHAMAN, BOSS, 300, MANA(4500)),
+    damage(13, SHAMAN, BOSS, { id: 10610, name: 'Windfury Totem' }, 250),
+    spellMissed(18, MAGE, BOSS, { id: 10610, name: 'Windfury Totem' }, 'MISS'),
+    damage(19, BOSS, SHAMAN, S.snowdrift, 300),
+    cast(21, SHAMAN, BOSS, SH.stormstrike, MANA(4400, 300)),
+    encounterEnd(40, 10, false),
+    encounterStart(100),
+    combatant(100, SHAMAN, RESTORATION),
+    combatant(100, MAGE),
+    cast(101, SHAMAN, BOSS, SH.stormstrike, MANA(4800, 300)),
+    swing(102, SHAMAN, BOSS, 200, MANA(4500)),
+    cast(105, SHAMAN, MAGE, SH.chainHeal, MANA(4500, 400)),
+    damage(107, BOSS, SHAMAN, S.snowdrift, 300),
+    damage(108, BOSS, SHAMAN, S.snowdrift, 300),
+    cast(112, SHAMAN, BOSS, SH.stormstrike, MANA(4000, 300)),
+    encounterEnd(130, 100, true),
+  ],
+}
+
 // The file name is the LogError code the log must raise.
 const errors: Record<string, string[]> = {
   'advanced-logging-off': [
@@ -560,6 +650,8 @@ const write = (path: string, lines: string[]) => writeFileSync(path, lines.join(
 
 mkdirSync('test-logs/errors', { recursive: true })
 for (const [name, lines] of Object.entries(scenarios)) write(`test-logs/${name}.txt`, lines)
+mkdirSync('test-logs/enhancement', { recursive: true })
+for (const [name, lines] of Object.entries(enhancementScenarios)) write(`test-logs/enhancement/${name}.txt`, lines)
 for (const [code, lines] of Object.entries(errors)) write(`test-logs/errors/${code}.txt`, lines)
 
 // WoWSims logs (plan 008 D5), by file name in test-logs/sim/. Enhancement's go to their own folder:
@@ -568,9 +660,8 @@ const sims: Record<string, { profile: SimProfile; out: string }> = {
   'deep-sub-baseline.csv': { profile: DEEP_SUB, out: 'test-logs/sim-deep-sub.txt' },
   'enhancement-baseline.csv': { profile: ENHANCEMENT, out: 'test-logs/enhancement/sim-enhancement.txt' },
 }
-mkdirSync('test-logs/enhancement', { recursive: true })
 for (const f of readdirSync('test-logs/sim').filter((f) => f.endsWith('.csv'))) {
   if (!sims[f]) throw new Error(`test-logs/sim/${f} has no profile in make-test-logs.ts`)
   writeFileSync(sims[f].out, convertSim(readFileSync(`test-logs/sim/${f}`, 'utf8'), sims[f].profile))
 }
-console.log(`wrote ${Object.keys(scenarios).length} logs, ${Object.keys(errors).length} error logs and ${Object.keys(sims).length} sim logs to test-logs/`)
+console.log(`wrote ${Object.keys(scenarios).length + Object.keys(enhancementScenarios).length} logs, ${Object.keys(errors).length} error logs and ${Object.keys(sims).length} sim logs to test-logs/`)

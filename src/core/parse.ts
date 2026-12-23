@@ -34,6 +34,8 @@ export interface Ev {
   owner?: string
   powerTypes?: number[]
   curPower?: number[]
+  maxPower?: number[]
+  // On casts only: the log gives a swing no cost.
   powerCost?: number[]
   amount?: number
   over?: number
@@ -61,6 +63,8 @@ export interface Encounter {
 }
 
 export interface Facts {
+  // Time of the file's first line, kept in `events` or not.
+  start: number
   events: Ev[]
   encounters: Encounter[]
   players: Map<string, string>
@@ -78,7 +82,7 @@ const ADV_LEN = 19
 const BASE = new Set([
   'UNIT_DIED', 'SPELL_RESURRECT', 'SPELL_CAST_SUCCESS', 'SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'RANGE_DAMAGE',
   'DAMAGE_SHIELD', 'SWING_DAMAGE', 'SWING_MISSED', 'SPELL_ENERGIZE', 'SPELL_AURA_APPLIED',
-  'SPELL_AURA_APPLIED_DOSE', 'SPELL_AURA_REMOVED',
+  'SPELL_AURA_APPLIED_DOSE', 'SPELL_AURA_REMOVED', 'SPELL_SUMMON', 'SPELL_MISSED',
 ])
 const SPELL_DAMAGE = new Set(['SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'RANGE_DAMAGE', 'DAMAGE_SHIELD'])
 
@@ -101,6 +105,7 @@ function toEvent(t: number, f: string[]): Ev | undefined {
       ev.owner = f[SWING_ADV + 1]
       ev.powerTypes = nums(f[SWING_ADV + 10])
       ev.curPower = nums(f[SWING_ADV + 11])
+      ev.maxPower = nums(f[SWING_ADV + 12])
       ev.amount = Number(f[SWING_ADV + ADV_LEN])
     }
     return ev
@@ -112,6 +117,7 @@ function toEvent(t: number, f: string[]): Ev | undefined {
     ev.owner = f[SPELL_ADV + 1]
     ev.powerTypes = nums(f[SPELL_ADV + 10])
     ev.curPower = nums(f[SPELL_ADV + 11])
+    ev.maxPower = nums(f[SPELL_ADV + 12])
     ev.powerCost = nums(f[SPELL_ADV + 13])
   } else if (SPELL_DAMAGE.has(kind)) {
     ev.amount = Number(f[SPELL_ADV + ADV_LEN])
@@ -131,6 +137,7 @@ export function createParser(): Parser {
   const players = new Map<string, string>()
   const zones = new Map<string, string>()
   let open: { id: string; name: string; size: number; instance: string; zone: string | undefined; start: number; first: number } | undefined
+  let start: number | undefined
   let rest = ''
   let lineNo = 0
 
@@ -148,6 +155,7 @@ export function createParser(): Parser {
     } catch (e) {
       throw new LogError('bad-line', { line: lineNo, detail: (e as Error).message })
     }
+    start ??= t
     if (f[0] === 'COMBAT_LOG_VERSION' && !(f[2] === 'ADVANCED_LOG_ENABLED' && f[3] === '1')) {
       throw new LogError('advanced-logging-off', { line: lineNo })
     }
@@ -179,7 +187,7 @@ export function createParser(): Parser {
     finish() {
       if (rest !== '') line(rest)
       rest = ''
-      return { events, encounters, players }
+      return { start: start ?? 0, events, encounters, players }
     },
   }
 }

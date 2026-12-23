@@ -54,7 +54,12 @@ describe('createParser', () => {
 
   it('reads the advanced block of a finisher', () => {
     const dm = parse([LOG]).events.find((e) => e.spell === 'Death Mark')
-    expect(dm).toMatchObject({ src: ROGUE, dst: BOSS, spellId: 1, powerTypes: [3, 4], curPower: [75, 0], powerCost: [25, 5] })
+    expect(dm).toMatchObject({ src: ROGUE, dst: BOSS, spellId: 1, powerTypes: [3, 4], curPower: [75, 0], maxPower: [100], powerCost: [25, 5] })
+  })
+
+  it('keeps the time of the first line, which is not an event', () => {
+    const { start, events } = parse([LOG])
+    expect(events[0].t - start).toBe(1)
   })
 
   it('slices encounters as the oracle: a new start replaces an open one, a lone end is ignored', () => {
