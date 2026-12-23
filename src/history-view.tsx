@@ -1,4 +1,6 @@
 import type { BossHistory } from './history.ts'
+import { Icon, TierChip } from './icon.tsx'
+import { rules } from './rules.ts'
 
 const short = (night: string) =>
   new Date(`${night}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
@@ -8,7 +10,12 @@ export function HistoryView({ grid, player }: { grid: BossHistory[]; player: str
     <>
       <div class="intro">
         <span class="eyebrow">History</span>
-        {player && <h1>{player}</h1>}
+        {player && (
+          <h1 class="label-row">
+            <Icon name={rules.spec.class} size={36} />
+            {player}
+          </h1>
+        )}
       </div>
       {grid.length === 0 && <p class="lede">No stored nights.</p>}
       {grid.map((b) => (
@@ -17,7 +24,7 @@ export function HistoryView({ grid, player }: { grid: BossHistory[]; player: str
             <h2>{b.encounter}</h2>
           </div>
           <div class="box">
-            <table class="t">
+            <table class="t history">
               <thead>
                 <tr>
                   <th scope="col" class="left">Finding</th>
@@ -42,7 +49,11 @@ export function HistoryView({ grid, player }: { grid: BossHistory[]; player: str
                 {b.rows.map((r) => (
                   <tr key={r.kind}>
                     <th scope="row" class="left">
-                      <span class={`chip ${r.tier.toLowerCase()}`}>{r.tier}</span> {r.label}
+                      <div class="label-row">
+                        <TierChip tier={r.tier} quiet={r.cells.every((c) => !c.fired)} />
+                        <Icon name={r.icon} size={20} />
+                        {r.label}
+                      </div>
                     </th>
                     {r.cells.map((c, i) => (
                       <td key={b.nights[i]} class={`num${c.fired ? '' : ' dim'}`}>

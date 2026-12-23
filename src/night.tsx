@@ -1,10 +1,10 @@
 import { useEffect } from 'preact/hooks'
+import { Icon, Spell, TierChip } from './icon.tsx'
 import type { BossSection, FindingRow, LeftOutRow, OverviewRow, ScoreRow, Summary, TierTable, Trend } from './summary.ts'
 import { plural, TIERS } from './summary.ts'
 import type { Tier } from './specs/deep-sub/rules.ts'
 import type { Band } from './specs/deep-sub/score.ts'
 
-const chip = (t: Tier) => <span class={`chip ${t.toLowerCase()}`}>{t}</span>
 const legend: Record<Tier, string> = { FIX: 'mistake to fix', WATCH: 'near-miss', INFO: 'context, not a mistake' }
 const tally = (t: Record<Tier, number>) => TIERS.map((k) => t[k]).join('·')
 
@@ -26,7 +26,7 @@ function Kpis({ s }: { s: BossSection }) {
       </div>
       {s.kpis.map((k) => (
         <div class="kpi" key={k.label}>
-          <span class="kpi-label">{k.label}</span>
+          <span class="kpi-label">{k.icon ? <Spell name={k.icon} size={16}>{k.label}</Spell> : k.label}</span>
           <span class="kpi-value num">{k.value}</span>
         </div>
       ))}
@@ -45,7 +45,7 @@ function Chart({ s, prefix }: { s: BossSection; prefix: string }) {
           <div class="legend">
             {TIERS.map((t) => (
               <span key={t}>
-                {chip(t)}
+                <TierChip tier={t} />
                 {legend[t]}
               </span>
             ))}
@@ -204,7 +204,8 @@ function Row({ r, tier, s }: { r: FindingRow; tier: Tier; s: BossSection }) {
   return (
     <tr class={r.fired ? '' : 'quiet'}>
       <th scope="row">
-        <div class="label">
+        <div class="label-row">
+          <Icon name={r.icon} size={24} />
           <span class="label-main">{r.label}</span>
         </div>
       </th>
@@ -238,7 +239,7 @@ function Tiers({ t, s }: { t: TierTable; s: BossSection }) {
     <section class="block">
       <div class="head">
         <h3>
-          {chip(t.tier)}
+          <TierChip tier={t.tier} quiet={t.fired === 0} />
           {t.fired} of {t.rows.length} fired
         </h3>
       </div>
@@ -281,10 +282,12 @@ function Pulls({ s, prefix }: { s: BossSection; prefix: string }) {
               <th scope="col">Rank</th>
               {s.uptimeAuras.map((a) => (
                 <th scope="col" key={a}>
-                  {a} %
+                  <Spell name={a} size={16}>{a} %</Spell>
                 </th>
               ))}
-              <th scope="col">{s.castsSpell} casts</th>
+              <th scope="col">
+                <Spell name={s.castsSpell} size={16}>{s.castsSpell} casts</Spell>
+              </th>
               <th scope="col" class="left">Died to</th>
               {TIERS.map((t) => (
                 <th scope="col" key={t}>
@@ -323,7 +326,15 @@ function Pulls({ s, prefix }: { s: BossSection; prefix: string }) {
                   {r.casts}
                   <span class="dim">/{r.possible}</span>
                 </td>
-                <td class="left soft">{r.diedTo ?? <span class="dim">survived</span>}</td>
+                <td class="left soft">
+                  {r.diedTo ? (
+                    <Spell name={r.diedTo.ability}>
+                      {r.diedTo.ability} · {r.diedTo.at}
+                    </Spell>
+                  ) : (
+                    <span class="dim">survived</span>
+                  )}
+                </td>
                 <td class="num fix-text">{r.tiers.FIX}</td>
                 <td class="num watch-text">{r.tiers.WATCH}</td>
                 <td class="num info-text">{r.tiers.INFO}</td>

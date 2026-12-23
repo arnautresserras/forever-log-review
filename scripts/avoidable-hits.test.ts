@@ -26,6 +26,7 @@ describe('avoidable hits above the raid median (plan 011 D10)', () => {
     expect(article(r, 'avoidable-hits')).toEqual({
       tier: 'WATCH',
       kind: 'avoidable-hits',
+      icons: ['Unstable Amethyst'],
       title: '3 Unstable Amethyst hits, raid median 1',
       body: [],
       hits: [{ ability: 'Unstable Amethyst', me: 3, median: '1.0', max: 3, bad: true }],

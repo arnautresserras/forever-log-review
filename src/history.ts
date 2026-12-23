@@ -126,7 +126,7 @@ export interface BossHistory {
   encounter: string
   nights: string[]
   score: ScoreValue[]
-  rows: { kind: FindingKind; tier: Tier; label: string; cells: { fired: number | null; pulls: number }[] }[]
+  rows: { kind: FindingKind; tier: Tier; label: string; icon: string; cells: { fired: number | null; pulls: number }[] }[]
 }
 
 // Per boss, its nights oldest first, with findings and scores recomputed under the current rules.
@@ -175,6 +175,7 @@ export function historyGrid(records: PullRecord[], guid: string, rules: Rules, m
           kind,
           tier: findings[kind].tier,
           label: findings[kind].label,
+          icon: findings[kind].icon,
           cells: shown.map((b) => ({ fired: b.fired[kind] === null ? null : (b.fired[kind] ?? 0), pulls: b.pulls })),
         })),
       }

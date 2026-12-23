@@ -1,6 +1,9 @@
 // Shapes of the rules JSON. The caller loads and parses the files (plan 003 D7).
 export interface SpecRules {
   spec: string
+  // Names in src/icons.json, like every `icon` below: the class crest and the talent tree.
+  class: string
+  tree: string
   sources: string[]
   detect_spells: string[]
   // A pull is a raid pull when its ENCOUNTER_START group size is at least this (plan 009 D1).
@@ -24,7 +27,7 @@ export interface SpecRules {
   score: ScoreRules
 }
 
-export interface ScoreItemRule { label: string; baseline: number; zero: number }
+export interface ScoreItemRule { label: string; icon: string; baseline: number; zero: number }
 
 interface ScoreGroupRule<Item extends string> { label: string; items: Record<Item, ScoreItemRule> }
 
@@ -47,7 +50,7 @@ export interface ScoreRules {
 
 export type Tier = 'FIX' | 'WATCH' | 'INFO'
 
-interface Kind { tier: Tier; label: string }
+interface Kind { tier: Tier; label: string; icon: string }
 
 // Keyed by finding kind, in the order findings are listed (plan 004 D1).
 export interface FindingRules {

@@ -118,9 +118,21 @@ h2 { margin: 0; font: 600 20px/1.2 'Space Grotesk', sans-serif; color: var(--str
   font: 700 11px/1 Inter, sans-serif;
   letter-spacing: .08em;
 }
+.chip .glyph { margin-right: 5px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .fix { background: var(--fix); color: #1a1006; }
 .watch { background: var(--watch); color: #1a1506; }
 .info { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--info); }
+/* A tier with nothing in it. */
+.chip.none { background: transparent; color: var(--dim); box-shadow: inset 0 0 0 1.5px var(--edge); }
+
+/* Game icons, always beside the name they stand for (src/icon.tsx). */
+.icon { flex: none; display: block; border-radius: 4px; box-shadow: 0 0 0 1px #000; }
+.spell { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
+/* Inside a sentence the name keeps the text's baseline. */
+p .spell { display: inline; vertical-align: baseline; white-space: nowrap; }
+p .spell .icon { display: inline-block; margin-right: 5px; vertical-align: -5px; }
+.spells { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.label-row { display: flex; align-items: center; gap: 8px; }
 
 .error { border-left: 4px solid var(--fix); }
 .error ol { margin: 0; padding-left: 20px; color: var(--soft); }
@@ -161,7 +173,7 @@ h3 .chip { margin-right: 10px; vertical-align: 3px; }
 
 .kpis { display: flex; gap: 12px; flex-wrap: wrap; }
 .kpi { flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; background: var(--card); border-radius: 8px; }
-.kpi-label { font: 600 11px/1.2 Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.kpi-label { display: flex; align-items: center; min-height: 16px; font: 600 11px/1.2 Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .kpi-value { font-size: 24px; font-weight: 600; color: var(--strong); }
 
 .legend-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -184,16 +196,19 @@ h3 .chip { margin-right: 10px; vertical-align: 3px; }
 .t .left { text-align: left; }
 .t th[scope=col] { font-weight: 600; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 .t th[scope=row] { font-weight: 400; }
+.t.findings th[scope=row] { text-align: left; }
 .t tbody tr:last-child td, .t tbody tr:last-child th { border-bottom: 0; }
 .t.findings { min-width: 760px; }
-.t.findings th[scope=col]:nth-child(1) { width: 27%; }
+.t.findings td, .t.findings th, .t.history td, .t.history th, .inset .t td, .inset .t th { vertical-align: middle; }
+.t.findings th[scope=col]:nth-child(1) { width: 31%; }
 .t.findings th[scope=col]:nth-child(2) { width: 20%; }
-.t.findings th[scope=col]:nth-child(4) { width: 29%; }
+.t.findings th[scope=col]:nth-child(4) { width: 27%; }
 .t.pulls { min-width: 900px; }
 .t.pulls td, .t.pulls th { vertical-align: middle; }
 .label { display: flex; flex-direction: column; gap: 3px; }
 .label-main { font: 600 14px/1.35 Inter, sans-serif; color: var(--strong); }
 .quiet .label-main { color: var(--muted); }
+.quiet .icon { opacity: .55; }
 .count { font-size: 15px; font-weight: 600; }
 .fix-text { color: var(--bad); font-weight: 600; }
 .watch-text { color: var(--watch); }
@@ -202,7 +217,8 @@ h3 .chip { margin-right: 10px; vertical-align: 3px; }
 .worse { color: var(--bad); font-weight: 600; }
 .bad { color: var(--bad); font-weight: 700; }
 
-.strip { display: flex; flex-direction: column; gap: 4px; }
+/* As wide as its squares, so the pull numbers sit under them. */
+.strip { display: flex; flex-direction: column; gap: 4px; width: fit-content; }
 .squares { display: flex; gap: 3px; flex-wrap: wrap; }
 .sq { width: 14px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--edge); }
 .sq.hit { background: var(--fix); box-shadow: none; }
@@ -254,7 +270,6 @@ code { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
 .tl-wait.fix { fill: var(--bad); }
 .tl-wait.watch { fill: var(--watch); }
 .tl-mark { fill: #5e8fc7; }
-.tl-mark.other { fill: #7c8796; }
 .tl-dm { fill: var(--accent); }
 .tl-hl { fill: var(--fix); }
 .tl-cp { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; }
@@ -288,23 +303,30 @@ code { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
 .card-body { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
 .articles { flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .side { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.finding { gap: 10px; padding: 16px 18px; }
+.finding { gap: 10px; padding: 16px 18px; border-left: 4px solid var(--info); }
+.finding.tier-fix { border-left-color: var(--fix); }
+.finding.tier-watch { border-left-color: var(--watch); }
+.finding-icons { display: inline-flex; gap: 4px; }
+/* Same width for every tier, so the icons line up down the list. */
+.finding-head .chip, .t .label-row .chip { box-sizing: border-box; width: 80px; }
 .finding-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .finding h3, .side h3 { font: 600 15px/1.3 Inter, sans-serif; }
 .finding h4 { margin: 0; font: 600 13px/1.3 Inter, sans-serif; color: var(--strong); }
 .finding p, .side p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--soft); }
 .side p.dim { color: var(--dim); }
+.passed { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--soft); }
+.passed li { display: flex; align-items: center; gap: 8px; }
 .death-block { display: flex; flex-direction: column; gap: 10px; }
 .inset { overflow-x: auto; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line); }
 .t.waits td:last-child { min-width: 240px; }
 .t .chip { min-width: 0; }
 .side-card { gap: 16px; padding: 18px; }
 .meter { display: flex; flex-direction: column; gap: 6px; }
-.meter-head { display: flex; justify-content: space-between; font: 500 13px/1.2 Inter, sans-serif; color: var(--strong); }
+.meter-head { display: flex; align-items: center; justify-content: space-between; font: 500 13px/1.2 Inter, sans-serif; color: var(--strong); }
 .meter-track { position: relative; display: block; height: 8px; background: var(--line); border-radius: 2px; }
 .meter-fill { position: absolute; left: 0; top: 0; bottom: 0; background: #5e8fc7; border-radius: 2px; }
 .meter-line { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--soft); }
-.share { display: grid; grid-template-columns: 120px minmax(0, 1fr) 44px; align-items: center; gap: 10px; font: 400 12px/1.2 Inter, sans-serif; color: var(--soft); }
+.share { display: grid; grid-template-columns: 144px minmax(0, 1fr) 44px; align-items: center; gap: 10px; font: 400 12px/1.2 Inter, sans-serif; color: var(--soft); }
 .share > .num { text-align: right; }
 .share-track { display: block; height: 6px; background: var(--line); border-radius: 2px; }
 .share-fill { display: block; height: 6px; background: #7c8796; border-radius: 2px; }
@@ -356,7 +378,7 @@ code { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
 .score-fill.tone-ok { background: var(--ok); }
 .score-pts { text-align: right; font-size: 13px; color: var(--soft); }
 .score-pts strong { color: var(--strong); font-weight: 600; }
-.score-pop { flex: 1 1 360px; min-width: 0; position: relative; display: grid; }
+.score-pop { flex: 1 1 390px; min-width: 0; position: relative; display: grid; }
 .score-pop > .score-panel { grid-area: 1 / 1; align-self: start; }
 .score-pop > .score-panel.idle { visibility: hidden; }
 .score-caret { position: absolute; left: -7px; width: 12px; height: 12px; background: #22262d; transform: rotate(45deg); box-shadow: -1px 1px 0 var(--edge); }
@@ -376,6 +398,8 @@ code { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
 .spark-dot.tone-watch { fill: var(--watch); }
 .spark-dot.tone-ok { fill: var(--ok); }
 .score-row { background: #20242b; }
+/* No room for them beside four columns on a phone. */
+@media (max-width: 480px) { .score-items .icon { display: none; } }
 
 footer { padding: 16px 32px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); }
 

@@ -306,3 +306,7 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
   boss time and add time (history schema 5). D9 read "keyed by encounter ID, abilities by spell ID with name
   and tag"; it gains name keys, `guide`, `bosses` and `adds`. M9 stays open until Gebe's log confirms the
   last two bosses (plan 011 T09).
+- 2026-12-22: UI pass, outside the milestones and without a plan: class and spell icons on every view,
+  and a shape per tier besides its colour. The icons are Blizzard's, committed under `src/icons/` and
+  inlined into the bundle rather than loaded from an icon CDN, because a request per icon would tell
+  a third party which spells a log holds (D12). Each finding's icon is set in `rules.json` (D7).

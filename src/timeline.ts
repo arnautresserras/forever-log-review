@@ -10,7 +10,7 @@ import { f1 } from './summary.ts'
 export const PX_PER_S_MIN = 3
 
 export interface Marker { kind: 'death' | 'rez'; s: number; label: string; sub: string; row: number }
-export interface Mark { t: number; title: string; highlight: boolean }
+export interface Mark { t: number; spell: string; title: string; highlight: boolean }
 export interface Lane { name: string; marks: Mark[] }
 export interface TierWindow extends ReadyWindow { tier: 'FIX' | 'WATCH' | undefined; title: string }
 export interface Span { from: number; to: number; title: string; stacks?: number }
@@ -128,7 +128,7 @@ export function timelineView(p: Pull, tl: Timeline | undefined, rules: Rules): T
     const i = spec.timeline.lanes.indexOf(c.spell)
     const highlight = highlighted.has(`${c.t} ${c.spell}`)
     const title = `${c.spell} · ${f1(c.t)} s${c.cp > 0 ? ` · ${c.cp} CP` : ''}${highlight ? ` · while ${dm} was ready` : ''}`
-    view.lanes[i < 0 ? names.length - 1 : i].marks.push({ t: c.t, title, highlight })
+    view.lanes[i < 0 ? names.length - 1 : i].marks.push({ t: c.t, spell: c.spell, title, highlight })
   }
 
   view.windows = ready.map((w) => {

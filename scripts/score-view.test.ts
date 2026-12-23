@@ -59,7 +59,7 @@ describe('pull card score', () => {
     const s = card({ ...sim(), crippling_only: true }) as Extract<CardScore, { groups: unknown }>
     const deadly = s.groups[0].items.find((i) => i.label === 'Deadly Poison at 5 stacks')
     expect(deadly).toEqual({
-      label: 'Deadly Poison at 5 stacks', value: 'Crippling on', baseline: '43.0%', points: '—', of: undefined, band: undefined,
+      label: 'Deadly Poison at 5 stacks', icon: 'Deadly Poison', value: 'Crippling on', baseline: '43.0%', points: '—', of: undefined, band: undefined,
     })
     expect(s.groups[0]).toMatchObject({ of: '25', points: '25.0' })
   })

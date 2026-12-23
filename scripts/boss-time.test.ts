@@ -88,7 +88,9 @@ describe('add time on screen (plan 011 D5)', () => {
   })
 
   it('counts casts on the boss against possible casts', () => {
-    expect(article('casts-vs-possible')!.body).toEqual([['Death Mark 2/≤3 · Shank 1/≤3 · Ghostly Strike 0/≤2.']])
+    expect(article('casts-vs-possible')!.body).toEqual([
+      [{ spell: 'Death Mark' }, ' 2/≤3', ' · ', { spell: 'Shank' }, ' 1/≤3', ' · ', { spell: 'Ghostly Strike' }, ' 0/≤2'],
+    ])
     expect(card.kpis.find((k) => k.label === 'Death Mark casts')).toMatchObject({ value: '2', of: ' / ≤3' })
   })
 
