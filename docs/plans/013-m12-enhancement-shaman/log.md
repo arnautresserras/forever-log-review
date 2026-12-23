@@ -11,4 +11,5 @@ History for this plan. Agents add to it; nobody reads it to do a task.
 
 ## Changes
 
+- 2026-12-23 (T04): writing the tasks after the gate is no longer part of T04; they need their own planning session.
 - 2026-12-23 (T02): the Combat range was 105757–105780. The fixture's mages use 105778 and 105781 on, so it ends at 105777.

@@ -38,6 +38,7 @@ Links: [ROADMAP](../ROADMAP.md) M12 · built on [012](../implemented/012-m11-spe
 | D5 | Windfury Totem is judged by procs (spell 10610) on any raid member | Totems are dropped before the pull and moved with Totemic Call; not by drops | Yes |
 | D6 | Shock time counts only with enough mana, and a Fire Nova uses the slot | The sim skips shocks for Fire Nova at 70–79% mana; not all idle time | Yes |
 | D7 | Holds and idle time count boss time only | As Deep Sub (plan 011 D3) | Yes |
+| D8 | Limits (Arnau, T04's gate): Stormstrike held ≥ 5 s; Maelstrom held ≥ 5 s; Flame Shock < 70%; shock idle ≥ 15 s per boss minute at ≥ 30% mana; Windfury gap ≥ 60 s. Holds and the gap are judged on the pull's longest | None fires on the sim; Stormstrike at 3 s would, and shock idle at 10 s/min fires on all 20 raid pulls | Yes |
 
 ## Tasks
 
@@ -46,13 +47,19 @@ Links: [ROADMAP](../ROADMAP.md) M12 · built on [012](../implemented/012-m11-spe
 | T01 | [Convert the Enhancement sim log](tasks/T01-convert-sim.md) | M | done | — | no |
 | T02 | [Build from talents, per pull](tasks/T02-build.md) | M | done | T01 | no |
 | T03 | [Enhancement metrics in the oracle](tasks/T03-oracle-metrics.md) | M | done | T02 | no |
-| T04 | [Threshold table and gate](tasks/T04-threshold-gate.md) | S | agent-verified | T03 | human (gate) |
+| T04 | [Threshold table and gate](tasks/T04-threshold-gate.md) | S | done | T03 | human (gate) |
 
 ## After the gate
 
-Arnau and Gebe set the thresholds from T04's table; these tasks are written then.
+The thresholds are set (D8). These tasks still have to be planned. Facts they need:
 
-- Alive time after Reincarnation, oracle first, then TS: the log has no res event, so a death followed by the player's own
+- Blackhand's Breadth (item 13965) and Lucky Shovelnose Tuft (item 280060, logged as "Lucky Shovelnose Snout") have a
+  5 min cooldown each (Wowhead item tooltips).
+- Totemic Call moves the standing totems to the shaman, but has a long cast time (Arnau).
+
+Tasks:
+
+- Alive time after Reincarnation, oracle first, then TS: confirmed on Amethrax pull 9; the log has no res event, so a death followed by the player's own
   casts must open a new segment (log.md, T04).
 - TS core parity: totem events, mana, the metrics of T03, timeline primitives.
 - Findings. FIX: Stormstrike held, Maelstrom held, low Flame Shock uptime. WATCH: shock unused, Windfury Totem gap.
@@ -76,7 +83,4 @@ Arnau and Gebe set the thresholds from T04's table; these tasks are written then
 
 ## Open questions
 
-| Question | Owner | Needed by |
-|---|---|---|
-| Cooldowns of Lucky Shovelnose Snout and Blackhand's Breadth? Gebe casts each once per pull, even in 278 s | Gebe | T04's gate |
-| Does Totemic Call move the standing totems to the shaman? | Gebe | T04's gate |
+None.

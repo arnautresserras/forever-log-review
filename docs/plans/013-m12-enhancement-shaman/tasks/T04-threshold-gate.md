@@ -1,7 +1,7 @@
 ---
 id: T04
 title: Threshold table and gate
-status: agent-verified
+status: done
 size: S
 depends_on: [T03]
 verifier: default
@@ -30,8 +30,7 @@ Arnau and Gebe have one table with the sim beside every one of Gebe's Enhancemen
   each mana limit; Windfury gap 45, 60, 90 s.
 - Write it to `fixtures/enhancement-review.md`, which is gitignored, from the sim log, `fixtures/WoWCombatLog-121426_211114.txt`
   and `fixtures/merged-raid.txt`.
-- After the gate, record the agreed limits and the answers to plan.md's open questions in plan.md, and write the tasks
-  under "After the gate".
+- After the gate, record the agreed limits and the answers to plan.md's open questions in plan.md.
 
 ## Verify (agent)
 
@@ -54,4 +53,5 @@ Arnau and Gebe have one table with the sim beside every one of Gebe's Enhancemen
 
 ## Verification log
 
-- 2026-12-23 PASS (session model), 0 gaps fixed; gate pending
+- 2026-12-23 PASS (session model), 0 gaps fixed
+- 2026-12-23 Gate: Arnau set the limits (plan.md D8), none fires on the sim. Open questions answered (plan.md).
