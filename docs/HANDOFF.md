@@ -88,6 +88,19 @@ Per pull, for the selected player. Two terms are used throughout:
 11. **Raid rank**: each pull reports `raid_rank: {rank, of}`, the player's place among the pull's raid members (as in metric 10) by total damage to all boss units over the whole pull, not alive time, so dying costs rank. Rank 1 is highest, ties share the better rank, `of` = number of members. Counted events: `SPELL_DAMAGE`, `SPELL_PERIODIC_DAMAGE`, `RANGE_DAMAGE`, `DAMAGE_SHIELD` (amount at index 31) and `SWING_DAMAGE` (index 28), never `SWING_DAMAGE_LANDED`. Pets and guardians are folded into owners: any non-player source whose `SWING_DAMAGE` or `SPELL_CAST_SUCCESS` in the pull carries a raid member as `ownerGUID` counts for that member.
 12. **Pull score** (M6; computed in TS by `src/specs/score.ts` from the item values in `src/specs/deep-sub/score.ts`, not by the oracle, and never stored): 0–100, capped, from four groups of 25 points, each split equally between its items. **Uptimes:** Garrote, Rupture, Hemorrhage and Death Mark `uptime_pct`, and Deadly `pct_at_5`; on a `crippling_only` pull Deadly is left out and the other four share its points. **Cooldowns:** `casts_on_boss` ÷ possible for Death Mark and Shank. **DM timing:** Σ`ready_4cp_s` per boss minute, Ruptures while Death Mark ready per boss minute, and `first_death_mark_s`. **Waste:** energy-capped % of boss time, and Σ`cp_wasted` per alive minute. Each item earns `of × clamp((v − zero) / (baseline − zero), 0, 1)`, where `baseline` is the sim's value and `zero` a per-item point, both in `rules.json` `score`; the same formula serves higher- and lower-is-better items. A pull with less than `min_alive_s` of boss time has no score. The night score is the mean of the scored pulls, weighted by boss time.
 
+### Enhancement metrics
+
+Computed by `oracle/specs/enhancement.py`, with the constants in `src/specs/enhancement/rules.json`. Metrics 1–4, 10 and 11 above are shared. A pull in another build reports the shared keys only (plan 013 D3); a pull with no talents in the log counts as Enhancement. Times are seconds from pull start, and durations count boss time only.
+
+- **Stormstrike holds** (`stormstrike_holds: [{ready_s, held_s}]`): one per pair of casts in one life; ready = previous cast + 8 s.
+- **Maelstrom holds** (`maelstrom_holds: [{from_s, held_s, used}]`): from Maelstrom Ready! (408501, 5 stacks) applied to removed. `used` = Lightning Bolt was cast within 0.3 s of the removal. One still up at the pull's end closes there, `used` false.
+- **Shocks** (`shocks: {casts, possible}`): Earth, Flame and Frost Shock share a 6 s cooldown. Casts on adds are left out, as in `casts_on_boss`.
+- **Idle shock time** (`shock_idle_s: {"10", "20", "30", "40"}`): time with the shock ready and mana at or above that %. A shock or a Fire Nova uses the slot for 6 s. Mana is the last known value, even from before the pull: a cast's current mana minus its cost, or a swing's.
+- **Windfury Totem** (`windfury: {procs, longest_gap_s}`): hits and misses of spell 10610 by any raid member. The pull's start and end count as gap ends.
+- **Totems** (`totems: [{at_s, spell}]`): the player's `SPELL_SUMMON`s, Totemic Call included, plus the last one of each spell in the 120 s before the pull (negative `at_s`) unless Totemic Recall followed.
+- **Mana** (`mana: {min_pct, end_pct}`): from the samples inside the pull; null without any.
+- **Self buffs** (`self_uptime_pct`): Flurry, Improved Stormstrike and Lightning Shield, tracked across the whole log. A buff whose first event is its removal was up when the log began.
+
 ## 6. Verification oracle
 
 Fixture: `WoWCombatLog-121426_211114.txt` from my WoW `Logs` folder (14 Chillhowl wipes, The Barrow Deeps, 14 Dec 2026). **Keep it out of git**: put it in `fixtures/` and gitignore it. Generate the oracle with:

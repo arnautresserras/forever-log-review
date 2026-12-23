@@ -13,9 +13,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 import shared
-from specs import deep_sub
+from specs import deep_sub, enhancement
 
-SPECS = {'deep-sub': deep_sub}
+SPECS = {'deep-sub': deep_sub, 'enhancement': enhancement}
 
 log_path, player = sys.argv[1], sys.argv[2]
 spec_name = sys.argv[3] if len(sys.argv) > 3 else 'deep-sub'
@@ -25,10 +25,13 @@ rules = json.load(open(spec.RULES_PATH, encoding='utf-8'))
 
 log = shared.Log(log_path, player)
 pulls, left_out = shared.select_pulls(log, rules['pulls']['min_raid_size'])
-report = []
-for p in pulls:
-    keys = shared.pull_keys(p, rules) | spec.pull_keys(p, rules)
-    report.append({k: keys[k] for k in spec.KEY_ORDER})
-
 builds = [shared.pull_build(p) for p in pulls]
+own_build = {k: rules[k] for k in ('class', 'tree')}
+report = []
+for p, build in zip(pulls, builds):
+    keys = shared.pull_keys(p, rules)
+    # Plan 013 D3: another build gets the shared keys only. A pull with no talents in the log is taken as the spec's.
+    if build in (None, own_build): keys |= spec.pull_keys(p, rules)
+    report.append({k: keys[k] for k in spec.KEY_ORDER if k in keys})
+
 json.dump(dict(player=player, guid=log.me, pulls=report, left_out=left_out, builds=builds), sys.stdout, indent=1)

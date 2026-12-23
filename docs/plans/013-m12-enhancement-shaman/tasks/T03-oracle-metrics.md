@@ -1,7 +1,7 @@
 ---
 id: T03
 title: Enhancement metrics in the oracle
-status: todo
+status: done
 size: M
 depends_on: [T02]
 verifier: default
@@ -67,4 +67,11 @@ for a pull in another build.
 
 ## As built
 
+- Started from `3b6a140`, all checks green.
+- A pull with no talents in the log is taken as the requested spec's build: Deep Sub's synthetic logs carry none.
+- `shocks.casts` leaves out casts on adds, because `possible` counts boss time only.
+- A self buff whose first event is its removal counts as up from the log's start; Gebe's Lightning Shield does this once.
+
 ## Verification log
+
+- 2026-12-23 PASS (session model), 1 gap fixed
