@@ -1,7 +1,7 @@
 ---
 id: T12
 title: Start page, wording and close-out
-status: agent-verified
+status: done
 size: S
 depends_on: [T11]
 verifier: default
@@ -59,3 +59,4 @@ The app speaks to any reviewed spec, the docs match it, and Gebe has reviewed a 
 
 - 2026-12-23 PASS (default model), 1 gap fixed
 - 2026-12-23 human check PASS (Arnau), start page and picker
+- 2026-12-23 live check PASS, reported by Arnau

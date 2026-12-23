@@ -47,7 +47,7 @@ wrong the review produces confident false findings.
 | D5 | Spec modules: core emits generic per-unit facts (casts, auras, resources, damage, deaths); each spec = `src/specs/<spec>/` with one rules config + checks. Deep Sub is the only module in v1 | Deep Sub hard-wired; a rule DSL | A second build is a new folder, without building generality now | Partly — the facts interface is shared by every spec |
 | D6 | Preact + TypeScript + Vite + Vitest; ESLint (flat config, typescript-eslint); hand-rolled SVG for charts | Vanilla TS; Svelte/React + chart library | Small, enough state handling for picker/history; chart libs fit cast lanes poorly | Yes while the core stays pure (D4) |
 | D7 | Severity in the Deep Sub rules config. FIX: Death Mark ready ≥3 s while at ≥4 CP (`ready_4cp_s`, plan 004 D3); Rupture cast while Death Mark ready; first Death Mark >6 s; death with avoidable damage in the 6 s before; energy-capped >5% of boss time; Garrote or Rupture uptime <90%; a cast below the sim's top rank (`low-rank`, plan 008 D7). WATCH: Death Mark ready 2–3 s while at ≥4 CP; Deadly drop `in_melee`; any wasted CP; mean Shank lateness >2 s; an avoidable ability that hit the player at least 2 times more than the raid median (`avoidable-hits`, plan 011 D10). INFO: possible casts; time on adds (`add-time`, plan 011 D5) | Two tiers | Agreed in interview; tuned in the config only; sim disagreements ruled by Arnau (D14, plan 008 T07) | Yes |
-| D8 | History (M4) in IndexedDB stores per-pull metrics, from M5 rule-free timeline primitives (plan 007 D2), from M6 spell IDs per cast (`cast_ids`, plan 008 D7), and from M9 boss time and add time (history schema 5, plan 011 D12), not findings, drawn windows or scores; pull key = player GUID + encounter start timestamp; stored format carries a version number from the first write; JSON export/import | Multi-log drop; no history | Week-to-week comparison without keeping old logs | **No** after first release with history — format changes need migrations |
+| D8 | History (M4) in IndexedDB stores per-pull metrics, from M5 rule-free timeline primitives (plan 007 D2), from M6 spell IDs per cast (`cast_ids`, plan 008 D7), from M9 boss time and add time (history schema 5, plan 011 D12), and from M12 the spec and build (history schema 6, plan 013 D1), not findings, drawn windows or scores; pull key = player GUID + encounter start timestamp; stored format carries a version number from the first write; JSON export/import | Multi-log drop; no history | Week-to-week comparison without keeping old logs | **No** after first release with history — format changes need migrations |
 | D9 | Boss knowledge in `rules/encounters/<instance>.json`, keyed by encounter ID, or by name until a log shows the ID; `abilities` by spell ID with name and tag (`avoidable` / `tank` / `unavoidable`); `guide` tags by spell name with their source, until a log confirms the ID; `bosses` and `adds` name the boss units and the adds the raid kills as a team call (plan 011 D1, D3, D7); UI lists unclassified creature abilities with a paste-ready snippet | UI tagging in IndexedDB; hand-editing from WCL | Shared, reviewable, grows as progression goes | Yes |
 | D10 | Performance budget for the fixture: core ≤3 s in a Node benchmark; ≤5 s in the browser with a progress bar; file read as a stream, never as one string | No budget | Python takes 2.3 s; a slower app gets skipped | Yes |
 | D11 | Node runs the TS scripts and core directly (type stripping): relative imports use `.ts` extensions, `erasableSyntaxOnly` on | `tsx` / `ts-node` dependency | Zero extra dependency for the oracle runner | Yes |
@@ -68,36 +68,16 @@ wrong the review produces confident false findings.
 | M6 | Sim-backed spec calibration | A converted WoWSims log of ideal Deep Sub play checks the rebuilt state, sets a baseline for the rules, and the pull card shows an evaluation metric against it | done | [008](implemented/008-m6-sim-calibration/) | M5 |
 | M9 | Encounter coverage | Every boss of Barrow Deeps, Hyjal Summit and Onyxia's Lair is measured on its real boss units and has tagged abilities; team calls are not punished | done | [011](implemented/011-m9-encounter-coverage/) | M6 |
 | M11 | Spec split | A second spec is a new folder in the oracle and in the app; Deep Sub's numbers and pages are unchanged | done | [012](implemented/012-m11-spec-split/) | M9 |
-| M12 | Enhancement Shaman | Gebe drops a log and gets a scored review of the pulls played as Enhancement | in-progress | [013](013-m12-enhancement-shaman/) | M11 |
+| M12 | Enhancement Shaman | Gebe drops a log and gets a scored review of the pulls played as Enhancement | done | [013](implemented/013-m12-enhancement-shaman/) | M11 |
 | M8 | Player comparison | A pull is compared against top rogues on the same fight, showing where they did better | outline | — | M9; WCL feasibility |
 | M10 | Encounter mechanics | Pulls are also judged on interrupts, avoidable debuffs and damage into immunity | outline | — | M9 |
 | M7 | WCL report import | A public Warcraft Logs report link reviews like a dropped log | outline | — | M8 |
 
-Rows are in the order they are planned: M12, M8, M10, M7.
+Rows are in the order they are planned: M8, M10, M7.
 
 Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 
 ## Milestone outlines
-
-### M12 — Enhancement Shaman
-
-Planned in [013](013-m12-enhancement-shaman/), which holds its decisions and tasks T01–T12.
-
-Known from building M11:
-
-- A spec is registered in `SPECS` in `oracle/reference_metrics.py` and in `specs` in `src/specs/index.ts`.
-- `src/rules.ts` pins `deep-sub`, and the app, the worker and the History view read that one `spec`. M12 picks it per
-  player.
-- `isTimeline` in `src/history.ts` checks an imported timeline for Deep Sub's keys (`cp`, `deadly`, `energy`). It must
-  check by spec, or a Shaman export won't import.
-- Any rogue who casts Garrote or Death Mark is reviewed as Deep Sub, whatever the build.
-- `src/app.tsx` still says "rogue", "Deep Sub spells" and "energy and combo points" on screen. That shell has no golden, so
-  changes to it need a human check.
-- `scripts/rules.ts` and `scripts/timeline-check.ts` know only Deep Sub: a second spec needs its own rules loading, and its
-  own timeline check in `scripts/oracle.ts`.
-- `scripts/golden.test.tsx` renders with the one `spec` from `src/rules.ts`, so Enhancement logs need it to pick the spec.
-- Pulls are stored as one flat object, shared keys plus the spec's (plan 012 D2). Once Enhancement pulls are stored,
-  changing that needs a migration.
 
 ### M7 — WCL report import
 

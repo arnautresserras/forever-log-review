@@ -21,6 +21,8 @@
 - Guide ability names and tags are unconfirmed until a log shows them (011).
 - One player can change build between pulls of one night: check talents per pull, not per log (012).
 - Moving metrics between modules reorders a stored pull's keys: promise the same keys and values, not the same bytes (012).
+- Reincarnation has no event in the log: the player just casts again after the death (013).
+- An aura can be up before the log starts: its first event is then a refresh, a stack change or a removal (013).
 
 ## What the verifier keeps finding
 

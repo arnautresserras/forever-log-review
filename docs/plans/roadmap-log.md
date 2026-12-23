@@ -136,7 +136,10 @@ History for the roadmap. Nobody reads it to do a task.
   milestones were deleted; their plans hold the detail. This file was the roadmap's Changes section.
 - 2026-12-23: M11 done; [012](implemented/012-m11-spec-split/) moved to `implemented/`. Deep Sub's oracle output and
   rendered pages did not change. What M12 must know from the build is in its outline.
-- 2026-12-23: M12 planned as [013](013-m12-enhancement-shaman/). Its three open questions are answered: self buffs are shown but not
+- 2026-12-23: M12 planned as [013](implemented/013-m12-enhancement-shaman/). Its three open questions are answered: self buffs are shown but not
   judged, the fire totem is shown but not judged, and unused shocks count only with enough mana, a Fire Nova using the slot. The
   Windfury Totem WATCH is judged by procs on the raid, not by drops, because Gebe drops it before the pull. Low Flame Shock uptime
   is a FIX. The start page becomes neutral.
+- 2026-12-23: M12 done; [013](implemented/013-m12-enhancement-shaman/) moved to `implemented/`, after Arnau reported the live
+  check passed. D8 now also stores each pull's spec and build (history schema 6). M12's outline is deleted; the scripts that still
+  know one spec are named in `CLAUDE.md`.
