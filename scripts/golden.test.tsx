@@ -96,6 +96,10 @@ it('a night of only other-build pulls draws', () => {
   const open = new Set(summary.sections.map((s) => s.encounterId))
   const page = html(<Night summary={summary} prefix="" open={open} onToggle={none} onOpen={none} focus={undefined} onFocused={none} />)
   expect(page).toContain('3 pulls')
+  expect(page.match(/Combat · not reviewed/g)).toHaveLength(3)
+  expect(page).toMatch(/Night score<\/span>\s*<span class="kpi-value num">\s*<span class="dim">—</)
+  expect(page.match(/<table/g)).toHaveLength(2) // The overview and the pulls.
+  expect(page).not.toContain('#pull-')
   expect(page).not.toMatch(/NaN|undefined|Infinity/)
 })
 

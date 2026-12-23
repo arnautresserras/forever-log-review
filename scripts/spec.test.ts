@@ -119,7 +119,7 @@ describe('a spec with shared pull keys only', () => {
     ])
     expect(boss.uptimeAuras).toEqual(['Garrote'])
     expect(boss.castsSpell).toBe('Garrote')
-    expect(boss.rows.every((r) => r.uptimes.length === 1)).toBe(true)
+    expect(boss.rows.every((r) => 'uptimes' in r && r.uptimes.length === 1)).toBe(true)
     expect(boss.score.scored).toBe(n)
   })
 

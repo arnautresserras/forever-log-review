@@ -1,12 +1,13 @@
-// A pull in another build is stored and counted as a pull, and reaches nothing else (plan 013 D3, D12).
-import { readFileSync } from 'node:fs'
+// A pull in another build is stored, counted as a pull and shown as a row, and reaches nothing else (plan 013 D3, D12).
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { buildCard } from '../src/card.ts'
+import { detectPlayers } from '../src/core/build.ts'
 import { createParser, findPlayer } from '../src/core/parse.ts'
-import { exportFile, historyGrid, lastNight, nightReport, nightsOf, parseImport, toRecords } from '../src/history.ts'
+import { exportFile, historyGrid, lastNight, nightOf, nightReport, nightsOf, parseImport, toRecords } from '../src/history.ts'
 import { buildReview, nightReview } from '../src/review.ts'
 import { buildSummary, type SummaryInput } from '../src/summary.ts'
-import { loadRules, loadSpec } from './rules.ts'
+import { loadEnhancementSpec, loadRules, loadSpec } from './rules.ts'
 
 // The test logs' pulls are shorter than a score needs.
 const rules = loadRules()
@@ -67,8 +68,11 @@ describe('one Combat pull among Subtlety ones', () => {
     expect(got.overview[0].kills).toBe(pulls.filter((p) => p.kill).length)
     expect(got.sections[0].pulls).toEqual([1, 3])
     expect(got.sections[0].score.night.value).not.toBe('—')
-    // Score, findings, trends, Alive, Died and the rows.
-    expect({ ...got.sections[0], note: '' }).toEqual({ ...want.sections[0], note: '' })
+    // Score, findings, trends, Alive, Died and the other rows.
+    const own = got.sections[0].rows.filter((r) => !('build' in r))
+    expect({ ...got.sections[0], note: '', rows: own }).toEqual({ ...want.sections[0], note: '' })
+    expect(got.sections[0].rows.map((r) => r.pull)).toEqual([1, 2, 3])
+    expect(got.sections[0].rows[1]).toMatchObject({ pull: 2, build: 'Combat' })
     // The pull would have counted, so the comparison can fail.
     expect(got.sections[0].kpis).not.toEqual(summary(subtlety.night).sections[0].kpis)
   })
@@ -110,7 +114,9 @@ describe('a night of only Combat pulls', () => {
     const s = summary(combat.night, lastNight(subtlety.records, guid, later, spec))
     expect(s.sections[0].score.night).toEqual({ value: '—', band: undefined })
     expect(s.sections[0].note).toMatch(/^3 pulls/)
-    expect(s.sections[0].rows).toEqual([])
+    expect(s.sections[0].rows.map((r) => 'build' in r && r.build)).toEqual(['Combat', 'Combat', 'Combat'])
+    expect(s.sections[0]).toMatchObject({ kpis: [], tables: [] })
+    expect(s.overview[0]).toMatchObject({ pulls: 3, tiers: [] })
     expect(combat.night.findings).toEqual([])
     expect(JSON.stringify(s)).not.toMatch(/NaN|undefined|Infinity/)
   })
@@ -122,4 +128,29 @@ describe('a night of only Combat pulls', () => {
     expect(historyGrid(all, guid, spec)).toEqual(historyGrid(subtlety.records, guid, spec))
     expect(historyGrid(combat.records, guid, spec)).toEqual([])
   })
+})
+
+const FIXTURE = 'fixtures/WoWCombatLog-121426_211114.txt'
+
+// The shaman is found by build, so the name stays out of this file (roadmap D1).
+it.skipIf(!existsSync(FIXTURE))('the private fixture: 14 wipes, four of them as Restoration', () => {
+  const enhancement = loadEnhancementSpec()
+  const parser = createParser()
+  parser.push(readFileSync(FIXTURE, 'utf8'))
+  const facts = parser.finish()
+  const [player, ...others] = detectPlayers(facts, [enhancement])
+  expect(others).toEqual([])
+  const file = buildReview(facts, player.guid, enhancement)
+  const night = nightReview(file, nightOf(file.starts[0]), enhancement)
+  const { sub, sections } = buildSummary({ ...night, spec: enhancement, source: () => undefined })
+  expect(sub).toContain('14 pulls, 14 wipes')
+  expect(sections).toHaveLength(1)
+  const [{ note, score, kpis, rows }] = sections
+  expect(note).toBe('14 pulls, 14 wipes')
+  expect(score.spark.map((p) => p.pull)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 13, 14])
+  expect(score.scored).toBe(10)
+  expect(kpis.find((k) => k.label === 'Died')?.value).toMatch(/\/10 pulls$/)
+  expect(rows.map((r) => r.pull)).toEqual(Array.from({ length: 14 }, (_, i) => i + 1))
+  expect(rows.filter((r) => 'build' in r).map((r) => [r.pull, 'build' in r && r.build]))
+    .toEqual([9, 10, 11, 12].map((n) => [n, 'Restoration']))
 })

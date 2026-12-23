@@ -1,7 +1,7 @@
 ---
 id: T11
 title: Night summary and History
-status: todo
+status: agent-verified
 size: S
 depends_on: [T10]
 verifier: default
@@ -47,4 +47,10 @@ The night summary and History read right for a shaman, including the pulls playe
 
 ## As built
 
+- A boss with no pull in the spec also drops the KPI tiles, the score table and the per-pull chart, and shows "—" for the tier
+  counts in the overview: zeros there would read as a clean night.
+- History and the Flame Shock and Stormstrike columns were right already; no code changed for them.
+
 ## Verification log
+
+- 2026-12-23 PASS (default model), 0 gaps

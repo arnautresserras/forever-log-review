@@ -70,9 +70,14 @@ export interface PullRow {
   uptimes: { value: string; bad: boolean }[]
   casts: string
   possible: string
-  diedTo: { ability: string; at: string } | undefined
+  diedTo: DiedTo
   tiers: Record<Tier, number>
 }
+
+export type DiedTo = { ability: string; at: string } | undefined
+
+// A pull in another build: shown, never judged (plan 013 D12).
+export interface OtherRow { pull: number; build: string; diedTo: DiedTo; avoidable: number }
 
 export interface Unclassified {
   spells: UnclassifiedSpell[]
@@ -97,7 +102,7 @@ export interface BossSection {
   encounterId: string
   encounter: string
   note: string
-  // The pulls in the spec's own build, like everything below but `note`.
+  // The pulls in the spec's own build, like everything below but `rows` and `unclassified`.
   pulls: number[]
   span: string
   axis: number[]
@@ -106,10 +111,11 @@ export interface BossSection {
   kpis: Kpi[]
   score: ScoreRow
   chart: { pull: number; tiers: Record<Tier, number> }[]
+  // Empty, as `kpis`, with no pull in the spec's own build.
   tables: TierTable[]
   uptimeAuras: string[]
   castsSpell: string
-  rows: PullRow[]
+  rows: (PullRow | OtherRow)[]
   unclassified: Unclassified | undefined
 }
 
@@ -123,6 +129,7 @@ export interface OverviewRow {
   kills: number
   score: ScoreValue
   delta: ScoreRow['delta']
+  // Empty when no pull was reviewed.
   tiers: { tier: Tier; fired: number; of: number }[]
 }
 
@@ -232,10 +239,15 @@ function tierCounts(findings: Finding[]): Record<Tier, number> {
   return Object.fromEntries(TIERS.map((t) => [t, findings.filter((f) => f.tier === t).length])) as Record<Tier, number>
 }
 
+const diedTo = (p: SharedPull): DiedTo =>
+  p.died_at_s === null ? undefined : { ability: p.deaths[0]?.killing_blow?.ability ?? 'unknown', at: `${f1(p.died_at_s)} s` }
+
+const otherRow = (p: SharedPull, build: string): OtherRow =>
+  ({ pull: p.pull, build, diedTo: diedTo(p), avoidable: sum(Object.values(p.avoidable_hits).map((h) => h.me)) })
+
 function pullRow(p: SharedPull, findings: Finding[], { summary, rules }: Spec): PullRow {
   const auras = summary.auras(rules)
   const spell = summary.castSpell(rules)
-  const kb = p.deaths[0]?.killing_blow?.ability ?? 'unknown'
   return {
     pull: p.pull,
     segments: p.alive_segments.map(([a, b]) => ({ left: (a / p.duration_s) * 100, width: ((b - a) / p.duration_s) * 100 })),
@@ -248,7 +260,7 @@ function pullRow(p: SharedPull, findings: Finding[], { summary, rules }: Spec): 
     }),
     casts: String(p.casts_on_boss[spell]),
     possible: `≤${p.possible[spell] ?? 0}`,
-    diedTo: p.died_at_s === null ? undefined : { ability: kb, at: `${f1(p.died_at_s)} s` },
+    diedTo: diedTo(p),
     tiers: tierCounts(findings.filter((f) => f.pull === p.pull)),
   }
 }
@@ -274,7 +286,7 @@ function outcome(pulls: SharedPull[]): string {
 
 // `all` holds the boss's pulls in any build, `pulls` those in the spec's own (plan 013 D12).
 function section(id: string, all: SharedPull[], pulls: SharedPull[], input: SummaryInput): BossSection {
-  const { findings, spec } = input
+  const { findings, report, spec } = input
   const prev = input.previous?.get(id)
   const nums = pulls.map((p) => p.pull)
   const mine = findings.filter((f) => nums.includes(f.pull))
@@ -285,7 +297,7 @@ function section(id: string, all: SharedPull[], pulls: SharedPull[], input: Summ
   const alive = sum(pulls.map((p) => p.alive_s))
   const duration = sum(pulls.map((p) => p.duration_s))
   const died = pulls.filter((p) => p.died_at_s !== null)
-  const kpis: Kpi[] = [
+  const kpis: Kpi[] = pulls.length === 0 ? [] : [
     { label: 'Pulls with a FIX', value: `${fixKinds.filter((n) => n > 0).length}/${pulls.length}` },
     { label: 'Alive', value: `${duration ? Math.round((alive / duration) * 100) : 0}%` },
     { label: 'Died', value: `${died.length}/${plural(pulls.length, 'pull')}` },
@@ -308,13 +320,13 @@ function section(id: string, all: SharedPull[], pulls: SharedPull[], input: Summ
     kpis,
     score: scoreRow(pulls, spec, prev),
     chart: nums.map((n) => ({ pull: n, tiers: tierCounts(byPull(n)) })),
-    tables: TIERS.map((tier) => {
+    tables: pulls.length === 0 ? [] : TIERS.map((tier) => {
       const rows = Object.keys(spec.findings).filter((k) => spec.rules.spec.findings[k].tier === tier).map((k) => row(k, pulls, fired, spec, prev))
       return { tier, fired: rows.filter((r) => r.fired > 0).length, rows }
     }),
     uptimeAuras: spec.summary.auras(spec.rules).names,
     castsSpell: spec.summary.castSpell(spec.rules),
-    rows: pulls.map((p) => pullRow(p, mine, spec)),
+    rows: all.map((p) => (pulls.includes(p) ? pullRow(p, mine, spec) : otherRow(p, report.builds[report.pulls.indexOf(p)]!.tree))),
     unclassified: unclassifiedOf(input.unclassified.find((u) => u.encounterId === id), id, input.source(id, all[0].encounter)),
   }
 }

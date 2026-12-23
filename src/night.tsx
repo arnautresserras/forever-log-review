@@ -1,6 +1,6 @@
 import { useEffect } from 'preact/hooks'
 import { Icon, Spell, TierChip } from './icon.tsx'
-import type { BossSection, FindingRow, LeftOutRow, OverviewRow, ScoreRow, Summary, TierTable, Trend } from './summary.ts'
+import type { BossSection, DiedTo, FindingRow, LeftOutRow, OtherRow, OverviewRow, PullRow, ScoreRow, Summary, TierTable, Trend } from './summary.ts'
 import { plural } from './format.ts'
 import { TIERS } from './summary.ts'
 import type { Tier } from './specs/spec.ts'
@@ -267,6 +267,72 @@ function Tiers({ t, s }: { t: TierTable; s: BossSection }) {
   )
 }
 
+function DiedToCell({ d }: { d: DiedTo }) {
+  return (
+    <td class="left soft">
+      {d ? (
+        <Spell name={d.ability}>
+          {d.ability} · {d.at}
+        </Spell>
+      ) : (
+        <span class="dim">survived</span>
+      )}
+    </td>
+  )
+}
+
+function ReviewedRow({ r, prefix }: { r: PullRow; prefix: string }) {
+  return (
+    <tr>
+      <th scope="row" class="num left">
+        {r.pull}
+      </th>
+      <td class="left">
+        <div class="alive">
+          <span class="bar-track">
+            {r.segments.map((g, i) => (
+              <span key={i} class="bar-fill" style={{ left: `${g.left}%`, width: `${g.width}%` }} />
+            ))}
+          </span>
+          <span class="num muted nowrap">{r.alive}</span>
+        </div>
+      </td>
+      <td class="num">{r.dps}</td>
+      <td class="num">{r.rank}</td>
+      {r.uptimes.map((u, i) => (
+        <td class="num" key={i}>
+          <span class={u.bad ? 'bad' : ''}>{u.value}</span>
+        </td>
+      ))}
+      <td class="num">
+        {r.casts}
+        <span class="dim">/{r.possible}</span>
+      </td>
+      <DiedToCell d={r.diedTo} />
+      <td class="num fix-text">{r.tiers.FIX}</td>
+      <td class="num watch-text">{r.tiers.WATCH}</td>
+      <td class="num info-text">{r.tiers.INFO}</td>
+      <td>
+        <a href={`#${prefix}pull-${r.pull}`}>Open</a>
+      </td>
+    </tr>
+  )
+}
+
+// The build takes the columns from Alive to casts, the hits those from FIX to the card link.
+function NotReviewedRow({ r, s }: { r: OtherRow; s: BossSection }) {
+  return (
+    <tr>
+      <th scope="row" class="num left dim">
+        {r.pull}
+      </th>
+      <td class="left dim" colSpan={4 + s.uptimeAuras.length}>{r.build} · not reviewed</td>
+      <DiedToCell d={r.diedTo} />
+      <td class="dim" colSpan={TIERS.length + 1}>{plural(r.avoidable, 'avoidable hit')}</td>
+    </tr>
+  )
+}
+
 function Pulls({ s, prefix }: { s: BossSection; prefix: string }) {
   return (
     <section class="block">
@@ -301,49 +367,9 @@ function Pulls({ s, prefix }: { s: BossSection; prefix: string }) {
             </tr>
           </thead>
           <tbody>
-            {s.rows.map((r) => (
-              <tr key={r.pull}>
-                <th scope="row" class="num left">
-                  {r.pull}
-                </th>
-                <td class="left">
-                  <div class="alive">
-                    <span class="bar-track">
-                      {r.segments.map((g, i) => (
-                        <span key={i} class="bar-fill" style={{ left: `${g.left}%`, width: `${g.width}%` }} />
-                      ))}
-                    </span>
-                    <span class="num muted nowrap">{r.alive}</span>
-                  </div>
-                </td>
-                <td class="num">{r.dps}</td>
-                <td class="num">{r.rank}</td>
-                {r.uptimes.map((u, i) => (
-                  <td class="num" key={i}>
-                    <span class={u.bad ? 'bad' : ''}>{u.value}</span>
-                  </td>
-                ))}
-                <td class="num">
-                  {r.casts}
-                  <span class="dim">/{r.possible}</span>
-                </td>
-                <td class="left soft">
-                  {r.diedTo ? (
-                    <Spell name={r.diedTo.ability}>
-                      {r.diedTo.ability} · {r.diedTo.at}
-                    </Spell>
-                  ) : (
-                    <span class="dim">survived</span>
-                  )}
-                </td>
-                <td class="num fix-text">{r.tiers.FIX}</td>
-                <td class="num watch-text">{r.tiers.WATCH}</td>
-                <td class="num info-text">{r.tiers.INFO}</td>
-                <td>
-                  <a href={`#${prefix}pull-${r.pull}`}>Open</a>
-                </td>
-              </tr>
-            ))}
+            {s.rows.map((r) =>
+              'build' in r ? <NotReviewedRow key={r.pull} r={r} s={s} /> : <ReviewedRow key={r.pull} r={r} prefix={prefix} />,
+            )}
           </tbody>
         </table>
       </div>
@@ -475,6 +501,7 @@ function Overview({ rows, onOpen }: { rows: OverviewRow[]; onOpen: (id: string) 
                   {t.fired}/{t.of}
                 </td>
               ))}
+              {r.tiers.length === 0 && TIERS.map((t) => <td class="num dim" key={t}>—</td>)}
             </tr>
           ))}
         </tbody>
@@ -524,8 +551,12 @@ export function Night({ summary, prefix, open, onToggle, onOpen, focus, onFocuse
             {isOpen && (
               <>
                 <Kpis s={s} />
-                <ScoreBlock s={s} />
-                <Chart s={s} prefix={prefix} />
+                {s.pulls.length > 0 && (
+                  <>
+                    <ScoreBlock s={s} />
+                    <Chart s={s} prefix={prefix} />
+                  </>
+                )}
                 {s.tables.map((t) => (
                   <Tiers key={t.tier} t={t} s={s} />
                 ))}
