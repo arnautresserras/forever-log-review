@@ -38,7 +38,7 @@ const strong = (): Pull => ({ ...sim(), alive_s: 180, boss_s: 180 })
 const short = (): Pull => ({ ...sim(), alive_s: rules.spec.score.min_alive_s - 1, boss_s: rules.spec.score.min_alive_s - 1 })
 
 describe('pull card score', () => {
-  const card = (p: Pull) => buildCard({ report: asReport([p]), findings: [], rules, pull: 1 })!.score
+  const card = (p: Pull) => buildCard({ report: asReport([p]), findings: [], spec, pull: 1 })!.score
 
   it('shapes the score, the four group bars and their hover rows as the mock does', () => {
     const s = card(sim()) as Extract<CardScore, { groups: unknown }>

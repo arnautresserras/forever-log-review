@@ -1,8 +1,8 @@
 import { Fragment } from 'preact'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import type { Article, Card, Part, Text } from './card.ts'
+import type { Article, Card, Cell, Part, Table, Text } from './card.ts'
 import { Icon, iconUrl, Spell, TierChip } from './icon.tsx'
-import type { TimelineView } from './timeline.ts'
+import type { Lane, TimelineView } from './timeline.ts'
 import { f1 } from './format.ts'
 import { TIERS } from './summary.ts'
 
@@ -16,11 +16,12 @@ const ICON = 16
 const NAME_X = ICON + 7
 const ROW = 30
 const LANE = 22
-const DM_LANE = 28
+const TALL_LANE = 28
 const CHART = 40
+const CHART_ROW = 60
 const AURA = 20
 
-function TimelineChart({ view, readyCp }: { view: TimelineView; readyCp: number }) {
+function TimelineChart({ view }: { view: TimelineView }) {
   const box = useRef<HTMLDivElement>(null)
   const [room, setRoom] = useState(0)
   useLayoutEffect(() => {
@@ -38,25 +39,21 @@ function TimelineChart({ view, readyCp }: { view: TimelineView; readyCp: number 
   const x = (t: number) => NAMES + (d ? (t / d) * plot : 0)
   const top = 38 + Math.max(0, ...view.markers.map((m) => m.row)) * ROW
 
+  const laneHeight = (l: Lane) => (l.kind === 'tall' ? TALL_LANE : LANE)
   const laneTops: number[] = []
   let y = top + LANE
   for (const l of view.lanes) {
     laneTops.push(y)
-    y += l.name === view.dm ? DM_LANE : LANE
+    y += laneHeight(l)
   }
   const lanesEnd = y
-  // The lane of every cast without its own: each mark is the spell's icon.
-  const other = view.lanes.length - 1
-  const dmTop = laneTops[view.lanes.findIndex((l) => l.name === view.dm)]
-  const cpTop = lanesEnd + 18
-  const cpY = (cp: number) => cpTop + CHART - (cp / view.cpMax) * CHART
-  const enTop = cpTop + 60
-  const enY = (e: number) => enTop + CHART - (e / view.energyMax) * CHART
-  const auraTop = enTop + 76
+  const tallTop = laneTops[view.lanes.findIndex((l) => l.kind === 'tall')]
+  const chartsTop = lanesEnd + 18
+  const auraTop = chartsTop + view.charts.length * CHART_ROW + 16
   const bottom = view.missing ? top + 26 : auraTop + view.auras.length * AURA
 
   const step = (pts: { t: number; v: number }[], end?: number) =>
-    pts.map((p, i) => (i ? `H${x(p.t)} V${p.v}` : `M${x(p.t)} ${p.v}`)).join(' ') + (end === undefined ? '' : ` H${end}`)
+    pts.map((p, i) => (i ? `H${x(p.t)} V${p.v}` : `M${x(p.t)} ${p.v}`)).join(' ') + (end === undefined || !pts.length ? '' : ` H${end}`)
   const label = (name: string, textY: number, icon?: string) => (
     <>
       {icon && <image href={iconUrl(icon)} x={0} y={textY - 12} width={ICON} height={ICON} />}
@@ -78,8 +75,8 @@ function TimelineChart({ view, readyCp }: { view: TimelineView; readyCp: number 
             <text class="tl-head" x={0} y={top + 12}>CASTS</text>
             {view.lanes.map((l, i) => (
               <Fragment key={l.name}>
-                {label(l.name, laneTops[i] + (l.name === view.dm ? 16 : 15), i === other ? undefined : l.name)}
-                <line class="tl-grid" x1={NAMES} x2={width} y1={laneTops[i] + (l.name === view.dm ? DM_LANE : LANE)} y2={laneTops[i] + (l.name === view.dm ? DM_LANE : LANE)} />
+                {label(l.name, laneTops[i] + (l.kind === 'tall' ? 16 : 15), l.kind === 'icons' ? undefined : l.name)}
+                <line class="tl-grid" x1={NAMES} x2={width} y1={laneTops[i] + laneHeight(l)} y2={laneTops[i] + laneHeight(l)} />
               </Fragment>
             ))}
             {view.windows.map((w, i) => {
@@ -88,14 +85,14 @@ function TimelineChart({ view, readyCp }: { view: TimelineView; readyCp: number 
                 <Fragment key={i}>
                   <g class={`tl-window ${tier}`}>
                     <title>{w.title}</title>
-                    <rect class="tl-band" x={x(w.ready)} y={top + 18} width={x(w.cast) - x(w.ready)} height={lanesEnd - top - 18} />
-                    {dmTop !== undefined && <rect class="tl-ready" x={x(w.ready)} y={dmTop + 2} width={x(w.cast) - x(w.ready)} height={20} />}
-                    {dmTop !== undefined && w.tier && w.held.map(([a, b], j) => (
-                      <rect key={j} class="tl-held" x={x(a)} y={dmTop + 2} width={x(b) - x(a)} height={20} />
+                    <rect class="tl-band" x={x(w.from)} y={top + 18} width={x(w.to) - x(w.from)} height={lanesEnd - top - 18} />
+                    {tallTop !== undefined && <rect class="tl-ready" x={x(w.from)} y={tallTop + 2} width={x(w.to) - x(w.from)} height={20} />}
+                    {tallTop !== undefined && w.tier && w.held.map(([a, b], j) => (
+                      <rect key={j} class="tl-held" x={x(a)} y={tallTop + 2} width={x(b) - x(a)} height={20} />
                     ))}
                   </g>
-                  <text class={`tl-wait num ${tier}`} x={(x(w.ready) + x(w.cast)) / 2} y={top + 14} text-anchor="middle">
-                    {f1(w.wait)} s
+                  <text class={`tl-wait num ${tier}`} x={(x(w.from) + x(w.to)) / 2} y={top + 14} text-anchor="middle">
+                    {w.label}
                   </text>
                 </Fragment>
               )
@@ -103,7 +100,7 @@ function TimelineChart({ view, readyCp }: { view: TimelineView; readyCp: number 
             {view.lanes.map((l, i) =>
               l.marks.map((m, j) => {
                 const ty = laneTops[i]
-                if (l.name === view.dm) {
+                if (l.kind === 'tall') {
                   return <rect key={`${i}-${j}`} class="tl-dm" x={x(m.t) - 2} y={ty - 1} width={4} height={26} rx={1}><title>{m.title}</title></rect>
                 }
                 if (m.highlight) {
@@ -115,34 +112,33 @@ function TimelineChart({ view, readyCp }: { view: TimelineView; readyCp: number 
                     </g>
                   )
                 }
-                if (i === other) {
+                if (l.kind === 'icons') {
                   return <image key={`${i}-${j}`} href={iconUrl(m.spell)} x={Math.min(x(m.t), width - ICON / 2) - ICON / 2} y={ty + 3} width={ICON} height={ICON}><title>{m.title}</title></image>
                 }
                 return <rect key={`${i}-${j}`} class="tl-mark" x={x(m.t) - 1} y={ty + 5} width={2} height={12}><title>{m.title}</title></rect>
               }),
             )}
 
-            {label('Combo points', cpTop + 24, 'Combo points')}
-            {[0, readyCp, view.cpMax].map((v) => (
-              <Fragment key={v}>
-                <line class={`tl-grid${v === readyCp ? ' dash' : ''}`} x1={NAMES} x2={width} y1={cpY(v)} y2={cpY(v)} />
-                <text class="tl-scale num" x={NAMES - 6} y={cpY(v) + 3.5} text-anchor="end">{v}</text>
-              </Fragment>
-            ))}
-            <path class="tl-cp" d={step(view.cp.map((p) => ({ t: p.t, v: cpY(p.cp) })), width)} />
-
-            {label('Energy', enTop + 24, 'Energy')}
-            {[0, view.energyMax].map((v) => (
-              <Fragment key={v}>
-                <line class="tl-grid" x1={NAMES} x2={width} y1={enY(v)} y2={enY(v)} />
-                <text class="tl-scale num" x={NAMES - 6} y={enY(v) + 3.5} text-anchor="end">{v}</text>
-              </Fragment>
-            ))}
-            {view.capped.map((c, i) => (
-              <line key={i} class="tl-capped" x1={x(c.from)} x2={x(c.to)} y1={enTop} y2={enTop}><title>{c.title}</title></line>
-            ))}
-            <path class="tl-energy" d={step(view.energy.map((p) => ({ t: p.t, v: enY(p.energy) })))} />
-            {view.energy.map((p, i) => p.title && <circle key={i} class="tl-hit" cx={x(p.t)} cy={enY(p.energy)} r={4}><title>{p.title}</title></circle>)}
+            {view.charts.map((c, i) => {
+              const cy = chartsTop + i * CHART_ROW
+              const vy = (v: number) => cy + CHART - (v / c.max) * CHART
+              return (
+                <Fragment key={c.label}>
+                  {label(c.label, cy + 24, c.icon)}
+                  {c.scale.map((s) => (
+                    <Fragment key={s.value}>
+                      <line class={`tl-grid${s.dash ? ' dash' : ''}`} x1={NAMES} x2={width} y1={vy(s.value)} y2={vy(s.value)} />
+                      <text class="tl-scale num" x={NAMES - 6} y={vy(s.value) + 3.5} text-anchor="end">{s.value}</text>
+                    </Fragment>
+                  ))}
+                  {c.spans.map((s, j) => (
+                    <line key={j} class="tl-capped" x1={x(s.from)} x2={x(s.to)} y1={cy} y2={cy}><title>{s.title}</title></line>
+                  ))}
+                  <path class={c.class} d={step(c.points.map((p) => ({ t: p.t, v: vy(p.value) })), c.toEnd ? width : undefined)} />
+                  {c.points.map((p, j) => p.title && <circle key={j} class="tl-hit" cx={x(p.t)} cy={vy(p.value)} r={4}><title>{p.title}</title></circle>)}
+                </Fragment>
+              )
+            })}
 
             <text class="tl-head" x={0} y={auraTop - 10}>ON BOSS</text>
             {view.auras.map((a, i) => {
@@ -152,7 +148,7 @@ function TimelineChart({ view, readyCp }: { view: TimelineView; readyCp: number 
                   {label(a.aura, ay + 9, a.aura)}
                   <rect class="tl-track" x={NAMES} y={ay} width={plot} height={10} rx={2} />
                   {a.spans.map((s, j) => (
-                    <rect key={j} class="tl-aura" x={x(s.from)} y={ay} width={x(s.to) - x(s.from)} height={10} fill-opacity={s.stacks === undefined ? undefined : 0.2 + (0.8 * s.stacks) / view.deadlyMax}>
+                    <rect key={j} class="tl-aura" x={x(s.from)} y={ay} width={x(s.to) - x(s.from)} height={10} fill-opacity={s.stacks === undefined || a.max === undefined ? undefined : 0.2 + (0.8 * s.stacks) / a.max}>
                       <title>{s.title}</title>
                     </rect>
                   ))}
@@ -189,76 +185,53 @@ function TimelineChart({ view, readyCp }: { view: TimelineView; readyCp: number 
   )
 }
 
-function Legend({ card }: { card: Card }) {
-  const { timeline: v, readyCp, waitFix, waitNear } = card
-  const items: [string, string][] = [
-    ['ready', `${v.dm} ready`],
-    ['fix', `At ${readyCp}+ CP ≥${waitFix} s`],
-    ['watch', `At ${readyCp}+ CP ${waitNear[0]}–${waitNear[1]} s`],
-    ['hl', `${v.finishers.join(' or ')} while ready`],
-    ['cp', 'Combo points'],
-    ['energy', 'Energy'],
-    ['capped', 'Energy capped'],
-    ['deadly', `Deadly stacks 1–${v.deadlyMax}`],
-    ['dead', 'Dead'],
-    ...(v.adds.length ? ([['adds', 'On adds']] as [string, string][]) : []),
-  ]
+const Legend = ({ entries }: { entries: TimelineView['legend'] }) => (
+  <div class="tl-legend">
+    {entries.map((e) => (
+      <span key={e.class}>
+        <span class={`sw ${e.class}`} />
+        {e.label}
+      </span>
+    ))}
+  </div>
+)
+
+function cellContent(c: Cell) {
+  if ('chip' in c) return <TierChip tier={c.chip} text={c.text} />
+  if ('text' in c) return c.dim ? <span class="dim">{c.text}</span> : c.text
   return (
-    <div class="tl-legend">
-      {items.map(([k, label]) => (
-        <span key={k}>
-          <span class={`sw ${k}`} />
-          {label}
-        </span>
+    <div class="spells">
+      {c.spells.map((s, i) => (
+        <Spell key={i} name={s.name}>{s.bad ? <strong class="bad">{s.name}</strong> : s.name}</Spell>
       ))}
     </div>
   )
 }
 
-function Waits({ card }: { card: Card }) {
-  const [nearMin, nearMax] = card.waitNear
-  return (
-    <div class="inset">
-      <table class="t waits">
-        <thead>
-          <tr>
-            <th scope="col" class="left">#</th>
-            <th scope="col">Waited</th>
-            <th scope="col">At {card.readyCp}+ CP</th>
-            <th scope="col">CP at ready</th>
-            <th scope="col" class="left">Rupture</th>
-            <th scope="col" class="left">Cast while ready</th>
+const EvidenceTable = ({ table }: { table: Table }) => (
+  <div class="inset">
+    <table class={`t ${table.class}`}>
+      <thead>
+        <tr>
+          {table.columns.map((c) => (
+            <th key={c.label} scope="col" class={c.left ? 'left' : undefined}>{c.label}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {table.rows.map((row, i) => (
+          <tr key={i}>
+            {row.map((c, j) =>
+              j === 0 ? <th key={j} scope="row" class={c.class}>{cellContent(c)}</th> : <td key={j} class={c.class}>{cellContent(c)}</td>,
+            )}
           </tr>
-        </thead>
-        <tbody>
-          {card.pull.death_mark_waits.map((w, i) => {
-            const held = w.ready_4cp_s >= card.waitFix ? 'bad' : w.ready_4cp_s >= nearMin && w.ready_4cp_s < nearMax ? 'watch-text' : ''
-            return (
-              <tr key={i}>
-                <th scope="row" class="num left">
-                  {i + 1}
-                </th>
-                <td class="num">{f1(w.wait_s)} s</td>
-                <td class={`num ${held}`}>{f1(w.ready_4cp_s)} s</td>
-                <td class="num">{w.cp_when_ready}</td>
-                <td class="left">{w.rupture_while_ready ? <TierChip tier="FIX" text="YES" /> : <span class="dim">no</span>}</td>
-                <td class="left soft">
-                  <div class="spells">
-                    {w.casts_while_ready.map((s, j) => (
-                      <Spell key={j} name={s}>{s === 'Rupture' ? <strong class="bad">{s}</strong> : s}</Spell>
-                    ))}
-                  </div>
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-    </div>
-  )
-}
+        ))}
+      </tbody>
+    </table>
+  </div>
+)
 
-function Finding({ a, card }: { a: Article; card: Card }) {
+function Finding({ a }: { a: Article }) {
   return (
     <article class={`card finding tier-${a.tier.toLowerCase()}`}>
       <div class="finding-head">
@@ -273,7 +246,7 @@ function Finding({ a, card }: { a: Article; card: Card }) {
       {a.body.map((t, i) => (
         <Line key={i} text={t} />
       ))}
-      {a.waits && <Waits card={card} />}
+      {a.table && <EvidenceTable table={a.table} />}
       {a.deaths?.map((d) => (
         <div class="death-block" key={d.at}>
           {d.title && <h4>{d.title}</h4>}
@@ -514,15 +487,15 @@ export function PullCard({ card, prefix }: { card: Card; prefix: string }) {
           <strong>Timeline</strong>
           <span class="num small">{card.aliveNote}</span>
         </div>
-        {!card.timeline.missing && <Legend card={card} />}
-        <TimelineChart view={card.timeline} readyCp={card.readyCp} />
+        {!card.timeline.missing && <Legend entries={card.timeline.legend} />}
+        <TimelineChart view={card.timeline} />
         {card.timeline.missing && <p class="hint">Drop this night's log to see the timeline.</p>}
       </div>
       <div class="card-body">
         <div class="articles">
           {card.articles.length === 0 && <p class="hint">No finding fired in this pull.</p>}
           {card.articles.map((a) => (
-            <Finding key={a.kind} a={a} card={card} />
+            <Finding key={a.kind} a={a} />
           ))}
         </div>
         <Side card={card} />

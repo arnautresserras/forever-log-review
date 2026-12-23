@@ -1,13 +1,15 @@
-// A second spec, made up here, goes through the summary and History on shared pull keys alone (plan 012 D4).
+// A second spec, made up here, goes through the summary, History and the pull card on shared pull keys alone (plan 012 D4).
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { buildCard } from '../src/card.ts'
 import { createParser, findPlayer } from '../src/core/parse.ts'
 import { selectPulls } from '../src/core/pull.ts'
 import { buildShared, type Report, type SharedPull } from '../src/core/shared.ts'
 import { historyGrid, toRecords } from '../src/history.ts'
 import { scoreOf } from '../src/specs/score.ts'
+import { addTimeArticle } from '../src/specs/shared-articles.ts'
 import { findingsOf, sharedFindings } from '../src/specs/shared-findings.ts'
-import type { BaseRules, FindingDefs, Spec } from '../src/specs/spec.ts'
+import type { BaseRules, FindingDefs, SharedTimeline, Spec } from '../src/specs/spec.ts'
 import { buildSummary } from '../src/summary.ts'
 
 const rules: BaseRules = {
@@ -42,6 +44,8 @@ const findings: FindingDefs<SharedPull, BaseRules> = {
   'add-time': sharedFindings['add-time'],
 }
 
+interface ManaTimeline extends SharedTimeline { mana: { t: number; value: number }[] }
+
 const stub: Spec = {
   id: 'stub',
   rules: { spec: rules, encounters: {} },
@@ -58,6 +62,31 @@ const stub: Spec = {
     auras: () => ({ names: ['Garrote'], min_pct: 90 }),
     castSpell: () => 'Garrote',
   },
+  card: {
+    kpis: () => [{ label: 'Stub KPI', value: '1' }],
+    articles: {
+      'short-pull': ({ p }) => ({
+        title: `Only ${p.duration_s} s`,
+        body: [],
+        table: { class: 'stub', columns: [{ label: '#' }], rows: [[{ class: 'num', text: '1' }]] },
+      }),
+      'add-time': addTimeArticle('the score'),
+    },
+    unchecked: () => [],
+    uptimeLine: () => ({ names: ['Garrote'], min_pct: 90 }),
+    scoreFormats: { only: { on_boss: (v) => v.toFixed(2) } },
+    skippedItem: 'Skipped',
+  },
+  timeline: (_p, tl) => ({
+    lanes: [{ name: 'Casts', kind: 'icons', marks: [] }],
+    windows: [],
+    charts: [{
+      label: 'Mana', icon: 'Mage', class: 'tl-energy', max: 100, scale: [{ value: 0 }, { value: 100 }],
+      points: (tl as ManaTimeline).mana, toEnd: true, spans: [],
+    }],
+    auras: [],
+    legend: [{ class: 'energy', label: 'Mana' }],
+  }),
 }
 
 const parser = createParser()
@@ -101,5 +130,30 @@ describe('a spec with shared pull keys only', () => {
       ['add-time', 'WATCH', [{ fired: 1, pulls: n }]],
     ])
     expect(boss.score[0].band).toBeDefined()
+  })
+
+  const findings = stub.buildFindings(report, stub.rules)
+
+  it('has a pull card with its own articles and a chart of its own resource', () => {
+    const mana = [{ t: 0, value: 100 }, { t: 4, value: 60 }]
+    const timeline: ManaTimeline = { alive: [[0, report.pulls[0].duration_s]], adds: [[0, 5]], mana }
+    const card = buildCard({ report, findings, spec: stub, pull: 1, timelines: [timeline] })!
+    expect(card.timeline.missing).toBe(false)
+    expect(card.timeline.charts.map((c) => [c.label, c.points])).toEqual([['Mana', mana]])
+    expect(card.timeline.windows).toEqual([])
+    expect(card.timeline.legend.map((e) => e.label)).toEqual(['Mana', 'Dead', 'On adds'])
+    expect(card.kpis.map((k) => k.label)).toEqual(['DPS while alive', 'Raid rank', 'Stub KPI'])
+    expect(card.articles.map((a) => [a.tier, a.kind, a.icons, a.table?.class])).toEqual([
+      ['FIX', 'short-pull', ['Mage'], 'stub'],
+      ['WATCH', 'add-time', ['Mage'], undefined],
+    ])
+    expect(card.passed).toEqual([])
+    expect(card.score).toMatchObject({ groups: [{ label: 'Only', items: [{ label: 'On boss', baseline: '1.00' }] }] })
+  })
+
+  it('has a pull card without a stored timeline', () => {
+    const { timeline } = buildCard({ report, findings, spec: stub, pull: 1, timelines: [undefined] })!
+    expect(timeline).toMatchObject({ missing: true, lanes: [], charts: [], auras: [], dead: [] })
+    expect(timeline.duration).toBe(report.pulls[0].duration_s)
   })
 })

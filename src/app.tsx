@@ -127,7 +127,7 @@ export function App() {
   const pullNo = /^#pull-(\d+)$/.exec(hash)?.[1]
   // An unknown pull number has no card, so the summary shows.
   const card = useMemo(
-    () => (shown && pullNo !== undefined ? buildCard({ ...shown, rules, pull: Number(pullNo) }) : undefined),
+    () => (shown && pullNo !== undefined ? buildCard({ ...shown, spec, pull: Number(pullNo) }) : undefined),
     [shown, pullNo],
   )
 
@@ -162,7 +162,7 @@ export function App() {
   const overlay = stored !== undefined || hash === '#history'
   const storedPull = route?.[2]
   const storedCard = useMemo(
-    () => (stored && storedPull !== undefined ? buildCard({ ...stored, rules, pull: Number(storedPull) }) : undefined),
+    () => (stored && storedPull !== undefined ? buildCard({ ...stored, spec, pull: Number(storedPull) }) : undefined),
     [stored, storedPull],
   )
   const cardBoss = card

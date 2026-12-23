@@ -12,7 +12,7 @@ import { historyGrid, lastNight, nightOf, toRecords, type PullRecord } from '../
 import { Night } from '../src/night.tsx'
 import { PullCard } from '../src/pull.tsx'
 import { buildReview, nightReview, reviewNights } from '../src/review.ts'
-import { encounterSource, rules, spec } from '../src/rules.ts'
+import { encounterSource, spec } from '../src/rules.ts'
 import { buildSummary } from '../src/summary.ts'
 
 const FIXTURE = 'fixtures/WoWCombatLog-121426_211114.txt'
@@ -50,7 +50,7 @@ function pages({ file, records }: ReturnType<typeof review>, stored: PullRecord[
     const open = new Set(summary.sections.map((s) => s.encounterId))
     out.push(html(<Night summary={summary} prefix="" open={open} onToggle={none} onOpen={none} focus={undefined} onFocused={none} />))
     for (const { pull } of shown.report.pulls) {
-      const card = buildCard({ ...shown, rules, pull })
+      const card = buildCard({ ...shown, spec, pull })
       if (!card) throw new Error(`no card for pull ${pull}`)
       out.push(html(<PullCard card={card} prefix="" />))
     }
@@ -66,6 +66,21 @@ async function check(path: string, player: string, out: string) {
 }
 
 const PLAYER = 'Testrogue-Realm-EU'
+
+it('a card draws without windows, a tall lane or points in a chart', () => {
+  const { file } = review('test-logs/night-a.txt', PLAYER)
+  const card = buildCard({ ...nightReview(file, nightOf(file.starts[0]), spec), spec, pull: 1 })!
+  const timeline: typeof card.timeline = {
+    ...card.timeline,
+    lanes: [{ name: 'Casts', kind: 'icons', marks: [{ t: 1, spell: 'Garrote', title: 'Garrote', highlight: false }] }],
+    windows: [],
+    charts: [{ label: 'Mana', icon: 'Mage', class: 'tl-mana', max: 100, scale: [{ value: 0 }], points: [], toEnd: true, spans: [] }],
+  }
+  const page = html(<PullCard card={{ ...card, timeline }} prefix="" />)
+  expect(page).toContain('Mana</text>')
+  expect(page).toMatch(/<path class="tl-mana" d(="")?[ />]/)
+  expect(page).not.toMatch(/NaN|undefined|tl-window|tl-dm/)
+})
 const logs = readdirSync('test-logs').filter((f) => f.endsWith('.txt')).sort()
 
 describe('pages and records match their golden files', () => {
@@ -85,7 +100,7 @@ describe('pages and records match their golden files', () => {
     const summary = buildSummary({ ...shown, spec, source: encounterSource, startedAt: records[0].start })
     const out = [html(<Night summary={summary} prefix="" open={new Set()} onToggle={none} onOpen={none} focus={undefined} onFocused={none} />)]
     for (const { pull } of shown.report.pulls) {
-      const card = buildCard({ ...shown, rules, pull })
+      const card = buildCard({ ...shown, spec, pull })
       if (!card) throw new Error(`no card for pull ${pull}`)
       out.push(html(<PullCard card={card} prefix="" />))
     }

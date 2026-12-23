@@ -1,7 +1,9 @@
 // What a spec hands the shared code (plan 012 D4).
+import type { Article, CardKpi } from '../card.ts'
 import type { Facts } from '../core/parse.ts'
 import type { EncounterRules, Rules, SharedRules } from '../core/rules.ts'
 import type { Report, SharedPull } from '../core/shared.ts'
+import type { TimelineContent } from '../timeline.ts'
 import type { BaseScoreRules, Score } from './score.ts'
 
 export type Tier = 'FIX' | 'WATCH' | 'INFO'
@@ -53,8 +55,46 @@ export interface SummaryContent<P, S extends BaseRules> {
   castSpell: (rules: Rules<S>) => string
 }
 
+// What every spec's stored timeline has, in seconds from pull start; the rest is the spec's own.
+export interface SharedTimeline {
+  alive: [number, number][]
+  // Add time, not clipped to alive time (plan 011 D3).
+  adds: [number, number][]
+}
+
+// One pull's card, as its spec's builders see it. `fired` holds the pull's findings by kind.
+export interface CardCtx<P extends SharedPull = SharedPull, S extends BaseRules = BaseRules> {
+  p: P
+  report: Report<P>
+  findings: Finding[]
+  fired: Map<string, Finding>
+  rules: Rules<S>
+}
+
+// Without `icons`, the article shows the rule's own.
+export type BuiltArticle = Omit<Article, 'tier' | 'kind' | 'icons'> & { icons?: string[] }
+// Undefined when another kind's article covers the finding.
+export type ArticleBuilder<P extends SharedPull, S extends BaseRules> = (c: CardCtx<P, S>, f: Finding) => BuiltArticle | undefined
+
+type ScoreFormats<G extends BaseScoreRules['groups']> = { [K in keyof G]: Record<keyof G[K]['items'], (v: number) => string> }
+
+// The parts of a pull card that differ per spec.
+export interface CardContent<P extends SharedPull, S extends BaseRules> {
+  // Shown after DPS and raid rank.
+  kpis: (c: CardCtx<P, S>) => CardKpi[]
+  articles: { [K in keyof S['findings']]: ArticleBuilder<P, S> }
+  // Kinds this pull can't be checked for, so they don't show as passed.
+  unchecked: (p: P) => (keyof S['findings'])[]
+  // The uptimes with a threshold line, marked bad below it.
+  uptimeLine: (rules: Rules<S>) => { names: string[]; min_pct: number }
+  // How each score item's value and baseline read.
+  scoreFormats: ScoreFormats<S['score']['groups']>
+  // Shown instead of a skipped score item's value.
+  skippedItem: string
+}
+
 // What a spec's folder exports: `rules` is its own JSON.
-export interface SpecModule<P extends SharedPull = SharedPull, S extends BaseRules = BaseRules, T extends object = object> {
+export interface SpecModule<P extends SharedPull = SharedPull, S extends BaseRules = BaseRules, T extends SharedTimeline = SharedTimeline> {
   id: string
   rules: S
   buildReport: (facts: Facts, guid: string, rules: Rules<S>) => Report<P>
@@ -63,6 +103,8 @@ export interface SpecModule<P extends SharedPull = SharedPull, S extends BaseRul
   scorePull: (p: P, rules: Rules<S>) => Score
   findings: FindingDefs<P, S>
   summary: SummaryContent<P, S>
+  card: CardContent<P, S>
+  timeline: (p: P, tl: T, rules: Rules<S>) => TimelineContent
 }
 
 // A spec ready to review with: its rules paired with the encounter files.

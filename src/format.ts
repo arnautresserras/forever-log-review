@@ -9,3 +9,5 @@ export const range = (xs: number[]) => {
   return lo === hi ? f1(lo) : `${f1(lo)}–${f1(hi)}`
 }
 export const and = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`)
+export const times = (n: number) => ['once', 'twice'][n - 1] ?? `${n} times`
+export const secondsSpan = (from: number, to: number) => `${f1(from)}–${f1(to)} s`

@@ -51,7 +51,7 @@ describe('boss time (plan 011 D3, D4)', () => {
   })
 
   it('clips the capped spans the timeline draws', () => {
-    expect(timelineView(pull, timeline, rules).capped.map((s) => [s.from, s.to])).toEqual([[15, 16]])
+    expect(timelineView(pull, timeline, spec).charts[1].spans.map((s) => [s.from, s.to])).toEqual([[15, 16]])
   })
 
   it('flags a pull with Crippling Poison and no Deadly Poison on the boss', () => {
@@ -73,7 +73,7 @@ describe('boss time (plan 011 D3, D4)', () => {
 describe('add time on screen (plan 011 D5)', () => {
   const { report, pull, timeline } = review('add-swap')
   const findings = buildFindings(report, rules)
-  const card = buildCard({ report, findings, rules, pull: 1, timelines: [timeline] })!
+  const card = buildCard({ report, findings, spec, pull: 1, timelines: [timeline] })!
   const article = (kind: string) => card.articles.find((a) => a.kind === kind)
 
   it('names the adds and the seconds on the card', () => {
@@ -98,7 +98,7 @@ describe('add time on screen (plan 011 D5)', () => {
   it('says energy was capped of the time on the boss', () => {
     const r = structuredClone(report)
     r.pulls[0].energy_capped_s = 7
-    const c = buildCard({ report: r, findings: buildFindings(r, rules), rules, pull: 1 })!
+    const c = buildCard({ report: r, findings: buildFindings(r, rules), spec, pull: 1 })!
     expect(c.articles.find((a) => a.kind === 'energy-capped')).toMatchObject({
       title: 'Energy capped 25.0% of the time on the boss',
       body: [['7.0 s capped of 28.0 s on the boss.']],
@@ -112,12 +112,12 @@ describe('add time on screen (plan 011 D5)', () => {
   })
 
   it('gives the timeline a span per add window, and none without adds', () => {
-    expect(timelineView(pull, timeline, rules).adds).toEqual([
+    expect(timelineView(pull, timeline, spec).adds).toEqual([
       { from: 16, to: 22, title: 'On adds 16.0–22.0 s' },
       { from: 34, to: 40, title: 'On adds 34.0–40.0 s' },
     ])
     const a = review('night-a')
-    expect(timelineView(a.pull, a.timeline, rules).adds).toEqual([])
-    expect(timelineView(pull, undefined, rules).adds).toEqual([])
+    expect(timelineView(a.pull, a.timeline, spec).adds).toEqual([])
+    expect(timelineView(pull, undefined, spec).adds).toEqual([])
   })
 })

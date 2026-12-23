@@ -4,6 +4,7 @@ import { round4 } from '../../core/num.ts'
 import type { Ev, Facts } from '../../core/parse.ts'
 import { addWindows, aliveSegments, aliveTime, bossGuids, inWindow, pullEvents, sameLife, selectPulls, without } from '../../core/pull.ts'
 import { encounterRules } from '../../core/rules.ts'
+import type { SharedTimeline } from '../spec.ts'
 import { DeadlyStacks } from './auras.ts'
 import { cpSpent } from './casts.ts'
 import { cpWalk } from './cp.ts'
@@ -14,10 +15,7 @@ import type { Rules, SpecRules } from './rules.ts'
 // seconds from pull start, rounded to 0.0001, the log's own resolution: any coarser and a finisher
 // logged just after `ready` lands on it, so readyWindows and cpMetrics disagree on the CP at
 // ready. Changing this shape bumps HISTORY_SCHEMA.
-export interface Timeline {
-  alive: [number, number][]
-  // Add time, not clipped to alive time (plan 011 D3).
-  adds: [number, number][]
+export interface Timeline extends SharedTimeline {
   casts: { t: number; spell: string; cp: number }[]
   cp: { t: number; cp: number }[]
   auras: { aura: string; from: number; to: number }[]

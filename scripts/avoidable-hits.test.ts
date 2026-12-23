@@ -13,7 +13,7 @@ const report = (): Report => JSON.parse(readFileSync('test-logs/ground-effect.or
 const hits = (me: number, raid_median: number, raid_max = me) => ({ me, raid_median, raid_max })
 
 function articles(r: Report) {
-  return buildCard({ report: r, findings: buildFindings(r, rules), rules, pull: 1 })!.articles
+  return buildCard({ report: r, findings: buildFindings(r, rules), spec, pull: 1 })!.articles
 }
 const article = (r: Report, kind: string) => articles(r).find((a) => a.kind === kind)
 function row(r: Report) {

@@ -48,7 +48,7 @@ describe('guide tags (plan 011 D7, D8)', () => {
 
   it('the findings and the death recap use the guide', () => {
     expect(findings.map((f) => f.kind)).toEqual(expect.arrayContaining(['avoidable-death', 'avoidable-hits', 'tank-hit-while-tank-alive']))
-    const death = buildCard({ report, findings, rules, pull: 1 })!.articles.find((a) => a.kind === 'avoidable-death')!
+    const death = buildCard({ report, findings, spec, pull: 1 })!.articles.find((a) => a.kind === 'avoidable-death')!
     const tags = death.deaths!.flatMap((d) => d.recap.map((h) => [h.ability, h.tag]))
     expect(tags).toEqual(expect.arrayContaining([['Test Pool', 'avoidable'], ['Test Slam', 'tank']]))
   })

@@ -1,7 +1,7 @@
 ---
 id: T05
 title: Generic card and timeline
-status: todo
+status: agent-verified
 size: M
 depends_on: [T04]
 verifier: default
@@ -62,4 +62,12 @@ The pull card draws whatever tables, lanes and charts the spec hands it, and Dee
 
 ## As built
 
+- Every spec's stored timeline extends `SharedTimeline` (`alive`, `adds`) in `src/specs/spec.ts`, which the shared part reads.
+- Shared article builders are in `src/specs/shared-articles.ts`. `addTimeArticle` takes the list of what the spec leaves out.
+- An article builder returns undefined when another kind's article covers the finding; `unchecked` names kinds a pull can't pass.
+- `Card.pull` went too: only the waits table read it.
+- Existing tests pass a `Spec` and read the Energy chart where they read `energy` and `capped`; what they assert is the same.
+
 ## Verification log
+
+- 2026-12-23 PASS (session model), 2 gaps fixed
