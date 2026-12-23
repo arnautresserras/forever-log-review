@@ -48,8 +48,8 @@ Links: [ROADMAP](../ROADMAP.md) M11 · next: M12 Enhancement Shaman
 | T02 | [Split the oracle](tasks/T02-oracle-split.md) | M | done | T01 | no |
 | T03 | [Shared metrics into the core](tasks/T03-core-metrics.md) | M | done | T01 | no |
 | T04 | [Spec object, findings, score and summary](tasks/T04-spec-summary.md) | M | done | T03 | no |
-| T05 | [Generic card and timeline](tasks/T05-card-timeline.md) | M | agent-verified | T04 | human |
-| T06 | [App, worker and scripts through the registry](tasks/T06-wiring.md) | S | agent-verified | T05 | human |
+| T05 | [Generic card and timeline](tasks/T05-card-timeline.md) | M | done | T04 | human |
+| T06 | [App, worker and scripts through the registry](tasks/T06-wiring.md) | S | done | T05 | human |
 | T07 | [Close-out](tasks/T07-close-out.md) | S | todo | T02, T06 | live |
 
 ## Cross-cutting checklist

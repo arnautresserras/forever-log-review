@@ -1,7 +1,7 @@
 ---
 id: T05
 title: Generic card and timeline
-status: agent-verified
+status: done
 size: M
 depends_on: [T04]
 verifier: default
@@ -71,3 +71,4 @@ The pull card draws whatever tables, lanes and charts the spec hands it, and Dee
 ## Verification log
 
 - 2026-12-23 PASS (session model), 2 gaps fixed
+- 2026-12-23 human check PASS (Arnau)

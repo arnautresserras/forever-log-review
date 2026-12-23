@@ -1,7 +1,7 @@
 ---
 id: T06
 title: App, worker and scripts through the registry
-status: agent-verified
+status: done
 size: S
 depends_on: [T05]
 verifier: default
@@ -56,3 +56,4 @@ The app, the worker and the scripts get Deep Sub from the registry, so M12 adds 
 ## Verification log
 
 - 2026-12-23 PASS (session model), 0 gaps fixed
+- 2026-12-23 human check PASS (Arnau)
