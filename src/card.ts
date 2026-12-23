@@ -1,8 +1,9 @@
 // What a pull card shows, from the report, the findings and the rules (plan 004 T06).
 // Pure: no Preact, no DOM. The wait table reads the pull directly.
+import { encounterRules, tagOf } from './core/rules.ts'
 import { excessHits, lowRankCasts, type Finding, type FindingKind } from './specs/deep-sub/findings.ts'
 import type { Pull, Report } from './specs/deep-sub/report.ts'
-import { encounterRules, tagOf, type Rules, type ScoreItemRule, type Tier } from './specs/deep-sub/rules.ts'
+import type { Rules, ScoreItemRule, Tier } from './specs/deep-sub/rules.ts'
 import { bandOf, scorePull, type Band, type ItemValues, type ScoreGroupKey } from './specs/deep-sub/score.ts'
 import type { Timeline } from './specs/deep-sub/timeline.ts'
 import { and, f1, plural, range, TIERS } from './summary.ts'

@@ -1,7 +1,21 @@
+import { BossAuras } from '../../core/boss-auras.ts'
+import { round1, round2 } from '../../core/num.ts'
 import { overlap } from '../../core/pull.ts'
-import { BossAuras, DeadlyStacks } from './boss-auras.ts'
-import { round1, round2 } from './num.ts'
 import type { PullCtx } from './report.ts'
+
+// Deadly Poison stacks per boss unit; the pull's stacks are the highest of them.
+export class DeadlyStacks {
+  private on = new Map<string, number>()
+  get max(): number {
+    return Math.max(0, ...this.on.values())
+  }
+  of(unit: string): number {
+    return this.on.get(unit) ?? 0
+  }
+  set(unit: string, stacks: number): void {
+    this.on.set(unit, stacks)
+  }
+}
 
 interface Drop {
   at: number
@@ -13,9 +27,7 @@ interface Drop {
 // it is cast, and a Deadly drop's cause looks at the swings its unit has taken so far.
 export function auraMetrics({ events, guid, bosses, enc, bossSegs, bossTime, spec }: PullCtx) {
   const { deadly } = spec
-  const up = new Map<string, number>()
-  const count = (name: string, from: number, to: number) => up.set(name, (up.get(name) ?? 0) + overlap(from, to, bossSegs))
-  const auras = new BossAuras(bosses, count)
+  const auras = new BossAuras(bosses, () => {})
   const stacks = new DeadlyStacks()
   const swings = new Map<string, number[]>([...bosses].map((b) => [b, []]))
   const removedAt = new Map<string, number>()
@@ -73,12 +85,10 @@ export function auraMetrics({ events, guid, bosses, enc, bossSegs, bossTime, spe
       removedAt.set(e.dst, e.t)
     }
   }
-  for (const [name, from] of auras.open) count(name, from, enc.end)
   advance(enc.end)
 
   const perBossTime = (x: number) => (bossTime > 0 ? x / bossTime : 0)
   return {
-    uptime_pct: Object.fromEntries(spec.uptime_auras.map((a) => [a, round1(perBossTime(up.get(a) ?? 0) * 100)])),
     death_mark_bleed_ctx: bleedCtx,
     deadly: { avg_stacks: round2(perBossTime(area)), pct_at_5: round1(perBossTime(atMax) * 100), drops },
     // Played with Crippling Poison on the boss and no Deadly Poison at all (plan 011 D6).

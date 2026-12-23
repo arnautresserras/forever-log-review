@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createParser } from '../src/core/parse.ts'
 import { snippetLine, unclassifiedAbilities } from '../src/core/unclassified.ts'
-import { abilityLookup } from '../src/specs/deep-sub/rules.ts'
+import { abilityLookup } from '../src/core/rules.ts'
 import { loadRules } from './rules.ts'
 
 const rules = loadRules()

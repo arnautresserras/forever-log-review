@@ -1,6 +1,6 @@
-import { hostile } from '../../core/pull.ts'
+import { hostile } from './pull.ts'
 import { round1 } from './num.ts'
-import type { PullCtx } from './report.ts'
+import type { SharedCtx } from './shared.ts'
 
 export interface RecapHit {
   dt: number
@@ -16,7 +16,7 @@ export interface Death {
 }
 
 // Recap hits come from the pull's events only (plan 003 D9).
-export function lives({ events, guid, enc, segs, alive, spec }: PullCtx) {
+export function lives({ events, guid, enc, segs, alive, spec }: SharedCtx) {
   const taken: { t: number; ability: string; spellId: number | null; amount: number }[] = []
   const deathTimes: number[] = []
   for (const e of events) {

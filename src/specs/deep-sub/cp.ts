@@ -1,7 +1,7 @@
+import { round1 } from '../../core/num.ts'
 import type { Facts } from '../../core/parse.ts'
 import { inWindow, overlap, sameLife } from '../../core/pull.ts'
 import { cpSpent } from './casts.ts'
-import { round1 } from './num.ts'
 import type { PullCtx } from './report.ts'
 import type { SpecRules } from './rules.ts'
 

@@ -1,6 +1,7 @@
-import { round1 } from './num.ts'
+import { round1 } from '../../core/num.ts'
+import { encounterRules, tagOf } from '../../core/rules.ts'
 import type { Pull, Report } from './report.ts'
-import { encounterRules, tagOf, type FindingRules, type Rules, type Tier } from './rules.ts'
+import type { FindingRules, Rules, Tier } from './rules.ts'
 
 export type FindingKind = keyof FindingRules
 

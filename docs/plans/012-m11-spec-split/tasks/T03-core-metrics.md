@@ -1,7 +1,7 @@
 ---
 id: T03
 title: Shared metrics into the core
-status: todo
+status: done
 size: M
 depends_on: [T01]
 verifier: default
@@ -52,4 +52,10 @@ none
 
 ## As built
 
+- `buildShared` in `src/core/shared.ts` returns the context and the `SharedPull` keys; a cast carries its log event
+  (`ev`), from which Deep Sub reads `cpSpent`. `DeadlyStacks` now lives in Deep Sub's `auras.ts`.
+- Key order inside a pull changed: shared keys come first. The goldens sort keys and the oracle compares by key.
+
 ## Verification log
+
+- 2026-12-23 PASS (session model), 0 gaps fixed

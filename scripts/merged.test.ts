@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { createParser, detectRogues, findPlayer } from '../src/core/parse.ts'
+import { createParser, detectPlayers, findPlayer } from '../src/core/parse.ts'
 import { selectPulls } from '../src/core/pull.ts'
 import { unclassifiedAbilities } from '../src/core/unclassified.ts'
 import { buildReport } from '../src/specs/deep-sub/report.ts'
 import { buildTimelines } from '../src/specs/deep-sub/timeline.ts'
-import { abilityLookup } from '../src/specs/deep-sub/rules.ts'
+import { abilityLookup } from '../src/core/rules.ts'
 import { loadRules } from './rules.ts'
 
 // test-logs/merged.txt holds two dungeon pulls, four raid pulls on one night and one on the next
@@ -51,7 +51,7 @@ describe('merged log', () => {
   })
 
   it('lists the raid rogue but not a rogue seen only in a dungeon pull', () => {
-    const names = detectRogues(facts, rules.spec.detect_spells, min).map((r) => r.name)
+    const names = detectPlayers(facts, rules.spec.detect_spells, min).map((r) => r.name)
     expect(names).toEqual(['Testrogue-Realm-EU'])
     expect(facts.events.some((e) => e.srcName === 'Testother-Realm-EU' && e.spell === 'Garrote')).toBe(true)
   })

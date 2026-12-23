@@ -46,7 +46,7 @@ Links: [ROADMAP](../ROADMAP.md) M11 · next: M12 Enhancement Shaman
 |---|---|---|---|---|---|
 | T01 | [Golden pages and records](tasks/T01-golden.md) | S | done | — | no |
 | T02 | [Split the oracle](tasks/T02-oracle-split.md) | M | done | T01 | no |
-| T03 | [Shared metrics into the core](tasks/T03-core-metrics.md) | M | todo | T01 | no |
+| T03 | [Shared metrics into the core](tasks/T03-core-metrics.md) | M | done | T01 | no |
 | T04 | [Spec object, findings, score and summary](tasks/T04-spec-summary.md) | M | todo | T03 | no |
 | T05 | [Generic card and timeline](tasks/T05-card-timeline.md) | M | todo | T04 | human |
 | T06 | [App, worker and scripts through the registry](tasks/T06-wiring.md) | S | todo | T05 | human |

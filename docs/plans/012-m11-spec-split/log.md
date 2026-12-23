@@ -9,6 +9,9 @@ History for this plan. Agents add to it; nobody reads it to do a task.
 - (T01, won't fix) Outside CI, Vitest rewrites a missing golden instead of failing; the `git status` criteria catch it.
 - (T01, won't fix) RTK's rewritten `grep -l` can report 0 hits for a pattern that matches. Check with `command grep`.
 
+- (T03, won't fix) Key order inside a stored pull changed, shared keys first: same keys and values, but the raw JSON of a
+  new record is not byte-identical to `747e4c7`. Nothing reads the order; the goldens sort keys.
+
 ## Changes
 
 - 2026-12-23: Plan created from the grill-me interview.

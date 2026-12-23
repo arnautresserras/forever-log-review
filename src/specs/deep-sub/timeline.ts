@@ -1,11 +1,14 @@
+import { BossAuras } from '../../core/boss-auras.ts'
+import { playerCasts } from '../../core/casts.ts'
+import { round4 } from '../../core/num.ts'
 import type { Ev, Facts } from '../../core/parse.ts'
 import { addWindows, aliveSegments, aliveTime, bossGuids, inWindow, pullEvents, sameLife, selectPulls, without } from '../../core/pull.ts'
-import { BossAuras, DeadlyStacks } from './boss-auras.ts'
-import { playerCasts } from './casts.ts'
+import { encounterRules } from '../../core/rules.ts'
+import { DeadlyStacks } from './auras.ts'
+import { cpSpent } from './casts.ts'
 import { cpWalk } from './cp.ts'
-import { round4 } from './num.ts'
 import { ENERGY } from './resources.ts'
-import { encounterRules, type Rules, type SpecRules } from './rules.ts'
+import type { Rules, SpecRules } from './rules.ts'
 
 // Rule-free primitives of one pull (plan 007 D2), stored with the pull in History. Times are
 // seconds from pull start, rounded to 0.0001, the log's own resolution: any coarser and a finisher
@@ -35,7 +38,7 @@ export function buildTimelines(facts: Facts, guid: string, rules: Rules): Timeli
     const encRules = encounterRules(rules, enc.id, enc.name)
     const bosses = bossGuids(events, encRules?.bosses ?? [enc.name])
 
-    // Paired as auraMetrics pairs them, across the boss units; an aura still open closes at pull end.
+    // Paired as uptimeMetrics pairs them, across the boss units; an aura still open closes at pull end.
     // Not clipped to alive time.
     const auras: Timeline['auras'] = []
     const deadly: Timeline['deadly'] = []
@@ -75,7 +78,7 @@ export function buildTimelines(facts: Facts, guid: string, rules: Rules): Timeli
     return {
       alive: aliveSegments(events, enc, guid).map(([a, b]): [number, number] => [at(a), at(b)]),
       adds: addWindows(events, enc, guid, bosses, encRules?.adds ?? []).windows.map(([a, b]): [number, number] => [at(a), at(b)]),
-      casts: playerCasts(events, guid).map((c) => ({ t: at(c.t), spell: c.spell, cp: c.cpSpent })),
+      casts: playerCasts(events, guid).map((c) => ({ t: at(c.t), spell: c.spell, cp: cpSpent(c.ev) })),
       cp: [{ t: 0, cp: walk.atEvent.get(enc.first) as number }, ...inPull.map((p) => ({ t: at(p.t), cp: p.cp }))],
       auras,
       deadly,

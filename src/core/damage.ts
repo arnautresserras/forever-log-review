@@ -1,8 +1,8 @@
-import type { Ev } from '../../core/parse.ts'
-import { BOSS_DAMAGE, hostile, petOwners } from '../../core/pull.ts'
+import type { Ev } from './parse.ts'
+import { BOSS_DAMAGE, hostile, petOwners } from './pull.ts'
 import { round1 } from './num.ts'
-import type { PullCtx } from './report.ts'
 import { tagOf } from './rules.ts'
+import type { SharedCtx } from './shared.ts'
 
 const PLAYER_DAMAGE = new Set(['SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'SWING_DAMAGE'])
 
@@ -14,7 +14,7 @@ function median(xs: number[]): number {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2
 }
 
-export function damageMetrics({ events, guid, bosses, alive, raid, encRules }: PullCtx) {
+export function damageMetrics({ events, guid, bosses, alive, raid, encRules }: SharedCtx) {
   const byAbility = new Map<string, number>()
   let total = 0
   const bySrc = new Map<string, number>()
@@ -65,7 +65,7 @@ export interface TankHit {
 
 // Plan 004 D6: tanks are the other members hit by a tank ability until the first of them dies;
 // freezing the set then keeps out whoever the boss turns to next.
-export function tankMetrics({ events, guid, enc, raid, encRules }: PullCtx) {
+export function tankMetrics({ events, guid, enc, raid, encRules }: SharedCtx) {
   const tanks: string[] = []
   const dead = new Set<string>()
   const hits: { t: number; ability: string; spellId: number; dead: Set<string> }[] = []

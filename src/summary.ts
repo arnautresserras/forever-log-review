@@ -1,11 +1,12 @@
 // What the night summary shows, from the report, the findings and the rules (plan 004 D7).
 // Pure: no Preact, no DOM.
 import type { LeftOutReason } from './core/pull.ts'
+import { encounterRules, tagOf, type EncounterRules } from './core/rules.ts'
 import { snippetLine, type UnclassifiedEncounter, type UnclassifiedSpell } from './core/unclassified.ts'
 import { scoreValue, type LastNight, type ScoreValue } from './history.ts'
 import { excessHits, lowRankCasts, type Finding, type FindingKind } from './specs/deep-sub/findings.ts'
 import type { Pull, Report } from './specs/deep-sub/report.ts'
-import { encounterRules, tagOf, type EncounterRules, type FindingRules, type Rules, type Tier } from './specs/deep-sub/rules.ts'
+import type { FindingRules, Rules, Tier } from './specs/deep-sub/rules.ts'
 import { bandOf, meanScore, scorePull, type Band } from './specs/deep-sub/score.ts'
 import type { LeftOutPull } from './review.ts'
 

@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import type { EncounterRules, Rules } from '../src/specs/deep-sub/rules.ts'
+import type { EncounterRules } from '../src/core/rules.ts'
+import type { Rules } from '../src/specs/deep-sub/rules.ts'
 
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'))
 

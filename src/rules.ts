@@ -1,5 +1,6 @@
+import type { EncounterRules } from './core/rules.ts'
 import spec from './specs/deep-sub/rules.json'
-import type { EncounterRules, Rules, SpecRules } from './specs/deep-sub/rules.ts'
+import type { Rules, SpecRules } from './specs/deep-sub/rules.ts'
 import { sourceIn, type EncounterFile, type Source } from './summary.ts'
 
 // Sorted like the oracle's glob, so a later file wins for a repeated encounter ID (plan 003 D7).

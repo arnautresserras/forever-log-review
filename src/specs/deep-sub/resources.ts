@@ -1,5 +1,5 @@
+import { pyRound, round1 } from '../../core/num.ts'
 import { overlap } from '../../core/pull.ts'
-import { pyRound, round1 } from './num.ts'
 import type { PullCtx } from './report.ts'
 
 export const ENERGY = 3

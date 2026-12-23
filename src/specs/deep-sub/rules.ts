@@ -1,22 +1,19 @@
-// Shapes of the rules JSON. The caller loads and parses the files (plan 003 D7).
-export interface SpecRules {
+import type { Rules as CoreRules, SharedRules } from '../../core/rules.ts'
+
+// Shapes of the rules JSON.
+export interface SpecRules extends SharedRules {
   spec: string
   // Names in src/icons.json, like every `icon` below: the class crest and the talent tree.
   class: string
   tree: string
   sources: string[]
   detect_spells: string[]
-  // A pull is a raid pull when its ENCOUNTER_START group size is at least this (plan 009 D1).
-  pulls: { min_raid_size: number }
-  cooldowns_s: Record<string, number>
   tracked_finishers: string[]
-  uptime_auras: string[]
   bleed_context_auras: string[]
   cp_cap: number
   energy_cap: number
   death_mark_wait_min_s: number
   death_mark_ready_cp: number
-  death_recap_s: number
   // Cast lanes in order; every other cast goes on one "Other" lane (plan 007 D5).
   timeline: { lanes: string[] }
   // `crippling_aura`: the poison a pull can be played with instead (plan 011 D6).
@@ -72,37 +69,4 @@ export interface FindingRules {
   'add-time': Kind
 }
 
-export interface EncounterRules {
-  name: string
-  // The names of its boss units; the encounter's own name when absent (plan 011 D1).
-  bosses?: string[]
-  // Units whose time counts as add time, not boss time (plan 011 D3).
-  adds?: string[]
-  // Keyed by spell ID, confirmed by a log.
-  abilities: Record<string, { name: string; tag: string }>
-  // A guide's tags, keyed by spell name, for spells whose ID no log has confirmed (plan 011 D7).
-  guide?: Record<string, { tag: string; source: string }>
-}
-
-export interface Rules {
-  spec: SpecRules
-  // Keyed by encounter ID, or by name while the ID is unknown (plan 011 D7).
-  encounters: Record<string, EncounterRules>
-}
-
-export const encounterRules = (rules: Rules, id: string, name: string): EncounterRules | undefined =>
-  rules.encounters[id] ?? rules.encounters[name]
-
-// The tag by spell ID, or by name from the guide. A null ID is a melee hit, which has no tag.
-export function tagOf(enc: EncounterRules | undefined, spellId: number | null, spell: string): string | undefined {
-  if (spellId === null) return undefined
-  return (enc?.abilities[spellId] ?? enc?.guide?.[spell])?.tag
-}
-
-// What the Unclassified panel asks of a spell: whether its ID is confirmed, and its tag so far.
-export const abilityLookup =
-  (rules: Rules) =>
-  (pull: { id: string; name: string }, spellId: number, spell: string): { confirmed: boolean; tag?: string } => {
-    const enc = encounterRules(rules, pull.id, pull.name)
-    return { confirmed: enc?.abilities[spellId] !== undefined, tag: tagOf(enc, spellId, spell) }
-  }
+export type Rules = CoreRules<SpecRules>

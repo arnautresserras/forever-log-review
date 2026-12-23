@@ -3,7 +3,7 @@
 // oracle runner.
 import { createReadStream, existsSync } from 'node:fs'
 import { performance } from 'node:perf_hooks'
-import { createParser, detectRogues, findPlayer } from '../src/core/parse.ts'
+import { createParser, detectPlayers, findPlayer } from '../src/core/parse.ts'
 import { buildReport } from '../src/specs/deep-sub/report.ts'
 import { buildTimelines } from '../src/specs/deep-sub/timeline.ts'
 import { loadRules } from './rules.ts'
@@ -24,7 +24,7 @@ for (let i = 1; i <= 3; i++) {
   const parser = createParser()
   for await (const chunk of createReadStream(fixture, 'utf8')) parser.push(chunk)
   const facts = parser.finish()
-  const rogues = detectRogues(facts, rules.spec.detect_spells, rules.spec.pulls.min_raid_size)
+  const rogues = detectPlayers(facts, rules.spec.detect_spells, rules.spec.pulls.min_raid_size)
   const guid = findPlayer(facts, player)
   buildReport(facts, guid, rules)
   buildTimelines(facts, guid, rules)

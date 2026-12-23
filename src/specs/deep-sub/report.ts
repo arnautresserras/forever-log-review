@@ -1,72 +1,24 @@
-import type { Encounter, Ev, Facts } from '../../core/parse.ts'
-import { addWindows, aliveSegments, aliveTime, bossGuids, pullEvents, raidMembers, selectPulls, without, type LeftOut, type Segment } from '../../core/pull.ts'
+import type { Encounter, Facts } from '../../core/parse.ts'
+import { selectPulls, type LeftOut } from '../../core/pull.ts'
+import { buildShared, type SharedCtx } from '../../core/shared.ts'
 import { auraMetrics } from './auras.ts'
-import { castMetrics, playerCasts, type Cast } from './casts.ts'
+import { finisherMetrics } from './casts.ts'
 import { cpMetrics, cpWalk, type CpWalk } from './cp.ts'
-import { damageMetrics, tankMetrics } from './damage.ts'
-import { lives } from './lives.ts'
-import { round1 } from './num.ts'
 import { resourceMetrics } from './resources.ts'
-import { encounterRules, type EncounterRules, type Rules, type SpecRules } from './rules.ts'
+import type { Rules, SpecRules } from './rules.ts'
 
-// What every metric of one pull reads.
-export interface PullCtx {
-  enc: Encounter
-  events: Ev[]
-  guid: string
-  bosses: Set<string>
-  segs: Segment[]
-  alive: number
-  // Add time, and alive time without it (plan 011 D3).
-  adds: Segment[]
-  bossSegs: Segment[]
-  bossTime: number
-  casts: Cast[]
-  cp: CpWalk
-  raid: string[]
+export interface PullCtx extends SharedCtx {
   spec: SpecRules
-  encRules: EncounterRules | undefined
+  cp: CpWalk
 }
 
 function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules: Rules, cp: CpWalk) {
-  const events = pullEvents(facts, enc)
-  // selectPulls kept only pulls whose roster holds the player (plan 009 D1).
-  const raid = raidMembers(events)
-  const segs = aliveSegments(events, enc, guid)
-  const encRules = encounterRules(rules, enc.id, enc.name)
-  const bosses = bossGuids(events, encRules?.bosses ?? [enc.name])
-  const { windows: adds, units } = addWindows(events, enc, guid, bosses, encRules?.adds ?? [])
-  const bossSegs = without(segs, adds)
-  const ctx: PullCtx = {
-    enc,
-    events,
-    guid,
-    bosses,
-    segs,
-    alive: aliveTime(segs),
-    adds,
-    bossSegs,
-    bossTime: aliveTime(bossSegs),
-    casts: playerCasts(events, guid),
-    cp,
-    raid,
-    spec: rules.spec,
-    encRules,
-  }
+  const shared = buildShared(facts, enc, n, guid, rules)
+  const ctx: PullCtx = { ...shared.ctx, spec: rules.spec, cp }
   return {
-    pull: n,
-    encounter: enc.name,
-    encounter_id: enc.id,
-    kill: enc.success,
-    duration_s: round1(enc.end - enc.start),
-    ...lives(ctx),
-    boss_s: round1(ctx.bossTime),
-    add_segments: adds.map(([a, b]) => [round1(a - enc.start), round1(b - enc.start)]),
-    add_units: units,
-    ...tankMetrics(ctx),
-    ...damageMetrics(ctx),
+    ...shared.pull,
     ...auraMetrics(ctx),
-    ...castMetrics(ctx),
+    ...finisherMetrics(ctx),
     ...cpMetrics(ctx),
     ...resourceMetrics(ctx),
   }

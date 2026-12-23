@@ -181,7 +181,7 @@ export function findPlayer(facts: Facts, name: string): string {
 }
 
 // Players who cast one of `spells` and are in the roster of at least one raid pull (plan 009 D3).
-export function detectRogues(facts: Facts, spells: string[], minRaidSize: number): { guid: string; name: string }[] {
+export function detectPlayers(facts: Facts, spells: string[], minRaidSize: number): { guid: string; name: string }[] {
   const inRaid = new Set<string>()
   for (const enc of facts.encounters) {
     if (enc.size < minRaidSize) continue

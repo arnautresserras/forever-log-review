@@ -5,7 +5,7 @@ import { createParser } from '../src/core/parse.ts'
 import { snippetLine, unclassifiedAbilities } from '../src/core/unclassified.ts'
 import { buildFindings } from '../src/specs/deep-sub/findings.ts'
 import type { Report } from '../src/specs/deep-sub/report.ts'
-import { abilityLookup, encounterRules, tagOf, type EncounterRules } from '../src/specs/deep-sub/rules.ts'
+import { abilityLookup, encounterRules, tagOf, type EncounterRules } from '../src/core/rules.ts'
 import { buildSummary, sourceIn, type EncounterFile, type Source } from '../src/summary.ts'
 import { loadRules } from './rules.ts'
 

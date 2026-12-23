@@ -1,6 +1,6 @@
 // The player's auras across a pull's boss units (plan 011 D2), shared by the report and the timeline
 // so both pair APPLIED and REMOVED the same way.
-import type { Ev } from '../../core/parse.ts'
+import type { Ev } from './parse.ts'
 
 export class BossAuras {
   // Open auras: name → when the first current holder got it.
@@ -39,19 +39,5 @@ export class BossAuras {
     if (this.dead.size === this.bosses.size) return false
     for (const name of this.holders.keys()) this.remove(name, e.dst, e.t)
     return true
-  }
-}
-
-// Deadly Poison stacks per boss unit; the pull's stacks are the highest of them.
-export class DeadlyStacks {
-  private on = new Map<string, number>()
-  get max(): number {
-    return Math.max(0, ...this.on.values())
-  }
-  of(unit: string): number {
-    return this.on.get(unit) ?? 0
-  }
-  set(unit: string, stacks: number): void {
-    this.on.set(unit, stacks)
   }
 }

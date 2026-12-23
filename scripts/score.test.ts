@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { round2 } from '../src/specs/deep-sub/num.ts'
+import { round2 } from '../src/core/num.ts'
 import type { Pull, Report } from '../src/specs/deep-sub/report.ts'
 import type { Rules, ScoreItemRule } from '../src/specs/deep-sub/rules.ts'
 import { scoreItems, scorePull } from '../src/specs/deep-sub/score.ts'
