@@ -16,7 +16,8 @@ Domain facts (game rules, log format, metric definitions, caveats): [docs/HANDOF
   never in CI. Unimplemented keys are reported, not failed; `npm run oracle -- --strict`
   fails on them too. Also regenerates each `test-logs/<name>.oracle.json` and compares it.
 - `npm run test-logs` — regenerates `test-logs/` from `scripts/make-test-logs.ts` and converts
-  each WoWSims log `test-logs/sim/*.csv` to `test-logs/sim-*.txt`; then run
+  each WoWSims log in `test-logs/sim/`: Deep Sub's to `test-logs/sim-deep-sub.txt`, Enhancement's
+  to `test-logs/enhancement/`; then run
   `npm run oracle` to refresh their `.oracle.json`, which are committed and compared in CI.
 - `npm run bench` — times read, parse, detect rogues and report on the fixture; local only,
   fixture needed; fails if the median of 3 runs exceeds 3000 ms (roadmap D10).

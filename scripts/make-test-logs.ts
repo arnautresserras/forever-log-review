@@ -1,7 +1,7 @@
 // Writes the synthetic logs in test-logs/ (plan 003 D5). `npm run oracle` then writes their
 // oracle output next to them; both are committed and compared in CI.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { convertSim } from './convert-sim.ts'
+import { convertSim, DEEP_SUB, ENHANCEMENT, type SimProfile } from './convert-sim.ts'
 import {
   aura, cast, CHILLHOWL, combatant, damage, died, encounterEnd, encounterStart, energize, header, NOBODY, res, swing, swingMissed, zoneChange,
   type EncounterInfo, type Spell, type Unit,
@@ -542,9 +542,15 @@ mkdirSync('test-logs/errors', { recursive: true })
 for (const [name, lines] of Object.entries(scenarios)) write(`test-logs/${name}.txt`, lines)
 for (const [code, lines] of Object.entries(errors)) write(`test-logs/errors/${code}.txt`, lines)
 
-// WoWSims logs (plan 008 D5): test-logs/sim/deep-sub-baseline.csv becomes test-logs/sim-deep-sub.txt.
-const sims = readdirSync('test-logs/sim').filter((f) => f.endsWith('.csv')).sort()
-for (const f of sims) {
-  writeFileSync(`test-logs/sim-${f.replace(/(-baseline)?\.csv$/, '')}.txt`, convertSim(readFileSync(`test-logs/sim/${f}`, 'utf8')))
+// WoWSims logs (plan 008 D5), by file name in test-logs/sim/. Enhancement's go to their own folder:
+// every log directly in test-logs/ is read as Deep Sub (plan 013 D4).
+const sims: Record<string, { profile: SimProfile; out: string }> = {
+  'deep-sub-baseline.csv': { profile: DEEP_SUB, out: 'test-logs/sim-deep-sub.txt' },
+  'enhancement-baseline.csv': { profile: ENHANCEMENT, out: 'test-logs/enhancement/sim-enhancement.txt' },
 }
-console.log(`wrote ${Object.keys(scenarios).length} logs, ${Object.keys(errors).length} error logs and ${sims.length} sim logs to test-logs/`)
+mkdirSync('test-logs/enhancement', { recursive: true })
+for (const f of readdirSync('test-logs/sim').filter((f) => f.endsWith('.csv'))) {
+  if (!sims[f]) throw new Error(`test-logs/sim/${f} has no profile in make-test-logs.ts`)
+  writeFileSync(sims[f].out, convertSim(readFileSync(`test-logs/sim/${f}`, 'utf8'), sims[f].profile))
+}
+console.log(`wrote ${Object.keys(scenarios).length} logs, ${Object.keys(errors).length} error logs and ${Object.keys(sims).length} sim logs to test-logs/`)

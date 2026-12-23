@@ -14,6 +14,7 @@ export interface Spell {
 export interface Power {
   types?: string
   cur?: string
+  max?: string
   cost?: string
   owner?: Unit
 }
@@ -52,7 +53,7 @@ const spellPart = (s: Spell) => `${s.id},"${s.name}",0x1`
 // The 19-field advanced block describing `info`.
 function adv(info: Unit, p: Power = {}): string {
   const types = p.types ?? '3'
-  const max = types.split('|').map((t) => (t === '4' ? '5' : '100')).join('|')
+  const max = p.max ?? types.split('|').map((t) => (t === '4' ? '5' : '100')).join('|')
   return [info.guid, p.owner?.guid ?? NOBODY.guid, 1000, 1000, 0, 0, 0, 0, 0, 0, types, p.cur ?? '100', max, p.cost ?? '0',
     '0.00', '0.00', 0, '0.0000', 60].join(',')
 }
@@ -92,14 +93,17 @@ export const swingMissed = (at: number, src: Unit, dst: Unit, miss: MissType = '
 export const spellMissed = (at: number, src: Unit, dst: Unit, s: Spell, miss: MissType) =>
   line(at, `${base('SPELL_MISSED', src, dst)},${spellPart(s)},${miss},nil`)
 
-export const energize = (at: number, u: Unit, s: Spell, amount: number, over: number, powerType: 3 | 4, p?: Power) =>
-  line(at, `${base('SPELL_ENERGIZE', u, u)},${spellPart(s)},${adv(u, p)},${amount.toFixed(4)},${over.toFixed(4)},${powerType},${powerType === 4 ? 5 : 100}`)
+export const energize = (at: number, u: Unit, s: Spell, amount: number, over: number, powerType: 0 | 3 | 4, p?: Power) =>
+  line(at, `${base('SPELL_ENERGIZE', u, u)},${spellPart(s)},${adv(u, p)},${amount.toFixed(4)},${over.toFixed(4)},${powerType},${powerType === 4 ? 5 : p?.max ?? 100}`)
 
 export type AuraKind =
   | 'SPELL_AURA_APPLIED' | 'SPELL_AURA_APPLIED_DOSE' | 'SPELL_AURA_REMOVED' | 'SPELL_AURA_REMOVED_DOSE' | 'SPELL_AURA_REFRESH'
 
 export const aura = (at: number, kind: AuraKind, src: Unit, dst: Unit, s: Spell, stacks?: number) =>
-  line(at, `${base(kind, src, dst)},${spellPart(s)},DEBUFF${stacks === undefined ? '' : `,${stacks}`}`)
+  line(at, `${base(kind, src, dst)},${spellPart(s)},${src === dst ? 'BUFF' : 'DEBUFF'}${stacks === undefined ? '' : `,${stacks}`}`)
+
+export const summon = (at: number, src: Unit, dst: Unit, s: Spell) =>
+  line(at, `${base('SPELL_SUMMON', src, dst)},${spellPart(s)}`)
 
 export const died = (at: number, u: Unit) => line(at, `${base('UNIT_DIED', NOBODY, u)},0`)
 
