@@ -101,6 +101,8 @@ Computed by `oracle/specs/enhancement.py`, with the constants in `src/specs/enha
 - **Mana** (`mana: {min_pct, end_pct}`): from the samples inside the pull; null without any.
 - **Self buffs** (`self_uptime_pct`): Flurry, Improved Stormstrike and Lightning Shield, tracked across the whole log. A buff removed before it was ever applied was up when the log began.
 
+**Score and findings.** The score uses metric 12's formula, with four groups of one item each, 25 points: Stormstrike `casts_on_boss` ÷ possible, mean Maelstrom hold, Flame Shock uptime, and idle shock time at 30%+ mana per boss minute. A pull where Maelstrom never got ready leaves that group out, and the other three share its points. FIX: Stormstrike or Maelstrom held 5 s or more, and Flame Shock uptime below 70%. WATCH: the shock idle 15 s or more per boss minute at 30%+ mana, and a Windfury Totem gap of 60 s or more. The deaths, avoidable and tank hits, casts vs possible, low rank and add time findings are the shared ones. The fire totem, mana and self buffs are shown and never judged. The limits live in `rules.json`.
+
 ## 6. Verification oracle
 
 Fixture: `WoWCombatLog-121426_211114.txt` from my WoW `Logs` folder (14 Chillhowl wipes, The Barrow Deeps, 14 Dec 2026). **Keep it out of git**: put it in `fixtures/` and gitignore it. Generate the oracle with:

@@ -54,8 +54,8 @@ const messages: Record<LogErrorCode | 'unexpected', (e: Failure, player?: string
       <h2>Advanced Combat Logging was off</h2>
       <p class="lede">
         The header on {where(e)}, <code>COMBAT_LOG_VERSION,…,ADVANCED_LOG_ENABLED,0</code>, says this log was
-        recorded without Advanced Combat Logging. Energy and combo points exist only in the advanced fields, so
-        this night can't be reviewed.
+        recorded without Advanced Combat Logging. Resources such as energy and mana exist only in the advanced
+        fields, so this night can't be reviewed.
       </p>
       <p class="lede">To turn it on:</p>
       <ol>
@@ -78,7 +78,7 @@ const messages: Record<LogErrorCode | 'unexpected', (e: Failure, player?: string
   'player-not-found': () => (
     <>
       <h2>Player not found</h2>
-      <p class="lede">No player of that name appears in this log. Pick one of the rogues it lists.</p>
+      <p class="lede">No player of that name appears in this log. Pick one of the players it lists.</p>
     </>
   ),
   unexpected: (e) => (
@@ -416,8 +416,8 @@ export function App() {
 
         {step === 'empty' && !overlay && (
           <div class="card drop">
-            <Icon name={specs['deep-sub'].rules.spec.tree} size={56} />
-            <span class="eyebrow">Deep Sub review</span>
+            <Icon name="Combat log" size={56} />
+            <span class="eyebrow">Raid log review</span>
             <h1>Drop a combat log</h1>
             <p class="lede">
               Drop <code>WoWCombatLog*.txt</code> anywhere on this page, or choose it. Advanced Combat Logging must
@@ -495,7 +495,7 @@ export function App() {
 
         {step === 'picking' && !overlay && players && (
           <div class="card">
-            <h2>Whose night is it?</h2>
+            <h2>Pick a player</h2>
             {players.length === 0 && noRaid ? (
               <>
                 <p class="lede">No raid pulls in this log.</p>
@@ -503,10 +503,10 @@ export function App() {
                 <LeftOutTable rows={leftOutRows(noRaid)} />
               </>
             ) : players.length === 0 ? (
-              <p class="lede">No rogue casting the Deep Sub spells was found in this log.</p>
+              <p class="lede">No Deep Sub Rogue or Enhancement Shaman raid pull was found in this log.</p>
             ) : (
               <>
-                <p class="hint">Rogues found in this log. The choice is remembered for the next log.</p>
+                <p class="hint">Players found in this log. The choice is remembered for the next log.</p>
                 <div class="rogues">
                   {players.map((p) => (
                     <button
@@ -516,7 +516,9 @@ export function App() {
                       disabled={p.guid === player?.guid && !review && !failure}
                       onClick={() => pick(p)}
                     >
-                      <Spell name={specs[p.spec].rules.spec.class}>{p.name}</Spell>
+                      <Spell name={specs[p.spec].rules.spec.class}>
+                        {p.name} · {specs[p.spec].rules.spec.spec}
+                      </Spell>
                     </button>
                   ))}
                 </div>
@@ -530,7 +532,7 @@ export function App() {
           <div class="card">
             <h2>Which night?</h2>
             <p class="hint">
-              {player?.name ?? 'This rogue'} raided on {fileNights.length} nights in this log. All of them are saved to
+              {player?.name ?? 'This player'} raided on {fileNights.length} nights in this log. All of them are saved to
               History.
             </p>
             <div class="rogues">

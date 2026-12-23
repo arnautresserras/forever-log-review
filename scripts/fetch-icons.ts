@@ -83,6 +83,7 @@ const FIXED: Record<string, string> = {
   Tank: 'ability_warrior_defensivestance',
   'Spell rank': 'inv_misc_book_09',
   'Cast count': 'inv_misc_pocketwatch_01',
+  'Combat log': 'inv_misc_book_09',
   'Healing Potion': 'inv_potion_54',
   'Restore Mana': 'inv_potion_76',
   'Thistle Tea': 'inv_drink_milk_05',

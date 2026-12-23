@@ -61,7 +61,7 @@ Links: [ROADMAP](../ROADMAP.md) M12 · built on [012](../implemented/012-m11-spe
 | T09 | [Timeline](tasks/T09-timeline.md) | M | done | T07 | no |
 | T10 | [Pull card and spec per player](tasks/T10-card.md) | M | done | T08, T09 | human: Arnau, before any push |
 | T11 | [Night summary and History](tasks/T11-night.md) | S | done | T10 | human |
-| T12 | [Start page, wording and close-out](tasks/T12-close-out.md) | S | todo | T11 | live: Gebe, on the site |
+| T12 | [Start page, wording and close-out](tasks/T12-close-out.md) | S | agent-verified | T11 | live: Gebe, on the site |
 
 ## Risks to watch
 

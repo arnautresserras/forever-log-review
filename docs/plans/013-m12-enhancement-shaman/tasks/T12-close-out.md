@@ -1,7 +1,7 @@
 ---
 id: T12
 title: Start page, wording and close-out
-status: todo
+status: agent-verified
 size: S
 depends_on: [T11]
 verifier: default
@@ -53,4 +53,8 @@ The app speaks to any reviewed spec, the docs match it, and Gebe has reviewed a 
 
 ## As built
 
+- The generic icon is the book already bundled for "Spell rank", named "Combat log" in `icons.json`; the favicon is the same file.
+
 ## Verification log
+
+- 2026-12-23 PASS (default model), 1 gap fixed

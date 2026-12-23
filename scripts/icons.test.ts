@@ -20,6 +20,7 @@ test.each([['deep-sub', loadRules().spec], ['enhancement', enhancement]])('every
     ...Object.keys(spec.top_rank),
     ...spec.timeline.lanes,
     'Unknown',
+    'Combat log',
   ]
   expect(names.filter((n) => !(n in icons))).toEqual([])
 })
