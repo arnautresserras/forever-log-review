@@ -8,6 +8,8 @@
 - `git mv` of a whole plan folder can fail on Windows with "Permission denied": move its files one by one (007).
 - `task-verifier` is offered only when Claude starts in this repo's folder (001).
 - `python -I` does not import from the script's own folder: insert it into `sys.path` first (012).
+- Outside CI, Vitest writes a missing golden instead of failing: pair `npm test` with `git status --short test-logs` (012).
+- RTK's rewritten `grep -l` can report 0 hits for a pattern that matches: check with `command grep` (012).
 
 ## Data and outside services
 
@@ -18,6 +20,7 @@
 - Synthetic logs cast placeholder or rank-1 spell IDs, so rank checks fire on them (008).
 - Guide ability names and tags are unconfirmed until a log shows them (011).
 - One player can change build between pulls of one night: check talents per pull, not per log (012).
+- Moving metrics between modules reorders a stored pull's keys: promise the same keys and values, not the same bytes (012).
 
 ## What the verifier keeps finding
 

@@ -34,7 +34,7 @@ deploys `main` to GitHub Pages.
 
 ## Layout
 
-- `src/core/` — pure TS core: parsing and metrics, runs in Node.
+- `src/core/` — pure TS core, runs in Node: parsing, and in `shared.ts` the metrics every spec shares.
 - `src/` — Preact UI. `worker.ts` reads the log and owns the Facts (plan 004 D4);
   `summary.ts` and `card.ts` shape the night summary and pull card for `night.tsx` and
   `pull.tsx`; `rules.ts` bundles the rules files for the browser; `history.ts` holds the pure
@@ -44,12 +44,20 @@ deploys `main` to GitHub Pages.
   the spell icon and tier badge every view shares, with the icons inlined into the bundle.
 - `src/icons/`, `src/icons.json` — Blizzard's icons, and spell name → icon file. A rule's `icon` in
   `rules.json` is a name in `icons.json`; a name with no icon shows the question mark.
-- `src/specs/deep-sub/` — the Deep Sub spec: `rules.json`, report and findings; `score.ts`
-  scores a pull against the sim baseline (plan 008 D3).
+- `src/specs/` — what shared code knows of a spec: `spec.ts` holds the `Spec` type (plan 012 D4),
+  `index.ts` the registry by ID, `score.ts` the score formula against the sim baseline (plan 008 D3).
+  `shared-findings.ts` and `shared-articles.ts` hold the findings, and their card articles, that any
+  spec can list.
+- `src/specs/deep-sub/` — the Deep Sub spec, and the pattern for the next one. `index.ts` exports its
+  `SpecModule`: `rules.json`, its own pull keys (`report.ts`), stored timeline, findings, score items, and
+  the content of its card and timeline (`card.ts`, `timeline-view.ts`).
 - `rules/encounters/` — one JSON per raid: each boss's ability tags, boss units and adds; read by the oracle too.
 - `scripts/` — Node scripts run directly by Node (the oracle runner); `convert-sim.ts` turns a
   WoWSims log into combat-log lines (roadmap D13).
-- `oracle/` — `reference_metrics.py`, the Python oracle.
+- `oracle/` — the Python oracle. `reference_metrics.py` is its only command and registers the specs;
+  `oracle/shared.py` computes the shared metrics, `oracle/specs/` has one module per spec.
+- `test-logs/golden/` — every test log's rendered pages and stored records, compared byte for byte by
+  `scripts/golden.test.tsx`. Update them only for an intended visible change; otherwise fix the code.
 - `fixtures/` — private combat logs, gitignored.
 - `docs/` — brief, research, plans.
 
@@ -62,6 +70,8 @@ deploys `main` to GitHub Pages.
 - Relative imports end in `.ts`; erasable syntax only (D11).
 - No network calls carrying log data, no analytics (D12).
 - Spec rules and thresholds live only in the spec's rules config (D5, D7).
+- Code outside a spec's folder receives a `Spec` and never names a spec's spells or resources
+  (plan 012 D3, D4). Exceptions: the history migration, and the leftovers M12's outline lists.
 - A change to the top-level keys of `Pull`, to the `Timeline` shape or to the fields of `PullRecord`
   bumps `HISTORY_SCHEMA` in `src/history.ts` and adds a migration (plan 006 D3, plan 007 D3,
   plan 010 D2, plan 011 D12).

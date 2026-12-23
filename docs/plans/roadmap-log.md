@@ -131,6 +131,8 @@ History for the roadmap. Nobody reads it to do a task.
   Crippling Poison on. T09 was dropped for want of Gebe's log and is now an open question. The guide tags of
   the other bosses wait for a log.
 - 2026-12-23: M11 (spec split) and M12 (Enhancement Shaman) added before M8, after two guildmates asked to try the tool.
-  M11 is planned as [012](012-m11-spec-split/), so M10 loses the number "Plan 012" its outline reserved. The question
+  M11 is planned as [012](implemented/012-m11-spec-split/), so M10 loses the number "Plan 012" its outline reserved. The question
   "Which spec or class comes after Deep Sub?" is answered: Enhancement Shaman, played by Gebe. Outlines of finished
   milestones were deleted; their plans hold the detail. This file was the roadmap's Changes section.
+- 2026-12-23: M11 done; [012](implemented/012-m11-spec-split/) moved to `implemented/`. Deep Sub's oracle output and
+  rendered pages did not change. What M12 must know from the build is in its outline.

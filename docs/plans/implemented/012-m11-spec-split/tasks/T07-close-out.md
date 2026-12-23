@@ -1,7 +1,7 @@
 ---
 id: T07
 title: Close-out
-status: todo
+status: agent-verified
 size: S
 depends_on: [T02, T06]
 verifier: default
@@ -54,3 +54,5 @@ none
 ## As built
 
 ## Verification log
+
+- 2026-12-23 PASS (session model), 1 gap fixed

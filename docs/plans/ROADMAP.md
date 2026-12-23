@@ -67,13 +67,13 @@ wrong the review produces confident false findings.
 | M5 | Cast timeline | Per-pull SVG timeline with Death Mark ready windows and bleed uptimes | done | [007](implemented/007-m5-cast-timeline/) | M3 |
 | M6 | Sim-backed spec calibration | A converted WoWSims log of ideal Deep Sub play checks the rebuilt state, sets a baseline for the rules, and the pull card shows an evaluation metric against it | done | [008](implemented/008-m6-sim-calibration/) | M5 |
 | M9 | Encounter coverage | Every boss of Barrow Deeps, Hyjal Summit and Onyxia's Lair is measured on its real boss units and has tagged abilities; team calls are not punished | done | [011](implemented/011-m9-encounter-coverage/) | M6 |
-| M11 | Spec split | A second spec is a new folder in the oracle and in the app; Deep Sub's numbers and pages are unchanged | planned | [012](012-m11-spec-split/) | M9 |
+| M11 | Spec split | A second spec is a new folder in the oracle and in the app; Deep Sub's numbers and pages are unchanged | done | [012](implemented/012-m11-spec-split/) | M9 |
 | M12 | Enhancement Shaman | Gebe drops a log and gets a scored review of the pulls played as Enhancement | outline | — | M11 |
 | M8 | Player comparison | A pull is compared against top rogues on the same fight, showing where they did better | outline | — | M9; WCL feasibility |
 | M10 | Encounter mechanics | Pulls are also judged on interrupts, avoidable debuffs and damage into immunity | outline | — | M9 |
 | M7 | WCL report import | A public Warcraft Logs report link reviews like a dropped log | outline | — | M8 |
 
-Rows are in the order they are planned: M11, M12, M8, M10, M7.
+Rows are in the order they are planned: M12, M8, M10, M7.
 
 Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 
@@ -111,6 +111,22 @@ Known from the fixtures (2026-12-23):
   is dropped once, before the pull; mana falls to 1. Thresholds must not punish what the sim does (D14).
 - The sim converter knows only Deep Sub's spells and has to learn Enhancement's.
 - Guides disagree on talents (17/34/0 or 12/34/5), and one keeps Flame Shock up only with spare mana.
+
+Known from building M11:
+
+- A spec is registered in `SPECS` in `oracle/reference_metrics.py` and in `specs` in `src/specs/index.ts`.
+- `src/rules.ts` pins `deep-sub`, and the app, the worker and the History view read that one `spec`. M12 picks it per
+  player.
+- `isTimeline` in `src/history.ts` checks an imported timeline for Deep Sub's keys (`cp`, `deadly`, `energy`). It must
+  check by spec, or a Shaman export won't import.
+- Any rogue who casts Garrote or Death Mark is reviewed as Deep Sub, whatever the build.
+- `src/app.tsx` still says "rogue", "Deep Sub spells" and "energy and combo points" on screen. That shell has no golden, so
+  changes to it need a human check.
+- `scripts/rules.ts` and `scripts/timeline-check.ts` know only Deep Sub: a second spec needs its own rules loading, and its
+  own timeline check in `scripts/oracle.ts`.
+- `scripts/golden.test.tsx` renders with the one `spec` from `src/rules.ts`, so Enhancement logs need it to pick the spec.
+- Pulls are stored as one flat object, shared keys plus the spec's (plan 012 D2). Once Enhancement pulls are stored,
+  changing that needs a migration.
 
 ### M7 — WCL report import
 
