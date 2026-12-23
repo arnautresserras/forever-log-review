@@ -1,7 +1,7 @@
 ---
 id: T02
 title: Split the oracle
-status: todo
+status: done
 size: M
 depends_on: [T01]
 verifier: opus
@@ -54,3 +54,5 @@ none
 ## As built
 
 ## Verification log
+
+- 2026-12-23 PASS (opus), 0 gaps

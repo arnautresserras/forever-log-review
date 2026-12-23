@@ -11,6 +11,7 @@ const fixture = process.env.FIXTURE ?? 'fixtures/WoWCombatLog-121426_211114.txt'
 const player = process.env.PLAYER ?? 'Karg-Threepeaks-PvP-EU'
 const python = process.env.PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3')
 const script = 'oracle/reference_metrics.py'
+const specsDir = 'oracle/specs'
 const rulesDir = 'rules/encounters'
 // One cache per fixture and player: a shared file is judged fresh by mtime alone and would hold another
 // run's output. Appended, never replacing the extension, so the cache can't overwrite the log.
@@ -62,8 +63,9 @@ async function check(log: string, name: string, oracleOut: string): Promise<bool
 }
 
 const mtime = (p: string) => statSync(p).mtimeMs
+const sources = [script, 'oracle/shared.py', ...readdirSync(specsDir).filter((f) => f.endsWith('.py')).map((f) => `${specsDir}/${f}`)]
 const rules = [...readdirSync(rulesDir).map((f) => `${rulesDir}/${f}`), 'src/specs/deep-sub/rules.json']
-if (!existsSync(oracleJson) || mtime(oracleJson) < Math.max(mtime(fixture), mtime(script), ...rules.map(mtime))) {
+if (!existsSync(oracleJson) || mtime(oracleJson) < Math.max(mtime(fixture), ...[...sources, ...rules].map(mtime))) {
   console.log(`Regenerating ${oracleJson} with ${python}...`)
   if (!runOracle(fixture, player, oracleJson)) process.exit(1)
 }
