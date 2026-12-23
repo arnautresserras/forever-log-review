@@ -1,0 +1,262 @@
+[
+ {
+  "commit": "golden",
+  "guid": "Player-1-0000000A",
+  "key": "Player-1-0000000A@2026-12-14T20:00:10.000Z",
+  "player": "Testrogue-Realm-EU",
+  "pull": {
+   "add_segments": [],
+   "add_units": [],
+   "alive_s": 30,
+   "alive_segments": [
+    [
+     0,
+     30
+    ]
+   ],
+   "avoidable_hits": {},
+   "boss_dps_alive": 5.7,
+   "boss_s": 30,
+   "cast_ids": {
+    "Death Mark": {
+     "1000001": 1
+    },
+    "Garrote": {
+     "703": 1
+    },
+    "Hemorrhage": {
+     "16511": 3
+    },
+    "Shank": {
+     "1000002": 1
+    },
+    "Thistle Tea": {
+     "7676": 1
+    }
+   },
+   "casts": {
+    "Death Mark": 1,
+    "Garrote": 1,
+    "Hemorrhage": 3,
+    "Shank": 1,
+    "Thistle Tea": 1
+   },
+   "casts_on_boss": {
+    "Death Mark": 1,
+    "Ghostly Strike": 0,
+    "Shank": 1
+   },
+   "cp_check": {
+    "matched": 1,
+    "misses": [],
+    "total": 1
+   },
+   "cp_wasted": {
+    "Hemorrhage": 1,
+    "Initiative": 1
+   },
+   "crippling_only": false,
+   "damage_share": {
+    "Melee": 100
+   },
+   "deadly": {
+    "avg_stacks": 0,
+    "drops": [],
+    "pct_at_5": 0
+   },
+   "death_mark_bleed_ctx": {
+    "": 1
+   },
+   "death_mark_waits": [],
+   "deaths": [],
+   "died_at_s": null,
+   "duration_s": 30,
+   "encounter": "Chillhowl",
+   "encounter_id": "3491",
+   "energy_capped_s": 1.5,
+   "energy_wasted": 52,
+   "finisher_cp": {
+    "Death Mark": {
+     "5": 1
+    },
+    "Rupture": {}
+   },
+   "first_death_mark_s": 10,
+   "kill": true,
+   "lateness_s": {
+    "Death Mark": [],
+    "Ghostly Strike": [],
+    "Shank": []
+   },
+   "possible": {
+    "Death Mark": 4,
+    "Ghostly Strike": 2,
+    "Shank": 4
+   },
+   "pull": 1,
+   "raid_rank": {
+    "of": 2,
+    "rank": 1
+   },
+   "tank_hits": [],
+   "uptime_pct": {
+    "Deadly Poison IV": 0,
+    "Death Mark": 0,
+    "Garrote": 0,
+    "Hemorrhage": 0,
+    "Rupture": 0
+   }
+  },
+  "savedAt": "2026-01-01T00:00:00.000Z",
+  "schema": 5,
+  "start": 1797278410,
+  "timeline": {
+   "adds": [],
+   "alive": [
+    [
+     0,
+     30
+    ]
+   ],
+   "auras": [],
+   "casts": [
+    {
+     "cp": 0,
+     "spell": "Garrote",
+     "t": 1
+    },
+    {
+     "cp": 0,
+     "spell": "Hemorrhage",
+     "t": 2
+    },
+    {
+     "cp": 0,
+     "spell": "Shank",
+     "t": 2.5
+    },
+    {
+     "cp": 0,
+     "spell": "Hemorrhage",
+     "t": 3.5
+    },
+    {
+     "cp": 0,
+     "spell": "Thistle Tea",
+     "t": 5
+    },
+    {
+     "cp": 0,
+     "spell": "Hemorrhage",
+     "t": 6
+    },
+    {
+     "cp": 5,
+     "spell": "Death Mark",
+     "t": 10
+    }
+   ],
+   "cp": [
+    {
+     "cp": 0,
+     "t": 0
+    },
+    {
+     "cp": 0,
+     "t": 1
+    },
+    {
+     "cp": 0,
+     "t": 2
+    },
+    {
+     "cp": 1,
+     "t": 2
+    },
+    {
+     "cp": 1,
+     "t": 2.5
+    },
+    {
+     "cp": 1,
+     "t": 3.5
+    },
+    {
+     "cp": 2,
+     "t": 3.5
+    },
+    {
+     "cp": 2,
+     "t": 5
+    },
+    {
+     "cp": 2,
+     "t": 6
+    },
+    {
+     "cp": 3,
+     "t": 6
+    },
+    {
+     "cp": 5,
+     "t": 7
+    },
+    {
+     "cp": 5,
+     "t": 8
+    },
+    {
+     "cp": 5,
+     "t": 9
+    },
+    {
+     "cp": 0,
+     "t": 10
+    }
+   ],
+   "deadly": [],
+   "energy": [
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 1
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 2
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 2.5
+    },
+    {
+     "cost": 0,
+     "energy": 70,
+     "t": 3.5
+    },
+    {
+     "cost": 0,
+     "energy": 40,
+     "t": 5
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 6
+    },
+    {
+     "cost": 25,
+     "energy": 75,
+     "t": 10
+    },
+    {
+     "cost": 0,
+     "energy": 85,
+     "t": 11
+    }
+   ]
+  }
+ }
+]

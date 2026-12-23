@@ -5,7 +5,12 @@ History for this plan. Agents add to it; nobody reads it to do a task.
 ## Found while working
 
 - (planning, moved to M12) Any rogue who casts Garrote or Death Mark is reviewed as Deep Sub, whatever the build.
+- (T01, won't fix) `app.tsx`'s shell (picker, night list, error pages) has no golden: T06's human check covers it.
+- (T01, won't fix) Outside CI, Vitest rewrites a missing golden instead of failing; the `git status` criteria catch it.
+- (T01, won't fix) RTK's rewritten `grep -l` can report 0 hits for a pattern that matches. Check with `command grep`.
 
 ## Changes
 
 - 2026-12-23: Plan created from the grill-me interview.
+- 2026-12-23 (T01): the fixture's player came from `PLAYER` or the default in `scripts/oracle.ts`; it is now read from
+  `fixtures/oracle.json`, because a real name may not appear in a test (roadmap D1).

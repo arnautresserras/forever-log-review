@@ -1,0 +1,149 @@
+[
+ {
+  "commit": "golden",
+  "guid": "Player-1-0000000A",
+  "key": "Player-1-0000000A@2026-12-14T20:00:10.000Z",
+  "player": "Testrogue-Realm-EU",
+  "pull": {
+   "add_segments": [],
+   "add_units": [],
+   "alive_s": 18,
+   "alive_segments": [
+    [
+     0,
+     18
+    ]
+   ],
+   "avoidable_hits": {
+    "Unstable Amethyst": {
+     "me": 3,
+     "raid_max": 3,
+     "raid_median": 1
+    }
+   },
+   "boss_dps_alive": 11.1,
+   "boss_s": 18,
+   "cast_ids": {},
+   "casts": {},
+   "casts_on_boss": {
+    "Death Mark": 0,
+    "Ghostly Strike": 0,
+    "Shank": 0
+   },
+   "cp_check": {
+    "matched": 0,
+    "misses": [],
+    "total": 0
+   },
+   "cp_wasted": {},
+   "crippling_only": false,
+   "damage_share": {
+    "Melee": 100
+   },
+   "deadly": {
+    "avg_stacks": 0,
+    "drops": [],
+    "pct_at_5": 0
+   },
+   "death_mark_bleed_ctx": {},
+   "death_mark_waits": [],
+   "deaths": [
+    {
+     "at_s": 18,
+     "killing_blow": {
+      "ability": "Melee",
+      "amount": 300,
+      "spell_id": null
+     },
+     "recap": [
+      {
+       "ability": "Unstable Amethyst",
+       "amount": 710,
+       "dt": -4,
+       "spell_id": 1306262
+      },
+      {
+       "ability": "Unstable Amethyst",
+       "amount": 720,
+       "dt": -2,
+       "spell_id": 1306262
+      },
+      {
+       "ability": "Melee",
+       "amount": 300,
+       "dt": -1,
+       "spell_id": null
+      }
+     ]
+    }
+   ],
+   "died_at_s": 18,
+   "duration_s": 30,
+   "encounter": "Amethrax",
+   "encounter_id": "3484",
+   "energy_capped_s": 0,
+   "energy_wasted": 0,
+   "finisher_cp": {
+    "Death Mark": {},
+    "Rupture": {}
+   },
+   "first_death_mark_s": 30,
+   "kill": false,
+   "lateness_s": {
+    "Death Mark": [],
+    "Ghostly Strike": [],
+    "Shank": []
+   },
+   "possible": {
+    "Death Mark": 2,
+    "Ghostly Strike": 1,
+    "Shank": 2
+   },
+   "pull": 1,
+   "raid_rank": {
+    "of": 3,
+    "rank": 1
+   },
+   "tank_hits": [],
+   "uptime_pct": {
+    "Deadly Poison IV": 0,
+    "Death Mark": 0,
+    "Garrote": 0,
+    "Hemorrhage": 0,
+    "Rupture": 0
+   }
+  },
+  "savedAt": "2026-01-01T00:00:00.000Z",
+  "schema": 5,
+  "start": 1797278410,
+  "timeline": {
+   "adds": [],
+   "alive": [
+    [
+     0,
+     18
+    ]
+   ],
+   "auras": [],
+   "casts": [],
+   "cp": [
+    {
+     "cp": 0,
+     "t": 0
+    },
+    {
+     "cp": 0,
+     "t": 18
+    }
+   ],
+   "deadly": [],
+   "energy": [
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 2
+    }
+   ]
+  }
+ }
+]

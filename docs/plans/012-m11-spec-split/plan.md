@@ -44,7 +44,7 @@ Links: [ROADMAP](../ROADMAP.md) M11 · next: M12 Enhancement Shaman
 
 | ID | Task | Size | Status | Depends on | Live / human check |
 |---|---|---|---|---|---|
-| T01 | [Golden pages and records](tasks/T01-golden.md) | S | todo | — | no |
+| T01 | [Golden pages and records](tasks/T01-golden.md) | S | done | — | no |
 | T02 | [Split the oracle](tasks/T02-oracle-split.md) | M | todo | T01 | no |
 | T03 | [Shared metrics into the core](tasks/T03-core-metrics.md) | M | todo | T01 | no |
 | T04 | [Spec object, findings, score and summary](tasks/T04-spec-summary.md) | M | todo | T03 | no |

@@ -1,0 +1,286 @@
+[
+ {
+  "commit": "golden",
+  "guid": "Player-1-0000000A",
+  "key": "Player-1-0000000A@2026-12-14T20:00:10.000Z",
+  "player": "Testrogue-Realm-EU",
+  "pull": {
+   "add_segments": [
+    [
+     16,
+     22
+    ],
+    [
+     34,
+     40
+    ]
+   ],
+   "add_units": [
+    "Fire Totem",
+    "Wind Totem"
+   ],
+   "alive_s": 40,
+   "alive_segments": [
+    [
+     0,
+     40
+    ]
+   ],
+   "avoidable_hits": {},
+   "boss_dps_alive": 10,
+   "boss_s": 28,
+   "cast_ids": {
+    "Death Mark": {
+     "1000001": 2
+    },
+    "Garrote": {
+     "703": 1
+    },
+    "Hemorrhage": {
+     "16511": 1
+    },
+    "Shank": {
+     "1000002": 2
+    }
+   },
+   "casts": {
+    "Death Mark": 2,
+    "Garrote": 1,
+    "Hemorrhage": 1,
+    "Shank": 2
+   },
+   "casts_on_boss": {
+    "Death Mark": 2,
+    "Ghostly Strike": 0,
+    "Shank": 1
+   },
+   "cp_check": {
+    "matched": 2,
+    "misses": [],
+    "total": 2
+   },
+   "cp_wasted": {},
+   "crippling_only": true,
+   "damage_share": {
+    "Melee": 100
+   },
+   "deadly": {
+    "avg_stacks": 0,
+    "drops": [],
+    "pct_at_5": 0
+   },
+   "death_mark_bleed_ctx": {
+    "Garrote": 2
+   },
+   "death_mark_waits": [
+    {
+     "casts_while_ready": [
+      "Shank"
+     ],
+     "cp_when_ready": 5,
+     "ready_4cp_s": 6,
+     "rupture_while_ready": false,
+     "wait_s": 6
+    }
+   ],
+   "deaths": [],
+   "died_at_s": null,
+   "duration_s": 40,
+   "encounter": "Elder Tangleclaw",
+   "encounter_id": "3486",
+   "energy_capped_s": 1,
+   "energy_wasted": 0,
+   "finisher_cp": {
+    "Death Mark": {
+     "5": 2
+    },
+    "Rupture": {}
+   },
+   "first_death_mark_s": 4,
+   "kill": true,
+   "lateness_s": {
+    "Death Mark": [
+     12
+    ],
+    "Ghostly Strike": [],
+    "Shank": [
+     -5
+    ]
+   },
+   "possible": {
+    "Death Mark": 3,
+    "Ghostly Strike": 2,
+    "Shank": 3
+   },
+   "pull": 1,
+   "raid_rank": {
+    "of": 2,
+    "rank": 1
+   },
+   "tank_hits": [],
+   "uptime_pct": {
+    "Deadly Poison IV": 0,
+    "Death Mark": 0,
+    "Garrote": 96.4,
+    "Hemorrhage": 0,
+    "Rupture": 0
+   }
+  },
+  "savedAt": "2026-01-01T00:00:00.000Z",
+  "schema": 5,
+  "start": 1797278410,
+  "timeline": {
+   "adds": [
+    [
+     16,
+     22
+    ],
+    [
+     34,
+     40
+    ]
+   ],
+   "alive": [
+    [
+     0,
+     40
+    ]
+   ],
+   "auras": [
+    {
+     "aura": "Garrote",
+     "from": 1,
+     "to": 38
+    }
+   ],
+   "casts": [
+    {
+     "cp": 0,
+     "spell": "Garrote",
+     "t": 1
+    },
+    {
+     "cp": 5,
+     "spell": "Death Mark",
+     "t": 4
+    },
+    {
+     "cp": 0,
+     "spell": "Shank",
+     "t": 18
+    },
+    {
+     "cp": 0,
+     "spell": "Hemorrhage",
+     "t": 19
+    },
+    {
+     "cp": 0,
+     "spell": "Shank",
+     "t": 23
+    },
+    {
+     "cp": 5,
+     "spell": "Death Mark",
+     "t": 26
+    }
+   ],
+   "cp": [
+    {
+     "cp": 0,
+     "t": 0
+    },
+    {
+     "cp": 0,
+     "t": 1
+    },
+    {
+     "cp": 5,
+     "t": 2
+    },
+    {
+     "cp": 0,
+     "t": 4
+    },
+    {
+     "cp": 5,
+     "t": 10
+    },
+    {
+     "cp": 5,
+     "t": 18
+    },
+    {
+     "cp": 5,
+     "t": 19
+    },
+    {
+     "cp": 5,
+     "t": 23
+    },
+    {
+     "cp": 0,
+     "t": 26
+    }
+   ],
+   "deadly": [],
+   "energy": [
+    {
+     "cost": 0,
+     "energy": 50,
+     "t": 1
+    },
+    {
+     "cost": 25,
+     "energy": 75,
+     "t": 4
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 15
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 18
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 19
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 20
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 22
+    },
+    {
+     "cost": 0,
+     "energy": 60,
+     "t": 23
+    },
+    {
+     "cost": 0,
+     "energy": 40,
+     "t": 24
+    },
+    {
+     "cost": 25,
+     "energy": 35,
+     "t": 26
+    },
+    {
+     "cost": 0,
+     "energy": 40,
+     "t": 34
+    }
+   ]
+  }
+ }
+]

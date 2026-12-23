@@ -1,0 +1,170 @@
+[
+ {
+  "commit": "golden",
+  "guid": "Player-1-0000000A",
+  "key": "Player-1-0000000A@2026-12-14T20:00:10.000Z",
+  "player": "Testrogue-Realm-EU",
+  "pull": {
+   "add_segments": [],
+   "add_units": [],
+   "alive_s": 3,
+   "alive_segments": [
+    [
+     0,
+     3
+    ]
+   ],
+   "avoidable_hits": {
+    "Snowdrift": {
+     "me": 1,
+     "raid_max": 1,
+     "raid_median": 0.5
+    }
+   },
+   "boss_dps_alive": 50,
+   "boss_s": 3,
+   "cast_ids": {
+    "Garrote": {
+     "703": 1
+    }
+   },
+   "casts": {
+    "Garrote": 1
+   },
+   "casts_on_boss": {
+    "Death Mark": 0,
+    "Ghostly Strike": 0,
+    "Shank": 0
+   },
+   "cp_check": {
+    "matched": 0,
+    "misses": [],
+    "total": 0
+   },
+   "cp_wasted": {},
+   "crippling_only": false,
+   "damage_share": {
+    "Melee": 100
+   },
+   "deadly": {
+    "avg_stacks": 0,
+    "drops": [],
+    "pct_at_5": 0
+   },
+   "death_mark_bleed_ctx": {},
+   "death_mark_waits": [],
+   "deaths": [
+    {
+     "at_s": 3,
+     "killing_blow": {
+      "ability": "Frost Breath",
+      "amount": 800,
+      "spell_id": 1300001
+     },
+     "recap": [
+      {
+       "ability": "Melee",
+       "amount": 600,
+       "dt": -2,
+       "spell_id": null
+      },
+      {
+       "ability": "Snowdrift",
+       "amount": 200,
+       "dt": -1,
+       "spell_id": 1305338
+      },
+      {
+       "ability": "Frost Breath",
+       "amount": 800,
+       "dt": -0.5,
+       "spell_id": 1300001
+      }
+     ]
+    }
+   ],
+   "died_at_s": 3,
+   "duration_s": 20,
+   "encounter": "Chillhowl",
+   "encounter_id": "3491",
+   "energy_capped_s": 0.3,
+   "energy_wasted": 0,
+   "finisher_cp": {
+    "Death Mark": {},
+    "Rupture": {}
+   },
+   "first_death_mark_s": 20,
+   "kill": false,
+   "lateness_s": {
+    "Death Mark": [],
+    "Ghostly Strike": [],
+    "Shank": []
+   },
+   "possible": {
+    "Death Mark": 1,
+    "Ghostly Strike": 1,
+    "Shank": 1
+   },
+   "pull": 1,
+   "raid_rank": {
+    "of": 2,
+    "rank": 1
+   },
+   "tank_hits": [],
+   "uptime_pct": {
+    "Deadly Poison IV": 0,
+    "Death Mark": 0,
+    "Garrote": 0,
+    "Hemorrhage": 0,
+    "Rupture": 0
+   }
+  },
+  "savedAt": "2026-01-01T00:00:00.000Z",
+  "schema": 5,
+  "start": 1797278410,
+  "timeline": {
+   "adds": [],
+   "alive": [
+    [
+     0,
+     3
+    ]
+   ],
+   "auras": [],
+   "casts": [
+    {
+     "cp": 0,
+     "spell": "Garrote",
+     "t": 0.5
+    }
+   ],
+   "cp": [
+    {
+     "cp": 0,
+     "t": 0
+    },
+    {
+     "cp": 0,
+     "t": 0.5
+    },
+    {
+     "cp": 0,
+     "t": 3
+    }
+   ],
+   "deadly": [],
+   "energy": [
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 0.5
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 0.8
+    }
+   ]
+  }
+ }
+]

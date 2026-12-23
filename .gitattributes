@@ -1,1 +1,2 @@
 test-logs/*.oracle.json text eol=lf
+test-logs/golden/** text eol=lf

@@ -1,7 +1,7 @@
 ---
 id: T01
 title: Golden pages and records
-status: todo
+status: done
 size: S
 depends_on: []
 verifier: default
@@ -31,8 +31,8 @@ verifier: default
     `HistoryView` over the log's records.
   - `test-logs/golden/<name>.records.json`: `toRecords` with fixed `savedAt` and `commit`, object keys sorted.
 - HTML gets a newline between `><`, so a diff is readable. An inlined `data:` URI is replaced by a short hash of itself.
-- The same for the fixture (`fixtures/WoWCombatLog-121426_211114.txt`, player from `PLAYER` or the default in
-  `scripts/oracle.ts`), into `fixtures/golden/`. Skipped when the fixture is missing.
+- The same for the fixture (`fixtures/WoWCombatLog-121426_211114.txt`, player read from
+  `fixtures/oracle.json`), into `fixtures/golden/`. Skipped when either file is missing.
 - New `tsconfig.golden.json`, referenced from `tsconfig.json`: the app config's JSX and DOM settings plus `node` types,
   including only this test. `tsconfig.node.json` excludes it, so scripts still can't use the DOM.
 - Copy `fixtures/oracle.json` to `fixtures/oracle.before-m11.json`, after `npm run oracle` on unchanged code.
@@ -56,4 +56,10 @@ none
 
 ## As built
 
+- `.gitattributes` keeps `test-logs/golden/` in LF, or a Windows checkout would break the comparison.
+- Extra goldens in `test-logs/golden/compared/`: a night with last night's comparison, and folded bosses with cards
+  that have no stored timeline.
+
 ## Verification log
+
+- 2026-12-23 PASS (session model), 3 gaps fixed

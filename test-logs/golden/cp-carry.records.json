@@ -1,0 +1,378 @@
+[
+ {
+  "commit": "golden",
+  "guid": "Player-1-0000000A",
+  "key": "Player-1-0000000A@2026-12-14T20:00:10.000Z",
+  "player": "Testrogue-Realm-EU",
+  "pull": {
+   "add_segments": [],
+   "add_units": [],
+   "alive_s": 34,
+   "alive_segments": [
+    [
+     0,
+     22
+    ],
+    [
+     28,
+     40
+    ]
+   ],
+   "avoidable_hits": {},
+   "boss_dps_alive": 9.9,
+   "boss_s": 34,
+   "cast_ids": {
+    "Death Mark": {
+     "1000001": 3
+    },
+    "Hemorrhage": {
+     "16511": 3
+    },
+    "Rupture": {
+     "1943": 4
+    },
+    "Shank": {
+     "1000002": 1
+    }
+   },
+   "casts": {
+    "Death Mark": 3,
+    "Hemorrhage": 3,
+    "Rupture": 4,
+    "Shank": 1
+   },
+   "casts_on_boss": {
+    "Death Mark": 3,
+    "Ghostly Strike": 0,
+    "Shank": 1
+   },
+   "cp_check": {
+    "matched": 6,
+    "misses": [
+     {
+      "rebuilt": 5,
+      "spell": "Rupture",
+      "spent": 4,
+      "t_s": 10
+     }
+    ],
+    "total": 7
+   },
+   "cp_wasted": {
+    "Initiative": 1
+   },
+   "crippling_only": false,
+   "damage_share": {
+    "Melee": 100
+   },
+   "deadly": {
+    "avg_stacks": 0,
+    "drops": [],
+    "pct_at_5": 0
+   },
+   "death_mark_bleed_ctx": {
+    "": 3
+   },
+   "death_mark_waits": [
+    {
+     "casts_while_ready": [
+      "Shank",
+      "Rupture"
+     ],
+     "cp_when_ready": 3,
+     "ready_4cp_s": 0,
+     "rupture_while_ready": true,
+     "wait_s": 3
+    }
+   ],
+   "deaths": [
+    {
+     "at_s": 22,
+     "killing_blow": null,
+     "recap": []
+    }
+   ],
+   "died_at_s": 22,
+   "duration_s": 40,
+   "encounter": "Chillhowl",
+   "encounter_id": "3491",
+   "energy_capped_s": 9.5,
+   "energy_wasted": 0,
+   "finisher_cp": {
+    "Death Mark": {
+     "0": 2,
+     "5": 1
+    },
+    "Rupture": {
+     "1": 1,
+     "2": 1,
+     "3": 1,
+     "4": 1
+    }
+   },
+   "first_death_mark_s": 5,
+   "kill": true,
+   "lateness_s": {
+    "Death Mark": [
+     3
+    ],
+    "Ghostly Strike": [],
+    "Shank": []
+   },
+   "possible": {
+    "Death Mark": 4,
+    "Ghostly Strike": 2,
+    "Shank": 4
+   },
+   "pull": 1,
+   "raid_rank": {
+    "of": 2,
+    "rank": 1
+   },
+   "tank_hits": [],
+   "uptime_pct": {
+    "Deadly Poison IV": 0,
+    "Death Mark": 0,
+    "Garrote": 0,
+    "Hemorrhage": 0,
+    "Rupture": 0
+   }
+  },
+  "savedAt": "2026-01-01T00:00:00.000Z",
+  "schema": 5,
+  "start": 1797278410,
+  "timeline": {
+   "adds": [],
+   "alive": [
+    [
+     0,
+     22
+    ],
+    [
+     28,
+     40
+    ]
+   ],
+   "auras": [],
+   "casts": [
+    {
+     "cp": 2,
+     "spell": "Rupture",
+     "t": 1
+    },
+    {
+     "cp": 0,
+     "spell": "Hemorrhage",
+     "t": 2
+    },
+    {
+     "cp": 5,
+     "spell": "Death Mark",
+     "t": 5
+    },
+    {
+     "cp": 0,
+     "spell": "Hemorrhage",
+     "t": 6
+    },
+    {
+     "cp": 4,
+     "spell": "Rupture",
+     "t": 10
+    },
+    {
+     "cp": 0,
+     "spell": "Shank",
+     "t": 16
+    },
+    {
+     "cp": 3,
+     "spell": "Rupture",
+     "t": 17
+    },
+    {
+     "cp": 0,
+     "spell": "Death Mark",
+     "t": 18
+    },
+    {
+     "cp": 0,
+     "spell": "Hemorrhage",
+     "t": 28
+    },
+    {
+     "cp": 1,
+     "spell": "Rupture",
+     "t": 30
+    },
+    {
+     "cp": 0,
+     "spell": "Death Mark",
+     "t": 31
+    }
+   ],
+   "cp": [
+    {
+     "cp": 2,
+     "t": 0
+    },
+    {
+     "cp": 0,
+     "t": 1
+    },
+    {
+     "cp": 0,
+     "t": 2
+    },
+    {
+     "cp": 1,
+     "t": 2
+    },
+    {
+     "cp": 3,
+     "t": 3
+    },
+    {
+     "cp": 5,
+     "t": 4
+    },
+    {
+     "cp": 0,
+     "t": 5
+    },
+    {
+     "cp": 0,
+     "t": 6
+    },
+    {
+     "cp": 1,
+     "t": 6
+    },
+    {
+     "cp": 3,
+     "t": 7
+    },
+    {
+     "cp": 5,
+     "t": 8
+    },
+    {
+     "cp": 0,
+     "t": 10
+    },
+    {
+     "cp": 1,
+     "t": 12
+    },
+    {
+     "cp": 3,
+     "t": 14
+    },
+    {
+     "cp": 3,
+     "t": 16
+    },
+    {
+     "cp": 0,
+     "t": 17
+    },
+    {
+     "cp": 0,
+     "t": 18
+    },
+    {
+     "cp": 2,
+     "t": 20
+    },
+    {
+     "cp": 0,
+     "t": 22
+    },
+    {
+     "cp": 0,
+     "t": 28
+    },
+    {
+     "cp": 1,
+     "t": 28
+    },
+    {
+     "cp": 0,
+     "t": 30
+    },
+    {
+     "cp": 0,
+     "t": 31
+    }
+   ],
+   "deadly": [],
+   "energy": [
+    {
+     "cost": 25,
+     "energy": 75,
+     "t": 1
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 2
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 2.5
+    },
+    {
+     "cost": 25,
+     "energy": 75,
+     "t": 5
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 6
+    },
+    {
+     "cost": 25,
+     "energy": 75,
+     "t": 10
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 16
+    },
+    {
+     "cost": 25,
+     "energy": 75,
+     "t": 17
+    },
+    {
+     "cost": 25,
+     "energy": 75,
+     "t": 18
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 19
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 28
+    },
+    {
+     "cost": 25,
+     "energy": 75,
+     "t": 30
+    },
+    {
+     "cost": 25,
+     "energy": 75,
+     "t": 31
+    }
+   ]
+  }
+ }
+]

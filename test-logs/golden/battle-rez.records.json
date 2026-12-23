@@ -1,0 +1,357 @@
+[
+ {
+  "commit": "golden",
+  "guid": "Player-1-0000000A",
+  "key": "Player-1-0000000A@2026-12-14T20:00:10.000Z",
+  "player": "Testrogue-Realm-EU",
+  "pull": {
+   "add_segments": [],
+   "add_units": [],
+   "alive_s": 29.5,
+   "alive_segments": [
+    [
+     0,
+     6
+    ],
+    [
+     15,
+     32
+    ],
+    [
+     43.5,
+     50
+    ]
+   ],
+   "avoidable_hits": {},
+   "boss_dps_alive": 20.3,
+   "boss_s": 29.5,
+   "cast_ids": {
+    "Death Mark": {
+     "1000001": 3
+    },
+    "Garrote": {
+     "703": 1
+    },
+    "Shank": {
+     "1000002": 4
+    }
+   },
+   "casts": {
+    "Death Mark": 3,
+    "Garrote": 1,
+    "Shank": 4
+   },
+   "casts_on_boss": {
+    "Death Mark": 3,
+    "Ghostly Strike": 0,
+    "Shank": 4
+   },
+   "cp_check": {
+    "matched": 0,
+    "misses": [
+     {
+      "rebuilt": 0,
+      "spell": "Death Mark",
+      "spent": 4,
+      "t_s": 2
+     },
+     {
+      "rebuilt": 0,
+      "spell": "Death Mark",
+      "spent": 5,
+      "t_s": 19
+     },
+     {
+      "rebuilt": 0,
+      "spell": "Death Mark",
+      "spent": 4,
+      "t_s": 29.9
+     }
+    ],
+    "total": 3
+   },
+   "cp_wasted": {},
+   "crippling_only": false,
+   "damage_share": {
+    "Melee": 100
+   },
+   "deadly": {
+    "avg_stacks": 0,
+    "drops": [],
+    "pct_at_5": 0
+   },
+   "death_mark_bleed_ctx": {
+    "": 3
+   },
+   "death_mark_waits": [],
+   "deaths": [
+    {
+     "at_s": 6,
+     "killing_blow": {
+      "ability": "Frost Breath",
+      "amount": 700,
+      "spell_id": 1300001
+     },
+     "recap": [
+      {
+       "ability": "Melee",
+       "amount": 500,
+       "dt": -2,
+       "spell_id": null
+      },
+      {
+       "ability": "Frost Breath",
+       "amount": 700,
+       "dt": -0.8,
+       "spell_id": 1300001
+      }
+     ]
+    },
+    {
+     "at_s": 32,
+     "killing_blow": {
+      "ability": "Frost Breath",
+      "amount": 650,
+      "spell_id": 1300001
+     },
+     "recap": [
+      {
+       "ability": "Rime Slam",
+       "amount": 900,
+       "dt": -6,
+       "spell_id": 1302623
+      },
+      {
+       "ability": "Melee",
+       "amount": 450,
+       "dt": -2,
+       "spell_id": null
+      },
+      {
+       "ability": "Frost Breath",
+       "amount": 650,
+       "dt": -0.5,
+       "spell_id": 1300001
+      }
+     ]
+    }
+   ],
+   "died_at_s": 6,
+   "duration_s": 50,
+   "encounter": "Chillhowl",
+   "encounter_id": "3491",
+   "energy_capped_s": 25.8,
+   "energy_wasted": 0,
+   "finisher_cp": {
+    "Death Mark": {
+     "4": 2,
+     "5": 1
+    },
+    "Rupture": {}
+   },
+   "first_death_mark_s": 2,
+   "kill": false,
+   "lateness_s": {
+    "Death Mark": [
+     0.9
+    ],
+    "Ghostly Strike": [],
+    "Shank": [
+     1.2
+    ]
+   },
+   "possible": {
+    "Death Mark": 3,
+    "Ghostly Strike": 2,
+    "Shank": 3
+   },
+   "pull": 1,
+   "raid_rank": {
+    "of": 2,
+    "rank": 1
+   },
+   "tank_hits": [
+    {
+     "ability": "Rime Slam",
+     "at_s": 26,
+     "spell_id": 1302623,
+     "tank_alive": null
+    }
+   ],
+   "uptime_pct": {
+    "Deadly Poison IV": 0,
+    "Death Mark": 0,
+    "Garrote": 0,
+    "Hemorrhage": 0,
+    "Rupture": 0
+   }
+  },
+  "savedAt": "2026-01-01T00:00:00.000Z",
+  "schema": 5,
+  "start": 1797278410,
+  "timeline": {
+   "adds": [],
+   "alive": [
+    [
+     0,
+     6
+    ],
+    [
+     15,
+     32
+    ],
+    [
+     43.5,
+     50
+    ]
+   ],
+   "auras": [],
+   "casts": [
+    {
+     "cp": 0,
+     "spell": "Garrote",
+     "t": 1
+    },
+    {
+     "cp": 4,
+     "spell": "Death Mark",
+     "t": 2
+    },
+    {
+     "cp": 0,
+     "spell": "Shank",
+     "t": 3
+    },
+    {
+     "cp": 0,
+     "spell": "Shank",
+     "t": 18.3
+    },
+    {
+     "cp": 5,
+     "spell": "Death Mark",
+     "t": 19
+    },
+    {
+     "cp": 0,
+     "spell": "Shank",
+     "t": 29.5
+    },
+    {
+     "cp": 4,
+     "spell": "Death Mark",
+     "t": 29.9
+    },
+    {
+     "cp": 0,
+     "spell": "Shank",
+     "t": 43.5
+    }
+   ],
+   "cp": [
+    {
+     "cp": 0,
+     "t": 0
+    },
+    {
+     "cp": 0,
+     "t": 1
+    },
+    {
+     "cp": 0,
+     "t": 2
+    },
+    {
+     "cp": 0,
+     "t": 3
+    },
+    {
+     "cp": 0,
+     "t": 6
+    },
+    {
+     "cp": 0,
+     "t": 18.3
+    },
+    {
+     "cp": 0,
+     "t": 19
+    },
+    {
+     "cp": 0,
+     "t": 29.5
+    },
+    {
+     "cp": 0,
+     "t": 29.9
+    },
+    {
+     "cp": 0,
+     "t": 32
+    },
+    {
+     "cp": 0,
+     "t": 43.5
+    }
+   ],
+   "deadly": [],
+   "energy": [
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 1
+    },
+    {
+     "cost": 25,
+     "energy": 75,
+     "t": 2
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 2.5
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 3
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 18.3
+    },
+    {
+     "cost": 25,
+     "energy": 75,
+     "t": 19
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 20
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 29.5
+    },
+    {
+     "cost": 25,
+     "energy": 75,
+     "t": 29.9
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 43.5
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 44
+    }
+   ]
+  }
+ }
+]
