@@ -1,7 +1,7 @@
 ---
 id: T07
 title: Close-out
-status: agent-verified
+status: done
 size: S
 depends_on: [T02, T06]
 verifier: default
@@ -56,3 +56,4 @@ none
 ## Verification log
 
 - 2026-12-23 PASS (session model), 1 gap fixed
+- 2026-12-23 live check PASS (Arnau)
