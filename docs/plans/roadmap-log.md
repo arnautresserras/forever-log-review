@@ -143,3 +143,5 @@ History for the roadmap. Nobody reads it to do a task.
 - 2026-12-23: M12 done; [013](implemented/013-m12-enhancement-shaman/) moved to `implemented/`, after Arnau reported the live
   check passed. D8 now also stores each pull's spec and build (history schema 6). M12's outline is deleted; the scripts that still
   know one spec are named in `CLAUDE.md`.
+- 2026-12-24: M13 (Beast Mastery Hunter) added before M8 and planned as [014](014-m13-beast-mastery-hunter/): a guildmate asked for
+  it, and M8 still waits on what the Warcraft Logs API offers.
