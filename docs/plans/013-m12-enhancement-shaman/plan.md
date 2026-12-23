@@ -44,7 +44,7 @@ Links: [ROADMAP](../ROADMAP.md) M12 · built on [012](../implemented/012-m11-spe
 | ID | Task | Size | Status | Depends on | Live / human check |
 |---|---|---|---|---|---|
 | T01 | [Convert the Enhancement sim log](tasks/T01-convert-sim.md) | M | done | — | no |
-| T02 | [Build from talents, per pull](tasks/T02-build.md) | M | todo | T01 | no |
+| T02 | [Build from talents, per pull](tasks/T02-build.md) | M | done | T01 | no |
 | T03 | [Enhancement metrics in the oracle](tasks/T03-oracle-metrics.md) | M | todo | T02 | no |
 | T04 | [Threshold table and gate](tasks/T04-threshold-gate.md) | S | todo | T03 | human (gate) |
 

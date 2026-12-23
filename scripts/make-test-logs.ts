@@ -1,7 +1,7 @@
 // Writes the synthetic logs in test-logs/ (plan 003 D5). `npm run oracle` then writes their
 // oracle output next to them; both are committed and compared in CI.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { convertSim, DEEP_SUB, ENHANCEMENT, type SimProfile } from './convert-sim.ts'
+import { convertSim, DEEP_SUB, ENHANCEMENT, SUBTLETY, type SimProfile } from './convert-sim.ts'
 import {
   aura, cast, CHILLHOWL, combatant, damage, died, encounterEnd, encounterStart, energize, header, NOBODY, res, swing, swingMissed, zoneChange,
   type EncounterInfo, type Spell, type Unit,
@@ -81,7 +81,7 @@ const clock = (days: number, hh: number, mm: number) => days * 86400 + (hh - 20)
 // `held` one is cast 4 s later, which is the dm-wait FIX.
 const nightPull = (t: number, held: boolean) => [
   encounterStart(t),
-  combatant(t, ROGUE),
+  combatant(t, ROGUE, SUBTLETY),
   combatant(t, MAGE),
   cast(t + 1, ROGUE, BOSS, S.deathMark, FINISHER(0)),
   swing(t + 2, ROGUE, BOSS, 150),
@@ -97,7 +97,7 @@ const nightPull = (t: number, held: boolean) => [
 // Gate Slam, an ability no rules file lists.
 const dungeonPull = (t: number, members: Unit[]) => [
   encounterStart(t, DUNGEON, 5),
-  ...members.map((u) => combatant(t, u)),
+  ...members.map((u) => combatant(t, u, u === ROGUE ? SUBTLETY : undefined)),
   cast(t + 1, members[0], DUNGEON_BOSS, S.garrote),
   swing(t + 2, members[0], DUNGEON_BOSS, 150),
   damage(t + 3, DUNGEON_BOSS, members[0], S.gateSlam, 400),
@@ -152,7 +152,7 @@ const scenarios: Record<string, string[]> = {
   basic: [
     header(0),
     encounterStart(10),
-    combatant(10, ROGUE),
+    combatant(10, ROGUE, SUBTLETY),
     combatant(10, MAGE),
     cast(11, ROGUE, BOSS, S.garrote),
     damage(11.5, ROGUE, BOSS, S.garrote, 300, 'SPELL_PERIODIC_DAMAGE'),
@@ -171,7 +171,7 @@ const scenarios: Record<string, string[]> = {
   'battle-rez': [
     header(0),
     encounterStart(10),
-    combatant(10, ROGUE),
+    combatant(10, ROGUE, SUBTLETY),
     combatant(10, DRUID),
     cast(11, ROGUE, BOSS, S.garrote),
     cast(12, ROGUE, BOSS, S.deathMark, FINISHER(4)),
@@ -200,7 +200,7 @@ const scenarios: Record<string, string[]> = {
   'no-death': [
     header(0),
     encounterStart(10),
-    combatant(10, ROGUE),
+    combatant(10, ROGUE, SUBTLETY),
     combatant(10, MAGE),
     cast(11, ROGUE, BOSS, S.deathMark, FINISHER(4)),
     cast(11.5, ROGUE, BOSS, S.ghostlyStrike),
@@ -224,7 +224,7 @@ const scenarios: Record<string, string[]> = {
     header(0),
     damage(9, BOSS, ROGUE, S.frostBreath, 400),
     encounterStart(10),
-    combatant(10, ROGUE),
+    combatant(10, ROGUE, SUBTLETY),
     combatant(10, MAGE),
     cast(10.5, ROGUE, BOSS, S.garrote),
     swing(10.8, ROGUE, BOSS, 150),
@@ -241,7 +241,7 @@ const scenarios: Record<string, string[]> = {
     header(0),
     energize(5, ROGUE, S.premeditation, 2, 0, 4),
     encounterStart(10),
-    combatant(10, ROGUE),
+    combatant(10, ROGUE, SUBTLETY),
     combatant(10, MAGE),
     cast(11, ROGUE, BOSS, S.rupture, FINISHER(2)),
     cast(12, ROGUE, BOSS, S.hemorrhage),
@@ -275,7 +275,7 @@ const scenarios: Record<string, string[]> = {
   'dm-ready-cp': [
     header(0),
     encounterStart(10),
-    combatant(10, ROGUE),
+    combatant(10, ROGUE, SUBTLETY),
     combatant(10, MAGE),
     cast(11, ROGUE, BOSS, S.deathMark, FINISHER(0)),
     swing(12, ROGUE, BOSS, 150),
@@ -297,7 +297,7 @@ const scenarios: Record<string, string[]> = {
   'deadly-never': [
     header(0),
     encounterStart(10),
-    combatant(10, ROGUE),
+    combatant(10, ROGUE, SUBTLETY),
     combatant(10, MAGE),
     cast(11, ROGUE, BOSS, S.garrote),
     aura(11, 'SPELL_AURA_APPLIED', ROGUE, BOSS, S.garrote),
@@ -313,7 +313,7 @@ const scenarios: Record<string, string[]> = {
   'deadly-drops': chrono([
     header(0),
     encounterStart(10),
-    combatant(10, ROGUE),
+    combatant(10, ROGUE, SUBTLETY),
     combatant(10, MAGE),
     ...[11, 12.5, 14, 15.5, 17, 18.5, 20, 21.5, 23, 24.5, 26, 27.5, 29].map((t) => swing(t, ROGUE, BOSS, 150)),
     swingMissed(19.2, ROGUE, BOSS),
@@ -344,7 +344,7 @@ const scenarios: Record<string, string[]> = {
   'pet-and-avoidable': chrono([
     header(0),
     encounterStart(10),
-    combatant(10, ROGUE),
+    combatant(10, ROGUE, SUBTLETY),
     combatant(10, HUNTER),
     combatant(10, MAGE),
     cast(11, ROGUE, BOSS, S.garrote),
@@ -370,7 +370,7 @@ const scenarios: Record<string, string[]> = {
   'tank-hits': [
     header(0),
     encounterStart(10),
-    combatant(10, ROGUE),
+    combatant(10, ROGUE, SUBTLETY),
     combatant(10, DRUID),
     combatant(10, MAGE),
     swing(11, ROGUE, BOSS, 150),
@@ -384,7 +384,7 @@ const scenarios: Record<string, string[]> = {
     swing(21, ROGUE, BOSS, 160),
     encounterEnd(30, 10, false),
     encounterStart(40),
-    combatant(40, ROGUE),
+    combatant(40, ROGUE, SUBTLETY),
     combatant(40, DRUID),
     combatant(40, MAGE),
     swing(41, ROGUE, BOSS, 150),
@@ -396,7 +396,7 @@ const scenarios: Record<string, string[]> = {
   resources: [
     header(0),
     encounterStart(10),
-    combatant(10, ROGUE),
+    combatant(10, ROGUE, SUBTLETY),
     combatant(10, MAGE),
     cast(11, ROGUE, BOSS, S.garrote, { cur: '100' }),
     cast(12, ROGUE, BOSS, S.hemorrhage, { cur: '100' }),
@@ -420,7 +420,7 @@ const scenarios: Record<string, string[]> = {
   council: [
     header(0),
     encounterStart(10, COUNCIL),
-    combatant(10, ROGUE),
+    combatant(10, ROGUE, SUBTLETY),
     combatant(10, MAGE),
     damage(10.5, MAGE, ANN, S.fireball, 900),
     cast(11, ROGUE, BOB, S.garrote),
@@ -436,7 +436,7 @@ const scenarios: Record<string, string[]> = {
   'two-bosses': [
     header(0),
     encounterStart(10, KHALITH_ENC),
-    combatant(10, ROGUE),
+    combatant(10, ROGUE, SUBTLETY),
     combatant(10, MAGE),
     cast(11, ROGUE, KHALITH, S.garrote),
     aura(11, 'SPELL_AURA_APPLIED', ROGUE, KHALITH, S.garrote),
@@ -464,7 +464,7 @@ const scenarios: Record<string, string[]> = {
   'ground-effect': [
     header(0),
     encounterStart(10, AMETHRAX_ENC),
-    combatant(10, ROGUE),
+    combatant(10, ROGUE, SUBTLETY),
     combatant(10, MAGE),
     combatant(10, DRUID),
     swing(12, ROGUE, AMETHRAX, 200),
@@ -482,7 +482,7 @@ const scenarios: Record<string, string[]> = {
   'add-swap': [
     header(0),
     encounterStart(10, TANGLECLAW_ENC),
-    combatant(10, ROGUE),
+    combatant(10, ROGUE, SUBTLETY),
     combatant(10, MAGE),
     cast(11, ROGUE, TANGLECLAW, S.garrote, { cur: '50' }),
     aura(11, 'SPELL_AURA_APPLIED', ROGUE, TANGLECLAW, S.garrote),
@@ -508,7 +508,7 @@ const scenarios: Record<string, string[]> = {
   'guide-tags': [
     header(0),
     encounterStart(10, GUIDE_ENC),
-    combatant(10, ROGUE),
+    combatant(10, ROGUE, SUBTLETY),
     combatant(10, MAGE),
     combatant(10, DRUID),
     swing(12, ROGUE, GUIDE_BOSS, 200),
@@ -530,7 +530,7 @@ const errors: Record<string, string[]> = {
   'advanced-logging-off': [
     header(0, 0),
     encounterStart(10),
-    combatant(10, ROGUE),
+    combatant(10, ROGUE, SUBTLETY),
     cast(11, ROGUE, BOSS, S.garrote),
     encounterEnd(40, 10, true),
   ],

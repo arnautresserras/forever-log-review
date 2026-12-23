@@ -72,7 +72,9 @@ export const encounterStart = (at: number, enc = CHILLHOWL, size = 10) =>
 export const encounterEnd = (at: number, startAt: number, kill: boolean, enc = CHILLHOWL, size = 10) =>
   line(at, `ENCOUNTER_END,${enc.id},"${enc.name}",243,${size},${kill ? 1 : 0},${Math.round((at - startAt) * 1000)}`)
 
-export const combatant = (at: number, u: Unit) => line(at, `COMBATANT_INFO,${u.guid},0,100,100,100,100,0,0,0`)
+// `talents` are [node, rank] pairs; their entry IDs are never read.
+export const combatant = (at: number, u: Unit, talents?: [node: number, rank: number][]) =>
+  line(at, `COMBATANT_INFO,${u.guid},0,100,100,100,100,0,0,0${talents ? `,[${talents.map(([n, r]) => `(${n},1,${r})`).join(',')}]` : ''}`)
 
 export const cast = (at: number, src: Unit, dst: Unit, s: Spell, p?: Power) =>
   line(at, `${base('SPELL_CAST_SUCCESS', src, dst)},${spellPart(s)},${adv(src, p)}`)

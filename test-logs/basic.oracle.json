@@ -104,5 +104,11 @@
    }
   }
  ],
- "left_out": []
+ "left_out": [],
+ "builds": [
+  {
+   "class": "Rogue",
+   "tree": "Subtlety"
+  }
+ ]
 }

@@ -210,5 +210,15 @@
    "encounter_id": "3491",
    "reason": "not-in-roster"
   }
+ ],
+ "builds": [
+  {
+   "class": "Rogue",
+   "tree": "Subtlety"
+  },
+  {
+   "class": "Rogue",
+   "tree": "Subtlety"
+  }
  ]
 }

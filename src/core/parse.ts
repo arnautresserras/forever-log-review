@@ -19,6 +19,8 @@ export class LogError extends Error {
   }
 }
 
+export interface Talent { node: number; rank: number }
+
 export interface Ev {
   t: number
   kind: string
@@ -37,6 +39,8 @@ export interface Ev {
   over?: number
   powerType?: number
   stacks?: number
+  // On COMBATANT_INFO.
+  talents?: Talent[]
 }
 
 export interface Encounter {
@@ -80,10 +84,16 @@ const SPELL_DAMAGE = new Set(['SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'RANGE_DA
 
 const nums = (field: string) => field.split('|').map(Number)
 
+// COMBATANT_INFO's first [...] group: (node,entry,rank) per talent. The later groups are gear and auras.
+function talentsOf(f: string[]): Talent[] {
+  const group = /\[([^\]]*)\]/.exec(f.join(','))?.[1] ?? ''
+  return [...group.matchAll(/\((\d+),\d+,(\d+)\)/g)].map(([, node, rank]) => ({ node: Number(node), rank: Number(rank) }))
+}
+
 function toEvent(t: number, f: string[]): Ev | undefined {
   const kind = f[0]
   if (kind === 'ENCOUNTER_START' || kind === 'ENCOUNTER_END') return { t, kind, src: '', srcName: '', dst: '', dstName: '' }
-  if (kind === 'COMBATANT_INFO') return { t, kind, src: f[1], srcName: '', dst: '', dstName: '' }
+  if (kind === 'COMBATANT_INFO') return { t, kind, src: f[1], srcName: '', dst: '', dstName: '', talents: talentsOf(f) }
   if (!BASE.has(kind)) return undefined
   const ev: Ev = { t, kind, src: f[1], srcName: f[2], dst: f[5], dstName: f[6] }
   if (kind.startsWith('SWING')) {

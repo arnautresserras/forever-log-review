@@ -272,5 +272,19 @@
    }
   }
  ],
- "left_out": []
+ "left_out": [],
+ "builds": [
+  {
+   "class": "Rogue",
+   "tree": "Subtlety"
+  },
+  {
+   "class": "Rogue",
+   "tree": "Subtlety"
+  },
+  {
+   "class": "Rogue",
+   "tree": "Subtlety"
+  }
+ ]
 }

@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { createReadStream, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { pullBuilds } from '../src/core/build.ts'
 import { createParser, findPlayer } from '../src/core/parse.ts'
 import type { Report } from '../src/specs/deep-sub/report.ts'
 import type { Timeline } from '../src/specs/deep-sub/timeline.ts'
@@ -12,7 +13,7 @@ const player = process.env.PLAYER ?? 'Karg-Threepeaks-PvP-EU'
 const python = process.env.PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3')
 const script = 'oracle/reference_metrics.py'
 const specsDir = 'oracle/specs'
-const rulesDir = 'rules/encounters'
+const rulesDirs = ['rules/encounters', 'rules/classes']
 const specRules = loadRules()
 const spec = loadSpec(specRules)
 // One cache per fixture and player: a shared file is judged fresh by mtime alone and would hold another
@@ -46,7 +47,8 @@ async function check(log: string, name: string, oracleOut: string): Promise<bool
   const facts = parser.finish()
   const guid = findPlayer(facts, name)
   const report = spec.buildReport(facts, guid, spec.rules)
-  const r = compare(readFileSync(oracleOut, 'utf8'), report, strict)
+  const builds = pullBuilds(facts, guid, spec.rules.spec.pulls.min_raid_size)
+  const r = compare(readFileSync(oracleOut, 'utf8'), { ...report, builds }, strict)
   const file = log.split('/').pop()
   console.log(`${file}: checked ${r.checked} · mismatches ${r.mismatches.length} · not implemented ${r.notImplemented.length} · unexpected ${r.unexpected.length}`)
   for (const m of r.mismatches) console.log(`  mismatch ${m}`)
@@ -66,7 +68,7 @@ async function check(log: string, name: string, oracleOut: string): Promise<bool
 
 const mtime = (p: string) => statSync(p).mtimeMs
 const sources = [script, 'oracle/shared.py', ...readdirSync(specsDir).filter((f) => f.endsWith('.py')).map((f) => `${specsDir}/${f}`)]
-const rules = [...readdirSync(rulesDir).map((f) => `${rulesDir}/${f}`), `src/specs/${spec.id}/rules.json`]
+const rules = [...rulesDirs.flatMap((d) => readdirSync(d).map((f) => `${d}/${f}`)), `src/specs/${spec.id}/rules.json`]
 if (!existsSync(oracleJson) || mtime(oracleJson) < Math.max(mtime(fixture), ...[...sources, ...rules].map(mtime))) {
   console.log(`Regenerating ${oracleJson} with ${python}...`)
   if (!runOracle(fixture, player, oracleJson)) process.exit(1)

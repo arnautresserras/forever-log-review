@@ -19,6 +19,7 @@ type SimSpell = Spell & SpellInfo
 
 export interface SimProfile {
   player: Unit
+  talents: [node: number, rank: number][]
   spells: Record<number, SpellInfo>
   // The sim names an item where the game logs the spell the item casts.
   items: Record<number, SimSpell>
@@ -55,8 +56,12 @@ export const ITEMS: Record<number, SimSpell> = {
   13965: { id: 1318944, name: "Blackhand's Breadth", kind: 'cast' },
 }
 
+// Made-up talents, most points in Subtlety; node 110866 is in no tree's range (plan 013 T02).
+export const SUBTLETY: [node: number, rank: number][] = [[105737, 5], [105745, 5], [105756, 3], [105716, 5], [105760, 2], [110866, 1]]
+
 export const DEEP_SUB: SimProfile = {
   player: { guid: 'Player-1-0000000A', name: 'Testrogue-Realm-EU' },
+  talents: SUBTLETY,
   spells: SPELLS,
   items: ITEMS,
   power: { name: 'energy', type: 3 },
@@ -65,6 +70,8 @@ export const DEEP_SUB: SimProfile = {
 
 export const ENHANCEMENT: SimProfile = {
   player: { guid: 'Player-1-0000000F', name: 'Testshaman-Realm-EU' },
+  // Made up, most points in Enhancement.
+  talents: [[104740, 5], [104748, 5], [104756, 3], [104724, 5], [104764, 2]],
   spells: {
     10414: { name: 'Earth Shock', kind: 'cast' },
     // Not confirmed by a log: name and unit from Wowhead.
@@ -265,7 +272,7 @@ export function convertSim(csv: string, profile: SimProfile): string {
     header(Math.min(0, ...prePull.map((e) => e.t))),
     ...prePull.map((e) => e.text),
     encounterStart(0, ENCOUNTER),
-    combatant(0, player),
+    combatant(0, player, profile.talents),
     ...events.filter((e) => e.t >= 0).map((e) => e.text),
     encounterEnd(end, 0, true, ENCOUNTER),
   ]

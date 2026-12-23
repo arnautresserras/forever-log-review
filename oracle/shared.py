@@ -2,7 +2,7 @@
 
 Of a spec's rules it reads only `pulls`, `cooldowns_s`, `uptime_auras` and `death_recap_s`.
 """
-import csv, json, statistics as S
+import csv, json, re, statistics as S
 from datetime import datetime
 from collections import defaultdict, Counter
 from pathlib import Path
@@ -20,6 +20,10 @@ RULES = {}
 for f in sorted((Path(__file__).resolve().parent.parent / 'rules' / 'encounters').glob('*.json')):
     for enc_id, enc in json.load(open(f, encoding='utf-8'))['encounters'].items():
         RULES[enc_id] = enc
+
+# Class rules: talent node ranges per tree, ends included, in file name order.
+CLASSES = [json.load(open(f, encoding='utf-8'))
+           for f in sorted((Path(__file__).resolve().parent.parent / 'rules' / 'classes').glob('*.json'))]
 
 # Plan 011 D7: by ID first, then by name; `guide` applies only to a spell ID that `abilities` lacks.
 def encounter_rules(enc_id, name): return RULES.get(enc_id) or RULES.get(name) or {}
@@ -56,6 +60,23 @@ def alive_segments(ev, st, en, me):
 def overlap(a, b, segs): return sum(max(0, min(b, y) - max(a, x)) for x, y in segs)
 
 def raid_members(ev): return list(dict.fromkeys(r[1] for t, r in ev if r[0] == 'COMBATANT_INFO'))
+
+def talents_of(r):
+    # COMBATANT_INFO's first [...] group: (node,entry,rank) per talent. The later groups are gear and auras.
+    group = re.search(r'\[([^\]]*)\]', ','.join(r))
+    return [(int(n), int(rank)) for n, rank in re.findall(r'\((\d+),\d+,(\d+)\)', group[1])] if group else []
+
+def build_of(talents):
+    # Plan 013 D2: the tree with the most points; the first one wins a tie. A node no range holds is ignored.
+    best, most = None, 0
+    for c in CLASSES:
+        for tree, (first, last) in c['trees'].items():
+            points = sum(rank for node, rank in talents if first <= node <= last)
+            if points > most: best, most = {'class': c['class'], 'tree': tree}, points
+    return best
+
+def pull_build(p):
+    return build_of(talents_of(next(r for t, r in p.ev if r[0] == 'COMBATANT_INFO' and r[1] == p.me)))
 
 NOBODY = '0000000000000000'
 def is_creature(guid): return guid.startswith(('Creature-', 'Vehicle-'))

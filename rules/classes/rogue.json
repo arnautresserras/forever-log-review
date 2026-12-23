@@ -1,0 +1,8 @@
+{
+  "class": "Rogue",
+  "trees": {
+    "Assassination": [105709, 105736],
+    "Combat": [105757, 105777],
+    "Subtlety": [105737, 105756]
+  }
+}

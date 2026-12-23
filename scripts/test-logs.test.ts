@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { pullBuilds } from '../src/core/build.ts'
 import { createParser, findPlayer, LogError } from '../src/core/parse.ts'
 import { buildReport } from '../src/specs/deep-sub/report.ts'
 import { compare } from './compare.ts'
@@ -12,7 +13,8 @@ function review(path: string) {
   const parser = createParser()
   parser.push(readFileSync(path, 'utf8'))
   const facts = parser.finish()
-  return buildReport(facts, findPlayer(facts, 'Testrogue-Realm-EU'), rules)
+  const guid = findPlayer(facts, 'Testrogue-Realm-EU')
+  return { ...buildReport(facts, guid, rules), builds: pullBuilds(facts, guid, rules.spec.pulls.min_raid_size) }
 }
 
 describe('synthetic logs match their committed oracle output', () => {

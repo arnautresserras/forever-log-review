@@ -1,7 +1,7 @@
 ---
 id: T02
 title: Build from talents, per pull
-status: todo
+status: done
 size: M
 depends_on: [T01]
 verifier: default
@@ -28,7 +28,8 @@ The oracle and the TS core both name the class and talent tree a player used in 
 - New `rules/classes/rogue.json` and `rules/classes/shaman.json`: `{ "class": "Shaman", "trees": { "<name>": [first, last] } }`,
   talent node IDs, ends included.
   - Shaman, from Gebe's two builds: Restoration 104724–104739, Enhancement 104740–104756, Elemental 104757–104772.
-  - Rogue: Subtlety 105737–105756, from Arnau's build. Assassination 105709–105736 and Combat 105757–105780 are inferred.
+  - Rogue: Subtlety 105737–105756, from Arnau's build. Assassination 105709–105736 and Combat 105757–105777 are inferred;
+    mages use 105778 on.
   - A few nodes sit outside their tree's range (104729, 105708, 110866). Ignore a node no range holds; the main tree is
     clear without them.
 - `COMBATANT_INFO` lists talents as the first `[(node,entry,rank),…]` group. The parser keeps node and rank for each
@@ -60,4 +61,11 @@ The oracle and the TS core both name the class and talent tree a player used in 
 
 ## As built
 
+- Started from `6aac7a3`, all checks green.
+- Combat ends at 105777, not 105780: both mages in the fixture have 105778, and would have been Combat rogues.
+- `builds` is not in `Report`, so no page or record sees it: `pullBuilds` in `build.ts` gives it to the oracle runner and
+  `scripts/test-logs.test.ts`.
+
 ## Verification log
+
+- 2026-12-23 PASS (session model), 0 gaps fixed

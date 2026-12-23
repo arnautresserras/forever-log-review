@@ -30,4 +30,5 @@ for p in pulls:
     keys = shared.pull_keys(p, rules) | spec.pull_keys(p, rules)
     report.append({k: keys[k] for k in spec.KEY_ORDER})
 
-json.dump(dict(player=player, guid=log.me, pulls=report, left_out=left_out), sys.stdout, indent=1)
+builds = [shared.pull_build(p) for p in pulls]
+json.dump(dict(player=player, guid=log.me, pulls=report, left_out=left_out, builds=builds), sys.stdout, indent=1)

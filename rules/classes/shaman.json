@@ -1,0 +1,8 @@
+{
+  "class": "Shaman",
+  "trees": {
+    "Elemental": [104757, 104772],
+    "Enhancement": [104740, 104756],
+    "Restoration": [104724, 104739]
+  }
+}
