@@ -6,7 +6,7 @@ export type ToWorker = { type: 'open'; file: File } | { type: 'review'; guid: st
 
 export type FromWorker =
   | { type: 'progress'; bytes: number; total: number }
-  | { type: 'rogues'; rogues: { guid: string; name: string }[]; noRaid?: LeftOutPull[] }
+  | { type: 'players'; players: { guid: string; name: string }[]; noRaid?: LeftOutPull[] }
   | ({ type: 'review'; ms: number } & FileReview)
   | { type: 'error'; code: LogErrorCode | 'unexpected'; line?: number; pull?: number; message: string }
 
@@ -33,7 +33,7 @@ async function open(file: File): Promise<void> {
     post({ type: 'progress', bytes, total: file.size })
   }
   facts = parser.finish()
-  post({ type: 'rogues', rogues: detectPlayers(facts, spec.rules.spec.detect_spells, spec.rules.spec.pulls.min_raid_size), noRaid: noRaidPulls(facts, spec) })
+  post({ type: 'players', players: detectPlayers(facts, spec.rules.spec.detect_spells, spec.rules.spec.pulls.min_raid_size), noRaid: noRaidPulls(facts, spec) })
 }
 
 // Every night of the file, without findings: the page slices a night and builds them (plan 009 D5).

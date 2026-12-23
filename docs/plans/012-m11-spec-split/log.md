@@ -13,6 +13,8 @@ History for this plan. Agents add to it; nobody reads it to do a task.
   new record is not byte-identical to `747e4c7`. Nothing reads the order; the goldens sort keys.
 - (T04, moved to T07) `isTimeline` in `history.ts` checks an imported timeline for Deep Sub's keys (`cp`, `deadly`, `energy`).
   M12 must check by spec, or a Shaman export won't import.
+- (T06, moved to M12) `scripts/rules.ts` and `scripts/timeline-check.ts` still know only Deep Sub; a second spec needs its
+  own rules loading and timeline check in `scripts/oracle.ts`.
 
 ## Changes
 

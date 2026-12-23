@@ -1,7 +1,7 @@
 ---
 id: T06
 title: App, worker and scripts through the registry
-status: todo
+status: agent-verified
 size: S
 depends_on: [T05]
 verifier: default
@@ -49,4 +49,10 @@ The app, the worker and the scripts get Deep Sub from the registry, so M12 adds 
 
 ## As built
 
+- `src/history-view.tsx` read the removed `rules` export too, so it takes the class icon from `spec`.
+- `scripts/timeline-check.ts` and `loadRules` stay typed to Deep Sub: the check reads its waits, energy and auras.
+  `oracle.ts` casts the erased report and timelines for it, so M12 needs a check of its own there.
+
 ## Verification log
+
+- 2026-12-23 PASS (session model), 0 gaps fixed

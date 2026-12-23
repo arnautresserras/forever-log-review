@@ -1,6 +1,6 @@
 import type { BossHistory } from './history.ts'
 import { Icon, TierChip } from './icon.tsx'
-import { rules } from './rules.ts'
+import { spec } from './rules.ts'
 
 const short = (night: string) =>
   new Date(`${night}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
@@ -12,7 +12,7 @@ export function HistoryView({ grid, player }: { grid: BossHistory[]; player: str
         <span class="eyebrow">History</span>
         {player && (
           <h1 class="label-row">
-            <Icon name={rules.spec.class} size={36} />
+            <Icon name={spec.rules.spec.class} size={36} />
             {player}
           </h1>
         )}

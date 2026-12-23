@@ -25,11 +25,11 @@ import { HistoryView } from './history-view.tsx'
 import { LeftOutTable, Night, type Folds } from './night.tsx'
 import { PullCard } from './pull.tsx'
 import { nightReview, reviewNights, type LeftOutPull } from './review.ts'
-import { encounterSource, rules, spec } from './rules.ts'
+import { encounterSource, spec } from './rules.ts'
 import { buildSummary, leftOutRows, nightName } from './summary.ts'
 import type { FromWorker, ToWorker } from './worker.ts'
 
-type Rogue = { guid: string; name: string }
+type Player = { guid: string; name: string }
 type Review = Extract<FromWorker, { type: 'review' }>
 type Failure = Extract<FromWorker, { type: 'error' }>
 type Step = 'empty' | 'reading' | 'picking' | 'reviewed' | 'error'
@@ -102,10 +102,10 @@ export function App() {
   const [step, setStep] = useState<Step>('empty')
   const [file, setFile] = useState<{ name: string; size: number }>()
   const [progress, setProgress] = useState(0)
-  const [rogues, setRogues] = useState<Rogue[]>()
+  const [players, setPlayers] = useState<Player[]>()
   const [noRaid, setNoRaid] = useState<LeftOutPull[]>()
   const [pickedNight, setPickedNight] = useState<string>()
-  const [player, setPlayer] = useState<Rogue>()
+  const [player, setPlayer] = useState<Player>()
   const [review, setReview] = useState<Review>()
   const [elapsedMs, setElapsedMs] = useState(0)
   const [failure, setFailure] = useState<Failure>()
@@ -150,7 +150,7 @@ export function App() {
     const summary = buildSummary({ report, findings, unclassified: [], spec, source: encounterSource, startedAt, previous, zones })
     return { prefix, report, findings, summary, timelines: nightTimelines(storedNight) }
   }, [storedNight, records])
-  // Plan 006 D4: the picked rogue when a log is reviewed, otherwise the remembered one.
+  // Plan 006 D4: the picked player when a log is reviewed, otherwise the remembered one.
   const historyGuid = hash === '#history' ? (review?.report.guid ?? rememberedGuid) : undefined
   const historyPage = useMemo(
     () =>
@@ -282,26 +282,26 @@ export function App() {
     window.scrollTo(0, 0)
   }
 
-  function pick(rogue: Rogue): void {
-    setPlayer(rogue)
+  function pick(picked: Player): void {
+    setPlayer(picked)
     setReview(undefined)
     setPickedNight(undefined)
     setFailure(undefined)
     setStep('picking')
-    localStorage.setItem(PLAYER_KEY, rogue.name)
+    localStorage.setItem(PLAYER_KEY, picked.name)
     timing.current.pick = performance.now()
-    send({ type: 'review', guid: rogue.guid })
+    send({ type: 'review', guid: picked.guid })
   }
 
   function receive(msg: FromWorker): void {
     if (msg.type === 'progress') {
       setProgress(msg.bytes / msg.total)
-    } else if (msg.type === 'rogues') {
+    } else if (msg.type === 'players') {
       timing.current.readMs = performance.now() - timing.current.drop
-      setRogues(msg.rogues)
+      setPlayers(msg.players)
       setNoRaid(msg.noRaid)
       setStep('picking')
-      const remembered = msg.rogues.find((r) => r.name === localStorage.getItem(PLAYER_KEY))
+      const remembered = msg.players.find((p) => p.name === localStorage.getItem(PLAYER_KEY))
       if (remembered) pick(remembered)
     } else if (msg.type === 'review') {
       setElapsedMs(timing.current.readMs + performance.now() - timing.current.pick)
@@ -326,7 +326,7 @@ export function App() {
     setHash('')
     setFile({ name: f.name, size: f.size })
     setProgress(0)
-    setRogues(undefined)
+    setPlayers(undefined)
     setNoRaid(undefined)
     setPickedNight(undefined)
     setPlayer(undefined)
@@ -367,7 +367,7 @@ export function App() {
           </a>
           {storedNight && (
             <span class="file num label-row">
-              <Icon name={rules.spec.class} size={16} />
+              <Icon name={spec.rules.spec.class} size={16} />
               {storedNight.player} · stored night {day(storedNight.night)}
             </span>
           )}
@@ -393,9 +393,9 @@ export function App() {
                 History
               </a>
             </nav>
-            {file && rogues && rogues.length > 0 && (
+            {file && players && players.length > 0 && (
               <button type="button" class="btn" onClick={() => setStep('picking')}>
-                <Spell name={rules.spec.class}>{player ? player.name : 'Pick a rogue'} ▾</Spell>
+                <Spell name={spec.rules.spec.class}>{player ? player.name : 'Pick a rogue'} ▾</Spell>
               </button>
             )}
             {file && chooser('Open another log', true)}
@@ -415,7 +415,7 @@ export function App() {
 
         {step === 'empty' && !overlay && (
           <div class="card drop">
-            <Icon name={rules.spec.tree} size={56} />
+            <Icon name={spec.rules.spec.tree} size={56} />
             <span class="eyebrow">Deep Sub review</span>
             <h1>Drop a combat log</h1>
             <p class="lede">
@@ -492,30 +492,30 @@ export function App() {
           </div>
         )}
 
-        {step === 'picking' && !overlay && rogues && (
+        {step === 'picking' && !overlay && players && (
           <div class="card">
             <h2>Whose night is it?</h2>
-            {rogues.length === 0 && noRaid ? (
+            {players.length === 0 && noRaid ? (
               <>
                 <p class="lede">No raid pulls in this log.</p>
                 <p class="hint">Only raid pulls are reviewed. The log holds:</p>
                 <LeftOutTable rows={leftOutRows(noRaid)} />
               </>
-            ) : rogues.length === 0 ? (
+            ) : players.length === 0 ? (
               <p class="lede">No rogue casting the Deep Sub spells was found in this log.</p>
             ) : (
               <>
                 <p class="hint">Rogues found in this log. The choice is remembered for the next log.</p>
                 <div class="rogues">
-                  {rogues.map((r) => (
+                  {players.map((p) => (
                     <button
-                      key={r.guid}
+                      key={p.guid}
                       type="button"
-                      class={`btn${r.guid === player?.guid ? ' primary' : ''}`}
-                      disabled={r.guid === player?.guid && !review && !failure}
-                      onClick={() => pick(r)}
+                      class={`btn${p.guid === player?.guid ? ' primary' : ''}`}
+                      disabled={p.guid === player?.guid && !review && !failure}
+                      onClick={() => pick(p)}
                     >
-                      <Spell name={rules.spec.class}>{r.name}</Spell>
+                      <Spell name={spec.rules.spec.class}>{p.name}</Spell>
                     </button>
                   ))}
                 </div>
