@@ -1,7 +1,7 @@
 ---
 id: T04
 title: Threshold table and gate
-status: todo
+status: agent-verified
 size: S
 depends_on: [T03]
 verifier: default
@@ -47,4 +47,11 @@ Arnau and Gebe have one table with the sim beside every one of Gebe's Enhancemen
 
 ## As built
 
+- Started from `25e913a`, all checks green.
+- The script takes the first log as the sim. A held finding and the Windfury gap fire on the pull's longest one.
+- Every limit fires at or above its value, Flame Shock below it.
+- The table's intro says why Amethrax pull 9 has more casts than possible (log.md).
+
 ## Verification log
+
+- 2026-12-23 PASS (session model), 0 gaps fixed; gate pending

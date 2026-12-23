@@ -4,6 +4,11 @@ History for this plan. Agents add to it; nobody reads it to do a task.
 
 ## Found while working
 
+- (T04, moved to "After the gate") The log has no event for Reincarnation, so alive time ends at the death although the
+  player goes on casting: merged raid, Amethrax pull 9, died at 114.3 s, casts from 121.0 s, died again at 230.1 s.
+  `alive_segments` in `oracle/shared.py` only opens a segment on `SPELL_RESURRECT`.
+- (T04, won't fix) `mana.min_pct` goes down to -1.0 on two pulls (merged raid, pulls 7 and 9). Cause not looked into.
+
 ## Changes
 
 - 2026-12-23 (T02): the Combat range was 105757–105780. The fixture's mages use 105778 and 105781 on, so it ends at 105777.

@@ -46,12 +46,14 @@ Links: [ROADMAP](../ROADMAP.md) M12 · built on [012](../implemented/012-m11-spe
 | T01 | [Convert the Enhancement sim log](tasks/T01-convert-sim.md) | M | done | — | no |
 | T02 | [Build from talents, per pull](tasks/T02-build.md) | M | done | T01 | no |
 | T03 | [Enhancement metrics in the oracle](tasks/T03-oracle-metrics.md) | M | done | T02 | no |
-| T04 | [Threshold table and gate](tasks/T04-threshold-gate.md) | S | todo | T03 | human (gate) |
+| T04 | [Threshold table and gate](tasks/T04-threshold-gate.md) | S | agent-verified | T03 | human (gate) |
 
 ## After the gate
 
 Arnau and Gebe set the thresholds from T04's table; these tasks are written then.
 
+- Alive time after Reincarnation, oracle first, then TS: the log has no res event, so a death followed by the player's own
+  casts must open a new segment (log.md, T04).
 - TS core parity: totem events, mana, the metrics of T03, timeline primitives.
 - Findings. FIX: Stormstrike held, Maelstrom held, low Flame Shock uptime. WATCH: shock unused, Windfury Totem gap.
   Plus every shared finding.
