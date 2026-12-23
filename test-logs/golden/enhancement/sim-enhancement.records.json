@@ -1,0 +1,2124 @@
+[
+ {
+  "build": {
+   "class": "Shaman",
+   "tree": "Enhancement"
+  },
+  "commit": "golden",
+  "guid": "Player-1-0000000F",
+  "key": "Player-1-0000000F@2026-12-14T20:00:00.000Z",
+  "player": "Testshaman-Realm-EU",
+  "pull": {
+   "add_segments": [],
+   "add_units": [],
+   "alive_s": 181.3,
+   "alive_segments": [
+    [
+     0,
+     181.3
+    ]
+   ],
+   "avoidable_hits": {},
+   "boss_dps_alive": 634.7,
+   "boss_s": 181.3,
+   "cast_ids": {
+    "Blackhand's Breadth": {
+     "1318944": 1
+    },
+    "Blood Fury": {
+     "20572": 2
+    },
+    "Demonic Rune": {
+     "16666": 2
+    },
+    "Earth Shock": {
+     "10414": 11
+    },
+    "Fire Nova": {
+     "408345": 8
+    },
+    "Flame Shock": {
+     "10448": 7
+    },
+    "Haste": {
+     "13494": 1
+    },
+    "Lightning Bolt": {
+     "15208": 14
+    },
+    "Magma Totem": {
+     "10587": 2
+    },
+    "Rage of the Farseer": {
+     "425336": 2
+    },
+    "Stormstrike": {
+     "17364": 19
+    }
+   },
+   "casts": {
+    "Blackhand's Breadth": 1,
+    "Blood Fury": 2,
+    "Demonic Rune": 2,
+    "Earth Shock": 11,
+    "Fire Nova": 8,
+    "Flame Shock": 7,
+    "Haste": 1,
+    "Lightning Bolt": 14,
+    "Magma Totem": 2,
+    "Rage of the Farseer": 2,
+    "Stormstrike": 19
+   },
+   "casts_on_boss": {
+    "Blackhand's Breadth": 1,
+    "Blood Fury": 2,
+    "Fire Nova": 8,
+    "Lucky Shovelnose Snout": 0,
+    "Rage of the Farseer": 2,
+    "Stormstrike": 19
+   },
+   "damage_share": {
+    "Earth Shock": 8.3,
+    "Fire Nova": 2.9,
+    "Flame Shock": 6.9,
+    "Frostbolt": 0.2,
+    "Lightning Bolt": 13.3,
+    "Magma Totem": 5.2,
+    "Melee": 29.8,
+    "Stormstrike": 7.4,
+    "Windfury Totem": 8.2,
+    "Windfury Weapon": 17.9
+   },
+   "deaths": [],
+   "died_at_s": null,
+   "duration_s": 181.3,
+   "encounter": "Sim target",
+   "encounter_id": "90001",
+   "kill": true,
+   "lateness_s": {
+    "Blackhand's Breadth": [],
+    "Blood Fury": [
+     0.05
+    ],
+    "Fire Nova": [
+     0.01,
+     0,
+     1.95,
+     3.47,
+     0,
+     2.94,
+     0.9
+    ],
+    "Lucky Shovelnose Snout": [],
+    "Rage of the Farseer": [
+     0.08
+    ],
+    "Stormstrike": [
+     0.99,
+     0,
+     0,
+     0.91,
+     0.99,
+     0.38,
+     4.46,
+     4.68,
+     0,
+     3.57,
+     4.59,
+     0,
+     0.91,
+     0,
+     2.58,
+     4.57,
+     0,
+     3.57
+    ]
+   },
+   "maelstrom_holds": [
+    {
+     "from_s": 10.9,
+     "held_s": 1.1,
+     "used": true
+    },
+    {
+     "from_s": 19,
+     "held_s": 1,
+     "used": true
+    },
+    {
+     "from_s": 28.5,
+     "held_s": 0.9,
+     "used": true
+    },
+    {
+     "from_s": 42.7,
+     "held_s": 0.2,
+     "used": true
+    },
+    {
+     "from_s": 61.9,
+     "held_s": 0.1,
+     "used": true
+    },
+    {
+     "from_s": 83.5,
+     "held_s": 0.2,
+     "used": true
+    },
+    {
+     "from_s": 92.5,
+     "held_s": 1,
+     "used": true
+    },
+    {
+     "from_s": 110.1,
+     "held_s": 1.5,
+     "used": true
+    },
+    {
+     "from_s": 120.8,
+     "held_s": 0.2,
+     "used": true
+    },
+    {
+     "from_s": 129.8,
+     "held_s": 0.1,
+     "used": true
+    },
+    {
+     "from_s": 149,
+     "held_s": 0.1,
+     "used": true
+    },
+    {
+     "from_s": 164.4,
+     "held_s": 0.1,
+     "used": true
+    },
+    {
+     "from_s": 172.6,
+     "held_s": 1.2,
+     "used": true
+    },
+    {
+     "from_s": 180.7,
+     "held_s": 0.1,
+     "used": true
+    }
+   ],
+   "mana": {
+    "end_pct": 1.4,
+    "min_pct": 0
+   },
+   "possible": {
+    "Blackhand's Breadth": 1,
+    "Blood Fury": 2,
+    "Fire Nova": 31,
+    "Lucky Shovelnose Snout": 1,
+    "Rage of the Farseer": 2,
+    "Stormstrike": 23
+   },
+   "pull": 1,
+   "raid_rank": {
+    "of": 1,
+    "rank": 1
+   },
+   "self_uptime_pct": {
+    "Flurry": 75.5,
+    "Improved Stormstrike": 99.2,
+    "Lightning Shield": 0
+   },
+   "shock_idle_s": {
+    "10": 1.5,
+    "20": 0.5,
+    "30": 0.5,
+    "40": 0.5
+   },
+   "shocks": {
+    "casts": 18,
+    "possible": 31
+   },
+   "stormstrike_holds": [
+    {
+     "held_s": 1,
+     "ready_s": 9.5
+    },
+    {
+     "held_s": 0,
+     "ready_s": 18.5
+    },
+    {
+     "held_s": 0,
+     "ready_s": 26.5
+    },
+    {
+     "held_s": 0.9,
+     "ready_s": 34.5
+    },
+    {
+     "held_s": 1,
+     "ready_s": 43.4
+    },
+    {
+     "held_s": 0.4,
+     "ready_s": 52.4
+    },
+    {
+     "held_s": 4.5,
+     "ready_s": 60.8
+    },
+    {
+     "held_s": 4.7,
+     "ready_s": 73.2
+    },
+    {
+     "held_s": 0,
+     "ready_s": 85.9
+    },
+    {
+     "held_s": 3.6,
+     "ready_s": 93.9
+    },
+    {
+     "held_s": 4.6,
+     "ready_s": 105.5
+    },
+    {
+     "held_s": 0,
+     "ready_s": 118
+    },
+    {
+     "held_s": 0.9,
+     "ready_s": 126
+    },
+    {
+     "held_s": 0,
+     "ready_s": 135
+    },
+    {
+     "held_s": 2.6,
+     "ready_s": 143
+    },
+    {
+     "held_s": 4.6,
+     "ready_s": 153.5
+    },
+    {
+     "held_s": 0,
+     "ready_s": 166.1
+    },
+    {
+     "held_s": 3.6,
+     "ready_s": 174.1
+    }
+   ],
+   "tank_hits": [],
+   "totems": [
+    {
+     "at_s": -4,
+     "spell": "Windfury Totem"
+    },
+    {
+     "at_s": -3,
+     "spell": "Mana Spring Totem"
+    },
+    {
+     "at_s": -2,
+     "spell": "Strength of Earth Totem"
+    },
+    {
+     "at_s": -1,
+     "spell": "Magma Totem"
+    },
+    {
+     "at_s": 37.1,
+     "spell": "Magma Totem"
+    },
+    {
+     "at_s": 124.5,
+     "spell": "Magma Totem"
+    }
+   ],
+   "uptime_pct": {
+    "Flame Shock": 81.1
+   },
+   "windfury": {
+    "longest_gap_s": 42.8,
+    "procs": 18
+   }
+  },
+  "savedAt": "2026-01-01T00:00:00.000Z",
+  "schema": 6,
+  "spec": "enhancement",
+  "start": 1797278400,
+  "timeline": {
+   "adds": [],
+   "alive": [
+    [
+     0,
+     181.31
+    ]
+   ],
+   "auras": [
+    {
+     "aura": "Flame Shock",
+     "from": 0,
+     "to": 21
+    },
+    {
+     "aura": "Flame Shock",
+     "from": 21.46,
+     "to": 42.46
+    },
+    {
+     "aura": "Flame Shock",
+     "from": 45.87,
+     "to": 66.87
+    },
+    {
+     "aura": "Flame Shock",
+     "from": 72.51,
+     "to": 93.51
+    },
+    {
+     "aura": "Flame Shock",
+     "from": 104.66,
+     "to": 125.66
+    },
+    {
+     "aura": "Flame Shock",
+     "from": 131.44,
+     "to": 152.44
+    },
+    {
+     "aura": "Flame Shock",
+     "from": 152.73,
+     "to": 173.73
+    }
+   ],
+   "buffs": [
+    {
+     "aura": "Flurry",
+     "from": 0.04,
+     "to": 6.29
+    },
+    {
+     "aura": "Flurry",
+     "from": 9.33,
+     "to": 11.68
+    },
+    {
+     "aura": "Flurry",
+     "from": 14.72,
+     "to": 17.07
+    },
+    {
+     "aura": "Flurry",
+     "from": 18.47,
+     "to": 22.08
+    },
+    {
+     "aura": "Flurry",
+     "from": 26.47,
+     "to": 28.51
+    },
+    {
+     "aura": "Flurry",
+     "from": 28.51,
+     "to": 33.65
+    },
+    {
+     "aura": "Flurry",
+     "from": 37.22,
+     "to": 61.89
+    },
+    {
+     "aura": "Flurry",
+     "from": 65.21,
+     "to": 76.37
+    },
+    {
+     "aura": "Flurry",
+     "from": 87.06,
+     "to": 117.22
+    },
+    {
+     "aura": "Flurry",
+     "from": 124.35,
+     "to": 151.77
+    },
+    {
+     "aura": "Flurry",
+     "from": 158.9,
+     "to": 169.86
+    },
+    {
+     "aura": "Flurry",
+     "from": 169.86,
+     "to": 180.66
+    },
+    {
+     "aura": "Improved Stormstrike",
+     "from": 1.5,
+     "to": 181.31
+    },
+    {
+     "aura": "Maelstrom Ready!",
+     "from": 10.91,
+     "to": 11.97
+    },
+    {
+     "aura": "Maelstrom Ready!",
+     "from": 18.96,
+     "to": 19.97
+    },
+    {
+     "aura": "Maelstrom Ready!",
+     "from": 28.52,
+     "to": 29.46
+    },
+    {
+     "aura": "Maelstrom Ready!",
+     "from": 42.71,
+     "to": 42.88
+    },
+    {
+     "aura": "Maelstrom Ready!",
+     "from": 61.9,
+     "to": 62.02
+    },
+    {
+     "aura": "Maelstrom Ready!",
+     "from": 83.51,
+     "to": 83.69
+    },
+    {
+     "aura": "Maelstrom Ready!",
+     "from": 92.55,
+     "to": 93.58
+    },
+    {
+     "aura": "Maelstrom Ready!",
+     "from": 110.06,
+     "to": 111.55
+    },
+    {
+     "aura": "Maelstrom Ready!",
+     "from": 120.8,
+     "to": 120.95
+    },
+    {
+     "aura": "Maelstrom Ready!",
+     "from": 129.84,
+     "to": 129.96
+    },
+    {
+     "aura": "Maelstrom Ready!",
+     "from": 149.04,
+     "to": 149.14
+    },
+    {
+     "aura": "Maelstrom Ready!",
+     "from": 164.39,
+     "to": 164.51
+    },
+    {
+     "aura": "Maelstrom Ready!",
+     "from": 172.62,
+     "to": 173.8
+    },
+    {
+     "aura": "Maelstrom Ready!",
+     "from": 180.67,
+     "to": 180.78
+    }
+   ],
+   "casts": [
+    {
+     "spell": "Blood Fury",
+     "t": 0
+    },
+    {
+     "spell": "Blackhand's Breadth",
+     "t": 0
+    },
+    {
+     "spell": "Rage of the Farseer",
+     "t": 0
+    },
+    {
+     "spell": "Haste",
+     "t": 0
+    },
+    {
+     "spell": "Flame Shock",
+     "t": 0
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 1.48
+    },
+    {
+     "spell": "Fire Nova",
+     "t": 2.98
+    },
+    {
+     "spell": "Demonic Rune",
+     "t": 4.47
+    },
+    {
+     "spell": "Earth Shock",
+     "t": 5.4
+    },
+    {
+     "spell": "Fire Nova",
+     "t": 8.99
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 10.47
+    },
+    {
+     "spell": "Lightning Bolt",
+     "t": 11.97
+    },
+    {
+     "spell": "Earth Shock",
+     "t": 13.46
+    },
+    {
+     "spell": "Fire Nova",
+     "t": 14.99
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 18.47
+    },
+    {
+     "spell": "Lightning Bolt",
+     "t": 19.97
+    },
+    {
+     "spell": "Flame Shock",
+     "t": 21.46
+    },
+    {
+     "spell": "Fire Nova",
+     "t": 22.94
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 26.47
+    },
+    {
+     "spell": "Earth Shock",
+     "t": 27.97
+    },
+    {
+     "spell": "Lightning Bolt",
+     "t": 29.46
+    },
+    {
+     "spell": "Fire Nova",
+     "t": 32.41
+    },
+    {
+     "spell": "Earth Shock",
+     "t": 33.9
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 35.38
+    },
+    {
+     "spell": "Magma Totem",
+     "t": 37.08
+    },
+    {
+     "spell": "Fire Nova",
+     "t": 38.41
+    },
+    {
+     "spell": "Earth Shock",
+     "t": 39.9
+    },
+    {
+     "spell": "Lightning Bolt",
+     "t": 42.88
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 44.37
+    },
+    {
+     "spell": "Flame Shock",
+     "t": 45.87
+    },
+    {
+     "spell": "Fire Nova",
+     "t": 47.35
+    },
+    {
+     "spell": "Earth Shock",
+     "t": 51.27
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 52.75
+    },
+    {
+     "spell": "Fire Nova",
+     "t": 54.25
+    },
+    {
+     "spell": "Earth Shock",
+     "t": 59.94
+    },
+    {
+     "spell": "Lightning Bolt",
+     "t": 62.02
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 65.21
+    },
+    {
+     "spell": "Flame Shock",
+     "t": 72.51
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 77.89
+    },
+    {
+     "spell": "Lightning Bolt",
+     "t": 83.69
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 85.89
+    },
+    {
+     "spell": "Earth Shock",
+     "t": 92.09
+    },
+    {
+     "spell": "Lightning Bolt",
+     "t": 93.58
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 97.46
+    },
+    {
+     "spell": "Flame Shock",
+     "t": 104.66
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 110.05
+    },
+    {
+     "spell": "Lightning Bolt",
+     "t": 111.55
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 118.05
+    },
+    {
+     "spell": "Blood Fury",
+     "t": 120.05
+    },
+    {
+     "spell": "Lightning Bolt",
+     "t": 120.95
+    },
+    {
+     "spell": "Demonic Rune",
+     "t": 124.47
+    },
+    {
+     "spell": "Magma Totem",
+     "t": 124.47
+    },
+    {
+     "spell": "Earth Shock",
+     "t": 125.47
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 126.96
+    },
+    {
+     "spell": "Lightning Bolt",
+     "t": 129.96
+    },
+    {
+     "spell": "Flame Shock",
+     "t": 131.44
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 134.96
+    },
+    {
+     "spell": "Earth Shock",
+     "t": 140.16
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 145.54
+    },
+    {
+     "spell": "Lightning Bolt",
+     "t": 149.14
+    },
+    {
+     "spell": "Flame Shock",
+     "t": 152.73
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 158.11
+    },
+    {
+     "spell": "Lightning Bolt",
+     "t": 164.51
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 166.11
+    },
+    {
+     "spell": "Earth Shock",
+     "t": 172.31
+    },
+    {
+     "spell": "Lightning Bolt",
+     "t": 173.8
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 177.68
+    },
+    {
+     "spell": "Rage of the Farseer",
+     "t": 180.08
+    },
+    {
+     "spell": "Lightning Bolt",
+     "t": 180.78
+    }
+   ],
+   "maelstrom": [
+    {
+     "stacks": 0,
+     "t": 0
+    },
+    {
+     "stacks": 1,
+     "t": 3.95
+    },
+    {
+     "stacks": 2,
+     "t": 4.74
+    },
+    {
+     "stacks": 3,
+     "t": 10.13
+    },
+    {
+     "stacks": 4,
+     "t": 10.91
+    },
+    {
+     "stacks": 5,
+     "t": 10.91
+    },
+    {
+     "stacks": 0,
+     "t": 11.97
+    },
+    {
+     "stacks": 1,
+     "t": 13.72
+    },
+    {
+     "stacks": 2,
+     "t": 14.73
+    },
+    {
+     "stacks": 3,
+     "t": 14.73
+    },
+    {
+     "stacks": 4,
+     "t": 18.48
+    },
+    {
+     "stacks": 5,
+     "t": 18.96
+    },
+    {
+     "stacks": 0,
+     "t": 19.97
+    },
+    {
+     "stacks": 1,
+     "t": 23.1
+    },
+    {
+     "stacks": 2,
+     "t": 24.12
+    },
+    {
+     "stacks": 3,
+     "t": 25.17
+    },
+    {
+     "stacks": 4,
+     "t": 28.52
+    },
+    {
+     "stacks": 5,
+     "t": 28.52
+    },
+    {
+     "stacks": 0,
+     "t": 29.46
+    },
+    {
+     "stacks": 1,
+     "t": 33.66
+    },
+    {
+     "stacks": 2,
+     "t": 35.39
+    },
+    {
+     "stacks": 3,
+     "t": 37.23
+    },
+    {
+     "stacks": 4,
+     "t": 42.71
+    },
+    {
+     "stacks": 5,
+     "t": 42.71
+    },
+    {
+     "stacks": 0,
+     "t": 42.88
+    },
+    {
+     "stacks": 1,
+     "t": 45.45
+    },
+    {
+     "stacks": 2,
+     "t": 50.94
+    },
+    {
+     "stacks": 3,
+     "t": 53.68
+    },
+    {
+     "stacks": 4,
+     "t": 56.42
+    },
+    {
+     "stacks": 5,
+     "t": 61.9
+    },
+    {
+     "stacks": 0,
+     "t": 62.02
+    },
+    {
+     "stacks": 1,
+     "t": 65.22
+    },
+    {
+     "stacks": 2,
+     "t": 68.15
+    },
+    {
+     "stacks": 3,
+     "t": 77.9
+    },
+    {
+     "stacks": 4,
+     "t": 79.94
+    },
+    {
+     "stacks": 5,
+     "t": 83.51
+    },
+    {
+     "stacks": 0,
+     "t": 83.69
+    },
+    {
+     "stacks": 1,
+     "t": 85.9
+    },
+    {
+     "stacks": 2,
+     "t": 87.07
+    },
+    {
+     "stacks": 3,
+     "t": 89.81
+    },
+    {
+     "stacks": 4,
+     "t": 92.55
+    },
+    {
+     "stacks": 5,
+     "t": 92.55
+    },
+    {
+     "stacks": 0,
+     "t": 93.58
+    },
+    {
+     "stacks": 1,
+     "t": 95.3
+    },
+    {
+     "stacks": 2,
+     "t": 98.04
+    },
+    {
+     "stacks": 3,
+     "t": 109.01
+    },
+    {
+     "stacks": 4,
+     "t": 110.06
+    },
+    {
+     "stacks": 5,
+     "t": 110.06
+    },
+    {
+     "stacks": 0,
+     "t": 111.55
+    },
+    {
+     "stacks": 1,
+     "t": 111.75
+    },
+    {
+     "stacks": 2,
+     "t": 114.49
+    },
+    {
+     "stacks": 3,
+     "t": 117.23
+    },
+    {
+     "stacks": 4,
+     "t": 118.06
+    },
+    {
+     "stacks": 5,
+     "t": 120.8
+    },
+    {
+     "stacks": 0,
+     "t": 120.95
+    },
+    {
+     "stacks": 1,
+     "t": 124.36
+    },
+    {
+     "stacks": 2,
+     "t": 126.97
+    },
+    {
+     "stacks": 3,
+     "t": 127.1
+    },
+    {
+     "stacks": 4,
+     "t": 129.84
+    },
+    {
+     "stacks": 5,
+     "t": 129.84
+    },
+    {
+     "stacks": 0,
+     "t": 129.96
+    },
+    {
+     "stacks": 1,
+     "t": 134.97
+    },
+    {
+     "stacks": 2,
+     "t": 135.33
+    },
+    {
+     "stacks": 3,
+     "t": 138.07
+    },
+    {
+     "stacks": 4,
+     "t": 140.81
+    },
+    {
+     "stacks": 5,
+     "t": 149.04
+    },
+    {
+     "stacks": 0,
+     "t": 149.14
+    },
+    {
+     "stacks": 1,
+     "t": 149.4
+    },
+    {
+     "stacks": 2,
+     "t": 151.78
+    },
+    {
+     "stacks": 3,
+     "t": 155.34
+    },
+    {
+     "stacks": 4,
+     "t": 158.91
+    },
+    {
+     "stacks": 5,
+     "t": 164.39
+    },
+    {
+     "stacks": 0,
+     "t": 164.51
+    },
+    {
+     "stacks": 1,
+     "t": 164.77
+    },
+    {
+     "stacks": 2,
+     "t": 166.12
+    },
+    {
+     "stacks": 3,
+     "t": 169.87
+    },
+    {
+     "stacks": 4,
+     "t": 169.87
+    },
+    {
+     "stacks": 5,
+     "t": 172.62
+    },
+    {
+     "stacks": 0,
+     "t": 173.8
+    },
+    {
+     "stacks": 1,
+     "t": 175.36
+    },
+    {
+     "stacks": 2,
+     "t": 177.69
+    },
+    {
+     "stacks": 3,
+     "t": 178.1
+    },
+    {
+     "stacks": 4,
+     "t": 180.67
+    },
+    {
+     "stacks": 5,
+     "t": 180.67
+    },
+    {
+     "stacks": 0,
+     "t": 180.78
+    }
+   ],
+   "mana": [
+    {
+     "cost": 0,
+     "mana": 3820,
+     "max": 5020,
+     "t": 0
+    },
+    {
+     "cost": 0,
+     "mana": 3820,
+     "max": 5020,
+     "t": 0
+    },
+    {
+     "cost": 0,
+     "mana": 3820,
+     "max": 5020,
+     "t": 0
+    },
+    {
+     "cost": 0,
+     "mana": 3820,
+     "max": 5020,
+     "t": 0
+    },
+    {
+     "cost": 190,
+     "mana": 3820,
+     "max": 5020,
+     "t": 0
+    },
+    {
+     "cost": 0,
+     "mana": 3630,
+     "max": 5020,
+     "t": 0.04
+    },
+    {
+     "cost": 0,
+     "mana": 3631,
+     "max": 5020,
+     "t": 0.82
+    },
+    {
+     "cost": 122,
+     "mana": 3640,
+     "max": 5020,
+     "t": 1.48
+    },
+    {
+     "cost": 0,
+     "mana": 3519,
+     "max": 5020,
+     "t": 1.6
+    },
+    {
+     "cost": 0,
+     "mana": 3523,
+     "max": 5020,
+     "t": 2.38
+    },
+    {
+     "cost": 375,
+     "mana": 3550,
+     "max": 5020,
+     "t": 2.98
+    },
+    {
+     "cost": 0,
+     "mana": 3175,
+     "max": 5020,
+     "t": 3.16
+    },
+    {
+     "cost": 0,
+     "mana": 3181,
+     "max": 5020,
+     "t": 3.94
+    },
+    {
+     "cost": 0,
+     "mana": 3207,
+     "max": 5020,
+     "t": 4.47
+    },
+    {
+     "cost": 0,
+     "mana": 4210,
+     "max": 5020,
+     "t": 4.73
+    },
+    {
+     "cost": 0,
+     "mana": 4225,
+     "max": 5020,
+     "t": 5.4
+    },
+    {
+     "cost": 0,
+     "mana": 4227,
+     "max": 5020,
+     "t": 5.51
+    },
+    {
+     "cost": 0,
+     "mana": 4231,
+     "max": 5020,
+     "t": 6.29
+    },
+    {
+     "cost": 0,
+     "mana": 4266,
+     "max": 5020,
+     "t": 7.3
+    },
+    {
+     "cost": 0,
+     "mana": 4291,
+     "max": 5020,
+     "t": 8.32
+    },
+    {
+     "cost": 375,
+     "mana": 4316,
+     "max": 5020,
+     "t": 8.99
+    },
+    {
+     "cost": 0,
+     "mana": 3944,
+     "max": 5020,
+     "t": 9.33
+    },
+    {
+     "cost": 0,
+     "mana": 3953,
+     "max": 5020,
+     "t": 10.12
+    },
+    {
+     "cost": 122,
+     "mana": 3975,
+     "max": 5020,
+     "t": 10.47
+    },
+    {
+     "cost": 0,
+     "mana": 3853,
+     "max": 5020,
+     "t": 10.9
+    },
+    {
+     "cost": 0,
+     "mana": 3864,
+     "max": 5020,
+     "t": 11.68
+    },
+    {
+     "cost": 0,
+     "mana": 3886,
+     "max": 5020,
+     "t": 11.97
+    },
+    {
+     "cost": 0,
+     "mana": 3886,
+     "max": 5020,
+     "t": 12.69
+    },
+    {
+     "cost": 0,
+     "mana": 3919,
+     "max": 5020,
+     "t": 13.46
+    },
+    {
+     "cost": 0,
+     "mana": 3919,
+     "max": 5020,
+     "t": 13.71
+    },
+    {
+     "cost": 0,
+     "mana": 3927,
+     "max": 5020,
+     "t": 14.72
+    },
+    {
+     "cost": 375,
+     "mana": 3951,
+     "max": 5020,
+     "t": 14.99
+    },
+    {
+     "cost": 0,
+     "mana": 3576,
+     "max": 5020,
+     "t": 15.51
+    },
+    {
+     "cost": 0,
+     "mana": 3591,
+     "max": 5020,
+     "t": 16.29
+    },
+    {
+     "cost": 0,
+     "mana": 3620,
+     "max": 5020,
+     "t": 17.07
+    },
+    {
+     "cost": 122,
+     "mana": 3652,
+     "max": 5020,
+     "t": 18.47
+    },
+    {
+     "cost": 0,
+     "mana": 3530,
+     "max": 5020,
+     "t": 18.95
+    },
+    {
+     "cost": 0,
+     "mana": 3543,
+     "max": 5020,
+     "t": 19.73
+    },
+    {
+     "cost": 0,
+     "mana": 3563,
+     "max": 5020,
+     "t": 19.97
+    },
+    {
+     "cost": 0,
+     "mana": 3563,
+     "max": 5020,
+     "t": 20.52
+    },
+    {
+     "cost": 0,
+     "mana": 3578,
+     "max": 5020,
+     "t": 21.3
+    },
+    {
+     "cost": 190,
+     "mana": 3596,
+     "max": 5020,
+     "t": 21.46
+    },
+    {
+     "cost": 0,
+     "mana": 3406,
+     "max": 5020,
+     "t": 22.08
+    },
+    {
+     "cost": 375,
+     "mana": 3439,
+     "max": 5020,
+     "t": 22.94
+    },
+    {
+     "cost": 0,
+     "mana": 3064,
+     "max": 5020,
+     "t": 23.09
+    },
+    {
+     "cost": 0,
+     "mana": 3068,
+     "max": 5020,
+     "t": 24.11
+    },
+    {
+     "cost": 0,
+     "mana": 3112,
+     "max": 5020,
+     "t": 25.16
+    },
+    {
+     "cost": 122,
+     "mana": 3140,
+     "max": 5020,
+     "t": 26.47
+    },
+    {
+     "cost": 0,
+     "mana": 3018,
+     "max": 5020,
+     "t": 26.48
+    },
+    {
+     "cost": 0,
+     "mana": 3020,
+     "max": 5020,
+     "t": 27.49
+    },
+    {
+     "cost": 248,
+     "mana": 3051,
+     "max": 5020,
+     "t": 27.97
+    },
+    {
+     "cost": 0,
+     "mana": 2803,
+     "max": 5020,
+     "t": 28.51
+    },
+    {
+     "cost": 0,
+     "mana": 2836,
+     "max": 5020,
+     "t": 29.46
+    },
+    {
+     "cost": 0,
+     "mana": 2836,
+     "max": 5020,
+     "t": 29.53
+    },
+    {
+     "cost": 0,
+     "mana": 2840,
+     "max": 5020,
+     "t": 30.81
+    },
+    {
+     "cost": 375,
+     "mana": 2901,
+     "max": 5020,
+     "t": 32.41
+    },
+    {
+     "cost": 0,
+     "mana": 2526,
+     "max": 5020,
+     "t": 33.65
+    },
+    {
+     "cost": 248,
+     "mana": 2556,
+     "max": 5020,
+     "t": 33.9
+    },
+    {
+     "cost": 122,
+     "mana": 2342,
+     "max": 5020,
+     "t": 35.38
+    },
+    {
+     "cost": 650,
+     "mana": 2257,
+     "max": 5020,
+     "t": 37.08
+    },
+    {
+     "cost": 0,
+     "mana": 1607,
+     "max": 5020,
+     "t": 37.22
+    },
+    {
+     "cost": 375,
+     "mana": 1637,
+     "max": 5020,
+     "t": 38.41
+    },
+    {
+     "cost": 248,
+     "mana": 1293,
+     "max": 5020,
+     "t": 39.9
+    },
+    {
+     "cost": 0,
+     "mana": 1045,
+     "max": 5020,
+     "t": 39.96
+    },
+    {
+     "cost": 0,
+     "mana": 1106,
+     "max": 5020,
+     "t": 42.7
+    },
+    {
+     "cost": 0,
+     "mana": 1110,
+     "max": 5020,
+     "t": 42.88
+    },
+    {
+     "cost": 122,
+     "mana": 1143,
+     "max": 5020,
+     "t": 44.37
+    },
+    {
+     "cost": 0,
+     "mana": 1021,
+     "max": 5020,
+     "t": 45.44
+    },
+    {
+     "cost": 0,
+     "mana": 1054,
+     "max": 5020,
+     "t": 45.87
+    },
+    {
+     "cost": 375,
+     "mana": 1086,
+     "max": 5020,
+     "t": 47.35
+    },
+    {
+     "cost": 0,
+     "mana": 711,
+     "max": 5020,
+     "t": 48.19
+    },
+    {
+     "cost": 0,
+     "mana": 788,
+     "max": 5020,
+     "t": 50.93
+    },
+    {
+     "cost": 248,
+     "mana": 796,
+     "max": 5020,
+     "t": 51.27
+    },
+    {
+     "cost": 122,
+     "mana": 582,
+     "max": 5020,
+     "t": 52.75
+    },
+    {
+     "cost": 0,
+     "mana": 460,
+     "max": 5020,
+     "t": 53.67
+    },
+    {
+     "cost": 375,
+     "mana": 492,
+     "max": 5020,
+     "t": 54.25
+    },
+    {
+     "cost": 0,
+     "mana": 163,
+     "max": 5020,
+     "t": 56.41
+    },
+    {
+     "cost": 0,
+     "mana": 224,
+     "max": 5020,
+     "t": 59.15
+    },
+    {
+     "cost": 248,
+     "mana": 251,
+     "max": 5020,
+     "t": 59.94
+    },
+    {
+     "cost": 0,
+     "mana": 45,
+     "max": 5020,
+     "t": 61.89
+    },
+    {
+     "cost": 0,
+     "mana": 49,
+     "max": 5020,
+     "t": 62.02
+    },
+    {
+     "cost": 122,
+     "mana": 123,
+     "max": 5020,
+     "t": 65.21
+    },
+    {
+     "cost": 0,
+     "mana": 1,
+     "max": 5020,
+     "t": 65.4
+    },
+    {
+     "cost": 0,
+     "mana": 64,
+     "max": 5020,
+     "t": 68.14
+    },
+    {
+     "cost": 0,
+     "mana": 131,
+     "max": 5020,
+     "t": 70.88
+    },
+    {
+     "cost": 190,
+     "mana": 193,
+     "max": 5020,
+     "t": 72.51
+    },
+    {
+     "cost": 0,
+     "mana": 3,
+     "max": 5020,
+     "t": 73.63
+    },
+    {
+     "cost": 0,
+     "mana": 84,
+     "max": 5020,
+     "t": 76.37
+    },
+    {
+     "cost": 122,
+     "mana": 123,
+     "max": 5020,
+     "t": 77.89
+    },
+    {
+     "cost": 0,
+     "mana": 46,
+     "max": 5020,
+     "t": 79.93
+    },
+    {
+     "cost": 0,
+     "mana": 131,
+     "max": 5020,
+     "t": 83.5
+    },
+    {
+     "cost": 0,
+     "mana": 139,
+     "max": 5020,
+     "t": 83.69
+    },
+    {
+     "cost": 122,
+     "mana": 218,
+     "max": 5020,
+     "t": 85.89
+    },
+    {
+     "cost": 0,
+     "mana": 99,
+     "max": 5020,
+     "t": 87.06
+    },
+    {
+     "cost": 0,
+     "mana": 182,
+     "max": 5020,
+     "t": 89.8
+    },
+    {
+     "cost": 248,
+     "mana": 248,
+     "max": 5020,
+     "t": 92.09
+    },
+    {
+     "cost": 0,
+     "mana": 4,
+     "max": 5020,
+     "t": 92.54
+    },
+    {
+     "cost": 0,
+     "mana": 35,
+     "max": 5020,
+     "t": 93.58
+    },
+    {
+     "cost": 0,
+     "mana": 72,
+     "max": 5020,
+     "t": 95.29
+    },
+    {
+     "cost": 122,
+     "mana": 124,
+     "max": 5020,
+     "t": 97.46
+    },
+    {
+     "cost": 0,
+     "mana": 4,
+     "max": 5020,
+     "t": 98.03
+    },
+    {
+     "cost": 0,
+     "mana": 147,
+     "max": 5020,
+     "t": 103.51
+    },
+    {
+     "cost": 190,
+     "mana": 191,
+     "max": 5020,
+     "t": 104.66
+    },
+    {
+     "cost": 0,
+     "mana": 37,
+     "max": 5020,
+     "t": 106.25
+    },
+    {
+     "cost": 0,
+     "mana": 95,
+     "max": 5020,
+     "t": 109
+    },
+    {
+     "cost": 122,
+     "mana": 124,
+     "max": 5020,
+     "t": 110.05
+    },
+    {
+     "cost": 0,
+     "mana": 36,
+     "max": 5020,
+     "t": 111.55
+    },
+    {
+     "cost": 0,
+     "mana": 36,
+     "max": 5020,
+     "t": 111.74
+    },
+    {
+     "cost": 0,
+     "mana": 99,
+     "max": 5020,
+     "t": 114.48
+    },
+    {
+     "cost": 0,
+     "mana": 187,
+     "max": 5020,
+     "t": 117.22
+    },
+    {
+     "cost": 122,
+     "mana": 220,
+     "max": 5020,
+     "t": 118.05
+    },
+    {
+     "cost": 0,
+     "mana": 142,
+     "max": 5020,
+     "t": 120.05
+    },
+    {
+     "cost": 0,
+     "mana": 157,
+     "max": 5020,
+     "t": 120.79
+    },
+    {
+     "cost": 0,
+     "mana": 161,
+     "max": 5020,
+     "t": 120.95
+    },
+    {
+     "cost": 0,
+     "mana": 253,
+     "max": 5020,
+     "t": 124.35
+    },
+    {
+     "cost": 0,
+     "mana": 257,
+     "max": 5020,
+     "t": 124.47
+    },
+    {
+     "cost": 650,
+     "mana": 1235,
+     "max": 5020,
+     "t": 124.47
+    },
+    {
+     "cost": 248,
+     "mana": 608,
+     "max": 5020,
+     "t": 125.47
+    },
+    {
+     "cost": 122,
+     "mana": 393,
+     "max": 5020,
+     "t": 126.96
+    },
+    {
+     "cost": 0,
+     "mana": 271,
+     "max": 5020,
+     "t": 127.09
+    },
+    {
+     "cost": 0,
+     "mana": 332,
+     "max": 5020,
+     "t": 129.83
+    },
+    {
+     "cost": 0,
+     "mana": 336,
+     "max": 5020,
+     "t": 129.96
+    },
+    {
+     "cost": 190,
+     "mana": 369,
+     "max": 5020,
+     "t": 131.44
+    },
+    {
+     "cost": 0,
+     "mana": 179,
+     "max": 5020,
+     "t": 132.58
+    },
+    {
+     "cost": 122,
+     "mana": 255,
+     "max": 5020,
+     "t": 134.96
+    },
+    {
+     "cost": 0,
+     "mana": 133,
+     "max": 5020,
+     "t": 135.32
+    },
+    {
+     "cost": 0,
+     "mana": 201,
+     "max": 5020,
+     "t": 138.06
+    },
+    {
+     "cost": 248,
+     "mana": 249,
+     "max": 5020,
+     "t": 140.16
+    },
+    {
+     "cost": 0,
+     "mana": 3,
+     "max": 5020,
+     "t": 140.8
+    },
+    {
+     "cost": 0,
+     "mana": 76,
+     "max": 5020,
+     "t": 143.54
+    },
+    {
+     "cost": 122,
+     "mana": 125,
+     "max": 5020,
+     "t": 145.54
+    },
+    {
+     "cost": 0,
+     "mana": 4,
+     "max": 5020,
+     "t": 146.28
+    },
+    {
+     "cost": 0,
+     "mana": 77,
+     "max": 5020,
+     "t": 149.03
+    },
+    {
+     "cost": 0,
+     "mana": 82,
+     "max": 5020,
+     "t": 149.14
+    },
+    {
+     "cost": 0,
+     "mana": 155,
+     "max": 5020,
+     "t": 151.77
+    },
+    {
+     "cost": 190,
+     "mana": 191,
+     "max": 5020,
+     "t": 152.73
+    },
+    {
+     "cost": 0,
+     "mana": 58,
+     "max": 5020,
+     "t": 155.33
+    },
+    {
+     "cost": 122,
+     "mana": 125,
+     "max": 5020,
+     "t": 158.11
+    },
+    {
+     "cost": 0,
+     "mana": 3,
+     "max": 5020,
+     "t": 158.9
+    },
+    {
+     "cost": 0,
+     "mana": 79,
+     "max": 5020,
+     "t": 161.64
+    },
+    {
+     "cost": 0,
+     "mana": 155,
+     "max": 5020,
+     "t": 164.38
+    },
+    {
+     "cost": 0,
+     "mana": 162,
+     "max": 5020,
+     "t": 164.51
+    },
+    {
+     "cost": 122,
+     "mana": 220,
+     "max": 5020,
+     "t": 166.11
+    },
+    {
+     "cost": 0,
+     "mana": 179,
+     "max": 5020,
+     "t": 169.86
+    },
+    {
+     "cost": 248,
+     "mana": 250,
+     "max": 5020,
+     "t": 172.31
+    },
+    {
+     "cost": 0,
+     "mana": 3,
+     "max": 5020,
+     "t": 172.61
+    },
+    {
+     "cost": 0,
+     "mana": 33,
+     "max": 5020,
+     "t": 173.8
+    },
+    {
+     "cost": 0,
+     "mana": 66,
+     "max": 5020,
+     "t": 175.35
+    },
+    {
+     "cost": 122,
+     "mana": 122,
+     "max": 5020,
+     "t": 177.68
+    },
+    {
+     "cost": 0,
+     "mana": 3,
+     "max": 5020,
+     "t": 178.09
+    },
+    {
+     "cost": 0,
+     "mana": 54,
+     "max": 5020,
+     "t": 180.08
+    },
+    {
+     "cost": 0,
+     "mana": 65,
+     "max": 5020,
+     "t": 180.66
+    },
+    {
+     "cost": 0,
+     "mana": 69,
+     "max": 5020,
+     "t": 180.78
+    }
+   ],
+   "procs": [
+    2.38,
+    8.32,
+    10.47,
+    18.95,
+    19.73,
+    26.47,
+    35.38,
+    53.67,
+    68.14,
+    89.8,
+    132.58,
+    134.96,
+    138.06,
+    143.54,
+    151.77,
+    164.38,
+    166.11,
+    178.09
+   ],
+   "totems": [
+    {
+     "spell": "Windfury Totem",
+     "t": -4
+    },
+    {
+     "spell": "Mana Spring Totem",
+     "t": -3
+    },
+    {
+     "spell": "Strength of Earth Totem",
+     "t": -2
+    },
+    {
+     "spell": "Magma Totem",
+     "t": -1
+    },
+    {
+     "spell": "Magma Totem",
+     "t": 37.08
+    },
+    {
+     "spell": "Magma Totem",
+     "t": 124.47
+    }
+   ]
+  }
+ }
+]

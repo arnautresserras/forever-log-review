@@ -2,13 +2,13 @@
 // icon file). Run it after adding a spell to a rules file; the result is committed and bundled, so the
 // app itself never requests an icon. Sends only the spell IDs below and in the rules files.
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { loadRules } from './rules.ts'
+import { loadEnhancementRules, loadRules } from './rules.ts'
 
 const TOOLTIP = 'https://nether.wowhead.com/forever/tooltip/spell/'
 const IMAGE = 'https://render.worldofwarcraft.com/us/icons/56/'
 const DIR = 'src/icons'
 
-// Spells a Rogue's log can name that no rules file lists. Poisons are keyed without their rank.
+// Spells a reviewed player's log can name that no rules file lists. Poisons are keyed without their rank.
 const EXTRA: Record<string, number> = {
   'Deadly Poison': 11354,
   'Instant Poison': 11337,
@@ -35,6 +35,36 @@ const EXTRA: Record<string, number> = {
   'Cold Blood': 14177,
   'Adrenaline Rush': 13750,
   'Blade Flurry': 13877,
+  'Maelstrom Ready!': 408501,
+  Flurry: 16257,
+  'Improved Stormstrike': 1238931,
+  'Lightning Shield': 10432,
+  'Water Shield': 408510,
+  'Frost Shock': 10473,
+  'Windfury Weapon': 16362,
+  'Flametongue Attack': 10444,
+  'Lucky Shovelnose Snout': 1315844,
+  'Ghost Wolf': 1238640,
+  'Healing Wave': 10396,
+  'Lesser Healing Wave': 10468,
+  'Chain Heal': 10623,
+  Riptide: 1239243,
+  Purge: 8012,
+  "Nature's Swiftness": 16188,
+  'Call of the Elements': 66842,
+  'Call of the Ancestors': 66843,
+  'Totemic Call': 437009,
+  'Totemic Recall': 36936,
+  'Searing Totem': 10438,
+  'Stoneskin Totem': 10408,
+  'Strength of Earth Totem': 10442,
+  'Frost Resistance Totem': 10479,
+  'Mana Spring Totem': 10497,
+  'Mana Tide Totem': 17359,
+  'Poison Cleansing Totem': 8166,
+  'Disease Cleansing Totem': 8170,
+  'Tremor Totem': 8143,
+  'Earthbind Totem': 2484,
 }
 
 // Names that are not spells, and spells whose own icon is the game's "temp" placeholder or missing from IMAGE.
@@ -42,6 +72,10 @@ const FIXED: Record<string, string> = {
   Unknown: 'inv_misc_questionmark',
   Rogue: 'classicon_rogue',
   Subtlety: 'ability_stealth',
+  Shaman: 'classicon_shaman',
+  Enhancement: 'spell_nature_lightningshield',
+  Maelstrom: 'spell_shaman_maelstromweapon',
+  Mana: 'inv_potion_76',
   Melee: 'ability_meleedamage',
   Energy: 'spell_shadow_shadowworddominate',
   'Combo points': 'ability_druid_disembowel',
@@ -49,6 +83,8 @@ const FIXED: Record<string, string> = {
   Tank: 'ability_warrior_defensivestance',
   'Spell rank': 'inv_misc_book_09',
   'Cast count': 'inv_misc_pocketwatch_01',
+  'Healing Potion': 'inv_potion_54',
+  'Restore Mana': 'inv_potion_76',
   'Thistle Tea': 'inv_drink_milk_05',
   'Restore Energy': 'inv_drink_milk_05',
   'Fiery Weapon': 'spell_fire_immolation',
@@ -63,8 +99,9 @@ async function get(url: string): Promise<Response> {
 }
 
 const { spec, encounters } = loadRules()
+const specs = [loadEnhancementRules().spec, spec]
 const ids: Record<string, number> = { ...EXTRA }
-for (const [name, [id]] of Object.entries(spec.top_rank)) ids[name] = id
+for (const s of specs) for (const [name, [id]] of Object.entries(s.top_rank)) ids[name] = id
 // An encounter keyed by name has no spell ID that a log confirmed (plan 011 D7).
 for (const [key, e] of Object.entries(encounters)) {
   if (!/^\d+$/.test(key)) continue

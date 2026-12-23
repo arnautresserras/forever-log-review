@@ -12,7 +12,7 @@ export interface LeftOutPull extends LeftOut {
   start: number
 }
 
-// The worker's review of one rogue over the whole file (plan 009 D5). Findings are built per
+// The worker's review of one player over the whole file (plan 009 D5). Findings are built per
 // night by nightReview, as the stored-night route builds them.
 export interface FileReview {
   report: Report
@@ -64,8 +64,8 @@ export function buildReview(facts: Facts, guid: string, spec: Spec): FileReview 
 
 // Every pull of a file without a raid pull that has a roster, for the picker's empty state (plan 009
 // D7); undefined when the file has none at all or holds a raid pull with a roster.
-export function noRaidPulls(facts: Facts, spec: Spec): LeftOutPull[] | undefined {
-  const { left_out } = selectPulls(facts, '', spec.rules.spec.pulls.min_raid_size)
+export function noRaidPulls(facts: Facts, minRaidSize: number): LeftOutPull[] | undefined {
+  const { left_out } = selectPulls(facts, '', minRaidSize)
   if (facts.encounters.length === 0 || left_out.some((l) => l.reason === 'not-in-roster')) return undefined
   return left_out.map((l) => ({ ...l, start: facts.encounters[l.index - 1].start }))
 }

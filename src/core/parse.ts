@@ -197,19 +197,3 @@ export function findPlayer(facts: Facts, name: string): string {
   if (!ev) throw new LogError('player-not-found', { detail: name })
   return ev.src
 }
-
-// Players who cast one of `spells` and are in the roster of at least one raid pull (plan 009 D3).
-export function detectPlayers(facts: Facts, spells: string[], minRaidSize: number): { guid: string; name: string }[] {
-  const inRaid = new Set<string>()
-  for (const enc of facts.encounters) {
-    if (enc.size < minRaidSize) continue
-    for (const e of facts.events.slice(enc.first, enc.last + 1)) if (e.kind === 'COMBATANT_INFO') inRaid.add(e.src)
-  }
-  const found = new Map<string, string>()
-  for (const e of facts.events) {
-    if (e.kind === 'SPELL_CAST_SUCCESS' && inRaid.has(e.src) && !found.has(e.src) && spells.includes(e.spell as string)) {
-      found.set(e.src, e.srcName)
-    }
-  }
-  return [...found].map(([guid, name]) => ({ guid, name }))
-}

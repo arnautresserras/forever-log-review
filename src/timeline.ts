@@ -63,13 +63,13 @@ export interface TimelineView extends TimelineContent {
 // Marker labels within this share of the pull go on a second row so they don't overlap.
 const CROWDED = 0.14
 
-function markers(p: SharedPull, alive: [number, number][]): Marker[] {
+function markers(p: SharedPull, alive: [number, number][], newLife: string): Marker[] {
   const marks = [
     ...p.deaths.map((x) => ({ kind: 'death' as const, s: x.at_s, label: `Died ${f1(x.at_s)} s`, sub: x.killing_blow?.ability ?? 'no recap' })),
     // A rez's segment starts at the first cast after it, so the rez time is approximate.
     ...alive.slice(1).map(([start]) => {
       const died = p.deaths.findLast((x) => x.at_s <= start)
-      return { kind: 'rez' as const, s: start, label: `Battle-rez ≈${f1(start)} s`, sub: died ? `dead ${f1(start - died.at_s)} s` : '' }
+      return { kind: 'rez' as const, s: start, label: `${newLife} ≈${f1(start)} s`, sub: died ? `dead ${f1(start - died.at_s)} s` : '' }
     }),
   ].sort((a, b) => a.s - b.s)
   const d = p.duration_s
@@ -105,7 +105,7 @@ export function timelineView(p: SharedPull, tl: SharedTimeline | undefined, spec
     minWidth: duration * PX_PER_S_MIN,
     dead,
     adds,
-    markers: markers(p, alive),
+    markers: markers(p, alive, spec.card.newLife.marker),
     missing: !tl,
     legend: [...content.legend, { class: 'dead', label: 'Dead' }, ...(adds.length ? [{ class: 'adds', label: 'On adds' }] : [])],
   }

@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact'
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { buildCard } from './card.ts'
+import type { Player } from './core/build.ts'
 import type { LogErrorCode } from './core/parse.ts'
 import { allRecords, deleteRecords, putRecords } from './db.ts'
 import { plural } from './format.ts'
@@ -25,11 +26,10 @@ import { HistoryView } from './history-view.tsx'
 import { LeftOutTable, Night, type Folds } from './night.tsx'
 import { PullCard } from './pull.tsx'
 import { nightReview, reviewNights, type LeftOutPull } from './review.ts'
-import { encounterSource, spec } from './rules.ts'
+import { encounterSource, specs } from './rules.ts'
 import { buildSummary, leftOutRows, nightName } from './summary.ts'
 import type { FromWorker, ToWorker } from './worker.ts'
 
-type Player = { guid: string; name: string }
 type Review = Extract<FromWorker, { type: 'review' }>
 type Failure = Extract<FromWorker, { type: 'error' }>
 type Step = 'empty' | 'reading' | 'picking' | 'reviewed' | 'error'
@@ -110,25 +110,26 @@ export function App() {
   const [elapsedMs, setElapsedMs] = useState(0)
   const [failure, setFailure] = useState<Failure>()
   const [hash, setHash] = useState(location.hash)
+  const spec = review && specs[review.spec]
   // Plan 009 D6: with two or more nights in the file, the picked one; nothing until one is picked.
   const fileNights = useMemo(() => (review ? reviewNights(review, encounterSource) : []), [review])
   const choosing = fileNights.length > 1 && pickedNight === undefined
   const shown = useMemo(
-    () => (review && !choosing ? nightReview(review, pickedNight ?? fileNights[0]?.night, spec) : undefined),
-    [review, choosing, pickedNight, fileNights],
+    () => (review && spec && !choosing ? nightReview(review, pickedNight ?? fileNights[0]?.night, spec) : undefined),
+    [review, spec, choosing, pickedNight, fileNights],
   )
   const summary = useMemo(() => {
-    if (!shown) return undefined
+    if (!shown || !spec) return undefined
     // A night with no reviewed pull has no start, so no night to compare.
     const startedAt = shown.starts[0]
     const previous = startedAt !== undefined ? lastNight(records, shown.report.guid, nightOf(startedAt), spec) : undefined
     return buildSummary({ ...shown, spec, source: encounterSource, startedAt, previous })
-  }, [shown, records])
+  }, [shown, spec, records])
   const pullNo = /^#pull-(\d+)$/.exec(hash)?.[1]
   // An unknown pull number has no card, so the summary shows.
   const card = useMemo(
-    () => (shown && pullNo !== undefined ? buildCard({ ...shown, spec, pull: Number(pullNo) }) : undefined),
-    [shown, pullNo],
+    () => (shown && spec && pullNo !== undefined ? buildCard({ ...shown, spec, pull: Number(pullNo) }) : undefined),
+    [shown, spec, pullNo],
   )
 
   const rememberedGuid = useMemo(() => {
@@ -141,6 +142,7 @@ export function App() {
   const storedNight = nights.find((n) => n.night === route?.[1])
   const stored = useMemo(() => {
     if (!storedNight) return undefined
+    const spec = specs[storedNight.records[0].spec]
     const report = nightReport(storedNight)
     const findings = spec.buildFindings(report, spec.rules)
     const prefix = `night-${storedNight.night}/`
@@ -148,21 +150,20 @@ export function App() {
     const previous = lastNight(records, report.guid, nightOf(startedAt), spec)
     const zones = storedNight.records.map((r) => r.zone)
     const summary = buildSummary({ report, findings, unclassified: [], spec, source: encounterSource, startedAt, previous, zones })
-    return { prefix, report, findings, summary, timelines: nightTimelines(storedNight) }
+    return { prefix, spec, report, findings, summary, timelines: nightTimelines(storedNight) }
   }, [storedNight, records])
   // Plan 006 D4: the picked player when a log is reviewed, otherwise the remembered one.
   const historyGuid = hash === '#history' ? (review?.report.guid ?? rememberedGuid) : undefined
-  const historyPage = useMemo(
-    () =>
-      historyGuid === undefined
-        ? undefined
-        : { grid: historyGrid(records, historyGuid, spec), player: nightsOf(records, historyGuid)[0]?.player },
-    [records, historyGuid],
-  )
+  const historyPage = useMemo(() => {
+    const newest = historyGuid === undefined ? undefined : nightsOf(records, historyGuid)[0]
+    if (!newest) return undefined
+    const { guid, spec: id } = newest.records[0]
+    return { grid: historyGrid(records, guid, specs[id]), player: newest.player, spec: specs[id] }
+  }, [records, historyGuid])
   const overlay = stored !== undefined || hash === '#history'
   const storedPull = route?.[2]
   const storedCard = useMemo(
-    () => (stored && storedPull !== undefined ? buildCard({ ...stored, spec, pull: Number(storedPull) }) : undefined),
+    () => (stored && storedPull !== undefined ? buildCard({ ...stored, pull: Number(storedPull) }) : undefined),
     [stored, storedPull],
   )
   const cardBoss = card
@@ -232,7 +233,7 @@ export function App() {
       void navigator.storage.persist()
     }
     const meta = { savedAt: new Date().toISOString(), commit: __COMMIT__ }
-    putRecords(toRecords(msg.report, msg.starts, msg.zones, meta, msg.timelines, spec.id))
+    putRecords(toRecords(msg.report, msg.starts, msg.zones, meta, msg.timelines, msg.spec))
       .then(() => {
         setSaveError(undefined)
         return allRecords()
@@ -290,7 +291,7 @@ export function App() {
     setStep('picking')
     localStorage.setItem(PLAYER_KEY, picked.name)
     timing.current.pick = performance.now()
-    send({ type: 'review', guid: picked.guid })
+    send({ type: 'review', guid: picked.guid, spec: picked.spec })
   }
 
   function receive(msg: FromWorker): void {
@@ -367,7 +368,7 @@ export function App() {
           </a>
           {storedNight && (
             <span class="file num label-row">
-              <Icon name={spec.rules.spec.class} size={16} />
+              <Icon name={specs[storedNight.records[0].spec].rules.spec.class} size={16} />
               {storedNight.player} · stored night {day(storedNight.night)}
             </span>
           )}
@@ -395,7 +396,7 @@ export function App() {
             </nav>
             {file && players && players.length > 0 && (
               <button type="button" class="btn" onClick={() => setStep('picking')}>
-                <Spell name={spec.rules.spec.class}>{player ? player.name : 'Pick a rogue'} ▾</Spell>
+                {player ? <Spell name={specs[player.spec].rules.spec.class}>{player.name} ▾</Spell> : 'Pick a player ▾'}
               </button>
             )}
             {file && chooser('Open another log', true)}
@@ -404,7 +405,7 @@ export function App() {
       </header>
 
       <main>
-        {hash === '#history' && <HistoryView grid={historyPage?.grid ?? []} player={historyPage?.player} />}
+        {hash === '#history' && <HistoryView grid={historyPage?.grid ?? []} player={historyPage?.player} spec={historyPage?.spec} />}
 
         {stored &&
           (storedCard ? (
@@ -415,7 +416,7 @@ export function App() {
 
         {step === 'empty' && !overlay && (
           <div class="card drop">
-            <Icon name={spec.rules.spec.tree} size={56} />
+            <Icon name={specs['deep-sub'].rules.spec.tree} size={56} />
             <span class="eyebrow">Deep Sub review</span>
             <h1>Drop a combat log</h1>
             <p class="lede">
@@ -515,7 +516,7 @@ export function App() {
                       disabled={p.guid === player?.guid && !review && !failure}
                       onClick={() => pick(p)}
                     >
-                      <Spell name={spec.rules.spec.class}>{p.name}</Spell>
+                      <Spell name={specs[p.spec].rules.spec.class}>{p.name}</Spell>
                     </button>
                   ))}
                 </div>

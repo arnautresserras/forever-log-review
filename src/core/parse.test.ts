@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createParser, detectPlayers, findPlayer, LogError, type Facts } from './parse.ts'
+import { detectPlayers } from './build.ts'
+import { createParser, findPlayer, LogError, type Facts } from './parse.ts'
 
 const ROGUE = 'Player-1-0000AAAA'
 const MAGE = 'Player-1-0000BBBB'
@@ -91,12 +92,15 @@ describe('createParser', () => {
 })
 
 describe('picking the player', () => {
+  const specs = (minRaidSize: number) =>
+    [{ id: 'deep-sub', rules: { spec: { class: 'Rogue', tree: 'Subtlety', detect_spells: ['Death Mark', 'Garrote'], pulls: { min_raid_size: minRaidSize } } } }]
+
   it('detects the Death Mark caster, not the mage', () => {
-    expect(detectPlayers(parse([LOG]), ['Death Mark', 'Garrote'], 6)).toEqual([{ guid: ROGUE, name: 'Testrogue-Realm-EU' }])
+    expect(detectPlayers(parse([LOG]), specs(6))).toEqual([{ guid: ROGUE, name: 'Testrogue-Realm-EU', spec: 'deep-sub' }])
   })
 
   it('skips a caster who is only in pulls smaller than a raid', () => {
-    expect(detectPlayers(parse([LOG]), ['Death Mark', 'Garrote'], 11)).toEqual([])
+    expect(detectPlayers(parse([LOG]), specs(11))).toEqual([])
   })
 
   it('reads index, size and instance from ENCOUNTER_START', () => {

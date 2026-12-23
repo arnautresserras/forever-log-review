@@ -381,10 +381,10 @@ function Score({ score }: { score: Card['score'] }) {
           >
             <span class="score-label">{x.label}</span>
             <span class="score-track">
-              <span class={`score-fill tone-${x.band.toLowerCase()}`} style={{ width: `${Math.min(x.pct, 100)}%` }} />
+              {x.band && <span class={`score-fill tone-${x.band.toLowerCase()}`} style={{ width: `${Math.min(x.pct ?? 0, 100)}%` }} />}
             </span>
             <span class="num score-pts">
-              <strong>{x.points}</strong> / {x.of}
+              <strong>{x.points}</strong>{x.of !== undefined && <> / {x.of}</>}
             </span>
           </button>
         ))}
@@ -398,7 +398,7 @@ function Score({ score }: { score: Card['score'] }) {
             <div class="score-panel-head">
               <span>{x.label}</span>
               <span class="num">
-                {x.points} of {x.of}
+                {x.points}{x.of !== undefined && <> of {x.of}</>}
               </span>
             </div>
             <table class="t score-items">
@@ -474,6 +474,26 @@ function Side({ card }: { card: Card }) {
           ))}
         </ul>
       </div>
+      {card.facts.length > 0 && (
+        <div class="card side-card">
+          <h3>Not judged</h3>
+          <table class="t facts">
+            {card.facts.map((g) => (
+              <tbody key={g.title}>
+                <tr>
+                  <th scope="rowgroup" class="left" colSpan={2}>{g.title}</th>
+                </tr>
+                {g.rows.map((r) => (
+                  <tr key={r.label}>
+                    <th scope="row" class="left"><Spell name={r.icon}>{r.label}</Spell></th>
+                    <td class="num">{r.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+        </div>
+      )}
     </aside>
   )
 }

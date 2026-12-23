@@ -6,18 +6,21 @@ import type { VNode } from 'preact'
 import { renderToString } from 'preact-render-to-string'
 import { describe, expect, it } from 'vitest'
 import { buildCard } from '../src/card.ts'
+import { isOwnBuild } from '../src/core/build.ts'
 import { createParser, findPlayer } from '../src/core/parse.ts'
 import { HistoryView } from '../src/history-view.tsx'
 import { historyGrid, lastNight, nightOf, toRecords, type PullRecord } from '../src/history.ts'
 import { Night } from '../src/night.tsx'
 import { PullCard } from '../src/pull.tsx'
 import { buildReview, nightReview, reviewNights } from '../src/review.ts'
-import { encounterSource, spec } from '../src/rules.ts'
+import { encounterSource, specs } from '../src/rules.ts'
+import type { Spec } from '../src/specs/spec.ts'
 import { buildSummary } from '../src/summary.ts'
 
 const FIXTURE = 'fixtures/WoWCombatLog-121426_211114.txt'
 const ORACLE = 'fixtures/oracle.json'
 const none = () => {}
+const spec = specs['deep-sub']
 
 const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 12)
 const html = (page: VNode) =>
@@ -28,7 +31,7 @@ const sorted = (_key: string, v: unknown) =>
     ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)))
     : v
 
-function review(path: string, player: string) {
+function review(path: string, player: string, spec: Spec = specs['deep-sub']) {
   const parser = createParser()
   parser.push(readFileSync(path, 'utf8'))
   const facts = parser.finish()
@@ -38,7 +41,7 @@ function review(path: string, player: string) {
 }
 
 // As the app shows a dropped log: each night with every boss unfolded, its pull cards, then History.
-function pages({ file, records }: ReturnType<typeof review>, stored: PullRecord[] = records): string {
+function pages({ file, records }: ReturnType<typeof review>, stored: PullRecord[] = records, spec: Spec = specs['deep-sub']): string {
   const { guid, player } = file.report
   const nights = reviewNights(file, encounterSource).map((n) => n.night)
   const out: string[] = []
@@ -49,19 +52,22 @@ function pages({ file, records }: ReturnType<typeof review>, stored: PullRecord[
     const summary = buildSummary({ ...shown, spec, source: encounterSource, startedAt, previous })
     const open = new Set(summary.sections.map((s) => s.encounterId))
     out.push(html(<Night summary={summary} prefix="" open={open} onToggle={none} onOpen={none} focus={undefined} onFocused={none} />))
-    for (const { pull } of shown.report.pulls) {
+    shown.report.pulls.forEach(({ pull }, i) => {
       const card = buildCard({ ...shown, spec, pull })
-      if (!card) throw new Error(`no card for pull ${pull}`)
-      out.push(html(<PullCard card={card} prefix="" />))
-    }
+      // A pull in another build has none (plan 013 D12).
+      if ((card !== undefined) !== isOwnBuild(shown.report.builds[i], spec.rules.spec)) throw new Error(`pull ${pull} ${card ? 'has a' : 'has no'} card`)
+      if (card) out.push(html(<PullCard card={card} prefix="" />))
+    })
   }
-  out.push(html(<HistoryView grid={historyGrid(stored, guid, spec)} player={player} />))
+  out.push(html(<HistoryView grid={historyGrid(stored, guid, spec)} player={player} spec={spec} />))
   return `${out.join('\n\n')}\n`
 }
 
-async function check(path: string, player: string, out: string) {
-  const r = review(path, player)
-  await expect(pages(r)).toMatchFileSnapshot(`${out}.html`)
+async function check(path: string, player: string, out: string, spec: Spec = specs['deep-sub']) {
+  const r = review(path, player, spec)
+  const drawn = pages(r, r.records, spec)
+  expect(drawn).not.toMatch(/NaN|undefined|Infinity/)
+  await expect(drawn).toMatchFileSnapshot(`${out}.html`)
   await expect(`${JSON.stringify(r.records, sorted, 1)}\n`).toMatchFileSnapshot(`${out}.records.json`)
 }
 
@@ -93,11 +99,15 @@ it('a night of only other-build pulls draws', () => {
   expect(page).not.toMatch(/NaN|undefined|Infinity/)
 })
 
-const logs = readdirSync('test-logs').filter((f) => f.endsWith('.txt')).sort()
+const logsIn = (dir: string) => readdirSync(dir).filter((f) => f.endsWith('.txt')).sort()
 
 describe('pages and records match their golden files', () => {
-  it.each(logs)('%s', async (f) => {
+  it.each(logsIn('test-logs'))('%s', async (f) => {
     await check(`test-logs/${f}`, PLAYER, `../test-logs/golden/${f.replace(/\.txt$/, '')}`)
+  })
+
+  it.each(logsIn('test-logs/enhancement'))('enhancement/%s', async (f) => {
+    await check(`test-logs/enhancement/${f}`, 'Testshaman-Realm-EU', `../test-logs/golden/enhancement/${f.replace(/\.txt$/, '')}`, specs.enhancement)
   })
 
   it('night-b.txt with night-a.txt stored, for the last-night comparison', async () => {

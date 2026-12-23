@@ -48,6 +48,12 @@ function hitRows({ p, rules }: Ctx): HitRow[] {
   }))
 }
 
+// `spellsOf` picks which of the spells with a cooldown the article lists.
+export const castsArticle = <P extends SharedPull, S extends SharedKindRules>(spellsOf: (c: CardCtx<P, S>) => string[]): ArticleBuilder<P, S> => (c) => ({
+  title: c.rules.spec.findings['casts-vs-possible'].label,
+  body: [spellsOf(c).flatMap((s, i): Part[] => [...(i ? [' · '] : []), { spell: s }, ` ${c.p.casts_on_boss[s]}/≤${c.p.possible[s] ?? 0}`])],
+})
+
 export const sharedArticles: Record<Exclude<keyof SharedFindingRules, 'add-time'>, ArticleBuilder<SharedPull, SharedKindRules>> = {
   'avoidable-death': (c, f) => {
     const deaths = deathEvidence(c)
@@ -80,10 +86,7 @@ export const sharedArticles: Record<Exclude<keyof SharedFindingRules, 'add-time'
       body: [[hits.map((h) => `${h.ability} at ${f1(h.at_s)} s`).join(' · ') + '.']],
     }
   },
-  'casts-vs-possible': ({ p, rules }) => ({
-    title: rules.spec.findings['casts-vs-possible'].label,
-    body: [Object.keys(rules.spec.cooldowns_s).flatMap((s, i): Part[] => [...(i ? [' · '] : []), { spell: s }, ` ${p.casts_on_boss[s]}/≤${p.possible[s] ?? 0}`])],
-  }),
+  'casts-vs-possible': castsArticle(({ rules }) => Object.keys(rules.spec.cooldowns_s)),
   'low-rank': ({ p, rules }) => {
     const low = lowRankCasts(p, rules)
     const spells = [...new Set(low.map((l) => l.spell))]

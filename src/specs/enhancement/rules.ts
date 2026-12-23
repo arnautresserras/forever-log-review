@@ -5,6 +5,8 @@ import type { BaseRules, FindingRule } from '../spec.ts'
 
 // Shapes of the rules JSON.
 export interface SpecRules extends BaseRules {
+  // Of the spells in `cooldowns_s`, the ones that need an item: listed only on a night with a use.
+  trinkets: string[]
   // `aura` and `aura_id` are the buff that is ready to spend; `stacks_id` is the one that builds up to it.
   maelstrom: { aura: string; aura_id: number; stacks_id: number; max_stacks: number; spender: string; spend_window_s: number }
   // `slot_spells` use the shocks' cooldown without being shocks (plan 013 D6).

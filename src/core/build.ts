@@ -43,3 +43,31 @@ export function ownReport<P extends SharedPull>(report: Report<P | SharedPull>, 
 export const pullBuilds = (facts: Facts, guid: string, minRaidSize: number): (Build | null)[] =>
   selectPulls(facts, guid, minRaidSize).pulls.map((enc) =>
     buildOf(pullEvents(facts, enc).find((e) => e.kind === 'COMBATANT_INFO' && e.src === guid)?.talents ?? []))
+
+// What finding a spec's players needs of it.
+interface Detectable { id: string; rules: { spec: Build & { detect_spells: string[]; pulls: { min_raid_size: number } } } }
+export interface Player { guid: string; name: string; spec: string }
+
+// The players in the roster of at least one raid pull (plan 009 D3) who played a spec, each with the first
+// that fits: its build in a raid pull, or, with no talents in any of them, a cast of its spells (plan 013 D11).
+export function detectPlayers(facts: Facts, specs: Detectable[]): Player[] {
+  const found = new Map<string, Player>()
+  for (const { id, rules } of specs) {
+    const { detect_spells, pulls } = rules.spec
+    const builds = new Map<string, Build[]>()
+    for (const enc of facts.encounters) {
+      if (enc.size < pulls.min_raid_size) continue
+      for (const e of pullEvents(facts, enc)) {
+        if (e.kind !== 'COMBATANT_INFO') continue
+        const build = buildOf(e.talents ?? [])
+        builds.set(e.src, [...(builds.get(e.src) ?? []), ...(build ? [build] : [])])
+      }
+    }
+    const casters = new Set(facts.events.filter((e) => e.kind === 'SPELL_CAST_SUCCESS' && detect_spells.includes(e.spell as string)).map((e) => e.src))
+    for (const [guid, played] of builds) {
+      const fits = played.length ? played.some((b) => isOwnBuild(b, rules.spec)) : casters.has(guid)
+      if (fits && !found.has(guid)) found.set(guid, { guid, name: facts.players.get(guid) ?? guid, spec: id })
+    }
+  }
+  return [...found.values()]
+}

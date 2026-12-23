@@ -54,7 +54,7 @@ describe('pull card score', () => {
     expect(items['First Death Mark, s'].baseline).toBe('2.0')
     for (const g of s.groups) {
       expect(g.points).toMatch(/^\d+\.\d$/)
-      expect(g.band).toBe(bandOf(g.pct, rules))
+      expect(g.band).toBe(bandOf(g.pct as number, rules))
       for (const i of g.items) expect(i.points).toMatch(/^\d+\.\d$/)
     }
   })

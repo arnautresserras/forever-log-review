@@ -1,6 +1,6 @@
 // What Deep Sub puts on a pull card.
 import type { Part, Table } from '../../card.ts'
-import { f1, plural, range, times } from '../../format.ts'
+import { f1, f2, pct1, plural, range, ratio, times } from '../../format.ts'
 import { addTimeArticle, sharedArticles } from '../shared-articles.ts'
 import type { BuiltArticle, CardContent, CardCtx, Finding } from '../spec.ts'
 import type { Pull } from './report.ts'
@@ -53,10 +53,6 @@ function waitsArticle(c: Ctx, f: Finding): BuiltArticle {
     table: waitsTable(c),
   }
 }
-
-const pct1 = (v: number) => `${f1(v)}%`
-const ratio = (v: number) => `${Math.round(v * 100)}%`
-const f2 = (v: number) => v.toFixed(2)
 
 export const card: CardContent<Pull, SpecRules> = {
   kpis: ({ p, rules, fired }) => {
@@ -146,4 +142,5 @@ export const card: CardContent<Pull, SpecRules> = {
     waste: { energy_capped_pct: pct1, cp_wasted_per_min: f2 },
   },
   skippedItem: 'Crippling on',
+  newLife: { marker: 'Battle-rez', outcome: 'battle-rezzed' },
 }

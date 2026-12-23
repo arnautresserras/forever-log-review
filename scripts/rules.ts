@@ -22,3 +22,5 @@ export const loadEnhancementRules = (): EnhancementRules =>
   ({ spec: read('src/specs/enhancement/rules.json'), encounters: loadEncounters() })
 
 export const loadSpec = (rules: Rules = loadRules()): Spec => ({ ...specs['deep-sub'], rules })
+
+export const loadEnhancementSpec = (rules: EnhancementRules = loadEnhancementRules()): Spec => ({ ...specs.enhancement, rules })

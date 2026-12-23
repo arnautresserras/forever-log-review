@@ -13,6 +13,7 @@
     "Blackhand's Breadth": 300,
     "Lucky Shovelnose Snout": 300
   },
+  "trinkets": ["Blackhand's Breadth", "Lucky Shovelnose Snout"],
   "uptime_auras": ["Flame Shock"],
   "death_recap_s": 6,
   "maelstrom": { "aura": "Maelstrom Ready!", "aura_id": 408501, "stacks_id": 408505, "max_stacks": 5, "spender": "Lightning Bolt", "spend_window_s": 0.3 },

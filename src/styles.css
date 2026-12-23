@@ -334,6 +334,9 @@ code { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
 .meter-track { position: relative; display: block; height: 8px; background: var(--line); border-radius: 2px; }
 .meter-fill { position: absolute; left: 0; top: 0; bottom: 0; background: #5e8fc7; border-radius: 2px; }
 .meter-line { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--soft); }
+.t.facts td, .t.facts th { padding: 6px 0; vertical-align: middle; }
+.t.facts th[scope=rowgroup] { padding-top: 12px; font-weight: 600; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.t.facts tbody:first-child th[scope=rowgroup] { padding-top: 0; }
 .share { display: grid; grid-template-columns: 144px minmax(0, 1fr) 44px; align-items: center; gap: 10px; font: 400 12px/1.2 Inter, sans-serif; color: var(--soft); }
 .share > .num { text-align: right; }
 .share-track { display: block; height: 6px; background: var(--line); border-radius: 2px; }

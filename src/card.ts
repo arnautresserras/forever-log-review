@@ -26,6 +26,9 @@ export type Cell = { class: string } & (
 )
 export interface Table { class: string; columns: { label: string; left?: boolean }[]; rows: Cell[][] }
 
+// Rows under a heading in the card's "Not judged" table.
+export interface FactGroup { title: string; rows: { label: string; icon: string; value: string }[] }
+
 export interface Article {
   tier: Tier
   kind: string
@@ -49,8 +52,9 @@ export interface ScoreItemView {
   of: string | undefined
   band: Band | undefined
 }
-// `pct` is the group's points as a % of its `of`, the bar's fill.
-export interface ScoreGroupView { label: string; points: string; of: string; pct: number; band: Band; items: ScoreItemView[] }
+// `pct` is the group's points as a % of its `of`, the bar's fill. A group with every item skipped has no `of`,
+// `pct` or band.
+export interface ScoreGroupView { label: string; points: string; of: string | undefined; pct: number | undefined; band: Band | undefined; items: ScoreItemView[] }
 export type CardScore =
   | { value: string; band: Band; groups: ScoreGroupView[] }
   | { value: '—'; note: 'Too short to score'; alive: string; needs: string }
@@ -71,17 +75,18 @@ export interface Card {
   lineAt: number
   share: { ability: string; value: string; width: number }[]
   passed: { label: string; icon: string }[]
+  facts: FactGroup[]
 }
 
 // timelines[pull - 1] is undefined for a pull saved before timelines were stored (plan 007 D3).
 export interface CardInput { report: Report; findings: Finding[]; spec: Spec; pull: number; timelines?: (object | undefined)[] }
 
-function lifeLine(p: SharedPull): string {
+function lifeLine(p: SharedPull, newLife: string): string {
   const end = p.kill ? 'kill' : 'wipe'
   if (!p.deaths.length) return 'survived'
   const died = p.deaths.length === 1 ? `died at ${f1(p.deaths[0].at_s)} s` : `died ${times(p.deaths.length)}`
   const rezzes = p.alive_segments.length - 1
-  const rez = rezzes > 0 ? `, battle-rezzed${rezzes > 1 ? ` ${times(rezzes)}` : ''}` : ''
+  const rez = rezzes > 0 ? `, ${newLife}${rezzes > 1 ? ` ${times(rezzes)}` : ''}` : ''
   const aliveAtEnd = p.alive_segments.length > p.deaths.length
   return `${died}${rez}, ${aliveAtEnd ? 'alive' : 'dead'} at the ${end}`
 }
@@ -97,13 +102,12 @@ function scoreView(p: SharedPull, { rules, scorePull, card }: Spec): CardScore {
     band: bandOf(s.score, rules),
     groups: s.groups.map((g) => {
       const fmt = card.scoreFormats[g.group]
-      const pct = (g.points / g.of) * 100
+      const pct = g.of > 0 ? (g.points / g.of) * 100 : undefined
       return {
         label: groups[g.group].label,
-        points: f1(g.points),
-        of: ofText(g.of),
-        pct,
-        band: bandOf(pct, rules),
+        ...(pct === undefined
+          ? { points: '—', of: undefined, pct, band: undefined }
+          : { points: f1(g.points), of: ofText(g.of), pct, band: bandOf(pct, rules) }),
         items: g.items.map((i) => ({
           label: groups[g.group].items[i.item].label,
           icon: groups[g.group].items[i.item].icon,
@@ -156,7 +160,7 @@ export function buildCard({ report: night, findings, spec, pull, timelines }: Ca
     next: report.pulls[i + 1]?.pull,
     position: `${i + 1} of ${report.pulls.length}`,
     title: `Pull ${p.pull} · ${p.encounter}`,
-    outcome: `${p.kill ? 'Kill' : 'Wipe'} at ${f1(p.duration_s)} s · ${lifeLine(p)}`,
+    outcome: `${p.kill ? 'Kill' : 'Wipe'} at ${f1(p.duration_s)} s · ${lifeLine(p, spec.card.newLife.outcome)}`,
     tiers: Object.fromEntries(TIERS.map((t) => [t, mine.filter((f) => f.tier === t).length])) as Record<Tier, number>,
     kpis: [
       { label: 'DPS while alive', value: p.alive_s > 0 ? f1(p.boss_dps_alive) : '—' },
@@ -176,5 +180,6 @@ export function buildCard({ report: night, findings, spec, pull, timelines }: Ca
     lineAt: line.min_pct,
     share: shares.map(([ability, v]) => ({ ability, value: `${f1(v)}%`, width: top ? (v / top) * 100 : 0 })),
     passed: passedLines(c, spec),
+    facts: spec.card.facts?.(c) ?? [],
   }
 }

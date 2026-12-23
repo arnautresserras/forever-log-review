@@ -6,21 +6,17 @@ import { createParser, findPlayer } from '../src/core/parse.ts'
 import { nightOf } from '../src/history.ts'
 import { PullCard } from '../src/pull.tsx'
 import { buildReview, nightReview } from '../src/review.ts'
-import { spec as deepSub } from '../src/rules.ts'
 import { buildReport, type OwnPull } from '../src/specs/enhancement/report.ts'
 import { buildTimelines, timelineKeys, type Timeline } from '../src/specs/enhancement/timeline.ts'
-import { timelineContent } from '../src/specs/enhancement/timeline-view.ts'
-import type { Spec } from '../src/specs/spec.ts'
 import { timelineView, type TimelineView } from '../src/timeline.ts'
-import { loadEnhancementRules } from './rules.ts'
+import { loadEnhancementRules, loadEnhancementSpec } from './rules.ts'
 import { checkEnhancementTimelines } from './timeline-check.ts'
 
 const DIR = 'test-logs/enhancement'
 const rules = loadEnhancementRules()
 const limits = rules.spec.findings
 const logs = readdirSync(DIR).filter((f) => f.endsWith('.txt')).sort()
-// Shared code reads only `timeline` and `rules` of the spec here.
-const spec = { rules, timeline: timelineContent } as unknown as Spec
+const spec = loadEnhancementSpec(rules)
 
 function parse(path: string, player: string) {
   const parser = createParser()
@@ -43,11 +39,11 @@ function first(f: string, edit: (tl: Timeline) => Partial<Timeline> = () => ({})
   return { pull, tl, view: timelineView(pull, tl, spec) }
 }
 
-// The view drawn on a rogue's card: Enhancement has no card of its own yet.
+// The view drawn on a card.
 function page(timeline: TimelineView): string {
-  const { facts, guid } = parse('test-logs/night-a.txt', 'Testrogue-Realm-EU')
-  const file = buildReview(facts, guid, deepSub)
-  const card = buildCard({ ...nightReview(file, nightOf(file.starts[0]), deepSub), spec: deepSub, pull: 1 })!
+  const { facts, guid } = parse(`${DIR}/edges.txt`, 'Testshaman-Realm-EU')
+  const file = buildReview(facts, guid, spec)
+  const card = buildCard({ ...nightReview(file, nightOf(file.starts[0]), spec), spec, pull: 1 })!
   return renderToString(<PullCard card={{ ...card, timeline }} prefix="" />)
 }
 

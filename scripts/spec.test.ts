@@ -77,6 +77,7 @@ const stub: Spec = {
     uptimeLine: () => ({ names: ['Garrote'], min_pct: 90 }),
     scoreFormats: { only: { on_boss: (v) => v.toFixed(2) } },
     skippedItem: 'Skipped',
+    newLife: { marker: 'Back', outcome: 'back' },
   },
   timeline: (_p, tl) => ({
     lanes: [{ name: 'Casts', kind: 'icons', marks: [] }],

@@ -81,7 +81,7 @@ describe('left-out rows and the no-raid state', () => {
   })
 
   it('is undefined for a log with a raid pull that has a roster', () => {
-    expect(noRaidPulls(facts, spec)).toBeUndefined()
+    expect(noRaidPulls(facts, rules.spec.pulls.min_raid_size)).toBeUndefined()
   })
 
   it('lists every pull of a log holding only dungeon runs', () => {
@@ -90,6 +90,6 @@ describe('left-out rows and the no-raid state', () => {
     dungeons.push(text.slice(0, text.indexOf('ENCOUNTER_START,3491')).replace(/[^\n]*$/, ''))
     const only = dungeons.finish()
     expect(only.encounters).toHaveLength(2)
-    expect(noRaidPulls(only, spec)?.map((l) => l.reason)).toEqual(['not-raid', 'not-raid'])
+    expect(noRaidPulls(only, rules.spec.pulls.min_raid_size)?.map((l) => l.reason)).toEqual(['not-raid', 'not-raid'])
   })
 })

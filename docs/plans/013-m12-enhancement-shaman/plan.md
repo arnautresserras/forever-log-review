@@ -59,7 +59,7 @@ Links: [ROADMAP](../ROADMAP.md) M12 · built on [012](../implemented/012-m11-spe
 | T07 | [Findings and score](tasks/T07-findings-score.md) | M | done | T06 | no |
 | T08 | [Build per pull, history schema 6](tasks/T08-schema-6.md) | M | done | T05 | no |
 | T09 | [Timeline](tasks/T09-timeline.md) | M | done | T07 | no |
-| T10 | [Pull card and spec per player](tasks/T10-card.md) | M | todo | T08, T09 | human: Arnau, before any push |
+| T10 | [Pull card and spec per player](tasks/T10-card.md) | M | agent-verified | T08, T09 | human: Arnau, before any push |
 | T11 | [Night summary and History](tasks/T11-night.md) | S | todo | T10 | human |
 | T12 | [Start page, wording and close-out](tasks/T12-close-out.md) | S | todo | T11 | live: Gebe, on the site |
 

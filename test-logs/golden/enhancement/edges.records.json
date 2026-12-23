@@ -1,0 +1,336 @@
+[
+ {
+  "build": {
+   "class": "Shaman",
+   "tree": "Enhancement"
+  },
+  "commit": "golden",
+  "guid": "Player-1-0000000F",
+  "key": "Player-1-0000000F@2026-12-14T20:00:10.000Z",
+  "player": "Testshaman-Realm-EU",
+  "pull": {
+   "add_segments": [
+    [
+     31,
+     35
+    ]
+   ],
+   "add_units": [
+    "Fire Totem"
+   ],
+   "alive_s": 42,
+   "alive_segments": [
+    [
+     0,
+     6
+    ],
+    [
+     14,
+     50
+    ]
+   ],
+   "avoidable_hits": {},
+   "boss_dps_alive": 21.4,
+   "boss_s": 38,
+   "cast_ids": {
+    "Earth Shock": {
+     "10414": 1
+    },
+    "Fire Nova": {
+     "408345": 1
+    },
+    "Flame Shock": {
+     "10448": 1
+    },
+    "Lightning Bolt": {
+     "15208": 1
+    },
+    "Stormstrike": {
+     "17364": 3
+    }
+   },
+   "casts": {
+    "Earth Shock": 1,
+    "Fire Nova": 1,
+    "Flame Shock": 1,
+    "Lightning Bolt": 1,
+    "Stormstrike": 3
+   },
+   "casts_on_boss": {
+    "Blackhand's Breadth": 0,
+    "Blood Fury": 0,
+    "Fire Nova": 1,
+    "Lucky Shovelnose Snout": 0,
+    "Rage of the Farseer": 0,
+    "Stormstrike": 3
+   },
+   "damage_share": {
+    "Melee": 100
+   },
+   "deaths": [
+    {
+     "at_s": 6,
+     "killing_blow": null,
+     "recap": []
+    }
+   ],
+   "died_at_s": 6,
+   "duration_s": 50,
+   "encounter": "Elder Tangleclaw",
+   "encounter_id": "3486",
+   "kill": false,
+   "lateness_s": {
+    "Blackhand's Breadth": [],
+    "Blood Fury": [],
+    "Fire Nova": [],
+    "Lucky Shovelnose Snout": [],
+    "Rage of the Farseer": [],
+    "Stormstrike": [
+     3
+    ]
+   },
+   "maelstrom_holds": [
+    {
+     "from_s": 16,
+     "held_s": 2.2,
+     "used": true
+    },
+    {
+     "from_s": 42,
+     "held_s": 8,
+     "used": false
+    }
+   ],
+   "mana": {
+    "end_pct": 4,
+    "min_pct": 4
+   },
+   "possible": {
+    "Blackhand's Breadth": 1,
+    "Blood Fury": 1,
+    "Fire Nova": 7,
+    "Lucky Shovelnose Snout": 1,
+    "Rage of the Farseer": 1,
+    "Stormstrike": 5
+   },
+   "pull": 1,
+   "raid_rank": {
+    "of": 2,
+    "rank": 1
+   },
+   "self_uptime_pct": {
+    "Flurry": 0,
+    "Improved Stormstrike": 15.8,
+    "Lightning Shield": 73.7
+   },
+   "shock_idle_s": {
+    "10": 22,
+    "20": 14,
+    "30": 9,
+    "40": 9
+   },
+   "shocks": {
+    "casts": 1,
+    "possible": 7
+   },
+   "stormstrike_holds": [
+    {
+     "held_s": 3,
+     "ready_s": 22
+    }
+   ],
+   "tank_hits": [],
+   "totems": [
+    {
+     "at_s": -5,
+     "spell": "Mana Spring Totem"
+    },
+    {
+     "at_s": -4,
+     "spell": "Windfury Totem"
+    },
+    {
+     "at_s": 2,
+     "spell": "Magma Totem"
+    }
+   ],
+   "uptime_pct": {
+    "Flame Shock": 31.6
+   },
+   "windfury": {
+    "longest_gap_s": 38,
+    "procs": 0
+   }
+  },
+  "savedAt": "2026-01-01T00:00:00.000Z",
+  "schema": 6,
+  "spec": "enhancement",
+  "start": 1797278410,
+  "timeline": {
+   "adds": [
+    [
+     31,
+     35
+    ]
+   ],
+   "alive": [
+    [
+     0,
+     6
+    ],
+    [
+     14,
+     50
+    ]
+   ],
+   "auras": [
+    {
+     "aura": "Flame Shock",
+     "from": 3,
+     "to": 23
+    }
+   ],
+   "buffs": [
+    {
+     "aura": "Improved Stormstrike",
+     "from": 0,
+     "to": 6
+    },
+    {
+     "aura": "Lightning Shield",
+     "from": 0,
+     "to": 40
+    },
+    {
+     "aura": "Maelstrom Ready!",
+     "from": 16,
+     "to": 18.2
+    },
+    {
+     "aura": "Maelstrom Ready!",
+     "from": 42,
+     "to": 50
+    }
+   ],
+   "casts": [
+    {
+     "spell": "Stormstrike",
+     "t": 1
+    },
+    {
+     "spell": "Flame Shock",
+     "t": 3
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 14
+    },
+    {
+     "spell": "Lightning Bolt",
+     "t": 18
+    },
+    {
+     "spell": "Fire Nova",
+     "t": 20
+    },
+    {
+     "spell": "Stormstrike",
+     "t": 25
+    },
+    {
+     "spell": "Earth Shock",
+     "t": 32
+    }
+   ],
+   "maelstrom": [
+    {
+     "stacks": 0,
+     "t": 0
+    }
+   ],
+   "mana": [
+    {
+     "cost": 300,
+     "mana": 4800,
+     "max": 5000,
+     "t": 1
+    },
+    {
+     "cost": 400,
+     "mana": 4500,
+     "max": 5000,
+     "t": 3
+    },
+    {
+     "cost": 0,
+     "mana": 4100,
+     "max": 5000,
+     "t": 4
+    },
+    {
+     "cost": 300,
+     "mana": 2500,
+     "max": 5000,
+     "t": 14
+    },
+    {
+     "cost": 200,
+     "mana": 2200,
+     "max": 5000,
+     "t": 18
+    },
+    {
+     "cost": 200,
+     "mana": 1800,
+     "max": 5000,
+     "t": 20
+    },
+    {
+     "cost": 300,
+     "mana": 1300,
+     "max": 5000,
+     "t": 25
+    },
+    {
+     "cost": 0,
+     "mana": 1100,
+     "max": 5000,
+     "t": 31
+    },
+    {
+     "cost": 300,
+     "mana": 1000,
+     "max": 5000,
+     "t": 32
+    },
+    {
+     "cost": 0,
+     "mana": 700,
+     "max": 5000,
+     "t": 35
+    },
+    {
+     "cost": 0,
+     "mana": 200,
+     "max": 5000,
+     "t": 46
+    }
+   ],
+   "procs": [],
+   "totems": [
+    {
+     "spell": "Mana Spring Totem",
+     "t": -5
+    },
+    {
+     "spell": "Windfury Totem",
+     "t": -4
+    },
+    {
+     "spell": "Magma Totem",
+     "t": 2
+    }
+   ]
+  }
+ }
+]

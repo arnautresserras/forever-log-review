@@ -3,8 +3,9 @@
 // oracle runner.
 import { createReadStream, existsSync } from 'node:fs'
 import { performance } from 'node:perf_hooks'
-import { createParser, detectPlayers, findPlayer } from '../src/core/parse.ts'
-import { loadSpec } from './rules.ts'
+import { detectPlayers } from '../src/core/build.ts'
+import { createParser, findPlayer } from '../src/core/parse.ts'
+import { loadEnhancementSpec, loadSpec } from './rules.ts'
 
 const fixture = process.env.FIXTURE ?? 'fixtures/WoWCombatLog-121426_211114.txt'
 const player = process.env.PLAYER ?? 'Karg-Threepeaks-PvP-EU'
@@ -23,7 +24,7 @@ for (let i = 1; i <= 3; i++) {
   const parser = createParser()
   for await (const chunk of createReadStream(fixture, 'utf8')) parser.push(chunk)
   const facts = parser.finish()
-  const players = detectPlayers(facts, rules.spec.detect_spells, rules.spec.pulls.min_raid_size)
+  const players = detectPlayers(facts, [spec, loadEnhancementSpec()])
   const guid = findPlayer(facts, player)
   spec.buildReport(facts, guid, rules)
   spec.buildTimelines(facts, guid, rules)

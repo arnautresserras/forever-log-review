@@ -16,6 +16,7 @@ History for this plan. Agents add to it; nobody reads it to do a task.
   could import and then break the score. Older than this task.
 - (T09, moved to T10) The timeline marks a Reincarnation as "Battle-rez", as `markers` in `src/timeline.ts` calls every new
   life: merged raid, pull 9 at 121.0 s.
+- (T10, won't fix) On the timeline, the "Improved Stormstrike" row name touches the start of its bar.
 
 ## Changes
 

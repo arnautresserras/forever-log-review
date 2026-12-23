@@ -1,5 +1,5 @@
 // What a spec hands the shared code (plan 012 D4).
-import type { Article, CardKpi } from '../card.ts'
+import type { Article, CardKpi, FactGroup } from '../card.ts'
 import type { Facts } from '../core/parse.ts'
 import type { EncounterRules, Rules, SharedRules } from '../core/rules.ts'
 import type { Report, SharedPull } from '../core/shared.ts'
@@ -91,6 +91,10 @@ export interface CardContent<P extends SharedPull, S extends BaseRules> {
   scoreFormats: ScoreFormats<S['score']['groups']>
   // Shown instead of a skipped score item's value.
   skippedItem: string
+  // How a return to life reads on the timeline and in the outcome line.
+  newLife: { marker: string; outcome: string }
+  // Numbers shown and never judged.
+  facts?: (c: CardCtx<P, S>) => FactGroup[]
 }
 
 // What a spec's folder exports: `rules` is its own JSON.

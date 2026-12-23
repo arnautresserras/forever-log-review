@@ -1,7 +1,7 @@
 ---
 id: T10
 title: Pull card and spec per player
-status: todo
+status: agent-verified
 size: M
 depends_on: [T08, T09]
 verifier: default
@@ -34,8 +34,8 @@ Dropping Gebe's log in the app reviews, saves and shows the Enhancement pulls, e
   - Summary: `kpis` with the mean Maelstrom hold, `auras` Flame Shock, `castSpell` Stormstrike.
 - `src/card.ts`: a score group worth 0 of 0 (no Maelstrom hold) reads as skipped, with no percentage or band; today
   `scoreView` divides by its `of`. Test it.
-- `markers` in `src/timeline.ts` labels every new life "Battle-rez", also a Reincarnation (merged raid, pull 9). Ask Arnau for
-  the wording.
+- `markers` in `src/timeline.ts` labels every new life "Battle-rez", also a Reincarnation (merged raid, pull 9). Arnau's
+  wording: a shaman's card says "Resurrected" and "resurrected" for both; a rogue's keeps "Battle-rez". Each spec names its own.
 - `src/rules.ts` exports every spec by ID, not one `spec`. The worker lists players by D11, each with a spec ID, and reviews
   with it. The app uses the review's spec for a dropped log and the record's spec for a stored night and History.
 - Icons: `fetch-icons.ts` reads every spec's rules, and names the totems, trinkets, Maelstrom, Mana, Shaman and Enhancement.
@@ -64,4 +64,11 @@ Dropping Gebe's log in the app reviews, saves and shows the Enhancement pulls, e
 
 ## As built
 
+- `detectPlayers` moved from `src/core/parse.ts` to `src/core/build.ts`: it needs the build.
+- The Casts vs possible article hides unused trinkets too, through the same list as the table.
+- A mana % below 0 shows as 0.0%, as on the timeline; `fixtures/enhancement-review.md` has -1.0 and -0.9.
+- The picker button says "Pick a player" already; the rest of the shared wording is T12's.
+
 ## Verification log
+
+- 2026-12-23 PASS (default model), 0 gaps
