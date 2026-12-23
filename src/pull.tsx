@@ -71,6 +71,9 @@ function TimelineChart({ view, readyCp }: { view: TimelineView; readyCp: number 
           <rect class="tl-track" x={NAMES} y={top + 8} width={plot} height={10} rx={2} />
         ) : (
           <>
+            {view.adds.map((a, i) => (
+              <rect key={i} class="tl-adds" x={x(a.from)} y={top} width={x(a.to) - x(a.from)} height={bottom - top}><title>{a.title}</title></rect>
+            ))}
             <text class="tl-head" x={0} y={top + 12}>CASTS</text>
             {view.lanes.map((l, i) => (
               <Fragment key={l.name}>
@@ -91,7 +94,7 @@ function TimelineChart({ view, readyCp }: { view: TimelineView; readyCp: number 
                     ))}
                   </g>
                   <text class={`tl-wait num ${tier}`} x={(x(w.ready) + x(w.cast)) / 2} y={top + 14} text-anchor="middle">
-                    {f1(w.cast - w.ready)} s
+                    {f1(w.wait)} s
                   </text>
                 </Fragment>
               )
@@ -197,6 +200,7 @@ function Legend({ card }: { card: Card }) {
     ['capped', 'Energy capped'],
     ['deadly', `Deadly stacks 1–${v.deadlyMax}`],
     ['dead', 'Dead'],
+    ...(v.adds.length ? ([['adds', 'On adds']] as [string, string][]) : []),
   ]
   return (
     <div class="tl-legend">
@@ -301,7 +305,7 @@ function Finding({ a, card }: { a: Article; card: Card }) {
       ))}
       {a.hits && a.hits.length > 0 && (
         <div class="inset">
-          <table class="t">
+          <table class="t hits">
             <thead>
               <tr>
                 <th scope="col" class="left">Avoidable ability</th>
@@ -344,7 +348,7 @@ function Score({ score }: { score: Card['score'] }) {
         <div class="score-short">
           <strong>{score.note}</strong>
           <p>
-            Alive <span class="num">{score.alive}</span>; a score needs <span class="num">{score.needs}</span> alive. Findings
+            Alive on the boss <span class="num">{score.alive}</span>; a score needs <span class="num">{score.needs}</span>. Findings
             below still apply.
           </p>
         </div>
@@ -409,11 +413,11 @@ function Score({ score }: { score: Card['score'] }) {
                 {x.items.map((it) => (
                   <tr key={it.label}>
                     <th scope="row" class="left"><Spell name={it.icon} size={16}>{it.label}</Spell></th>
-                    <td class={`num${it.band === 'FIX' ? ' short' : ''}`}>{it.value}</td>
+                    <td class={it.band === undefined ? 'muted nowrap' : `num${it.band === 'FIX' ? ' short' : ''}`}>{it.value}</td>
                     <td class="num muted">{it.baseline}</td>
                     <td class="num">
                       {it.points}
-                      <span class="dim">/{it.of}</span>
+                      {it.of !== undefined && <span class="dim">/{it.of}</span>}
                     </td>
                   </tr>
                 ))}

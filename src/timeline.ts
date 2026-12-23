@@ -1,6 +1,6 @@
 // What the pull card's timeline draws, in seconds from pull start, laid out as the approved mock
 // (plan 007 T03). Pure: no Preact, no DOM. The SVG scales seconds to pixels.
-import { overlap } from './core/pull.ts'
+import { overlap, without } from './core/pull.ts'
 import type { Pull } from './specs/deep-sub/report.ts'
 import type { Rules } from './specs/deep-sub/rules.ts'
 import { readyWindows, type ReadyWindow, type Timeline } from './specs/deep-sub/timeline.ts'
@@ -23,6 +23,7 @@ export interface TimelineView {
   ticks: number[]
   minWidth: number
   dead: [number, number][]
+  adds: Span[]
   markers: Marker[]
   missing: boolean
   // The lane that carries the ready windows, and the finishers highlighted inside them.
@@ -99,6 +100,7 @@ export function timelineView(p: Pull, tl: Timeline | undefined, rules: Rules): T
     ticks: Array.from({ length: Math.floor(duration / step) + 1 }, (_, i) => i * step),
     minWidth: duration * PX_PER_S_MIN,
     dead,
+    adds: (tl?.adds ?? []).map(([a, b]) => ({ from: a, to: Math.min(b, duration), title: `On adds ${span(a, b)}` })),
     markers: markers(p, alive),
     missing: !tl,
     dm,
@@ -134,7 +136,7 @@ export function timelineView(p: Pull, tl: Timeline | undefined, rules: Rules): T
     return {
       ...w,
       tier: held >= fix ? 'FIX' : held >= watch ? 'WATCH' : undefined,
-      title: `${dm} ready ${f1(w.ready)} s, cast ${f1(w.cast)} s · waited ${f1(w.cast - w.ready)} s · ${w.cpAtReady} CP at ready · ${f1(held)} s at ${spec.death_mark_ready_cp}+ CP`,
+      title: `${dm} ready ${f1(w.ready)} s, cast ${f1(w.cast)} s · waited ${f1(w.wait)} s · ${w.cpAtReady} CP at ready · ${f1(held)} s at ${spec.death_mark_ready_cp}+ CP`,
     }
   })
 
@@ -145,12 +147,13 @@ export function timelineView(p: Pull, tl: Timeline | undefined, rules: Rules): T
     view.energy.push({ t: e.t, energy: e.energy, title: `Energy ${e.energy} · ${f1(e.t)} s${e.cost > 0 ? ` · then −${e.cost}` : ''}` })
     if (e.cost > 0) view.energy.push({ t: e.t, energy: Math.max(0, e.energy - e.cost) })
   }
-  // As resourceMetrics: the whole interval between two capped samples, if it touches alive time.
+  // As resourceMetrics: the whole interval between two capped samples, if it touches alive time,
+  // minus its part on adds.
   for (let i = 1; i < tl.energy.length; i++) {
     const a = tl.energy[i - 1]
     const b = tl.energy[i]
     if (a.energy >= spec.energy_cap && b.energy >= spec.energy_cap && overlap(a.t, b.t, alive) > 0) {
-      view.capped.push({ from: a.t, to: b.t, title: `Energy capped ${span(a.t, b.t)}` })
+      for (const [from, to] of without([[a.t, b.t]], tl.adds)) view.capped.push({ from, to, title: `Energy capped ${span(from, to)}` })
     }
   }
 

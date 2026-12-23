@@ -1,8 +1,8 @@
 // What a pull card shows, from the report, the findings and the rules (plan 004 T06).
 // Pure: no Preact, no DOM. The wait table reads the pull directly.
-import { lowRankCasts, type Finding, type FindingKind } from './specs/deep-sub/findings.ts'
+import { excessHits, lowRankCasts, type Finding, type FindingKind } from './specs/deep-sub/findings.ts'
 import type { Pull, Report } from './specs/deep-sub/report.ts'
-import type { Rules, ScoreItemRule, Tier } from './specs/deep-sub/rules.ts'
+import { encounterRules, tagOf, type Rules, type ScoreItemRule, type Tier } from './specs/deep-sub/rules.ts'
 import { bandOf, scorePull, type Band, type ItemValues, type ScoreGroupKey } from './specs/deep-sub/score.ts'
 import type { Timeline } from './specs/deep-sub/timeline.ts'
 import { and, f1, plural, range, TIERS } from './summary.ts'
@@ -31,7 +31,16 @@ export interface Article {
 }
 
 // One row of a group's hover panel: your value, the sim's, and the points earned (plan 008 T06 mock).
-export interface ScoreItemView { label: string; icon: string; value: string; baseline: string; points: string; of: string; band: Band }
+// A skipped item has no `of` and no band.
+export interface ScoreItemView {
+  label: string
+  icon: string
+  value: string
+  baseline: string
+  points: string
+  of: string | undefined
+  band: Band | undefined
+}
 // `pct` is the group's points as a % of its `of`, the bar's fill.
 export interface ScoreGroupView { label: string; points: string; of: string; pct: number; band: Band; items: ScoreItemView[] }
 export type CardScore =
@@ -106,9 +115,9 @@ function waitsArticle(c: Ctx, f: Finding): Built {
 
 function deathEvidence(c: Ctx): DeathEvidence[] {
   const { p, rules } = c
-  const abilities = rules.encounters[p.encounter_id]?.abilities ?? {}
-  const tag = (id: number | null) => (id === null ? undefined : abilities[id]?.tag)
-  const qualifying = p.deaths.filter((d) => d.recap.some((h) => tag(h.spell_id) === 'avoidable'))
+  const enc = encounterRules(rules, p.encounter_id, p.encounter)
+  const tag = (h: Pull['deaths'][number]['recap'][number]) => tagOf(enc, h.spell_id, h.ability)
+  const qualifying = p.deaths.filter((d) => d.recap.some((h) => tag(h) === 'avoidable'))
   return qualifying.map((d) => {
     const kb = d.killing_blow
     const text: Text = kb
@@ -122,11 +131,23 @@ function deathEvidence(c: Ctx): DeathEvidence[] {
         dt: `${f1(h.dt)} s`,
         ability: h.ability,
         amount: thousands(h.amount),
-        tag: tag(h.spell_id) ?? (h.spell_id === null ? 'melee' : 'unclassified'),
-        avoidable: tag(h.spell_id) === 'avoidable',
+        tag: tag(h) ?? (h.spell_id === null ? 'melee' : 'unclassified'),
+        avoidable: tag(h) === 'avoidable',
       })),
     }
   })
+}
+
+// Red marks the abilities the avoidable-hits finding counts, whichever article carries the table.
+function hitRows({ p, rules }: Ctx): HitRow[] {
+  const over = new Set(excessHits(p, rules.spec.findings['avoidable-hits']).map((h) => h.ability))
+  return Object.entries(p.avoidable_hits).map(([ability, h]) => ({
+    ability,
+    me: h.me,
+    median: f1(h.raid_median),
+    max: h.raid_max,
+    bad: over.has(ability),
+  }))
 }
 
 type Built = Omit<Article, 'tier' | 'kind' | 'icons'> & { icons?: string[] }
@@ -146,19 +167,25 @@ const builders: Record<FindingKind, Build> = {
     }
   },
   'avoidable-death': (c, f) => {
-    const { p } = c
     const deaths = deathEvidence(c)
     return {
       title: `Died ${deaths.length === 1 ? `at ${f1(deaths[0].at)} s` : times(f.count)} with avoidable damage first`,
       body: [],
       deaths,
-      hits: Object.entries(p.avoidable_hits).map(([ability, h]) => ({
-        ability,
-        me: h.me,
-        median: f1(h.raid_median),
-        max: h.raid_max,
-        bad: h.me > h.raid_median,
-      })),
+      // The table is shown once: the avoidable-hits article has it when that finding fires.
+      hits: c.fired.has('avoidable-hits') ? undefined : hitRows(c),
+    }
+  },
+  'avoidable-hits': (c) => {
+    const over = excessHits(c.p, c.rules.spec.findings['avoidable-hits'])
+    return {
+      icons: over.map((h) => h.ability),
+      title:
+        over.length === 1
+          ? `${over[0].me} ${over[0].ability} hits, raid median ${over[0].median}`
+          : `Avoidable hits above the raid: ${over.map((h) => h.ability).join(', ')}`,
+      body: [],
+      hits: hitRows(c),
     }
   },
   'tank-hit-while-tank-alive': ({ p }) => {
@@ -182,8 +209,8 @@ const builders: Record<FindingKind, Build> = {
     }
   },
   'energy-capped': ({ p }, f) => ({
-    title: `Energy capped ${f1(f.value ?? 0)}% of alive time`,
-    body: [[`${f1(p.energy_capped_s)} s capped of ${f1(p.alive_s)} s alive.` + (p.energy_wasted > 0 ? ` ${p.energy_wasted} energy wasted.` : '')]],
+    title: `Energy capped ${f1(f.value ?? 0)}% of ${p.add_segments.length ? 'the time on the boss' : 'alive time'}`,
+    body: [[`${f1(p.energy_capped_s)} s capped of ${f1(p.boss_s)} s ${p.add_segments.length ? 'on the boss' : 'alive'}.` + (p.energy_wasted > 0 ? ` ${p.energy_wasted} energy wasted.` : '')]],
   }),
   'bleed-uptime': ({ p, rules }) => {
     const r = rules.spec.findings['bleed-uptime']
@@ -219,7 +246,7 @@ const builders: Record<FindingKind, Build> = {
   },
   'casts-vs-possible': ({ p, rules }) => ({
     title: rules.spec.findings['casts-vs-possible'].label,
-    body: [Object.keys(rules.spec.cooldowns_s).flatMap((s, i): Part[] => [...(i ? [' · '] : []), { spell: s }, ` ${p.casts[s] ?? 0}/≤${p.possible[s] ?? 0}`])],
+    body: [Object.keys(rules.spec.cooldowns_s).flatMap((s, i): Part[] => [...(i ? [' · '] : []), { spell: s }, ` ${p.casts_on_boss[s]}/≤${p.possible[s] ?? 0}`])],
   }),
   'low-rank': ({ p, rules }) => {
     const low = lowRankCasts(p, rules)
@@ -233,6 +260,10 @@ const builders: Record<FindingKind, Build> = {
       ]),
     }
   },
+  'add-time': ({ p }, f) => ({
+    title: `${f1(f.value ?? 0)} s on adds`,
+    body: [[`${p.add_units.join(', ')}. Left out of uptimes, Death Mark holds, possible casts, energy capping and the score.`]],
+  }),
 }
 
 const kinds = Object.keys(builders) as FindingKind[]
@@ -253,7 +284,7 @@ const formats: { [G in ScoreGroupKey]: Record<keyof ItemValues[G], (v: number) =
 function scoreView(p: Pull, rules: Rules): CardScore {
   const r = rules.spec.score
   const s = scorePull(p, rules)
-  if (s.score === null) return { value: '—', note: 'Too short to score', alive: `${f1(p.alive_s)} s`, needs: `${r.min_alive_s} s` }
+  if (s.score === null) return { value: '—', note: 'Too short to score', alive: `${f1(p.boss_s)} s`, needs: `${r.min_alive_s} s` }
   const groups = r.groups as Record<ScoreGroupKey, { label: string; items: Record<string, ScoreItemRule> }>
   return {
     value: String(s.score),
@@ -270,23 +301,22 @@ function scoreView(p: Pull, rules: Rules): CardScore {
         items: g.items.map((i) => ({
           label: groups[g.group].items[i.item].label,
           icon: groups[g.group].items[i.item].icon,
-          value: fmt[i.item](i.value),
           baseline: fmt[i.item](i.baseline),
-          points: f1(i.points),
-          of: ofText(i.of),
-          band: bandOf((i.points / i.of) * 100, rules),
+          ...(i.skipped
+            ? { value: 'Crippling on', points: '—', of: undefined, band: undefined }
+            : { value: fmt[i.item](i.value), points: f1(i.points), of: ofText(i.of), band: bandOf((i.points / i.of) * 100, rules) }),
         })),
       }
     }),
   }
 }
 
-// The label and icon of each checked rule that did not fire. INFO kinds are not pass/fail; with no alive
+// The label and icon of each checked rule that did not fire. INFO kinds are not pass/fail; with no boss
 // time, energy and bleed uptime are not checked; with no stored spell IDs, ranks are not checked.
 function passedLines({ p, rules, fired }: Ctx): Card['passed'] {
   const r = rules.spec.findings
   const unchecked: FindingKind[] = [
-    ...(p.alive_s > 0 ? [] : (['energy-capped', 'bleed-uptime'] as const)),
+    ...(p.boss_s > 0 ? [] : (['energy-capped', 'bleed-uptime'] as const)),
     ...(p.cast_ids === null ? (['low-rank'] as const) : []),
   ]
   return kinds.filter((k) => r[k].tier !== 'INFO' && !fired.has(k) && !unchecked.includes(k)).map((k) => ({ label: r[k].label, icon: r[k].icon }))
@@ -308,7 +338,6 @@ export function buildCard({ report, findings, rules, pull, timelines }: CardInpu
       .map((k) => ({ tier, kind: k, icons: [rules.spec.findings[k].icon], ...builders[k](c, fired.get(k) as Finding) })),
   )
 
-  const castDm = p.casts[dm] ?? 0
   const bleed = rules.spec.findings['bleed-uptime']
   const shares = Object.entries(p.damage_share)
   const top = Math.max(0, ...shares.map(([, v]) => v))
@@ -325,8 +354,8 @@ export function buildCard({ report, findings, rules, pull, timelines }: CardInpu
     kpis: [
       { label: 'DPS while alive', value: alive ? f1(p.boss_dps_alive) : '—' },
       { label: 'Raid rank', value: `${p.raid_rank.rank}/${p.raid_rank.of}` },
-      { label: `First ${dm}`, icon: dm, value: castDm ? `${f1(p.first_death_mark_s)} s` : 'none', bad: fired.has('late-first-dm') },
-      { label: `${dm} casts`, icon: dm, value: String(castDm), of: alive ? ` / ≤${p.possible[dm] ?? 0}` : undefined },
+      { label: `First ${dm}`, icon: dm, value: p.casts[dm] ? `${f1(p.first_death_mark_s)} s` : 'none', bad: fired.has('late-first-dm') },
+      { label: `${dm} casts`, icon: dm, value: String(p.casts_on_boss[dm]), of: p.boss_s > 0 ? ` / ≤${p.possible[dm] ?? 0}` : undefined },
     ],
     aliveNote: `${f1(p.alive_s)}/${f1(p.duration_s)} s`,
     timeline: timelineView(p, timelines?.[pull - 1], rules),
@@ -334,7 +363,7 @@ export function buildCard({ report, findings, rules, pull, timelines }: CardInpu
     readyCp: rules.spec.death_mark_ready_cp,
     waitFix: rules.spec.findings['dm-wait'].min_s,
     waitNear: [rules.spec.findings['dm-wait-near'].min_s, rules.spec.findings['dm-wait-near'].max_s],
-    uptimes: alive
+    uptimes: p.boss_s > 0
       ? rules.spec.uptime_auras.map((a) => {
           const u = p.uptime_pct[a] ?? 0
           const line = bleed.auras.includes(a)

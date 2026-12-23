@@ -3,7 +3,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { convertSim } from './convert-sim.ts'
 import {
-  aura, cast, CHILLHOWL, combatant, damage, died, encounterEnd, encounterStart, energize, header, res, swing, swingMissed, zoneChange,
+  aura, cast, CHILLHOWL, combatant, damage, died, encounterEnd, encounterStart, energize, header, NOBODY, res, swing, swingMissed, zoneChange,
   type EncounterInfo, type Spell, type Unit,
 } from './testlog.ts'
 
@@ -18,6 +18,27 @@ const DUNGEON_BOSS: Unit = { guid: 'Creature-0-1-9900-1-1-0000000002', name: DUN
 const PET: Unit = { guid: 'Pet-0-1-3052-1-99-0000000009', name: 'Testwolf' }
 const BOSS: Unit = { guid: 'Creature-0-1-3052-1-1-0000000001', name: CHILLHOWL.name }
 
+// Two bosses at once (plan 011 T01). The council is absent from rules/encounters and no unit has its
+// name; the other pair is Khalith's, listed in barrow-deeps.json.
+const COUNCIL: EncounterInfo = { id: 9001, name: 'Testcouncil', instance: 3052 }
+const ANN: Unit = { guid: 'Creature-0-1-3052-1-11-0000000003', name: 'Testann' }
+const BOB: Unit = { guid: 'Creature-0-1-3052-1-12-0000000004', name: 'Testbob' }
+const KHALITH_ENC: EncounterInfo = { id: 3489, name: 'Khalith the Dreadspinner', instance: 3052 }
+const KHALITH: Unit = { guid: 'Creature-0-1-3052-1-259902-0000000005', name: KHALITH_ENC.name }
+const ARRAX: Unit = { guid: 'Creature-0-1-3052-1-271308-0000000006', name: 'Broodweaver Arrax' }
+
+const AMETHRAX_ENC: EncounterInfo = { id: 3484, name: 'Amethrax', instance: 3052 }
+const AMETHRAX: Unit = { guid: 'Creature-0-1-3052-1-13-0000000007', name: AMETHRAX_ENC.name }
+const TANGLECLAW_ENC: EncounterInfo = { id: 3486, name: 'Elder Tangleclaw', instance: 3052 }
+const TANGLECLAW: Unit = { guid: 'Creature-0-1-3052-1-15-0000000011', name: TANGLECLAW_ENC.name }
+const FIRE_TOTEM: Unit = { guid: 'Creature-0-1-3052-1-16-0000000012', name: 'Fire Totem' }
+const WIND_TOTEM: Unit = { guid: 'Creature-0-1-3052-1-17-0000000013', name: 'Wind Totem' }
+const UNLISTED_ADD: Unit = { guid: 'Creature-0-1-3052-1-18-0000000014', name: 'Testrumbler' }
+// Keyed by name in rules/encounters/test-guide.json, with its abilities known from a guide (plan 011 D7).
+const GUIDE_ENC: EncounterInfo = { id: 9002, name: 'Testguide', instance: 3052 }
+const GUIDE_BOSS: Unit = { guid: 'Creature-0-1-3052-1-19-0000000015', name: GUIDE_ENC.name }
+const VEHICLE: Unit = { guid: 'Vehicle-0-1-3052-1-14-0000000008', name: 'Testcart' }
+
 const S = {
   garrote: { id: 703, name: 'Garrote' },
   hemorrhage: { id: 16511, name: 'Hemorrhage' },
@@ -31,13 +52,19 @@ const S = {
   premeditation: { id: 14183, name: 'Premeditation' },
   bootKnife: { id: 1000003, name: 'Boot Knife' },
   initiative: { id: 1000004, name: 'Initiative' },
+  crippling: { id: 3409, name: 'Crippling Poison' },
   deadly: { id: 11355, name: 'Deadly Poison IV' },
   autoShot: { id: 75, name: 'Auto Shot' },
   snowdrift: { id: 1305338, name: 'Snowdrift' },
   thistleTea: { id: 7676, name: 'Thistle Tea' },
   restoreEnergy: { id: 9512, name: 'Restore Energy' },
+  unstableAmethyst: { id: 1306262, name: 'Unstable Amethyst' },
   gateSlam: { id: 1399901, name: 'Gate Slam' },
   rimeShard: { id: 1399902, name: 'Rime Shard' },
+  testPool: { id: 1399903, name: 'Test Pool' },
+  testSlam: { id: 1399904, name: 'Test Slam' },
+  // Its ID is listed as unavoidable, which wins over the guide's tag for the name.
+  testPoolListed: { id: 1399905, name: 'Test Pool' },
 } satisfies Record<string, Spell>
 
 const FINISHER = (cp: number, energy = 100) => ({ types: '3|4', cur: `${energy - 25}|0`, cost: `25|${cp}` })
@@ -388,6 +415,113 @@ const scenarios: Record<string, string[]> = {
     cast(20, ROGUE, BOSS, S.deathMark, { ...FINISHER(5), cur: '75|0' }),
     swing(21, ROGUE, BOSS, 170, { cur: '85' }),
     encounterEnd(40, 10, true),
+  ],
+  // No unit is named like the encounter: Testbob took the most damage, so it is the boss.
+  council: [
+    header(0),
+    encounterStart(10, COUNCIL),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    damage(10.5, MAGE, ANN, S.fireball, 900),
+    cast(11, ROGUE, BOB, S.garrote),
+    aura(11, 'SPELL_AURA_APPLIED', ROGUE, BOB, S.garrote),
+    swing(12, ROGUE, BOB, 200),
+    damage(13, MAGE, BOB, S.fireball, 800),
+    swing(14, ROGUE, BOB, 200),
+    aura(29, 'SPELL_AURA_REMOVED', ROGUE, BOB, S.garrote),
+    encounterEnd(40, 10, true, COUNCIL),
+  ],
+  // Garrote overlaps on both bosses (1-15 and 10-25 s: up 24 s, not 29). Khalith dies at 28 s with
+  // Hemorrhage and Deadly on it and no REMOVED. Deadly drops off Arrax at 30 s for 2 s, after 12 s of swings on Khalith only.
+  'two-bosses': [
+    header(0),
+    encounterStart(10, KHALITH_ENC),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    cast(11, ROGUE, KHALITH, S.garrote),
+    aura(11, 'SPELL_AURA_APPLIED', ROGUE, KHALITH, S.garrote),
+    swing(12, ROGUE, KHALITH, 200),
+    aura(12, 'SPELL_AURA_APPLIED', ROGUE, KHALITH, S.deadly),
+    aura(13, 'SPELL_AURA_APPLIED_DOSE', ROGUE, KHALITH, S.deadly, 5),
+    damage(13, MAGE, ARRAX, S.fireball, 800),
+    cast(16, ROGUE, KHALITH, S.hemorrhage),
+    aura(16, 'SPELL_AURA_APPLIED', ROGUE, KHALITH, S.hemorrhage),
+    cast(20, ROGUE, ARRAX, S.garrote),
+    aura(20, 'SPELL_AURA_APPLIED', ROGUE, ARRAX, S.garrote),
+    swing(21, ROGUE, ARRAX, 300),
+    aura(21, 'SPELL_AURA_APPLIED', ROGUE, ARRAX, S.deadly),
+    aura(25, 'SPELL_AURA_REMOVED', ROGUE, KHALITH, S.garrote),
+    aura(35, 'SPELL_AURA_REMOVED', ROGUE, ARRAX, S.garrote),
+    ...[29, 32, 35, 37].map((t) => swingMissed(t, ROGUE, KHALITH)),
+    died(38, KHALITH),
+    aura(40, 'SPELL_AURA_REMOVED', ROGUE, ARRAX, S.deadly),
+    aura(42, 'SPELL_AURA_APPLIED', ROGUE, ARRAX, S.deadly),
+    died(50, ARRAX),
+    encounterEnd(50, 10, true, KHALITH_ENC),
+  ],
+  // A ground effect has no source unit (plan 011 D9); it still counts as a hit and in the recap, as
+  // does a vehicle's swing.
+  'ground-effect': [
+    header(0),
+    encounterStart(10, AMETHRAX_ENC),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    combatant(10, DRUID),
+    swing(12, ROGUE, AMETHRAX, 200),
+    damage(15, NOBODY, ROGUE, S.unstableAmethyst, 700),
+    damage(15, NOBODY, MAGE, S.unstableAmethyst, 700),
+    damage(24, NOBODY, ROGUE, S.unstableAmethyst, 710),
+    damage(26, NOBODY, ROGUE, S.unstableAmethyst, 720, 'SPELL_PERIODIC_DAMAGE'),
+    swing(27, VEHICLE, ROGUE, 300),
+    died(28, ROGUE),
+    encounterEnd(40, 10, false, AMETHRAX_ENC),
+  ],
+  // Add time (plan 011 D3) is 16-22 s and 34-40 s of the pull: 28 s of 40 on the boss. Death Mark is
+  // ready at 14 s and cast at 26 s, so 6 s of the wait are on the boss. Testrumbler is not a listed
+  // add, so its hits neither close the first window nor open one. Crippling only, no Deadly.
+  'add-swap': [
+    header(0),
+    encounterStart(10, TANGLECLAW_ENC),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    cast(11, ROGUE, TANGLECLAW, S.garrote, { cur: '50' }),
+    aura(11, 'SPELL_AURA_APPLIED', ROGUE, TANGLECLAW, S.garrote),
+    aura(12, 'SPELL_AURA_APPLIED', ROGUE, TANGLECLAW, S.crippling),
+    energize(12, ROGUE, S.premeditation, 5, 0, 4),
+    cast(14, ROGUE, TANGLECLAW, S.deathMark, FINISHER(5)),
+    energize(20, ROGUE, S.initiative, 5, 0, 4),
+    swing(25, ROGUE, TANGLECLAW, 200),
+    swingMissed(26, ROGUE, FIRE_TOTEM),
+    cast(28, ROGUE, FIRE_TOTEM, S.shank),
+    cast(29, ROGUE, FIRE_TOTEM, S.hemorrhage),
+    swing(30, ROGUE, UNLISTED_ADD, 200),
+    swing(32, ROGUE, TANGLECLAW, 200),
+    cast(33, ROGUE, TANGLECLAW, S.shank, { cur: '60' }),
+    swing(34, ROGUE, UNLISTED_ADD, 200, { cur: '40' }),
+    cast(36, ROGUE, TANGLECLAW, S.deathMark, FINISHER(5, 60)),
+    swing(44, ROGUE, WIND_TOTEM, 200, { cur: '40' }),
+    aura(48, 'SPELL_AURA_REMOVED', ROGUE, TANGLECLAW, S.garrote),
+    encounterEnd(50, 10, true, TANGLECLAW_ENC),
+  ],
+  // The guide's names tag Test Pool (3 avoidable hits on the player) and Test Slam (the druid tanks,
+  // then the player is hit once). The hits by the listed Test Pool ID at 14 s are not avoidable.
+  'guide-tags': [
+    header(0),
+    encounterStart(10, GUIDE_ENC),
+    combatant(10, ROGUE),
+    combatant(10, MAGE),
+    combatant(10, DRUID),
+    swing(12, ROGUE, GUIDE_BOSS, 200),
+    damage(13, GUIDE_BOSS, DRUID, S.testSlam, 900),
+    damage(14, GUIDE_BOSS, ROGUE, S.testPoolListed, 100),
+    damage(14, GUIDE_BOSS, MAGE, S.testPoolListed, 100),
+    damage(15, GUIDE_BOSS, ROGUE, S.testPool, 700),
+    damage(15, GUIDE_BOSS, MAGE, S.testPool, 700),
+    damage(24, NOBODY, ROGUE, S.testPool, 710),
+    damage(25, GUIDE_BOSS, ROGUE, S.testSlam, 800),
+    damage(26, NOBODY, ROGUE, S.testPool, 720, 'SPELL_PERIODIC_DAMAGE'),
+    died(28, ROGUE),
+    encounterEnd(40, 10, false, GUIDE_ENC),
   ],
 }
 

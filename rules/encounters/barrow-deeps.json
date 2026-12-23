@@ -12,6 +12,80 @@
         "1302846": { "name": "Snowlder Toss", "tag": "avoidable" },
         "1302623": { "name": "Rime Slam", "tag": "tank" }
       }
+    },
+    "3489": {
+      "name": "Khalith the Dreadspinner",
+      "bosses": ["Khalith the Dreadspinner", "Broodweaver Arrax"],
+      "abilities": {
+        "1292327": { "name": "Dreadful Pierce", "tag": "tank" },
+        "1292328": { "name": "Ruinous Blight", "tag": "unavoidable" }
+      }
+    },
+    "3486": {
+      "name": "Elder Tangleclaw",
+      "adds": ["Fire Totem", "Wind Totem", "Earth Totem", "Water Totem", "Crushing Waters"],
+      "abilities": {
+        "1302131": { "name": "Chain Lightning", "tag": "unavoidable" },
+        "1298920": { "name": "Flame Nova", "tag": "unavoidable" },
+        "1301177": { "name": "Crushing Waters", "tag": "unavoidable" }
+      }
+    },
+    "3484": {
+      "name": "Amethrax",
+      "abilities": {
+        "1306262": { "name": "Unstable Amethyst", "tag": "avoidable" },
+        "1322304": { "name": "Crystal Breaker", "tag": "tank" },
+        "1305867": { "name": "Geode Pulse", "tag": "unavoidable" }
+      }
+    },
+    "Well of Sorrow": {
+      "name": "Well of Sorrow",
+      "abilities": {},
+      "guide": {
+        "Power Overwhelming": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/well-of-sorrow" },
+        "Merciless Flood": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/well-of-sorrow" },
+        "Hydraulic Press": { "tag": "tank", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/well-of-sorrow" },
+        "Violent Swell": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/well-of-sorrow" }
+      }
+    },
+    "Del'lynar Songwood": {
+      "name": "Del'lynar Songwood",
+      "abilities": {},
+      "guide": {
+        "Arcane Orb": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/dellynar-songwood" },
+        "Arcane Cascade": { "tag": "avoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/dellynar-songwood" },
+        "Inexorable Advance": { "tag": "avoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/dellynar-songwood" },
+        "Runic Tempest": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/dellynar-songwood" }
+      }
+    },
+    "Ravus and Darlissa": {
+      "name": "Ravus and Darlissa",
+      "bosses": ["Ravus", "Darlissa"],
+      "abilities": {},
+      "guide": {
+        "Ravish": { "tag": "tank", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/ravus-and-darlissa" },
+        "Passion Nova": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/ravus-and-darlissa" },
+        "Out With a Bang": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/ravus-and-darlissa" }
+      }
+    },
+    "Sonya Darkhallow": {
+      "name": "Sonya Darkhallow",
+      "abilities": {},
+      "guide": {
+        "Shadow Strike": { "tag": "tank", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/sonya-darkhallow" },
+        "Fan of Knives": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/sonya-darkhallow" },
+        "Enveloping Shadows": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/sonya-darkhallow" },
+        "Shadow Barrage": { "tag": "avoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/sonya-darkhallow" }
+      }
+    },
+    "Umbrinoth": {
+      "name": "Umbrinoth",
+      "abilities": {},
+      "guide": {
+        "Mark of Doom": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/umbrinoth" },
+        "Infernal Slash": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/umbrinoth" },
+        "Rain of Chaos": { "tag": "avoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/umbrinoth" }
+      }
     }
   }
 }

@@ -1,6 +1,6 @@
 import { round1 } from './num.ts'
 import type { Pull, Report } from './report.ts'
-import type { FindingRules, Rules, Tier } from './rules.ts'
+import { encounterRules, tagOf, type FindingRules, type Rules, type Tier } from './rules.ts'
 
 export type FindingKind = keyof FindingRules
 
@@ -33,6 +33,16 @@ export function lowRankCasts(p: Pull, rules: Rules): LowRank[] {
   )
 }
 
+export interface ExcessHits { ability: string; me: number; median: number; over: number }
+
+// The avoidable abilities that hit the player well above the raid median, worst first (plan 011 D10).
+export function excessHits(p: Pull, rule: FindingRules['avoidable-hits']): ExcessHits[] {
+  return Object.entries(p.avoidable_hits)
+    .map(([ability, h]) => ({ ability, me: h.me, median: h.raid_median, over: h.me - h.raid_median }))
+    .filter((h) => h.over >= rule.over_median)
+    .sort((a, b) => b.over - a.over)
+}
+
 // Key order is the order findings are listed in within a pull.
 const checks: { [K in FindingKind]: Check<K> } = {
   'dm-wait': (p, r) => {
@@ -43,20 +53,23 @@ const checks: { [K in FindingKind]: Check<K> } = {
   'late-first-dm': (p, r) => (p.first_death_mark_s > r.max_s ? { count: 1, value: p.first_death_mark_s } : undefined),
   // A `tank` ability never counts here: tank hits are their own finding (plan 004 D6).
   'avoidable-death': (p, _r, rules) => {
-    const abilities = rules.encounters[p.encounter_id]?.abilities ?? {}
-    const avoidable = (id: number | null) => id !== null && abilities[id]?.tag === 'avoidable'
-    return counted(p.deaths.filter((d) => d.recap.some((h) => avoidable(h.spell_id))).length)
+    const enc = encounterRules(rules, p.encounter_id, p.encounter)
+    return counted(p.deaths.filter((d) => d.recap.some((h) => tagOf(enc, h.spell_id, h.ability) === 'avoidable')).length)
+  },
+  'avoidable-hits': (p, r) => {
+    const over = excessHits(p, r)
+    return over.length ? { count: over.length, value: over[0].over } : undefined
   },
   // Null means no tank could be identified, which counts as a tank being up (plan 004 D6).
   'tank-hit-while-tank-alive': (p) => counted(p.tank_hits.filter((h) => h.tank_alive !== false).length),
   'deadly-drop-in-melee': (p) => counted(p.deadly.drops.filter((d) => d.cause === 'in_melee').length),
   'energy-capped': (p, r) => {
-    if (p.alive_s === 0) return undefined
-    const pct = round1((p.energy_capped_s / p.alive_s) * 100)
+    if (p.boss_s === 0) return undefined
+    const pct = round1((p.energy_capped_s / p.boss_s) * 100)
     return pct > r.max_pct ? { count: 1, value: pct } : undefined
   },
   'bleed-uptime': (p, r) => {
-    if (p.alive_s === 0) return undefined
+    if (p.boss_s === 0) return undefined
     const low = r.auras.map((a) => p.uptime_pct[a]).filter((u) => u !== undefined && u < r.min_pct)
     return low.length ? { count: low.length, value: Math.min(...low) } : undefined
   },
@@ -72,8 +85,10 @@ const checks: { [K in FindingKind]: Check<K> } = {
     const mean = round1(sum(late) / late.length)
     return mean > r.max_mean_s ? { count: 1, value: mean } : undefined
   },
-  'casts-vs-possible': (p) => (p.alive_s > 0 ? { count: 1 } : undefined),
+  'casts-vs-possible': (p) => (p.boss_s > 0 ? { count: 1 } : undefined),
   'low-rank': (p, _r, rules) => counted(sum(lowRankCasts(p, rules).map((l) => l.count))),
+  // The cost of a team call stays visible, never a mistake (plan 011 D5).
+  'add-time': (p) => (p.add_segments.length ? { count: p.add_segments.length, value: round1(p.alive_s - p.boss_s) } : undefined),
 }
 
 const kinds = Object.keys(checks) as FindingKind[]

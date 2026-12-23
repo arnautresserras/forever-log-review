@@ -1,0 +1,129 @@
+{
+ "player": "Testrogue-Realm-EU",
+ "guid": "Player-1-0000000A",
+ "pulls": [
+  {
+   "pull": 1,
+   "encounter": "Elder Tangleclaw",
+   "encounter_id": "3486",
+   "kill": true,
+   "duration_s": 40.0,
+   "alive_s": 40.0,
+   "alive_segments": [
+    [
+     0.0,
+     40.0
+    ]
+   ],
+   "boss_s": 28.0,
+   "add_segments": [
+    [
+     16.0,
+     22.0
+    ],
+    [
+     34.0,
+     40.0
+    ]
+   ],
+   "add_units": [
+    "Fire Totem",
+    "Wind Totem"
+   ],
+   "crippling_only": true,
+   "died_at_s": null,
+   "deaths": [],
+   "tank_hits": [],
+   "boss_dps_alive": 10.0,
+   "damage_share": {
+    "Melee": 100.0
+   },
+   "uptime_pct": {
+    "Garrote": 96.4,
+    "Rupture": 0.0,
+    "Hemorrhage": 0.0,
+    "Death Mark": 0.0,
+    "Deadly Poison IV": 0.0
+   },
+   "casts": {
+    "Garrote": 1,
+    "Death Mark": 2,
+    "Shank": 2,
+    "Hemorrhage": 1
+   },
+   "casts_on_boss": {
+    "Death Mark": 2,
+    "Shank": 1,
+    "Ghostly Strike": 0
+   },
+   "cast_ids": {
+    "Garrote": {
+     "703": 1
+    },
+    "Death Mark": {
+     "1000001": 2
+    },
+    "Shank": {
+     "1000002": 2
+    },
+    "Hemorrhage": {
+     "16511": 1
+    }
+   },
+   "possible": {
+    "Death Mark": 3,
+    "Shank": 3,
+    "Ghostly Strike": 2
+   },
+   "lateness_s": {
+    "Death Mark": [
+     12.0
+    ],
+    "Shank": [
+     -5.0
+    ],
+    "Ghostly Strike": []
+   },
+   "finisher_cp": {
+    "Death Mark": {
+     "5": 2
+    },
+    "Rupture": {}
+   },
+   "death_mark_bleed_ctx": {
+    "Garrote": 2
+   },
+   "death_mark_waits": [
+    {
+     "wait_s": 6.0,
+     "cp_when_ready": 5,
+     "rupture_while_ready": false,
+     "casts_while_ready": [
+      "Shank"
+     ],
+     "ready_4cp_s": 6.0
+    }
+   ],
+   "cp_check": {
+    "matched": 2,
+    "total": 2,
+    "misses": []
+   },
+   "first_death_mark_s": 4.0,
+   "energy_capped_s": 1.0,
+   "energy_wasted": 0,
+   "cp_wasted": {},
+   "deadly": {
+    "avg_stacks": 0.0,
+    "pct_at_5": 0.0,
+    "drops": []
+   },
+   "avoidable_hits": {},
+   "raid_rank": {
+    "rank": 1,
+    "of": 2
+   }
+  }
+ ],
+ "left_out": []
+}

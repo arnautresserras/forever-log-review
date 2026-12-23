@@ -54,7 +54,7 @@ describe('scorePull', () => {
 
   it('a pull below min_alive_s scores null', () => {
     const p = simPull()
-    p.alive_s = rules.spec.score.min_alive_s - 1
+    p.alive_s = p.boss_s = rules.spec.score.min_alive_s - 1
     expect(scorePull(p, rules)).toEqual({ score: null, groups: [] })
   })
 
@@ -65,6 +65,51 @@ describe('scorePull', () => {
     const item = scorePull(p, rules).groups.find((g) => g.group === 'dm_timing')?.items
       .find((i) => i.item === 'first_death_mark_s')
     expect(item?.points).toBe(0)
+  })
+
+  // The points each log scored before boss time existed (plan 011 T04).
+  it.each([
+    ['night-a', [0, 4.8828, 22.2253, 25]],
+    ['sim-deep-sub', [25, 24.9783, 24.9978, 24.9839]],
+  ])('%s, with no add time, scores as it did on alive time', (name, points) => {
+    const r = structuredClone(rules)
+    r.spec.score.min_alive_s = 10
+    const { pulls } = JSON.parse(readFileSync(`test-logs/${name}.oracle.json`, 'utf8')) as Report
+    for (const p of pulls) {
+      const { groups } = scorePull(p, r)
+      groups.forEach((g, i) => expect(g.points).toBeCloseTo(points[i], 3))
+    }
+  })
+
+  it('rates count boss time, wasted CP counts alive time', () => {
+    const p = simPull()
+    const before = scoreItems(p)
+    const after = scoreItems({ ...p, boss_s: p.boss_s / 2, energy_capped_s: 10, cp_wasted: { Shank: 3 } })
+    expect(after.dm_timing.held_4cp_per_min).toBeCloseTo(before.dm_timing.held_4cp_per_min * 2)
+    expect(after.waste.energy_capped_pct).toBeCloseTo((10 / (p.boss_s / 2)) * 100)
+    expect(after.waste.cp_wasted_per_min).toBeCloseTo(3 / (p.alive_s / 60))
+  })
+
+  it('a Crippling pull leaves Deadly out and shares its points (plan 011 D6)', () => {
+    const r = structuredClone(rules)
+    r.spec.score.min_alive_s = 10
+    const [p] = (JSON.parse(readFileSync('test-logs/add-swap.oracle.json', 'utf8')) as Report).pulls
+    expect(p.crippling_only).toBe(true)
+    const uptimes = scorePull(p, r).groups[0]
+    expect(uptimes.of).toBe(25)
+    expect(uptimes.items.map((i) => [i.item, i.of, i.skipped])).toEqual([
+      ['garrote_uptime', 6.25, undefined], ['rupture_uptime', 6.25, undefined], ['hemorrhage_uptime', 6.25, undefined],
+      ['death_mark_uptime', 6.25, undefined], ['deadly_at_5', 0, true],
+    ])
+    expect(uptimes.points).toBeCloseTo(uptimes.items.reduce((a, i) => a + i.points, 0))
+  })
+
+  it('without Crippling, a pull with no Deadly still loses its points', () => {
+    const p = { ...simPull(), deadly: { avg_stacks: 0, pct_at_5: 0, drops: [] } }
+    const item = (q: Pull) => scorePull(q, rules).groups[0].items.find((i) => i.item === 'deadly_at_5')
+    expect(item(p)).toMatchObject({ points: 0, of: 5 })
+    expect(item(p)).not.toHaveProperty('skipped')
+    expect(item({ ...p, crippling_only: true })).toMatchObject({ points: 0, of: 0, skipped: true })
   })
 
   it('groups are 25 points each, in the rules\' order', () => {

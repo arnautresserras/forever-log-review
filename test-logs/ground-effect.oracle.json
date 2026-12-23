@@ -1,0 +1,116 @@
+{
+ "player": "Testrogue-Realm-EU",
+ "guid": "Player-1-0000000A",
+ "pulls": [
+  {
+   "pull": 1,
+   "encounter": "Amethrax",
+   "encounter_id": "3484",
+   "kill": false,
+   "duration_s": 30.0,
+   "alive_s": 18.0,
+   "alive_segments": [
+    [
+     0.0,
+     18.0
+    ]
+   ],
+   "boss_s": 18.0,
+   "add_segments": [],
+   "add_units": [],
+   "crippling_only": false,
+   "died_at_s": 18.0,
+   "deaths": [
+    {
+     "at_s": 18.0,
+     "killing_blow": {
+      "ability": "Melee",
+      "spell_id": null,
+      "amount": 300
+     },
+     "recap": [
+      {
+       "dt": -4.0,
+       "ability": "Unstable Amethyst",
+       "spell_id": 1306262,
+       "amount": 710
+      },
+      {
+       "dt": -2.0,
+       "ability": "Unstable Amethyst",
+       "spell_id": 1306262,
+       "amount": 720
+      },
+      {
+       "dt": -1.0,
+       "ability": "Melee",
+       "spell_id": null,
+       "amount": 300
+      }
+     ]
+    }
+   ],
+   "tank_hits": [],
+   "boss_dps_alive": 11.1,
+   "damage_share": {
+    "Melee": 100.0
+   },
+   "uptime_pct": {
+    "Garrote": 0.0,
+    "Rupture": 0.0,
+    "Hemorrhage": 0.0,
+    "Death Mark": 0.0,
+    "Deadly Poison IV": 0.0
+   },
+   "casts": {},
+   "casts_on_boss": {
+    "Death Mark": 0,
+    "Shank": 0,
+    "Ghostly Strike": 0
+   },
+   "cast_ids": {},
+   "possible": {
+    "Death Mark": 2,
+    "Shank": 2,
+    "Ghostly Strike": 1
+   },
+   "lateness_s": {
+    "Death Mark": [],
+    "Shank": [],
+    "Ghostly Strike": []
+   },
+   "finisher_cp": {
+    "Death Mark": {},
+    "Rupture": {}
+   },
+   "death_mark_bleed_ctx": {},
+   "death_mark_waits": [],
+   "cp_check": {
+    "matched": 0,
+    "total": 0,
+    "misses": []
+   },
+   "first_death_mark_s": 30.0,
+   "energy_capped_s": 0,
+   "energy_wasted": 0,
+   "cp_wasted": {},
+   "deadly": {
+    "avg_stacks": 0.0,
+    "pct_at_5": 0.0,
+    "drops": []
+   },
+   "avoidable_hits": {
+    "Unstable Amethyst": {
+     "me": 3,
+     "raid_median": 1.0,
+     "raid_max": 3
+    }
+   },
+   "raid_rank": {
+    "rank": 1,
+    "of": 3
+   }
+  }
+ ],
+ "left_out": []
+}

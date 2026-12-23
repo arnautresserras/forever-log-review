@@ -1,0 +1,97 @@
+{
+ "player": "Testrogue-Realm-EU",
+ "guid": "Player-1-0000000A",
+ "pulls": [
+  {
+   "pull": 1,
+   "encounter": "Khalith the Dreadspinner",
+   "encounter_id": "3489",
+   "kill": true,
+   "duration_s": 40.0,
+   "alive_s": 40.0,
+   "alive_segments": [
+    [
+     0.0,
+     40.0
+    ]
+   ],
+   "boss_s": 40.0,
+   "add_segments": [],
+   "add_units": [],
+   "crippling_only": false,
+   "died_at_s": null,
+   "deaths": [],
+   "tank_hits": [],
+   "boss_dps_alive": 12.5,
+   "damage_share": {
+    "Melee": 100.0
+   },
+   "uptime_pct": {
+    "Garrote": 60.0,
+    "Rupture": 0.0,
+    "Hemorrhage": 55.0,
+    "Death Mark": 0.0,
+    "Deadly Poison IV": 90.0
+   },
+   "casts": {
+    "Garrote": 2,
+    "Hemorrhage": 1
+   },
+   "casts_on_boss": {
+    "Death Mark": 0,
+    "Shank": 0,
+    "Ghostly Strike": 0
+   },
+   "cast_ids": {
+    "Garrote": {
+     "703": 2
+    },
+    "Hemorrhage": {
+     "16511": 1
+    }
+   },
+   "possible": {
+    "Death Mark": 5,
+    "Shank": 5,
+    "Ghostly Strike": 3
+   },
+   "lateness_s": {
+    "Death Mark": [],
+    "Shank": [],
+    "Ghostly Strike": []
+   },
+   "finisher_cp": {
+    "Death Mark": {},
+    "Rupture": {}
+   },
+   "death_mark_bleed_ctx": {},
+   "death_mark_waits": [],
+   "cp_check": {
+    "matched": 0,
+    "total": 0,
+    "misses": []
+   },
+   "first_death_mark_s": 40.0,
+   "energy_capped_s": 10.0,
+   "energy_wasted": 0,
+   "cp_wasted": {},
+   "deadly": {
+    "avg_stacks": 3.4,
+    "pct_at_5": 62.5,
+    "drops": [
+     {
+      "at": 30.0,
+      "off_s": 2.0,
+      "cause": "movement"
+     }
+    ]
+   },
+   "avoidable_hits": {},
+   "raid_rank": {
+    "rank": 2,
+    "of": 2
+   }
+  }
+ ],
+ "left_out": []
+}

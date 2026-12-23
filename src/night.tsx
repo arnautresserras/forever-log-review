@@ -160,7 +160,7 @@ function ScoreBlock({ s }: { s: BossSection }) {
               <th scope="row">
                 <div class="label">
                   <span class="label-main">Score vs sim</span>
-                  <span class="small">night = average weighted by alive time</span>
+                  <span class="small">night = average weighted by time on the boss</span>
                 </div>
               </th>
               <td class="left">
@@ -385,7 +385,13 @@ function Unclassified({ s }: { s: BossSection }) {
       <div class="card">
         <div class="legend-row">
           <span class="hint">
-            Paste into <code>{u.target}</code>, then fix wrong tags.
+            Paste into <code>{u.target}</code>,{' '}
+            {u.rekey && (
+              <>
+                replace the key <code>"{u.rekey.from}"</code> with <code>"{u.rekey.to}"</code>,{' '}
+              </>
+            )}
+            then fix wrong tags.
           </span>
           <button type="button" class="btn" onClick={() => void navigator.clipboard.writeText(u.snippet)}>
             Copy

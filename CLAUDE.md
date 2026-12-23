@@ -20,6 +20,9 @@ Domain facts (game rules, log format, metric definitions, caveats): [docs/HANDOF
   `npm run oracle` to refresh their `.oracle.json`, which are committed and compared in CI.
 - `npm run bench` — times read, parse, detect rogues and report on the fixture; local only,
   fixture needed; fails if the median of 3 runs exceeds 3000 ms (roadmap D10).
+- `npm run survey -- <file or folder>...` — lists every raid encounter's units, spell IDs, debuffs,
+  interrupts and immunities into `docs/research/encounter-survey.md`, without player names; local
+  only, defaults to `fixtures/`.
 - `npm run icons` — downloads the game icon of every spell the rules files name into `src/icons/`
   and rewrites `src/icons.json`; run it after adding a spell or tagging a boss ability, and commit
   the result. Sends spell IDs only. Behind a proxy, set `NODE_USE_ENV_PROXY=1`.
@@ -43,6 +46,7 @@ deploys `main` to GitHub Pages.
   `rules.json` is a name in `icons.json`; a name with no icon shows the question mark.
 - `src/specs/deep-sub/` — the Deep Sub spec: `rules.json`, report and findings; `score.ts`
   scores a pull against the sim baseline (plan 008 D3).
+- `rules/encounters/` — one JSON per raid: each boss's ability tags, boss units and adds; read by the oracle too.
 - `scripts/` — Node scripts run directly by Node (the oracle runner); `convert-sim.ts` turns a
   WoWSims log into combat-log lines (roadmap D13).
 - `oracle/` — `reference_metrics.py`, the Python oracle.
@@ -60,7 +64,7 @@ deploys `main` to GitHub Pages.
 - Spec rules and thresholds live only in the spec's rules config (D5, D7).
 - A change to the top-level keys of `Pull`, to the `Timeline` shape or to the fields of `PullRecord`
   bumps `HISTORY_SCHEMA` in `src/history.ts` and adds a migration (plan 006 D3, plan 007 D3,
-  plan 010 D2).
+  plan 010 D2, plan 011 D12).
 - Remote git work targets github.com (`GH_HOST=github.com`), never the work GHE host.
 
 ## Plans

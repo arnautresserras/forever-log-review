@@ -13,6 +13,8 @@ const one = (r: Report, kind: string) => buildFindings(r, rules).find((f) => f.k
 // logs cast placeholder or low-rank IDs (Death Mark 1000001, Garrote 703), so low-rank fires on
 // every log with casts.
 const expected: Record<string, [number, string][]> = {
+  // Energy capped for 1 s of 28 s on the boss; Death Mark held 6 s of a 12 s wait; no Rupture.
+  'add-swap': [[1, 'dm-wait'], [1, 'bleed-uptime'], [1, 'casts-vs-possible'], [1, 'low-rank'], [1, 'add-time']],
   basic: [[1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'casts-vs-possible'], [1, 'low-rank']],
   'battle-rez': [[1, 'tank-hit-while-tank-alive'], [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'casts-vs-possible'], [1, 'low-rank']],
   'cp-carry': [
@@ -27,6 +29,9 @@ const expected: Record<string, [number, string][]> = {
   ],
   'early-death': [
     [1, 'late-first-dm'], [1, 'avoidable-death'], [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'casts-vs-possible'], [1, 'low-rank'],
+  ],
+  'ground-effect': [
+    [1, 'late-first-dm'], [1, 'avoidable-death'], [1, 'avoidable-hits'], [1, 'bleed-uptime'], [1, 'casts-vs-possible'],
   ],
   'no-death': [
     [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'shank-late'], [1, 'casts-vs-possible'], [1, 'low-rank'],
@@ -63,9 +68,11 @@ describe('findings on the synthetic logs', () => {
     expect(one(oracle('resources'), 'wasted-cp')).toMatchObject({ count: 1, value: 2 })
     expect(one(oracle('no-death'), 'shank-late')).toMatchObject({ tier: 'WATCH', value: 2.3 })
     expect(one(oracle('early-death'), 'avoidable-death')).toMatchObject({ count: 1 })
+    expect(one(oracle('ground-effect'), 'avoidable-hits')).toEqual({ kind: 'avoidable-hits', tier: 'WATCH', pull: 1, count: 1, value: 2 })
     expect(one(oracle('deadly-drops'), 'deadly-drop-in-melee')).toMatchObject({ count: 1 })
     expect(one(oracle('cp-carry'), 'rupture-while-dm-ready')).toMatchObject({ count: 1 })
     expect(one(oracle('tank-hits'), 'tank-hit-while-tank-alive')).toMatchObject({ pull: 1, count: 2 })
+    expect(one(oracle('add-swap'), 'add-time')).toEqual({ kind: 'add-time', tier: 'INFO', pull: 1, count: 2, value: 12 })
     expect(one(oracle('basic'), 'casts-vs-possible')).toEqual({ kind: 'casts-vs-possible', tier: 'INFO', pull: 1, count: 1 })
   })
 })
@@ -117,9 +124,18 @@ describe('boundaries on an edited report', () => {
     expect(kinds(r)).not.toContain('avoidable-death')
   })
 
+  it('avoidable hits count from over_median above the raid median, and the worst is the value', () => {
+    const r = base()
+    const hits = (me: number, raid_median: number) => ({ me, raid_median, raid_max: 20 })
+    r.pulls[0].avoidable_hits = { Blizzard: hits(12, 11), Snowdrift: hits(3.5, 2) }
+    expect(kinds(r)).not.toContain('avoidable-hits')
+    r.pulls[0].avoidable_hits = { Blizzard: hits(13, 11), 'Stalagmite Upheaval': hits(5, 1.5), Snowdrift: hits(1, 0) }
+    expect(one(r, 'avoidable-hits')).toMatchObject({ tier: 'WATCH', count: 2, value: 3.5 })
+  })
+
   it('a pull with zero alive time has no rate-based findings', () => {
     const r = base()
-    r.pulls[0].alive_s = 0
+    r.pulls[0].alive_s = r.pulls[0].boss_s = 0
     expect(kinds(r)).not.toContain('energy-capped')
     expect(kinds(r)).not.toContain('bleed-uptime')
     expect(kinds(r)).not.toContain('casts-vs-possible')

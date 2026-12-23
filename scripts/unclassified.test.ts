@@ -2,16 +2,17 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createParser } from '../src/core/parse.ts'
 import { snippetLine, unclassifiedAbilities } from '../src/core/unclassified.ts'
+import { abilityLookup } from '../src/specs/deep-sub/rules.ts'
 import { loadRules } from './rules.ts'
 
-const { encounters } = loadRules()
+const rules = loadRules()
 const barrow = JSON.parse(readFileSync('rules/encounters/barrow-deeps.json', 'utf8')).encounters as Record<string, { abilities: Record<string, unknown> }>
 
 function unclassified(name: string) {
   const parser = createParser()
   parser.push(readFileSync(`test-logs/${name}.txt`, 'utf8'))
   const facts = parser.finish()
-  return unclassifiedAbilities(facts, facts.encounters, encounters)
+  return unclassifiedAbilities(facts, facts.encounters, abilityLookup(rules))
 }
 
 describe('unclassifiedAbilities', () => {
@@ -20,6 +21,16 @@ describe('unclassifiedAbilities', () => {
     const result = unclassified(name)
     expect(result).toHaveLength(1)
     expect(result[0].spells).toEqual([{ spellId: 1300001, name: 'Frost Breath', hits, pulls: 1 }])
+  })
+
+  it('lists an untagged spell with no source unit', () => {
+    const parser = createParser()
+    parser.push(readFileSync('test-logs/ground-effect.txt', 'utf8'))
+    const facts = parser.finish()
+    expect(unclassifiedAbilities(facts, facts.encounters, abilityLookup(rules))).toEqual([])
+    expect(unclassifiedAbilities(facts, facts.encounters, abilityLookup({ ...rules, encounters: {} }))[0].spells).toEqual([
+      { spellId: 1306262, name: 'Unstable Amethyst', hits: 4, pulls: 1 },
+    ])
   })
 
   it('lists no spell ID that barrow-deeps.json classifies', () => {

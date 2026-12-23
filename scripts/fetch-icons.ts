@@ -37,7 +37,7 @@ const EXTRA: Record<string, number> = {
   'Blade Flurry': 13877,
 }
 
-// Names that are not spells, and spells whose own icon is the game's "temp" placeholder.
+// Names that are not spells, and spells whose own icon is the game's "temp" placeholder or missing from IMAGE.
 const FIXED: Record<string, string> = {
   Unknown: 'inv_misc_questionmark',
   Rogue: 'classicon_rogue',
@@ -52,6 +52,8 @@ const FIXED: Record<string, string> = {
   'Thistle Tea': 'inv_drink_milk_05',
   'Restore Energy': 'inv_drink_milk_05',
   'Fiery Weapon': 'spell_fire_immolation',
+  'Ruinous Blight': 'spell_nature_corrosivebreath',
+  'Unstable Amethyst': 'inv_misc_gem_amethyst_02',
 }
 
 async function get(url: string): Promise<Response> {
@@ -63,7 +65,9 @@ async function get(url: string): Promise<Response> {
 const { spec, encounters } = loadRules()
 const ids: Record<string, number> = { ...EXTRA }
 for (const [name, [id]] of Object.entries(spec.top_rank)) ids[name] = id
-for (const e of Object.values(encounters)) {
+// An encounter keyed by name has no spell ID that a log confirmed (plan 011 D7).
+for (const [key, e] of Object.entries(encounters)) {
+  if (!/^\d+$/.test(key)) continue
   for (const [id, a] of Object.entries(e.abilities)) ids[a.name] = Number(id)
 }
 

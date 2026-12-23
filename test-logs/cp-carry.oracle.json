@@ -19,6 +19,10 @@
      40.0
     ]
    ],
+   "boss_s": 34.0,
+   "add_segments": [],
+   "add_units": [],
+   "crippling_only": false,
    "died_at_s": 22.0,
    "deaths": [
     {
@@ -44,6 +48,11 @@
     "Hemorrhage": 3,
     "Death Mark": 3,
     "Shank": 1
+   },
+   "casts_on_boss": {
+    "Death Mark": 3,
+    "Shank": 1,
+    "Ghostly Strike": 0
    },
    "cast_ids": {
     "Rupture": {

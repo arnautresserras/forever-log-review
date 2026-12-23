@@ -1,10 +1,11 @@
-import type { Facts } from '../../core/parse.ts'
-import { aliveSegments, bossGuid, pullEvents, sameLife, selectPulls } from '../../core/pull.ts'
+import type { Ev, Facts } from '../../core/parse.ts'
+import { addWindows, aliveSegments, aliveTime, bossGuids, inWindow, pullEvents, sameLife, selectPulls, without } from '../../core/pull.ts'
+import { BossAuras, DeadlyStacks } from './boss-auras.ts'
 import { playerCasts } from './casts.ts'
 import { cpWalk } from './cp.ts'
 import { round4 } from './num.ts'
 import { ENERGY } from './resources.ts'
-import type { Rules, SpecRules } from './rules.ts'
+import { encounterRules, type Rules, type SpecRules } from './rules.ts'
 
 // Rule-free primitives of one pull (plan 007 D2), stored with the pull in History. Times are
 // seconds from pull start, rounded to 0.0001, the log's own resolution: any coarser and a finisher
@@ -12,6 +13,8 @@ import type { Rules, SpecRules } from './rules.ts'
 // ready. Changing this shape bumps HISTORY_SCHEMA.
 export interface Timeline {
   alive: [number, number][]
+  // Add time, not clipped to alive time (plan 011 D3).
+  adds: [number, number][]
   casts: { t: number; spell: string; cp: number }[]
   cp: { t: number; cp: number }[]
   auras: { aura: string; from: number; to: number }[]
@@ -29,30 +32,36 @@ export function buildTimelines(facts: Facts, guid: string, rules: Rules): Timeli
   return selectPulls(facts, guid, spec.pulls.min_raid_size).pulls.map((enc) => {
     const at = (t: number) => round4(t - enc.start)
     const events = pullEvents(facts, enc)
-    const boss = bossGuid(events, enc)
+    const encRules = encounterRules(rules, enc.id, enc.name)
+    const bosses = bossGuids(events, encRules?.bosses ?? [enc.name])
 
-    // Paired as auraMetrics pairs them: APPLIED (re)starts the open interval, REMOVED closes an
-    // open one, and one still open closes at pull end. Not clipped to alive time.
+    // Paired as auraMetrics pairs them, across the boss units; an aura still open closes at pull end.
+    // Not clipped to alive time.
     const auras: Timeline['auras'] = []
     const deadly: Timeline['deadly'] = []
-    const open = new Map<string, number>()
+    const onBoss = new BossAuras(bosses, (aura, from, to) => {
+      if (spec.uptime_auras.includes(aura)) auras.push({ aura, from: at(from), to: at(to) })
+    })
+    const stacks = new DeadlyStacks()
+    const setStacks = (e: Ev, n: number) => {
+      stacks.set(e.dst, n)
+      deadly.push({ t: at(e.t), stacks: stacks.max })
+    }
     for (const e of events) {
-      if (e.src !== guid || e.dst !== boss || !e.kind.startsWith('SPELL_AURA')) continue
+      if (onBoss.died(e) && stacks.of(e.dst) > 0) setStacks(e, 0)
+      if (e.src !== guid || !bosses.has(e.dst) || !e.kind.startsWith('SPELL_AURA')) continue
       const name = e.spell as string
       if (name === spec.deadly.aura) {
-        if (e.kind === 'SPELL_AURA_APPLIED') deadly.push({ t: at(e.t), stacks: 1 })
-        else if (e.kind === 'SPELL_AURA_APPLIED_DOSE') deadly.push({ t: at(e.t), stacks: e.stacks as number })
-        else if (e.kind === 'SPELL_AURA_REMOVED') deadly.push({ t: at(e.t), stacks: 0 })
+        if (e.kind === 'SPELL_AURA_APPLIED') setStacks(e, 1)
+        else if (e.kind === 'SPELL_AURA_APPLIED_DOSE') setStacks(e, e.stacks as number)
+        else if (e.kind === 'SPELL_AURA_REMOVED') setStacks(e, 0)
       }
-      if (!spec.uptime_auras.includes(name)) continue
-      if (e.kind === 'SPELL_AURA_APPLIED') {
-        open.set(name, e.t)
-      } else if (e.kind === 'SPELL_AURA_REMOVED' && open.has(name)) {
-        auras.push({ aura: name, from: at(open.get(name) as number), to: at(e.t) })
-        open.delete(name)
-      }
+      if (e.kind === 'SPELL_AURA_APPLIED') onBoss.apply(name, e.dst, e.t)
+      else if (e.kind === 'SPELL_AURA_REMOVED') onBoss.remove(name, e.dst, e.t)
     }
-    for (const [name, from] of open) auras.push({ aura: name, from: at(from), to: at(enc.end) })
+    for (const [name, from] of onBoss.open) {
+      if (spec.uptime_auras.includes(name)) auras.push({ aura: name, from: at(from), to: at(enc.end) })
+    }
 
     const energy: Timeline['energy'] = []
     for (const e of events) {
@@ -65,6 +74,7 @@ export function buildTimelines(facts: Facts, guid: string, rules: Rules): Timeli
     const inPull = walk.points.filter((p) => p.i >= enc.first && p.i <= enc.last)
     return {
       alive: aliveSegments(events, enc, guid).map(([a, b]): [number, number] => [at(a), at(b)]),
+      adds: addWindows(events, enc, guid, bosses, encRules?.adds ?? []).windows.map(([a, b]): [number, number] => [at(a), at(b)]),
       casts: playerCasts(events, guid).map((c) => ({ t: at(c.t), spell: c.spell, cp: c.cpSpent })),
       cp: [{ t: 0, cp: walk.atEvent.get(enc.first) as number }, ...inPull.map((p) => ({ t: at(p.t), cp: p.cp }))],
       auras,
@@ -75,14 +85,20 @@ export function buildTimelines(facts: Facts, guid: string, rules: Rules): Timeli
 }
 
 // A Death Mark ready window: from `ready` (previous Death Mark + cooldown) to `cast`. `held` holds
-// the spans spent at ≥ death_mark_ready_cp, `between` the casts made while it was ready.
+// the spans spent at ≥ death_mark_ready_cp, `between` the casts made while it was ready. `wait`, `held`
+// and `between` count boss time only (plan 011 D4).
 export interface ReadyWindow {
   ready: number
   cast: number
+  wait: number
   cpAtReady: number
   held: [number, number][]
   between: { t: number; spell: string }[]
 }
+
+// The parts of [from, to] inside the segments.
+export const clip = (segs: [number, number][], from: number, to: number): [number, number][] =>
+  segs.flatMap(([a, b]): [number, number][] => (Math.min(b, to) > Math.max(a, from) ? [[Math.max(a, from), Math.min(b, to)]] : []))
 
 // Recomputed from the stored primitives with the current rules (plan 007 D4), following
 // cpMetrics: same life, a wait of at least death_mark_wait_min_s, CP at ready = the latest point
@@ -91,6 +107,8 @@ export function readyWindows(tl: Timeline, spec: SpecRules): ReadyWindow[] {
   const dm = 'Death Mark'
   const cd = spec.cooldowns_s[dm]
   const idx = tl.casts.flatMap((c, i) => (c.spell === dm ? [i] : []))
+  const bossSegs = without(tl.alive, tl.adds)
+  const onBoss = (from: number, to: number) => clip(bossSegs, from, to)
   const out: ReadyWindow[] = []
   for (let k = 1; k < idx.length; k++) {
     const a = tl.casts[idx[k - 1]]
@@ -98,7 +116,8 @@ export function readyWindows(tl: Timeline, spec: SpecRules): ReadyWindow[] {
     // Times are stored to 0.0001 s; rounding keeps float noise in the sum from landing just below
     // a stored point.
     const ready = round4(a.t + cd)
-    if (!sameLife(tl.alive, a.t, b.t) || round4(b.t - ready) < spec.death_mark_wait_min_s) continue
+    const wait = round4(aliveTime(onBoss(ready, b.t)))
+    if (!sameLife(tl.alive, a.t, b.t) || wait < spec.death_mark_wait_min_s) continue
     let best: { t: number; cp: number } | undefined
     for (const p of tl.cp) {
       if (p.t <= ready && (!best || p.t > best.t || (p.t === best.t && p.cp > best.cp))) best = p
@@ -106,9 +125,11 @@ export function readyWindows(tl: Timeline, spec: SpecRules): ReadyWindow[] {
     const cpAtReady = best?.cp ?? 0
     const held: [number, number][] = []
     const hold = (from: number, to: number) => {
-      const prev = held[held.length - 1]
-      if (prev && prev[1] === from) prev[1] = to
-      else held.push([from, to])
+      for (const [x, y] of onBoss(from, to)) {
+        const prev = held[held.length - 1]
+        if (prev && prev[1] === x) prev[1] = y
+        else held.push([x, y])
+      }
     }
     let cpAt = cpAtReady
     let last = ready
@@ -120,8 +141,8 @@ export function readyWindows(tl: Timeline, spec: SpecRules): ReadyWindow[] {
     }
     if (cpAt >= spec.death_mark_ready_cp) hold(last, b.t)
     // As cpMetrics: the casts logged between the two Death Marks, after ready.
-    const between = tl.casts.slice(idx[k - 1] + 1, idx[k]).filter((c) => c.t > ready).map((c) => ({ t: c.t, spell: c.spell }))
-    out.push({ ready, cast: b.t, cpAtReady, held, between })
+    const between = tl.casts.slice(idx[k - 1] + 1, idx[k]).filter((c) => c.t > ready && !inWindow(tl.adds, c.t)).map((c) => ({ t: c.t, spell: c.spell }))
+    out.push({ ready, cast: b.t, wait, cpAtReady, held, between })
   }
   return out
 }

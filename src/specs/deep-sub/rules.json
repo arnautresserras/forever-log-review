@@ -24,7 +24,7 @@
   "death_mark_ready_cp": 4,
   "death_recap_s": 6,
   "timeline": { "lanes": ["Death Mark", "Rupture", "Garrote", "Hemorrhage", "Shank", "Ghostly Strike"] },
-  "deadly": { "aura": "Deadly Poison IV", "max_stacks": 5, "swing_window_s": 12, "movement_gap_s": 4 },
+  "deadly": { "aura": "Deadly Poison IV", "crippling_aura": "Crippling Poison", "max_stacks": 5, "swing_window_s": 12, "movement_gap_s": 4 },
   "top_rank": {
     "Death Mark": [1325758],
     "Rupture": [11275],
@@ -44,6 +44,7 @@
     "rupture-while-dm-ready": { "tier": "FIX", "label": "Rupture while Death Mark was ready", "icon": "Rupture" },
     "late-first-dm": { "tier": "FIX", "label": "Late first Death Mark", "icon": "Death Mark", "max_s": 6, "guide_s": 4 },
     "avoidable-death": { "tier": "FIX", "label": "Death to an avoidable ability", "icon": "Death" },
+    "avoidable-hits": { "tier": "WATCH", "label": "Avoidable hits above the raid", "icon": "Evasion", "over_median": 2 },
     "tank-hit-while-tank-alive": { "tier": "FIX", "label": "Hit by a tank ability while a tank was up", "icon": "Tank" },
     "deadly-drop-in-melee": { "tier": "WATCH", "label": "Deadly Poison dropped in melee", "icon": "Deadly Poison" },
     "energy-capped": { "tier": "FIX", "label": "Energy capped", "icon": "Energy", "max_pct": 5 },
@@ -52,7 +53,8 @@
     "wasted-cp": { "tier": "WATCH", "label": "Wasted combo points", "icon": "Combo points" },
     "shank-late": { "tier": "WATCH", "label": "Late Shank", "icon": "Shank", "spell": "Shank", "max_mean_s": 2 },
     "casts-vs-possible": { "tier": "INFO", "label": "Casts vs possible", "icon": "Cast count", "spell": "Death Mark" },
-    "low-rank": { "tier": "FIX", "label": "Cast below top rank", "icon": "Spell rank" }
+    "low-rank": { "tier": "FIX", "label": "Cast below top rank", "icon": "Spell rank" },
+    "add-time": { "tier": "INFO", "label": "Time on adds", "icon": "Blade Flurry" }
   },
   "score": {
     "captured": {
@@ -94,7 +96,7 @@
       "waste": {
         "label": "Waste",
         "items": {
-          "energy_capped_pct": { "label": "Energy capped, % of alive time", "icon": "Energy", "baseline": 0, "zero": 20 },
+          "energy_capped_pct": { "label": "Energy capped, % of time on the boss", "icon": "Energy", "baseline": 0, "zero": 20 },
           "cp_wasted_per_min": { "label": "Wasted CP per minute", "icon": "Combo points", "baseline": 0.68, "zero": 3 }
         }
       }

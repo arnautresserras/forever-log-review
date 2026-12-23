@@ -28,8 +28,28 @@ export function selectPulls(facts: Facts, guid: string, minRaidSize: number): { 
   return { pulls, left_out }
 }
 
-// The destination of the pull's first event aimed at a unit named like the encounter, as the oracle.
-export const bossGuid = (events: Ev[], enc: Encounter): string | undefined => events.find((e) => e.dstName === enc.name)?.dst
+const NOBODY = '0000000000000000'
+const isCreature = (guid: string): boolean => guid.startsWith('Creature-') || guid.startsWith('Vehicle-')
+
+// Plan 011 D9: a hostile hit comes from a creature, or from no unit at all (a ground effect).
+export const hostile = (guid: string): boolean => isCreature(guid) || guid === NOBODY
+
+// The damage raid rank counts, as the oracle's BOSS_DAMAGE_AT.
+export const BOSS_DAMAGE = new Set(['SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'RANGE_DAMAGE', 'DAMAGE_SHIELD', 'SWING_DAMAGE'])
+
+// The pull's boss units, as the oracle (plan 011 D1): the first unit of each name that an event is
+// aimed at. With none, the creature that took the most damage; empty if no creature took any.
+export function bossGuids(events: Ev[], names: string[]): Set<string> {
+  const units = new Set(names.flatMap((n) => events.find((e) => e.dstName === n)?.dst ?? []))
+  if (units.size) return units
+  const taken = new Map<string, number>()
+  for (const e of events) {
+    if (!BOSS_DAMAGE.has(e.kind) || !isCreature(e.dst)) continue
+    taken.set(e.dst, (taken.get(e.dst) ?? 0) + (e.amount as number))
+  }
+  // The sort is stable, so the first seen wins a tie.
+  return new Set([...taken].sort((a, b) => b[1] - a[1]).slice(0, 1).map(([guid]) => guid))
+}
 
 // As the oracle: a death closes a segment and a res opens one. Only a segment still open at
 // pull end starts at the player's first cast after the res (or at pull end).
@@ -73,6 +93,44 @@ export function overlap(a: number, b: number, segs: Segment[]): number {
   for (const [x, y] of segs) sum += Math.max(0, Math.min(b, y) - Math.max(a, x))
   return sum
 }
+
+// Plan 011 D3, as the oracle: add time runs from the player's first swing or cast on a listed add to
+// the next one on a boss unit, or to the pull's end. Half-open: the hit that ends it is boss time.
+export function addWindows(events: Ev[], enc: Encounter, guid: string, bosses: Set<string>, names: string[]) {
+  const windows: Segment[] = []
+  const units: string[] = []
+  let from: number | null = null
+  for (const e of events) {
+    if (e.src !== guid || (e.kind !== 'SWING_DAMAGE' && e.kind !== 'SWING_MISSED' && e.kind !== 'SPELL_CAST_SUCCESS')) continue
+    if (bosses.has(e.dst)) {
+      if (from !== null && e.t > from) windows.push([from, e.t])
+      from = null
+    } else if (names.includes(e.dstName)) {
+      from ??= e.t
+      if (!units.includes(e.dstName)) units.push(e.dstName)
+    }
+  }
+  if (from !== null && enc.end > from) windows.push([from, enc.end])
+  return { windows, units }
+}
+
+// The segments with the windows, which are in time order, cut out.
+export function without(segs: Segment[], windows: Segment[]): Segment[] {
+  if (windows.length === 0) return segs
+  const out: Segment[] = []
+  for (const [start, end] of segs) {
+    let a = start
+    for (const [x, y] of windows) {
+      if (y <= a || x >= end) continue
+      if (x > a) out.push([a, x])
+      a = Math.max(a, y)
+    }
+    if (a < end) out.push([a, end])
+  }
+  return out
+}
+
+export const inWindow = (windows: Segment[], t: number): boolean => windows.some(([a, b]) => a <= t && t < b)
 
 export const aliveTime = (segs: Segment[]): number => segs.reduce((sum, [a, b]) => sum + (b - a), 0)
 
