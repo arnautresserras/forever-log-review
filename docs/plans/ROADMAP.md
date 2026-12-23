@@ -81,8 +81,7 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 
 ### M12 — Enhancement Shaman
 
-Planned in [013](013-m12-enhancement-shaman/), which holds its decisions. The tasks after its threshold gate are still to be
-written.
+Planned in [013](013-m12-enhancement-shaman/), which holds its decisions and tasks T01–T12.
 
 Known from building M11:
 

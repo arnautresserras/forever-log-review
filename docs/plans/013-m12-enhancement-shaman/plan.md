@@ -16,16 +16,18 @@ Links: [ROADMAP](../ROADMAP.md) M12 · built on [012](../implemented/012-m11-spe
 
 ## Current state
 
-- 312 tests, typecheck and lint pass at `35bd719`.
-- `npm run test-logs` fails: `scripts/convert-sim.ts` knows only Deep Sub's spells.
-- Every log directly in `test-logs/` is read as Deep Sub by the golden, oracle and test-log checks.
-- Synthetic logs carry no talents in `COMBATANT_INFO`.
+- 332 tests, typecheck, lint and `npm run oracle -- --strict` pass at `ce64314`.
+- The oracle reports Enhancement; the TS core reports only builds. Its parser drops `SPELL_SUMMON`, `SPELL_MISSED` and
+  max mana.
+- `src/rules.ts` exports one `spec`, Deep Sub, which the worker, `src/app.tsx` and `src/history-view.tsx` read.
 
 ## Constraints
 
 - `fixtures/` exists only on Arnau's PC: every task runs there. Never commit Gebe's full name or a real log line.
 - Sim facts the thresholds must allow (roadmap D14): Stormstrike gaps up to 12.7 s, Flame Shock up 81%, 43 s without a
   Windfury Totem proc, 0–7% mana from 60 s on.
+- Nothing is pushed until T10's human check passes: pushing `main` deploys, and stored pulls then keep the format.
+- `test-logs/golden/*.html` never changes. `*.records.json` changes only in T08.
 
 ## Decisions
 
@@ -39,6 +41,10 @@ Links: [ROADMAP](../ROADMAP.md) M12 · built on [012](../implemented/012-m11-spe
 | D6 | Shock time counts only with enough mana, and a Fire Nova uses the slot | The sim skips shocks for Fire Nova at 70–79% mana; not all idle time | Yes |
 | D7 | Holds and idle time count boss time only | As Deep Sub (plan 011 D3) | Yes |
 | D8 | Limits (Arnau, T04's gate): Stormstrike held ≥ 5 s; Maelstrom held ≥ 5 s; Flame Shock < 70%; shock idle ≥ 15 s per boss minute at ≥ 30% mana; Windfury gap ≥ 60 s. Holds and the gap are judged on the pull's longest | None fires on the sim; Stormstrike at 3 s would, and shock idle at 10 s/min fires on all 20 raid pulls | Yes |
+| D9 | A death followed by the player's own `SPELL_CAST_SUCCESS`, with no `SPELL_RESURRECT` between, starts a life at that cast | Reincarnation has no event; on every log we have it changes only Amethrax pull 9 | Yes |
+| D10 | `Report.builds` is one build or null per pull, as the oracle's; one helper gives the pulls in the spec's own build, and null counts as own | Findings, scores and trends read only those; not a check in each metric | Yes |
+| D11 | A player's spec: the one whose build a raid pull has; with no talents in the log, the one whose `detect_spells` they cast | A character has one class, so one reviewed spec; not a spec picker | Yes |
+| D12 | An other-build pull counts only in the pull, kill and wipe counts, and has no card (Arnau) | Not in Alive or Died | Yes |
 
 ## Tasks
 
@@ -48,33 +54,14 @@ Links: [ROADMAP](../ROADMAP.md) M12 · built on [012](../implemented/012-m11-spe
 | T02 | [Build from talents, per pull](tasks/T02-build.md) | M | done | T01 | no |
 | T03 | [Enhancement metrics in the oracle](tasks/T03-oracle-metrics.md) | M | done | T02 | no |
 | T04 | [Threshold table and gate](tasks/T04-threshold-gate.md) | S | done | T03 | human (gate) |
-
-## After the gate
-
-The thresholds are set (D8). These tasks still have to be planned. Facts they need:
-
-- Blackhand's Breadth (item 13965) and Lucky Shovelnose Tuft (item 280060, logged as "Lucky Shovelnose Snout") have a
-  5 min cooldown each (Wowhead item tooltips).
-- Totemic Call moves the standing totems to the shaman, but has a long cast time (Arnau).
-
-Tasks:
-
-- Alive time after Reincarnation, oracle first, then TS: confirmed on Amethrax pull 9; the log has no res event, so a death followed by the player's own
-  casts must open a new segment (log.md, T04).
-- TS core parity: totem events, mana, the metrics of T03, timeline primitives.
-- Findings. FIX: Stormstrike held, Maelstrom held, low Flame Shock uptime. WATCH: shock unused, Windfury Totem gap.
-  Plus every shared finding.
-- Score: Stormstrike, Maelstrom, Flame Shock, Shocks, 25 points each, against the sim.
-- History schema 6 (D1), import checked per spec, other builds kept out of scores and trends. `verifier: opus`.
-- Pull card. Top tiles: Stormstrike casts vs possible, mean Maelstrom hold. Rows: totems, mana, Fire Nova count, self
-  buffs (Flurry, Improved Stormstrike, Lightning Shield), casts vs possible for Stormstrike, shocks, Fire Nova, Rage of
-  the Farseer, Blood Fury and trinkets.
-- Timeline: lanes for Stormstrike, Lightning Bolt, Flame Shock, Earth Shock, Fire Nova and Other, with Stormstrike
-  holds highlighted; Maelstrom and mana charts; a totem lane with Windfury procs; rows for Flame Shock and the self buffs.
-- Night summary: Flame Shock uptime and Stormstrike casts columns; the row for another build, which opens no card.
-- App: one picker with class icon and spec name, listing players with a Deep Sub or Enhancement raid pull; neutral
-  start page; no "rogue" wording in shared screens.
-- Close-out: docs, icons, live check by Gebe.
+| T05 | [Reincarnation in alive time](tasks/T05-self-res.md) | S | todo | T04 | no |
+| T06 | [Enhancement metrics in TS](tasks/T06-core-metrics.md) | M | todo | T05 | no |
+| T07 | [Findings and score](tasks/T07-findings-score.md) | M | todo | T06 | no |
+| T08 | [Build per pull, history schema 6](tasks/T08-schema-6.md) | M | todo | T05 | no |
+| T09 | [Timeline](tasks/T09-timeline.md) | M | todo | T07 | no |
+| T10 | [Pull card and spec per player](tasks/T10-card.md) | M | todo | T08, T09 | human: Arnau, before any push |
+| T11 | [Night summary and History](tasks/T11-night.md) | S | todo | T10 | human |
+| T12 | [Start page, wording and close-out](tasks/T12-close-out.md) | S | todo | T11 | live: Gebe, on the site |
 
 ## Risks to watch
 
