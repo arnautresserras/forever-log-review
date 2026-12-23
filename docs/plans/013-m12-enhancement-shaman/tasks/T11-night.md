@@ -1,7 +1,7 @@
 ---
 id: T11
 title: Night summary and History
-status: agent-verified
+status: done
 size: S
 depends_on: [T10]
 verifier: default
@@ -54,3 +54,4 @@ The night summary and History read right for a shaman, including the pulls playe
 ## Verification log
 
 - 2026-12-23 PASS (default model), 0 gaps
+- 2026-12-23 human check PASS (Arnau), with a Gebe log

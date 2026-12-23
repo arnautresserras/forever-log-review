@@ -1,7 +1,7 @@
 ---
 id: T10
 title: Pull card and spec per player
-status: agent-verified
+status: done
 size: M
 depends_on: [T08, T09]
 verifier: default
@@ -72,3 +72,4 @@ Dropping Gebe's log in the app reviews, saves and shows the Enhancement pulls, e
 ## Verification log
 
 - 2026-12-23 PASS (default model), 0 gaps
+- 2026-12-23 human check PASS (Arnau), with a Gebe log
