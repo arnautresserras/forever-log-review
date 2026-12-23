@@ -66,7 +66,7 @@ wrong the review produces confident false findings.
 | M4 | History | Nights persist in IndexedDB and the summary compares weeks; export/import works | done | [006](implemented/006-m4-history/) | M3 |
 | M5 | Cast timeline | Per-pull SVG timeline with Death Mark ready windows and bleed uptimes | done | [007](implemented/007-m5-cast-timeline/) | M3 |
 | M6 | Sim-backed spec calibration | A converted WoWSims log of ideal Deep Sub play checks the rebuilt state, sets a baseline for the rules, and the pull card shows an evaluation metric against it | done | [008](implemented/008-m6-sim-calibration/) | M5 |
-| M9 | Encounter coverage | Every boss of Barrow Deeps, Hyjal Summit and Onyxia's Lair is measured on its real boss units and has tagged abilities; team calls are not punished | in-progress | [011](011-m9-encounter-coverage/) | M6 |
+| M9 | Encounter coverage | Every boss of Barrow Deeps, Hyjal Summit and Onyxia's Lair is measured on its real boss units and has tagged abilities; team calls are not punished | done | [011](implemented/011-m9-encounter-coverage/) | M6 |
 | M8 | Player comparison | A pull is compared against top rogues on the same fight, showing where they did better | outline | — | M9; WCL feasibility |
 | M10 | Encounter mechanics | Pulls are also judged on interrupts, avoidable debuffs and damage into immunity | outline | — | M9 |
 | M7 | WCL report import | A public Warcraft Logs report link reviews like a dropped log | outline | — | M8 |
@@ -160,7 +160,7 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 
 ### M9 — Encounter coverage
 
-- Planned as [011](011-m9-encounter-coverage/): several boss units, add time left out, guide tags
+- Planned as [011](implemented/011-m9-encounter-coverage/): several boss units, add time left out, guide tags
   matched by name, a WATCH for avoidable hits, and no Deadly Poison score on Crippling pulls.
 
 ### M10 — Encounter mechanics
@@ -183,6 +183,7 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 | M8: which top rogues: the best parses, or those with similar gear or kill time? Only Deep Sub? Kills only, or wipes too? | user | before planning M8 |
 | M8: which metrics are compared, and is the comparison a finding (FIX/WATCH/INFO) or a separate view? | user | before planning M8 |
 | M8: other players' names would be shown and maybe stored; is that acceptable under the D12 privacy promise? | user | before planning M8 |
+| Confirm the last two Barrow Deeps bosses from a log: which two has Arnau killed, what are their encounter and spell IDs, and does the raid kill adds there? (plan 011 T09) | user | when the log arrives |
 | Should Arnau be able to hand-pick which pulls of a night are reviewed? (from plan 009) | user | a later plan |
 
 ## Changes
@@ -290,7 +291,7 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
   night is named by its instance, from the log's `ZONE_CHANGE` lines (history schema 4), an overview
   table heads every night with its bosses folded below, and a header nav plus History date links give
   every page a way back.
-- 2026-12-22: M9 (encounter coverage) added and planned as [011](011-m9-encounter-coverage/), from two of
+- 2026-12-22: M9 (encounter coverage) added and planned as [011](implemented/011-m9-encounter-coverage/), from two of
   Arnau's logs and community guides; M10 (encounter mechanics) added as an outline. Arnau ruled that a
   call made for the team (killing totems, Crippling Poison on Khalith) is never a mistake, though its
   cost stays visible.
@@ -304,9 +305,12 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
   and its energy-capped FIX read ">5% of alive time". D8 read "from M5 rule-free timeline primitives (plan
   007 D2), and from M6 spell IDs per cast (`cast_ids`, plan 008 D7), not findings, …"; it now also stores
   boss time and add time (history schema 5). D9 read "keyed by encounter ID, abilities by spell ID with name
-  and tag"; it gains name keys, `guide`, `bosses` and `adds`. M9 stays open until Gebe's log confirms the
-  last two bosses (plan 011 T09).
+  and tag"; it gains name keys, `guide`, `bosses` and `adds`.
 - 2026-12-22: UI pass, outside the milestones and without a plan: class and spell icons on every view,
   and a shape per tier besides its colour. The icons are Blizzard's, committed under `src/icons/` and
   inlined into the bundle rather than loaded from an icon CDN, because a request per icon would tell
   a third party which spells a log holds (D12). Each finding's icon is set in `rules.json` (D7).
+- 2026-12-23: M9 done; [011](implemented/011-m9-encounter-coverage/) moved to `implemented/`. On Arnau's 17
+  December log the Tangleclaw kill scores 71 with 90.0 s on totems left out, and the Khalith kill 87 with
+  Crippling Poison on. T09 was dropped for want of Gebe's log and is now an open question. The guide tags of
+  the other bosses wait for a log.

@@ -1,7 +1,7 @@
 ---
 id: T09
 title: Confirm the two bosses in Gebe's log
-status: todo
+status: dropped
 size: S
 depends_on: [T08]
 ---
@@ -16,7 +16,7 @@ confirmed from a log.
 ## Context files
 
 - `rules/encounters/barrow-deeps.json`: the two bosses' name-keyed entries.
-- `docs/plans/011-m9-encounter-coverage/reference/guide-tags.md`: their draft tags.
+- `docs/plans/implemented/011-m9-encounter-coverage/reference/guide-tags.md`: their draft tags.
 - `scripts/survey.ts`, `scripts/survey-core.ts`, `docs/research/encounter-survey.md`.
 
 ## Changes
@@ -44,5 +44,8 @@ confirmed from a log.
   remembers the fights, and the Unclassified panel is absent for both.
 
 ## As built
+
+Dropped on 2026-12-23: the log has not arrived. Both bosses keep their `guide` tags, or none, until a log
+confirms them; see ROADMAP Open questions. The steps above still apply when it does.
 
 ## Verification log

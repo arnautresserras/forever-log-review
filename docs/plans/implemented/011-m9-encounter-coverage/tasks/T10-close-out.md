@@ -1,7 +1,7 @@
 ---
 id: T10
 title: Close-out: HANDOFF, roadmap
-status: in-progress
+status: done
 size: S
 depends_on: [T04, T05, T06, T08]
 ---
@@ -49,9 +49,12 @@ None.
 
 ## As built
 
-- Done in two parts. HANDOFF, ROADMAP D7–D9 and `CLAUDE.md` are updated; marking M9 `done` and moving the
-  folder wait for T09, whose log Arnau expects within hours.
+- Done in two parts, because the log for T09 was expected first: HANDOFF, ROADMAP D7–D9 and `CLAUDE.md` on
+  2026-12-22, the rest on 2026-12-23.
 - ROADMAP D7's energy-capped rule now says boss time, and HANDOFF §7 also warns that `guide` tags are
   unconfirmed.
 
 ## Verification log
+
+- 2026-12-23 task-verifier: PASS against 16a0e66, all 5 agent criteria. It found old folder paths in T08 and
+  T09 and a stale T09 note in plan.md; both fixed.

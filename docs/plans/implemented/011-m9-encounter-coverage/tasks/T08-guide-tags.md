@@ -15,7 +15,7 @@ Arnau, marked as coming from a guide.
 
 ## Context files
 
-- `docs/plans/011-m9-encounter-coverage/reference/guide-tags.md`: the drafts and the boss units.
+- `docs/plans/implemented/011-m9-encounter-coverage/reference/guide-tags.md`: the drafts and the boss units.
 - `rules/encounters/barrow-deeps.json`.
 - `src/specs/deep-sub/rules.ts` (the format), `scripts/rules.ts`.
 
@@ -36,7 +36,7 @@ Arnau, marked as coming from a guide.
 ## Verify (agent)
 
 1. `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`: all exit 0.
-2. `grep -c "ask" docs/plans/011-m9-encounter-coverage/reference/guide-tags.md`: only the legend line is
+2. `grep -c "ask" docs/plans/implemented/011-m9-encounter-coverage/reference/guide-tags.md`: only the legend line is
    left.
 3. `npx vitest run --root . scripts/encounters.test.ts`: passes, and covers the three rules above.
 4. A script or test lists every row of `guide-tags.md` and finds the same boss, ability and tag in the

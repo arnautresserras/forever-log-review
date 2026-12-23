@@ -1,6 +1,6 @@
 # 011 Encounter coverage — every boss of the current tier is measured and tagged
 
-Links: [CLAUDE.md](../../../CLAUDE.md) · [ROADMAP.md](../ROADMAP.md) (M9) · [guide tags](reference/guide-tags.md) · [oracle spike](reference/oracle-spike.diff) · [encounter survey](../../research/encounter-survey.md)
+Links: [CLAUDE.md](../../../../CLAUDE.md) · [ROADMAP.md](../../ROADMAP.md) (M9) · [guide tags](reference/guide-tags.md) · [oracle spike](reference/oracle-spike.diff) · [encounter survey](../../../research/encounter-survey.md)
 
 ## Goal and done means
 
@@ -22,11 +22,11 @@ A pull where no unit is named like the encounter shows real uptimes, not 0%.
 
 ## Current state
 
-- `bossGuid` ([src/core/pull.ts](../../../src/core/pull.ts)) and the oracle track one unit: the first one
+- `bossGuid` ([src/core/pull.ts](../../../../src/core/pull.ts)) and the oracle track one unit: the first one
   named exactly like the encounter. With none, the oracle crashes (`StopIteration`), and the TS core
   reports 0% uptimes, 0 DPS and a false `bleed-uptime` FIX. Checked with a renamed synthetic log.
 - `rules/encounters/barrow-deeps.json` lists only Chillhowl (3491). The loaders in
-  [src/rules.ts](../../../src/rules.ts), [scripts/rules.ts](../../../scripts/rules.ts) and the oracle key
+  [src/rules.ts](../../../../src/rules.ts), [scripts/rules.ts](../../../../scripts/rules.ts) and the oracle key
   encounters by ID and abilities by spell ID.
 - `damage.ts`, `lives.ts` and the oracle count spell hits from `Creature-` sources only. Unstable
   Amethyst (1306262) has the nil source `0000000000000000`, so tagging it changes nothing.
@@ -74,14 +74,13 @@ A pull where no unit is named like the encounter shows real uptimes, not 0%.
 | T06 | [WATCH for avoidable hits above the raid median](tasks/T06-avoidable-hits.md) | S | done | T02 | yes |
 | T07 | [Match guide abilities by name](tasks/T07-guide-matching.md) | M | done | T03, T06 | no |
 | T08 | [Guide tags for the rest of the tier](tasks/T08-guide-tags.md) | S | done | T07 | yes |
-| T09 | [Confirm the two bosses in Gebe's log](tasks/T09-gebe-log.md) | S | todo | T08 | yes |
-| T10 | [Close-out: HANDOFF, roadmap](tasks/T10-close-out.md) | S | in-progress | T04, T05, T06, T08 | no |
+| T09 | [Confirm the two bosses in Gebe's log](tasks/T09-gebe-log.md) | S | dropped | T08 | yes |
+| T10 | [Close-out: HANDOFF, roadmap](tasks/T10-close-out.md) | S | done | T04, T05, T06, T08 | no |
 
 Status values: `todo`, `in-progress`, `agent-verified` (agent checks pass, human
 checks pending), `done`, `dropped`.
 
-T09 waits for a log Arnau is asking for. It does not block T10; if the log has not arrived by then, T09
-moves to ROADMAP Open questions.
+T09 was dropped: its log has not arrived, so it is a ROADMAP Open question.
 
 ## Cross-cutting checklist
 
@@ -104,10 +103,7 @@ moves to ROADMAP Open questions.
 
 ## Open questions
 
-| Question | Owner | Needed by |
-|---|---|---|
-| Nine draft tags are marked "ask" in [guide-tags.md](reference/guide-tags.md). Which are avoidable for a rogue? | Arnau | T08 |
-| Which two other Barrow Deeps bosses has Arnau killed? | Arnau | T09 |
+None.
 
 ## Found while working
 
@@ -123,3 +119,8 @@ moves to ROADMAP Open questions.
   than the raid median", with any hit above it counting. The timeline shades add time (D5, T04). Arrax
   stays a boss unit of Khalith, although Arnau's raid rank drops there on pulls 4 and 6, so that risk is
   gone.
+- 2026-12-23: T09 dropped, because Gebe's log has not arrived. The open question "Which two other Barrow
+  Deeps bosses has Arnau killed?" moves to the roadmap with it. The other one, on the nine tags marked
+  "ask", was settled in T08.
+- 2026-12-23: Merged `main` into the branch, with its class and spell icons. The two new findings have an
+  `icon`, and `npm run icons` skips encounters keyed by name.
