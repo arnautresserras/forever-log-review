@@ -1,18 +1,24 @@
 // Plan 007 D9: the timeline primitives agree with the oracle-checked report. Run on test-logs/ in
 // CI (scripts/timeline.test.ts) and on the fixture by `npm run oracle`.
+import { isOwnBuild } from '../src/core/build.ts'
 import { inWindow, overlap, without, type Segment } from '../src/core/pull.ts'
-import type { Report } from '../src/specs/deep-sub/report.ts'
+import type { Report } from '../src/core/shared.ts'
+import type { Pull } from '../src/specs/deep-sub/report.ts'
 import type { Rules } from '../src/specs/deep-sub/rules.ts'
 import { readyWindows, type Timeline } from '../src/specs/deep-sub/timeline.ts'
 
-export function checkTimelines(report: Report, timelines: Timeline[], rules: Rules): string[] {
+export function checkTimelines(report: Report, timelines: (Timeline | undefined)[], rules: Rules): string[] {
   const out: string[] = []
   if (timelines.length !== report.pulls.length) {
     return [`timelines ${timelines.length} ≠ pulls ${report.pulls.length}`]
   }
-  report.pulls.forEach((pull, k) => {
+  report.pulls.forEach((p, k) => {
     const tl = timelines[k]
-    const fail = (key: string, msg: string) => out.push(`pull ${pull.pull} ${key}: ${msg}`)
+    const fail = (key: string, msg: string) => out.push(`pull ${p.pull} ${key}: ${msg}`)
+    const own = isOwnBuild(report.builds[k], rules.spec)
+    if (own !== (tl !== undefined)) fail('timeline', own ? 'missing' : 'present for another build')
+    if (!own || !tl) return
+    const pull = p as Pull
 
     const casts: Record<string, number> = {}
     for (const c of tl.casts) casts[c.spell] = (casts[c.spell] ?? 0) + 1

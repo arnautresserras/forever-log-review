@@ -42,6 +42,7 @@ describe('night summary title', () => {
     guid: 'Player-1-0000000A',
     pulls: [1, 2].map((n): Pull => ({ ...sim, pull: n })),
     left_out: [],
+    builds: [null, null],
   }
   const title = (zones?: (string | undefined)[]) =>
     buildSummary({ report, findings: [], unclassified: [], spec, source: () => undefined, zones }).title

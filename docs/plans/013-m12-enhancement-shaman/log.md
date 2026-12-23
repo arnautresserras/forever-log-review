@@ -12,6 +12,8 @@ History for this plan. Agents add to it; nobody reads it to do a task.
   so a buff up since the log's start was lost. Gebe's Lightning Shield starts that way in the 14 Dec log.
 - (T07, moved to T10) `scoreView` in `src/card.ts` divides a group's points by its `of`, which is 0 when every item is
   skipped: the group would show NaN.
+- (T08, won't fix) An import does not check that a pull in the spec's own build holds the spec's keys: a hand-edited file
+  could import and then break the score. Older than this task.
 
 ## Changes
 

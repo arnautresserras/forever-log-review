@@ -1,6 +1,7 @@
+import { isOwnBuild, pullBuilds, type Build } from '../../core/build.ts'
 import type { Encounter, Facts } from '../../core/parse.ts'
 import { selectPulls } from '../../core/pull.ts'
-import { buildShared, type Report as SharedReport, type SharedCtx } from '../../core/shared.ts'
+import { buildShared, type Report as SharedReport, type SharedCtx, type SharedPull } from '../../core/shared.ts'
 import { auraMetrics } from './auras.ts'
 import { finisherMetrics } from './casts.ts'
 import { cpMetrics, cpWalk, type CpWalk } from './cp.ts'
@@ -12,25 +13,29 @@ export interface PullCtx extends SharedCtx {
   cp: CpWalk
 }
 
-function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules: Rules, cp: CpWalk) {
-  const shared = buildShared(facts, enc, n, guid, rules)
-  const ctx: PullCtx = { ...shared.ctx, spec: rules.spec, cp }
-  return {
-    ...shared.pull,
-    ...auraMetrics(ctx),
-    ...finisherMetrics(ctx),
-    ...cpMetrics(ctx),
-    ...resourceMetrics(ctx),
-  }
-}
+const specMetrics = (ctx: PullCtx) => ({
+  ...auraMetrics(ctx),
+  ...finisherMetrics(ctx),
+  ...cpMetrics(ctx),
+  ...resourceMetrics(ctx),
+})
 
-export type Pull = ReturnType<typeof buildPull>
+// A pull in the spec's own build. One in another build has the shared keys only (plan 013 D3).
+export type Pull = SharedPull & ReturnType<typeof specMetrics>
 
 export type Report = SharedReport<Pull>
 
-export function buildReport(facts: Facts, guid: string, rules: Rules): Report {
+function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules: Rules, cp: CpWalk, build: Build | null): Pull | SharedPull {
+  const { ctx, pull } = buildShared(facts, enc, n, guid, rules)
+  if (!isOwnBuild(build, rules.spec)) return pull
+  return { ...pull, ...specMetrics({ ...ctx, spec: rules.spec, cp }) }
+}
+
+export function buildReport(facts: Facts, guid: string, rules: Rules): SharedReport<Pull | SharedPull> {
   const cp = cpWalk(facts, guid, rules.spec)
-  const { pulls: encs, left_out } = selectPulls(facts, guid, rules.spec.pulls.min_raid_size)
-  const pulls = encs.map((enc, i) => buildPull(facts, enc, i + 1, guid, rules, cp))
-  return { player: facts.players.get(guid) ?? guid, guid, pulls, left_out }
+  const minRaidSize = rules.spec.pulls.min_raid_size
+  const { pulls: encs, left_out } = selectPulls(facts, guid, minRaidSize)
+  const builds = pullBuilds(facts, guid, minRaidSize)
+  const pulls = encs.map((enc, i) => buildPull(facts, enc, i + 1, guid, rules, cp, builds[i]))
+  return { player: facts.players.get(guid) ?? guid, guid, pulls, left_out, builds }
 }

@@ -51,9 +51,10 @@ const stub: Spec = {
   rules: { spec: rules, encounters: {} },
   buildReport: (facts, guid, r) => {
     const { pulls, left_out } = selectPulls(facts, guid, r.spec.pulls.min_raid_size)
-    return { player: 'Testrogue-Realm-EU', guid, pulls: pulls.map((enc, i) => buildShared(facts, enc, i + 1, guid, r).pull), left_out }
+    return { player: 'Testrogue-Realm-EU', guid, pulls: pulls.map((enc, i) => buildShared(facts, enc, i + 1, guid, r).pull), left_out, builds: pulls.map(() => null) }
   },
   buildTimelines: () => [],
+  timelineKeys: ['mana'],
   buildFindings: (report, r) => findingsOf(findings, report, r),
   scorePull: (p, r) => scoreOf(p.boss_s, { only: { on_boss: p.boss_s / p.alive_s } }, [], r.spec.score),
   findings,
@@ -123,7 +124,7 @@ describe('a spec with shared pull keys only', () => {
 
   it('has a History grid of its own findings', () => {
     const starts = facts.encounters.map((e) => e.start)
-    const records = toRecords(report, starts, [], { savedAt: '2026-01-01T00:00:00.000Z', commit: 'stub' }, [])
+    const records = toRecords(report, starts, [], { savedAt: '2026-01-01T00:00:00.000Z', commit: 'stub' }, [], stub.id)
     const [boss] = historyGrid(records, guid, stub)
     expect(boss.rows.map((r) => [r.kind, r.tier, r.cells])).toEqual([
       ['short-pull', 'FIX', [{ fired: n, pulls: n }]],

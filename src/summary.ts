@@ -1,5 +1,6 @@
 // What the night summary shows, from the report, the findings and the rules (plan 004 D7).
 // Pure: no Preact, no DOM.
+import { ownReport } from './core/build.ts'
 import type { LeftOutReason } from './core/pull.ts'
 import type { EncounterRules } from './core/rules.ts'
 import type { Report, SharedPull } from './core/shared.ts'
@@ -96,6 +97,7 @@ export interface BossSection {
   encounterId: string
   encounter: string
   note: string
+  // The pulls in the spec's own build, like everything below but `note`.
   pulls: number[]
   span: string
   axis: number[]
@@ -150,7 +152,7 @@ export const leftOutRows = (pulls: LeftOutPull[]): LeftOutRow[] =>
   }))
 
 const span = (ns: number[]) => (ns.length === 1 ? `${ns[0]}` : `${ns[0]}–${ns.at(-1)}`)
-const pullRange = (ns: number[]) => `${ns.length === 1 ? 'Pull' : 'Pulls'} ${span(ns)}`
+const pullRange = (ns: number[]) => ns.length === 0 ? '' : `${ns.length === 1 ? 'Pull' : 'Pulls'} ${span(ns)}`
 
 // A night's instances in pull order: the log's zone, else the rules file's instance (plan 010 D3).
 export function nightName(
@@ -270,7 +272,8 @@ function outcome(pulls: SharedPull[]): string {
     .join(', ')
 }
 
-function section(id: string, pulls: SharedPull[], input: SummaryInput): BossSection {
+// `all` holds the boss's pulls in any build, `pulls` those in the spec's own (plan 013 D12).
+function section(id: string, all: SharedPull[], pulls: SharedPull[], input: SummaryInput): BossSection {
   const { findings, spec } = input
   const prev = input.previous?.get(id)
   const nums = pulls.map((p) => p.pull)
@@ -294,11 +297,11 @@ function section(id: string, pulls: SharedPull[], input: SummaryInput): BossSect
 
   return {
     encounterId: id,
-    encounter: pulls[0].encounter,
-    note: outcome(pulls),
+    encounter: all[0].encounter,
+    note: outcome(all),
     pulls: nums,
     span: pullRange(nums),
-    axis: [...new Set([nums[0], nums[(nums.length - 1) >> 1], nums.at(-1) as number])],
+    axis: nums.length ? [...new Set([nums[0], nums[(nums.length - 1) >> 1], nums.at(-1) as number])] : [],
     halves: nums.length >= 2 ? `${pullRange(halves[0])} → ${span(halves[1])}` : undefined,
     lastNight:
       prev && new Date(`${prev.night}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
@@ -312,7 +315,7 @@ function section(id: string, pulls: SharedPull[], input: SummaryInput): BossSect
     uptimeAuras: spec.summary.auras(spec.rules).names,
     castsSpell: spec.summary.castSpell(spec.rules),
     rows: pulls.map((p) => pullRow(p, mine, spec)),
-    unclassified: unclassifiedOf(input.unclassified.find((u) => u.encounterId === id), id, input.source(id, pulls[0].encounter)),
+    unclassified: unclassifiedOf(input.unclassified.find((u) => u.encounterId === id), id, input.source(id, all[0].encounter)),
   }
 }
 
@@ -320,7 +323,8 @@ export function buildSummary(input: SummaryInput): Summary {
   const { report, spec } = input
   const groups = new Map<string, SharedPull[]>()
   for (const p of report.pulls) groups.set(p.encounter_id, [...(groups.get(p.encounter_id) ?? []), p])
-  const sections = [...groups].map(([id, pulls]) => section(id, pulls, input))
+  const own = ownReport(report, spec.rules.spec).pulls
+  const sections = [...groups].map(([id, pulls]) => section(id, pulls, own.filter((p) => p.encounter_id === id), input))
 
   const date =
     input.startedAt === undefined
@@ -331,15 +335,18 @@ export function buildSummary(input: SummaryInput): Summary {
     eyebrow: `Night summary · ${spec.rules.spec.spec}`,
     title: nightName(report.pulls.map((p, i) => ({ zone: input.zones?.[i], encounterId: p.encounter_id, encounter: p.encounter })), input.source),
     sub: [date, outcome(report.pulls)].filter(Boolean).join(' · '),
-    overview: sections.map((s) => ({
-      encounterId: s.encounterId,
-      encounter: s.encounter,
-      pulls: s.pulls.length,
-      kills: (groups.get(s.encounterId) as SharedPull[]).filter((p) => p.kill).length,
-      score: s.score.night,
-      delta: s.score.delta,
-      tiers: s.tables.map((t) => ({ tier: t.tier, fired: t.fired, of: t.rows.length })),
-    })),
+    overview: sections.map((s) => {
+      const pulls = groups.get(s.encounterId) as SharedPull[]
+      return {
+        encounterId: s.encounterId,
+        encounter: s.encounter,
+        pulls: pulls.length,
+        kills: pulls.filter((p) => p.kill).length,
+        score: s.score.night,
+        delta: s.score.delta,
+        tiers: s.tables.map((t) => ({ tier: t.tier, fired: t.fired, of: t.rows.length })),
+      }
+    }),
     sections,
     leftOut: leftOutRows(input.leftOut ?? []),
   }

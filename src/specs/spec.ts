@@ -97,9 +97,12 @@ export interface CardContent<P extends SharedPull, S extends BaseRules> {
 export interface SpecModule<P extends SharedPull = SharedPull, S extends BaseRules = BaseRules, T extends SharedTimeline = SharedTimeline> {
   id: string
   rules: S
-  buildReport: (facts: Facts, guid: string, rules: Rules<S>) => Report<P>
-  buildTimelines: (facts: Facts, guid: string, rules: Rules<S>) => T[]
-  buildFindings: (report: Report<P>, rules: Rules<S>) => Finding[]
+  // A pull in another build holds the shared keys only, and has no timeline (plan 013 D3).
+  buildReport: (facts: Facts, guid: string, rules: Rules<S>) => Report<P | SharedPull>
+  buildTimelines: (facts: Facts, guid: string, rules: Rules<S>) => (T | undefined)[]
+  // The array keys of its stored timeline besides SharedTimeline's, which an import checks.
+  timelineKeys: string[]
+  buildFindings: (report: Report<P | SharedPull>, rules: Rules<S>) => Finding[]
   scorePull: (p: P, rules: Rules<S>) => Score
   findings: FindingDefs<P, S>
   summary: SummaryContent<P, S>

@@ -1,6 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { pullBuilds } from '../src/core/build.ts'
 import { createParser, findPlayer, LogError } from '../src/core/parse.ts'
 import { buildReport } from '../src/specs/deep-sub/report.ts'
 import { buildReport as buildEnhancementReport } from '../src/specs/enhancement/report.ts'
@@ -20,15 +19,12 @@ function parse(path: string, player: string) {
 
 function review(path: string) {
   const { facts, guid } = parse(path, 'Testrogue-Realm-EU')
-  return { ...buildReport(facts, guid, rules), builds: pullBuilds(facts, guid, rules.spec.pulls.min_raid_size) }
+  return buildReport(facts, guid, rules)
 }
 
 function reviewEnhancement(path: string) {
   const { facts, guid } = parse(path, 'Testshaman-Realm-EU')
-  return {
-    ...buildEnhancementReport(facts, guid, enhancementRules),
-    builds: pullBuilds(facts, guid, enhancementRules.spec.pulls.min_raid_size),
-  }
+  return buildEnhancementReport(facts, guid, enhancementRules)
 }
 
 function expectOracle(path: string, report: unknown) {

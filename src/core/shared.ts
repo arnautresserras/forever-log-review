@@ -1,4 +1,5 @@
 import { uptimeMetrics } from './auras.ts'
+import type { Build } from './build.ts'
 import { castMetrics, playerCasts, type Cast } from './casts.ts'
 import { damageMetrics, tankMetrics } from './damage.ts'
 import { lives } from './lives.ts'
@@ -77,4 +78,6 @@ export interface Report<P extends SharedPull = SharedPull> {
   pulls: P[]
   // Pulls of the file that are not reviewed, with why (plan 009 D2).
   left_out: LeftOut[]
+  // The build played in each of `pulls`; null when the log has no talents for it (plan 013 D2, D10).
+  builds: (Build | null)[]
 }

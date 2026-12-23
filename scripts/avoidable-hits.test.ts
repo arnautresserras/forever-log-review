@@ -54,6 +54,7 @@ describe('avoidable hits above the raid median (plan 011 D10)', () => {
   it('shows the worst excess and the trend in the night summary', () => {
     const r = report()
     const [p] = r.pulls
+    r.builds = [null, null]
     r.pulls = [p, { ...p, pull: 2, avoidable_hits: { 'Unstable Amethyst': hits(13, 1) } }]
     expect(row(r)).toMatchObject({
       fired: 2, evidence: 'Unstable Amethyst 13 (median 1, pull 2)', trend: { from: '2.0', to: '12.0', arrow: '↑', worse: true },
@@ -65,7 +66,8 @@ describe('avoidable hits above the raid median (plan 011 D10)', () => {
   it('has a row in the History grid, from the stored hits', () => {
     const r = report()
     const record: PullRecord = {
-      key: 'k', schema: 5, guid: r.guid, player: r.player, start: 1797282000, savedAt: '2026-12-16T10:00:00.000Z', commit: 'abc1234', pull: r.pulls[0],
+      key: 'k', schema: 6, guid: r.guid, player: r.player, start: 1797282000, savedAt: '2026-12-16T10:00:00.000Z', commit: 'abc1234',
+      spec: 'deep-sub', build: { class: 'Rogue', tree: 'Subtlety' }, pull: r.pulls[0],
     }
     const grid = historyGrid([record], r.guid, spec)[0].rows.find((x) => x.kind === 'avoidable-hits')
     expect(grid).toMatchObject({ tier: 'WATCH', label: 'Avoidable hits above the raid', cells: [{ fired: 1, pulls: 1 }] })

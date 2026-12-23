@@ -5,7 +5,7 @@ import { buildReport, type Pull } from './report.ts'
 import rules from './rules.json' with { type: 'json' }
 import type { SpecRules } from './rules.ts'
 import { scorePull } from './score.ts'
-import { buildTimelines, type Timeline } from './timeline.ts'
+import { buildTimelines, timelineKeys, type Timeline } from './timeline.ts'
 import { timelineContent } from './timeline-view.ts'
 
 export const deepSub: SpecModule<Pull, SpecRules, Timeline> = {
@@ -13,6 +13,7 @@ export const deepSub: SpecModule<Pull, SpecRules, Timeline> = {
   rules: rules as SpecRules,
   buildReport,
   buildTimelines,
+  timelineKeys,
   buildFindings,
   scorePull,
   findings,

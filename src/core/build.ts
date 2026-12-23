@@ -2,6 +2,7 @@ import rogue from '../../rules/classes/rogue.json' with { type: 'json' }
 import shaman from '../../rules/classes/shaman.json' with { type: 'json' }
 import type { Facts, Talent } from './parse.ts'
 import { pullEvents, selectPulls } from './pull.ts'
+import type { Report, SharedPull } from './shared.ts'
 
 export interface Build { class: string; tree: string }
 
@@ -22,6 +23,20 @@ export function buildOf(talents: Talent[]): Build | null {
     }
   }
   return best
+}
+
+// With no talents in the log, the pull counts as the spec's own (plan 013 D10).
+export const isOwnBuild = (build: Build | null, own: Build): boolean => !build || (build.class === own.class && build.tree === own.tree)
+
+// The report with only the pulls in the spec's own build, the ones that hold its keys (plan 013 D3, D10).
+// Pull numbers stay the night's.
+export function ownReport<P extends SharedPull>(report: Report<P | SharedPull>, own: Build): Report<P> {
+  const keep = report.builds.map((b) => isOwnBuild(b, own))
+  return {
+    ...report,
+    pulls: report.pulls.filter((_, i) => keep[i]) as P[],
+    builds: report.builds.filter((_, i) => keep[i]),
+  }
 }
 
 // One entry per pull selectPulls keeps, from the player's roster line in it.

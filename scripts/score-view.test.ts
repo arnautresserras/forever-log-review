@@ -21,6 +21,7 @@ const asReport = (pulls: Pull[]): Report => ({
   guid: 'Player-1-0000000A',
   pulls: pulls.map((p, i) => ({ ...p, pull: i + 1 })),
   left_out: [],
+  builds: pulls.map(() => ({ class: 'Rogue', tree: 'Subtlety' })),
 })
 const summary = (r: Report, previous?: Map<string, LastNight>) =>
   buildSummary({ report: r, findings: buildFindings(r, rules), unclassified: [], spec, source: () => undefined, previous })
@@ -138,7 +139,7 @@ describe('History score row and unchecked ranks', () => {
     const facts = parser.finish()
     const guid = findPlayer(facts, 'Testrogue-Realm-EU')
     const report = buildReport(facts, guid, rules)
-    return toRecords(report, facts.encounters.map((e) => e.start), facts.encounters.map((e) => e.zone), meta, buildTimelines(facts, guid, rules))
+    return toRecords(report, facts.encounters.map((e) => e.start), facts.encounters.map((e) => e.zone), meta, buildTimelines(facts, guid, rules), spec.id)
   }
   const recordsA = records('night-a')
   const recordsB = records('night-b')

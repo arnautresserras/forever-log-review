@@ -13,6 +13,7 @@ const asReport = (pulls: Pull[]): Report => ({
   guid: 'Player-1-0000000A',
   pulls: pulls.map((p, i) => ({ ...p, pull: i + 1 })),
   left_out: [],
+  builds: pulls.map(() => ({ class: 'Rogue', tree: 'Subtlety' })),
 })
 
 describe('night overview', () => {

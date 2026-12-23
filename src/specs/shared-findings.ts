@@ -1,4 +1,5 @@
 // The finding kinds any spec can list, each with its check and its summary view.
+import { ownReport } from '../core/build.ts'
 import { encounterRules, tagOf, type Rules } from '../core/rules.ts'
 import { round1 } from '../core/num.ts'
 import type { Report, SharedPull } from '../core/shared.ts'
@@ -140,12 +141,12 @@ export const sharedFindings: { [K in keyof SharedFindingRules]: FindingDef<Share
   },
 }
 
-// The findings of every pull, in pull order. Kinds and their order come from `defs`, tiers and
+// The findings of every pull in the spec's own build, in pull order. Kinds and their order come from `defs`, tiers and
 // thresholds from the rules.
-export function findingsOf<P extends SharedPull, S extends BaseRules>(defs: FindingDefs<P, S>, report: Report<P>, rules: Rules<S>): Finding[] {
+export function findingsOf<P extends SharedPull, S extends BaseRules>(defs: FindingDefs<P, S>, report: Report<P | SharedPull>, rules: Rules<S>): Finding[] {
   const kinds = Object.keys(defs) as (keyof S['findings'] & string)[]
   const findings = rules.spec.findings as S['findings']
-  return report.pulls.flatMap((p) =>
+  return ownReport<P>(report, rules.spec).pulls.flatMap((p) =>
     kinds.flatMap((kind) => {
       const rule = findings[kind]
       const hit = defs[kind].check(p, rule, rules)

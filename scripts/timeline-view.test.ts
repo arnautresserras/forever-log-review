@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createParser, findPlayer } from '../src/core/parse.ts'
-import { buildReport } from '../src/specs/deep-sub/report.ts'
-import { buildTimelines } from '../src/specs/deep-sub/timeline.ts'
+import { buildReport, type Report } from '../src/specs/deep-sub/report.ts'
+import { buildTimelines, type Timeline } from '../src/specs/deep-sub/timeline.ts'
 import { timelineView, type TimelineView } from '../src/timeline.ts'
 import { loadRules, loadSpec } from './rules.ts'
 
@@ -17,8 +17,8 @@ function views(f: string) {
   parser.push(readFileSync(`test-logs/${f}`, 'utf8'))
   const facts = parser.finish()
   const guid = findPlayer(facts, 'Testrogue-Realm-EU')
-  const report = buildReport(facts, guid, rules)
-  const timelines = buildTimelines(facts, guid, rules)
+  const report = buildReport(facts, guid, rules) as Report
+  const timelines = buildTimelines(facts, guid, rules) as Timeline[]
   return report.pulls.map((pull, k) => ({ pull, tl: timelines[k], view: timelineView(pull, timelines[k], spec) }))
 }
 

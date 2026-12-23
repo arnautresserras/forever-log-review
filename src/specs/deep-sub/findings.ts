@@ -1,8 +1,9 @@
 import { round1 } from '../../core/num.ts'
+import type { Report } from '../../core/shared.ts'
 import { f1, mean, plural, range, sum } from '../../format.ts'
 import { counted, extreme, findingsOf, sharedFindings } from '../shared-findings.ts'
 import type { Finding, FindingDefs } from '../spec.ts'
-import type { Pull, Report } from './report.ts'
+import type { Pull } from './report.ts'
 import type { FindingRules, Rules, SpecRules } from './rules.ts'
 
 export type FindingKind = keyof FindingRules

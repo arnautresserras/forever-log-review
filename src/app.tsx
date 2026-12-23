@@ -232,7 +232,7 @@ export function App() {
       void navigator.storage.persist()
     }
     const meta = { savedAt: new Date().toISOString(), commit: __COMMIT__ }
-    putRecords(toRecords(msg.report, msg.starts, msg.zones, meta, msg.timelines))
+    putRecords(toRecords(msg.report, msg.starts, msg.zones, meta, msg.timelines, spec.id))
       .then(() => {
         setSaveError(undefined)
         return allRecords()

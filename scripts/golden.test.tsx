@@ -33,7 +33,7 @@ function review(path: string, player: string) {
   parser.push(readFileSync(path, 'utf8'))
   const facts = parser.finish()
   const file = buildReview(facts, findPlayer(facts, player), spec)
-  const records = toRecords(file.report, file.starts, file.zones, { savedAt: '2026-01-01T00:00:00.000Z', commit: 'golden' }, file.timelines)
+  const records = toRecords(file.report, file.starts, file.zones, { savedAt: '2026-01-01T00:00:00.000Z', commit: 'golden' }, file.timelines, spec.id)
   return { file, records }
 }
 
@@ -81,6 +81,18 @@ it('a card draws without windows, a tall lane or points in a chart', () => {
   expect(page).toMatch(/<path class="tl-mana" d(="")?[ />]/)
   expect(page).not.toMatch(/NaN|undefined|tl-window|tl-dm/)
 })
+
+it('a night of only other-build pulls draws', () => {
+  const { file } = review('test-logs/night-a.txt', PLAYER)
+  const shown = nightReview(file, nightOf(file.starts[0]), spec)
+  const report = { ...shown.report, builds: shown.report.pulls.map(() => ({ class: 'Rogue', tree: 'Combat' })) }
+  const summary = buildSummary({ ...shown, report, findings: spec.buildFindings(report, spec.rules), spec, source: encounterSource })
+  const open = new Set(summary.sections.map((s) => s.encounterId))
+  const page = html(<Night summary={summary} prefix="" open={open} onToggle={none} onOpen={none} focus={undefined} onFocused={none} />)
+  expect(page).toContain('3 pulls')
+  expect(page).not.toMatch(/NaN|undefined|Infinity/)
+})
+
 const logs = readdirSync('test-logs').filter((f) => f.endsWith('.txt')).sort()
 
 describe('pages and records match their golden files', () => {

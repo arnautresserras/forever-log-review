@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createParser, findPlayer } from '../src/core/parse.ts'
-import { buildReport } from '../src/specs/deep-sub/report.ts'
+import { buildReport, type Report } from '../src/specs/deep-sub/report.ts'
 import { buildTimelines, readyWindows, type Timeline } from '../src/specs/deep-sub/timeline.ts'
 import { loadRules } from './rules.ts'
 import { checkTimelines } from './timeline-check.ts'
@@ -14,7 +14,7 @@ function review(f: string) {
   parser.push(readFileSync(`test-logs/${f}`, 'utf8'))
   const facts = parser.finish()
   const guid = findPlayer(facts, 'Testrogue-Realm-EU')
-  return { report: buildReport(facts, guid, rules), timelines: buildTimelines(facts, guid, rules) }
+  return { report: buildReport(facts, guid, rules) as Report, timelines: buildTimelines(facts, guid, rules) as Timeline[] }
 }
 
 const times = (tl: Timeline): number[] => [

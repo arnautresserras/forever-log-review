@@ -1,5 +1,6 @@
 // What a pull card shows, from the report, the findings and the rules (plan 004 T06).
 // Pure: no Preact, no DOM.
+import { ownReport } from './core/build.ts'
 import type { Report, SharedPull } from './core/shared.ts'
 import { f1, times } from './format.ts'
 import { bandOf, type Band } from './specs/score.ts'
@@ -126,8 +127,10 @@ function passedLines({ p, rules, fired }: CardCtx, spec: Spec): Card['passed'] {
     .map((k) => ({ label: r[k].label, icon: r[k].icon }))
 }
 
-export function buildCard({ report, findings, spec, pull, timelines }: CardInput): Card | undefined {
+// Undefined for a pull in another build too; previous, next and the position skip those (plan 013 D12).
+export function buildCard({ report: night, findings, spec, pull, timelines }: CardInput): Card | undefined {
   const { rules } = spec
+  const report = ownReport(night, rules.spec)
   const i = report.pulls.findIndex((x) => x.pull === pull)
   if (i < 0) return undefined
   const p = report.pulls[i]

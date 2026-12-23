@@ -1,9 +1,8 @@
 import { spawnSync } from 'node:child_process'
 import { createReadStream, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { pullBuilds } from '../src/core/build.ts'
 import { createParser, findPlayer, type Facts } from '../src/core/parse.ts'
 import { buildReport as enhancementReport } from '../src/specs/enhancement/report.ts'
-import type { Report } from '../src/specs/deep-sub/report.ts'
+import type { Report } from '../src/core/shared.ts'
 import type { Timeline } from '../src/specs/deep-sub/timeline.ts'
 import { compare } from './compare.ts'
 import { loadEnhancementRules, loadRules, loadSpec } from './rules.ts'
@@ -60,7 +59,7 @@ function runOracle(log: string, name: string, spec: SpecId, out: string): boolea
 function timelinesOk(file: string | undefined, facts: Facts, guid: string, report: Report): boolean {
   const timelines = deepSub.buildTimelines(facts, guid, deepSub.rules)
   // The check reads Deep Sub's own timeline keys, which the registry's Spec erases.
-  const failures = checkTimelines(report, timelines as Timeline[], deepSubRules)
+  const failures = checkTimelines(report, timelines as (Timeline | undefined)[], deepSubRules)
   const kb = Math.round(JSON.stringify(timelines).length / 1024)
   console.log(`${file}: timelines ${timelines.length} pulls · ${kb} KB · failures ${failures.length}`)
   for (const f of failures) console.log(`  timeline ${f}`)
@@ -72,12 +71,10 @@ async function check(log: string, name: string, spec: SpecId, oracleOut: string)
   for await (const chunk of createReadStream(log, 'utf8')) parser.push(chunk)
   const facts = parser.finish()
   const guid = findPlayer(facts, name)
-  const { pulls } = (spec === 'enhancement' ? enhancementRules : deepSubRules).spec
   const report = spec === 'enhancement'
     ? enhancementReport(facts, guid, enhancementRules)
     : deepSub.buildReport(facts, guid, deepSub.rules)
-  const builds = pullBuilds(facts, guid, pulls.min_raid_size)
-  const r = compare(readFileSync(oracleOut, 'utf8'), { ...report, builds }, strict)
+  const r = compare(readFileSync(oracleOut, 'utf8'), report, strict)
   const file = log.split('/').pop()
   console.log(`${file}: checked ${r.checked} · mismatches ${r.mismatches.length} · not implemented ${r.notImplemented.length} · unexpected ${r.unexpected.length}`)
   for (const m of r.mismatches) console.log(`  mismatch ${m}`)
@@ -85,7 +82,7 @@ async function check(log: string, name: string, spec: SpecId, oracleOut: string)
   if (strict) {
     for (const key of new Set(r.notImplemented.map((p) => p.replace(/\[\d+\]/g, '[]')))) console.log(`  not implemented ${key}`)
   }
-  return spec === 'deep-sub' ? timelinesOk(file, facts, guid, report as Report) && r.ok : r.ok
+  return spec === 'deep-sub' ? timelinesOk(file, facts, guid, report) && r.ok : r.ok
 }
 
 const mtime = (p: string) => statSync(p).mtimeMs

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createParser, findPlayer } from '../src/core/parse.ts'
-import { buildTimelines } from '../src/specs/deep-sub/timeline.ts'
+import { buildTimelines, type Timeline } from '../src/specs/deep-sub/timeline.ts'
 import { ITEMS, SPELLS } from './convert-sim.ts'
 import { loadRules } from './rules.ts'
 
@@ -12,7 +12,7 @@ const csv = readFileSync('test-logs/sim/deep-sub-baseline.csv', 'utf8').split(/\
 const parser = createParser()
 parser.push(readFileSync('test-logs/sim-deep-sub.txt', 'utf8'))
 const facts = parser.finish()
-const [timeline] = buildTimelines(facts, findPlayer(facts, 'Testrogue-Realm-EU'), loadRules())
+const [timeline] = buildTimelines(facts, findPlayer(facts, 'Testrogue-Realm-EU'), loadRules()) as Timeline[]
 
 const round4 = (x: number) => Math.round(x * 10000) / 10000
 // The sim's times count from the pull start, which the converter puts at ENCOUNTER_START.

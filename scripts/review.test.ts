@@ -35,7 +35,7 @@ describe('review nights', () => {
   })
 
   it('saves records on the same 2 nights, with their zone', () => {
-    const records = toRecords(review.report, review.starts, review.zones, { savedAt: '', commit: '' }, review.timelines)
+    const records = toRecords(review.report, review.starts, review.zones, { savedAt: '', commit: '' }, review.timelines, spec.id)
     expect([...new Set(records.map((r) => nightOf(r.start)))].sort()).toEqual([older, newer])
     expect(records.map((r) => r.zone)).toEqual(['The Barrow Deeps', 'The Barrow Deeps'])
   })

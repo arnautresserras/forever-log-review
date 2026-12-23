@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createParser, findPlayer } from '../src/core/parse.ts'
 import { inWindow, without } from '../src/core/pull.ts'
-import { buildReport } from '../src/specs/deep-sub/report.ts'
-import { buildTimelines, readyWindows } from '../src/specs/deep-sub/timeline.ts'
+import { buildReport, type Report } from '../src/specs/deep-sub/report.ts'
+import { buildTimelines, readyWindows, type Timeline } from '../src/specs/deep-sub/timeline.ts'
 import { buildCard } from '../src/card.ts'
 import { buildFindings } from '../src/specs/deep-sub/findings.ts'
 import { buildSummary } from '../src/summary.ts'
@@ -18,8 +18,8 @@ function review(name: string) {
   parser.push(readFileSync(`test-logs/${name}.txt`, 'utf8'))
   const facts = parser.finish()
   const guid = findPlayer(facts, 'Testrogue-Realm-EU')
-  const report = buildReport(facts, guid, rules)
-  return { report, pull: report.pulls[0], timeline: buildTimelines(facts, guid, rules)[0] }
+  const report = buildReport(facts, guid, rules) as Report
+  return { report, pull: report.pulls[0], timeline: buildTimelines(facts, guid, rules)[0] as Timeline }
 }
 
 describe('boss time (plan 011 D3, D4)', () => {

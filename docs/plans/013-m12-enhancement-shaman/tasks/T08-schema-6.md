@@ -1,7 +1,7 @@
 ---
 id: T08
 title: Build per pull and history schema 6
-status: todo
+status: done
 size: M
 depends_on: [T05]
 verifier: opus
@@ -59,4 +59,9 @@ finding, a score or a trend.
 
 ## As built
 
+- Until T11, an other-build pull has no row in the pull table, and a boss with only such pulls shows its tables at 0 pulls.
+- The Combat pull in the tests is `night-a` with its talents swapped in memory: a new log would have added HTML goldens.
+
 ## Verification log
+
+- 2026-12-23 PASS (opus), 0 gaps fixed

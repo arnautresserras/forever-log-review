@@ -1,12 +1,14 @@
+import { ownReport, type Build } from './core/build.ts'
 import type { Report, SharedPull } from './core/shared.ts'
 import type { Pull } from './specs/deep-sub/report.ts'
 import type { Timeline } from './specs/deep-sub/timeline.ts'
+import { specs } from './specs/index.ts'
 import { bandOf, meanScore, type Band } from './specs/score.ts'
 import type { Spec, Tier } from './specs/spec.ts'
 
-// Plan 006 D3, plan 007 D3, plan 010 D2, plan 011 D12: bump with a migration whenever the top-level keys of
-// `Pull`, the `Timeline` shape or the fields of `PullRecord` change.
-export const HISTORY_SCHEMA = 5
+// Plan 006 D3, plan 007 D3, plan 010 D2, plan 011 D12, plan 013 D1: bump with a migration whenever the
+// top-level keys of `Pull`, the `Timeline` shape or the fields of `PullRecord` change.
+export const HISTORY_SCHEMA = 6
 export const HISTORY_FORMAT = 'forever-log-review/history'
 
 export interface PullRecord {
@@ -17,7 +19,10 @@ export interface PullRecord {
   start: number
   savedAt: string
   commit: string
-  // The pull and timeline as its spec built them.
+  // The ID of the spec that built the pull, and the build played in it: null when the log has no talents.
+  spec: string
+  build: Build | null
+  // The pull and timeline as its spec built them; a pull in another build has no timeline (plan 013 D3).
   pull: SharedPull
   timeline?: object
   // The log's zone name; absent when the log named none or the record predates schema 4.
@@ -56,7 +61,8 @@ export function toRecords(
   starts: number[],
   zones: (string | undefined)[],
   meta: { savedAt: string; commit: string },
-  timelines: object[],
+  timelines: (object | undefined)[],
+  spec: string,
 ): PullRecord[] {
   return report.pulls.map((pull, i) => ({
     key: pullKey(report.guid, starts[i]),
@@ -66,8 +72,10 @@ export function toRecords(
     start: starts[i],
     savedAt: meta.savedAt,
     commit: meta.commit,
+    spec,
+    build: report.builds[i],
     pull,
-    timeline: timelines[i],
+    ...(timelines[i] && { timeline: timelines[i] }),
     ...(zones[i] === undefined ? {} : { zone: zones[i] }),
   }))
 }
@@ -97,10 +105,11 @@ export function nightReport(night: Night): Report {
     pulls: night.records.map((r, i) => ({ ...r.pull, pull: i + 1 })),
     // Left-out pulls are not stored (plan 009 D4, D7).
     left_out: [],
+    builds: night.records.map((r) => r.build),
   }
 }
 
-// Undefined for a pull saved under schema 1, before timelines were stored.
+// Undefined for a pull in another build, or saved under schema 1, before timelines were stored.
 export const nightTimelines = (night: Night): (object | undefined)[] => night.records.map((r) => r.timeline)
 
 export interface ScoreValue { value: string; band: Band | undefined }
@@ -130,22 +139,23 @@ export interface BossHistory {
   rows: { kind: string; tier: Tier; label: string; icon: string; cells: { fired: number | null; pulls: number }[] }[]
 }
 
-// Per boss, its nights oldest first, with findings and scores recomputed under the current rules.
+// Per boss, its nights oldest first, from the pulls in the spec's own build only (plan 013 D12), with
+// findings and scores recomputed under the current rules.
 function bossNights(records: PullRecord[], guid: string, spec: Spec): Map<string, BossNight[]> {
   const out = new Map<string, BossNight[]>()
   for (const night of nightsOf(records, guid).reverse()) {
-    const report = nightReport(night)
+    const report = ownReport(nightReport(night), spec.rules.spec)
     const byBoss = new Map<string, BossNight>()
-    report.pulls.forEach((p, i) => {
+    for (const p of report.pulls) {
       const b = byBoss.get(p.encounter_id) ??
         { night: night.night, encounter: p.encounter, pulls: 0, latest: 0, fired: {}, score: null, list: [] }
       b.pulls++
-      b.latest = night.records[i].start
+      b.latest = night.records[p.pull - 1].start
       b.list.push(p)
       byBoss.set(p.encounter_id, b)
-    })
+    }
     for (const f of spec.buildFindings(report, spec.rules)) {
-      const b = byBoss.get(report.pulls[f.pull - 1].encounter_id) as BossNight
+      const b = byBoss.get(night.records[f.pull - 1].pull.encounter_id) as BossNight
       b.fired[f.kind] = (b.fired[f.kind] ?? 0) + 1
     }
     for (const [id, b] of byBoss) {
@@ -203,7 +213,17 @@ export const exportFile = (records: PullRecord[], exportedAt: string): ExportFil
 export function migrate(record: PullRecord): PullRecord {
   if (record.schema > HISTORY_SCHEMA) throw new HistoryError('newer-schema', record.key)
   if (record.schema >= HISTORY_SCHEMA) return record
-  // Every record below schema 5 is Deep Sub (plan 012 T04).
+  // Every record below schema 6 is Deep Sub (plan 013 D1).
+  return {
+    ...record,
+    ...(record.schema < 5 && toSchema5(record)),
+    schema: HISTORY_SCHEMA,
+    spec: 'deep-sub',
+    build: { class: 'Rogue', tree: 'Subtlety' },
+  }
+}
+
+function toSchema5(record: PullRecord): Pick<PullRecord, 'pull' | 'timeline'> {
   // Below schema 5 add time was unknown: the pull reads as all boss time, so its numbers stay as they
   // were stored (plan 011 D12).
   const old = record.pull as Pull
@@ -216,7 +236,7 @@ export function migrate(record: PullRecord): PullRecord {
     casts_on_boss: Object.fromEntries(Object.keys(old.possible).map((s) => [s, old.casts[s] ?? 0])),
     crippling_only: false,
   }
-  return { ...record, schema: HISTORY_SCHEMA, pull, ...(record.timeline && { timeline: { ...(record.timeline as Timeline), adds: [] } }) }
+  return { pull, ...(record.timeline && { timeline: { ...(record.timeline as Timeline), adds: [] } }) }
 }
 
 const fields: [keyof PullRecord, string][] = [
@@ -235,7 +255,8 @@ function isRecord(r: unknown): r is PullRecord {
   const o = r as Record<string, unknown>
   return (
     fields.every(([k, t]) => typeof o[k] === t && o[k] !== null) &&
-    (o.timeline === undefined || isTimeline(o.timeline, o.schema as number)) &&
+    ((o.schema as number) < 6 || (specOf(o) !== undefined && isBuild(o.build))) &&
+    (o.timeline === undefined || isTimeline(o.timeline, o.schema as number, specOf(o)?.timelineKeys ?? [])) &&
     (o.zone === undefined || typeof o.zone === 'string') &&
     // Below schema 3 the key is absent; migrate sets it to null.
     ((o.schema as number) < 3 || isCastIds((o.pull as Record<string, unknown>).cast_ids))
@@ -248,13 +269,19 @@ const isCastIds = (v: unknown) =>
   v === null ||
   (isObject(v) && Object.values(v).every((ids) => isObject(ids) && Object.values(ids).every((n) => typeof n === 'number')))
 
-const timelineKeys = ['alive', 'casts', 'cp', 'auras', 'deadly', 'energy'] as const
+// Below schema 6 the record names no spec: it is Deep Sub.
+function specOf(o: Record<string, unknown>) {
+  const id = (o.schema as number) < 6 ? 'deep-sub' : o.spec
+  return typeof id === 'string' && Object.hasOwn(specs, id) ? specs[id as keyof typeof specs] : undefined
+}
 
-function isTimeline(t: unknown, schema: number): t is object {
+const isBuild = (v: unknown) => v === null || (isObject(v) && typeof v.class === 'string' && typeof v.tree === 'string')
+
+function isTimeline(t: unknown, schema: number, specKeys: string[]): t is object {
   if (typeof t !== 'object' || t === null) return false
   const o = t as Record<string, unknown>
   // Below schema 5 `adds` is absent; migrate sets it.
-  return timelineKeys.every((k) => Array.isArray(o[k])) && (schema < 5 || Array.isArray(o.adds))
+  return ['alive', ...specKeys].every((k) => Array.isArray(o[k])) && (schema < 5 || Array.isArray(o.adds))
 }
 
 // One bad record refuses the whole file (plan 006 D7).

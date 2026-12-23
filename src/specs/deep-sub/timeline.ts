@@ -1,3 +1,4 @@
+import { isOwnBuild, pullBuilds } from '../../core/build.ts'
 import { BossAuras } from '../../core/boss-auras.ts'
 import { playerCasts } from '../../core/casts.ts'
 import { round4 } from '../../core/num.ts'
@@ -25,12 +26,17 @@ export interface Timeline extends SharedTimeline {
   energy: { t: number; energy: number; cost: number }[]
 }
 
-// One timeline per pull, in buildReport's order. Built in TS only and tied to the oracle-checked
+// The array keys an import checks, next to the shared `alive` and `adds`.
+export const timelineKeys = ['casts', 'cp', 'auras', 'deadly', 'energy'] satisfies (keyof Timeline)[]
+
+// One timeline per pull, in buildReport's order; none for a pull in another build (plan 013 D3). Built in TS only and tied to the oracle-checked
 // report by invariants (plan 007 D1, D9).
-export function buildTimelines(facts: Facts, guid: string, rules: Rules): Timeline[] {
+export function buildTimelines(facts: Facts, guid: string, rules: Rules): (Timeline | undefined)[] {
   const { spec } = rules
   const walk = cpWalk(facts, guid, spec)
-  return selectPulls(facts, guid, spec.pulls.min_raid_size).pulls.map((enc) => {
+  const builds = pullBuilds(facts, guid, spec.pulls.min_raid_size)
+  return selectPulls(facts, guid, spec.pulls.min_raid_size).pulls.map((enc, i) => {
+    if (!isOwnBuild(builds[i], spec)) return undefined
     const at = (t: number) => round4(t - enc.start)
     const events = pullEvents(facts, enc)
     const encRules = encounterRules(rules, enc.id, enc.name)

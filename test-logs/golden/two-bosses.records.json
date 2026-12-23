@@ -1,5 +1,9 @@
 [
  {
+  "build": {
+   "class": "Rogue",
+   "tree": "Subtlety"
+  },
   "commit": "golden",
   "guid": "Player-1-0000000A",
   "key": "Player-1-0000000A@2026-12-14T20:00:10.000Z",
@@ -95,7 +99,8 @@
    }
   },
   "savedAt": "2026-01-01T00:00:00.000Z",
-  "schema": 5,
+  "schema": 6,
+  "spec": "deep-sub",
   "start": 1797278410,
   "timeline": {
    "adds": [],

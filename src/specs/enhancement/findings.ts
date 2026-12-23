@@ -1,9 +1,8 @@
 import { round1 } from '../../core/num.ts'
-import type { Report } from '../../core/shared.ts'
 import { f1, plural } from '../../format.ts'
 import { extreme, findingsOf, sharedFindings } from '../shared-findings.ts'
 import type { Finding, FindingDef, FindingDefs, FindingRule } from '../spec.ts'
-import type { OwnPull } from './report.ts'
+import type { OwnPull, Report } from './report.ts'
 import type { FindingRules, Rules, SpecRules } from './rules.ts'
 
 export type FindingKind = keyof FindingRules
@@ -78,4 +77,4 @@ export const findings: FindingDefs<OwnPull, SpecRules> = {
   'add-time': sharedFindings['add-time'],
 }
 
-export const buildFindings = (report: Report<OwnPull>, rules: Rules): Finding[] => findingsOf(findings, report, rules)
+export const buildFindings = (report: Report, rules: Rules): Finding[] => findingsOf(findings, report, rules)

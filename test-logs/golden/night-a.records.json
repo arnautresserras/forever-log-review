@@ -1,5 +1,9 @@
 [
  {
+  "build": {
+   "class": "Rogue",
+   "tree": "Subtlety"
+  },
   "commit": "golden",
   "guid": "Player-1-0000000A",
   "key": "Player-1-0000000A@2026-12-07T23:40:00.000Z",
@@ -100,7 +104,8 @@
    }
   },
   "savedAt": "2026-01-01T00:00:00.000Z",
-  "schema": 5,
+  "schema": 6,
+  "spec": "deep-sub",
   "start": 1796686800,
   "timeline": {
    "adds": [],
@@ -171,6 +176,10 @@
   }
  },
  {
+  "build": {
+   "class": "Rogue",
+   "tree": "Subtlety"
+  },
   "commit": "golden",
   "guid": "Player-1-0000000A",
   "key": "Player-1-0000000A@2026-12-07T23:52:00.000Z",
@@ -271,7 +280,8 @@
    }
   },
   "savedAt": "2026-01-01T00:00:00.000Z",
-  "schema": 5,
+  "schema": 6,
+  "spec": "deep-sub",
   "start": 1796687520,
   "timeline": {
    "adds": [],
@@ -342,6 +352,10 @@
   }
  },
  {
+  "build": {
+   "class": "Rogue",
+   "tree": "Subtlety"
+  },
   "commit": "golden",
   "guid": "Player-1-0000000A",
   "key": "Player-1-0000000A@2026-12-08T00:05:00.000Z",
@@ -442,7 +456,8 @@
    }
   },
   "savedAt": "2026-01-01T00:00:00.000Z",
-  "schema": 5,
+  "schema": 6,
+  "spec": "deep-sub",
   "start": 1796688300,
   "timeline": {
    "adds": [],

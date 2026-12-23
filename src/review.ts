@@ -16,7 +16,8 @@ export interface LeftOutPull extends LeftOut {
 // night by nightReview, as the stored-night route builds them.
 export interface FileReview {
   report: Report
-  timelines: object[]
+  // Aligned with `report.pulls`; undefined for a pull in another build.
+  timelines: (object | undefined)[]
   // One per `report.pulls` (plan 009 D4).
   starts: number[]
   // The log's zone name of each pull, aligned with `starts` (plan 010 D1).
@@ -35,7 +36,7 @@ export interface FileNight {
 export interface NightReview {
   night: string | undefined
   report: Report
-  timelines: object[]
+  timelines: (object | undefined)[]
   starts: number[]
   zones: (string | undefined)[]
   findings: Finding[]
@@ -90,6 +91,7 @@ export function nightReview(review: FileReview, night: string | undefined, spec:
   const report: Report = {
     ...review.report,
     pulls: keep.map((i, k) => ({ ...review.report.pulls[i], pull: k + 1 })),
+    builds: keep.map((i) => review.report.builds[i]),
     left_out: review.report.left_out.filter((_, i) => onNight(review.leftOut[i])),
   }
   return {
