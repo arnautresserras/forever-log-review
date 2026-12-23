@@ -32,6 +32,8 @@ Dropping Gebe's log in the app reviews, saves and shows the Enhancement pulls, e
     self-buff uptimes. Add an optional part to `CardContent` for it; Deep Sub passes none.
   - Uptime line: Flame Shock at the finding's limit.
   - Summary: `kpis` with the mean Maelstrom hold, `auras` Flame Shock, `castSpell` Stormstrike.
+- `src/card.ts`: a score group worth 0 of 0 (no Maelstrom hold) reads as skipped, with no percentage or band; today
+  `scoreView` divides by its `of`. Test it.
 - `src/rules.ts` exports every spec by ID, not one `spec`. The worker lists players by D11, each with a spec ID, and reviews
   with it. The app uses the review's spec for a dropped log and the record's spec for a stored night and History.
 - Icons: `fetch-icons.ts` reads every spec's rules, and names the totems, trinkets, Maelstrom, Mana, Shaman and Enhancement.

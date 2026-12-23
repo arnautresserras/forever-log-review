@@ -1,7 +1,7 @@
 ---
 id: T07
 title: Findings and score
-status: todo
+status: done
 size: M
 depends_on: [T06]
 verifier: default
@@ -70,4 +70,10 @@ An Enhancement pull has its findings and a 0–100 score, and the sim fires no F
 
 ## As built
 
+- The baseline is `provisional`: the sim CSV names neither gear nor talents.
+- `extreme` moved from Deep Sub's findings to `shared-findings.ts`, as both specs use it.
+- `buildFindings` and `scorePull` take own-build pulls only; T08's helper picks them.
+
 ## Verification log
+
+- 2026-12-23 PASS (default model), 1 gap fixed

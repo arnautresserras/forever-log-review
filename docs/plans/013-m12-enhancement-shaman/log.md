@@ -10,6 +10,8 @@ History for this plan. Agents add to it; nobody reads it to do a task.
 - (T04, won't fix) `mana.min_pct` goes down to -1.0 on two pulls (merged raid, pulls 7 and 9). Cause not looked into.
 - (T06, fixed) `aura_spans` in `oracle/specs/enhancement.py` counted a refresh or stack change as the aura's first event,
   so a buff up since the log's start was lost. Gebe's Lightning Shield starts that way in the 14 Dec log.
+- (T07, moved to T10) `scoreView` in `src/card.ts` divides a group's points by its `of`, which is 0 when every item is
+  skipped: the group would show NaN.
 
 ## Changes
 

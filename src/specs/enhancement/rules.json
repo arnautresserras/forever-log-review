@@ -2,6 +2,8 @@
   "spec": "Enhancement Shaman",
   "class": "Shaman",
   "tree": "Enhancement",
+  "sources": [],
+  "detect_spells": ["Stormstrike"],
   "pulls": { "min_raid_size": 6 },
   "cooldowns_s": {
     "Stormstrike": 8,
@@ -22,5 +24,69 @@
   },
   "windfury_proc_id": 10610,
   "totems": { "before_pull_s": 120, "recall": "Totemic Recall" },
-  "self_auras": ["Flurry", "Improved Stormstrike", "Lightning Shield"]
+  "self_auras": ["Flurry", "Improved Stormstrike", "Lightning Shield"],
+  "top_rank": {
+    "Blood Fury": [20572],
+    "Blackhand's Breadth": [1318944],
+    "Rage of the Farseer": [425336],
+    "Haste": [13494],
+    "Flame Shock": [10448],
+    "Stormstrike": [17364],
+    "Fire Nova": [408345],
+    "Demonic Rune": [16666],
+    "Earth Shock": [10414],
+    "Lightning Bolt": [15208],
+    "Magma Totem": [10587]
+  },
+  "findings": {
+    "stormstrike-held": { "tier": "FIX", "label": "Stormstrike held", "icon": "Stormstrike", "min_s": 5 },
+    "maelstrom-held": { "tier": "FIX", "label": "Maelstrom held", "icon": "Maelstrom", "min_s": 5 },
+    "flame-shock-uptime": { "tier": "FIX", "label": "Low Flame Shock uptime", "icon": "Flame Shock", "aura": "Flame Shock", "min_pct": 70 },
+    "shock-idle": { "tier": "WATCH", "label": "Shock unused", "icon": "Earth Shock", "min_mana_pct": 30, "min_s_per_min": 15 },
+    "windfury-gap": { "tier": "WATCH", "label": "Windfury Totem gap", "icon": "Windfury Totem", "min_s": 60 },
+    "avoidable-death": { "tier": "FIX", "label": "Death to an avoidable ability", "icon": "Death" },
+    "avoidable-hits": { "tier": "WATCH", "label": "Avoidable hits above the raid", "icon": "Evasion", "over_median": 2 },
+    "tank-hit-while-tank-alive": { "tier": "FIX", "label": "Hit by a tank ability while a tank was up", "icon": "Tank" },
+    "casts-vs-possible": { "tier": "INFO", "label": "Casts vs possible", "icon": "Cast count", "spell": "Stormstrike" },
+    "low-rank": { "tier": "FIX", "label": "Cast below top rank", "icon": "Spell rank" },
+    "add-time": { "tier": "INFO", "label": "Time on adds", "icon": "Blade Flurry" }
+  },
+  "score": {
+    "captured": {
+      "date": "2026-12-23",
+      "source": "test-logs/sim/enhancement-baseline.csv",
+      "length_s": 181.3,
+      "gear": "Not named in the sim log",
+      "talents": "Not named in the sim log",
+      "provisional": true
+    },
+    "min_alive_s": 60,
+    "bands": { "watch": 50, "ok": 80 },
+    "groups": {
+      "stormstrike": {
+        "label": "Stormstrike",
+        "items": {
+          "stormstrike_use": { "label": "Stormstrike casts vs possible", "icon": "Stormstrike", "baseline": 0.83, "zero": 0.25 }
+        }
+      },
+      "maelstrom": {
+        "label": "Maelstrom",
+        "items": {
+          "maelstrom_mean_hold_s": { "label": "Mean Maelstrom hold, s", "icon": "Maelstrom", "baseline": 0.56, "zero": 5 }
+        }
+      },
+      "flame_shock": {
+        "label": "Flame Shock",
+        "items": {
+          "flame_shock_uptime": { "label": "Flame Shock uptime", "icon": "Flame Shock", "baseline": 81.1, "zero": 30 }
+        }
+      },
+      "shocks": {
+        "label": "Shocks",
+        "items": {
+          "shock_idle_per_min": { "label": "Shock unused at 30%+ mana, s per minute", "icon": "Earth Shock", "baseline": 0.17, "zero": 30 }
+        }
+      }
+    }
+  }
 }

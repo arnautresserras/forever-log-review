@@ -18,6 +18,16 @@ export type SharedFindingRules = {
 
 export const counted = (count: number): Hit => (count > 0 ? { count } : undefined)
 
+// The pull holding the extreme of a per-pull value, first one on ties.
+export function extreme<P extends SharedPull>(pulls: P[], of: (p: P) => number | undefined, pick: (a: number, b: number) => boolean) {
+  let best: { pull: number; value: number } | undefined
+  for (const p of pulls) {
+    const v = of(p)
+    if (v !== undefined && (!best || pick(v, best.value))) best = { pull: p.pull, value: v }
+  }
+  return best
+}
+
 export interface LowRank { spell: string; id: number; count: number; top: number[] }
 
 // Casts of a spell listed in `top_rank` at an ID not listed for it. Empty for a pull stored before

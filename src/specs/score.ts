@@ -17,6 +17,7 @@ export interface BaseScoreRules {
 }
 
 // A skipped item does not apply to the pull: it is worth 0 of 0, and its group's other items share its points.
+// A group with every item skipped is worth 0 of 0, and the other groups share its points.
 export interface ScoredItem { item: string; value: number; baseline: number; points: number; of: number; skipped?: true }
 export interface ScoredGroup { group: string; points: number; of: number; items: ScoredItem[] }
 export interface Score { score: number | null; groups: ScoredGroup[] }
@@ -30,10 +31,12 @@ const earned = (value: number, r: ScoreItemRule, of: number) => of * clamp01((va
 export function scoreOf(boss_s: number, values: Record<string, Record<string, number>>, skipped: string[], spec: BaseScoreRules): Score {
   if (boss_s < spec.min_alive_s) return { score: null, groups: [] }
   const entries = Object.entries(spec.groups)
-  const groupOf = 100 / entries.length
+  const counted = (g: BaseScoreRules['groups'][string]) => Object.keys(g.items).filter((item) => !skipped.includes(item)).length
+  const share = 100 / entries.filter(([, g]) => counted(g) > 0).length
   const groups = entries.map(([group, g]): ScoredGroup => {
     const itemRules = Object.entries(g.items)
-    const of = groupOf / itemRules.filter(([item]) => !skipped.includes(item)).length
+    const groupOf = counted(g) > 0 ? share : 0
+    const of = groupOf / counted(g)
     const items = itemRules.map(([item, r]): ScoredItem => {
       const value = values[group][item]
       if (skipped.includes(item)) return { item, value, baseline: r.baseline, points: 0, of: 0, skipped: true }

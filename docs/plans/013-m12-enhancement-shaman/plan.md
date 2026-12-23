@@ -56,7 +56,7 @@ Links: [ROADMAP](../ROADMAP.md) M12 · built on [012](../implemented/012-m11-spe
 | T04 | [Threshold table and gate](tasks/T04-threshold-gate.md) | S | done | T03 | human (gate) |
 | T05 | [Reincarnation in alive time](tasks/T05-self-res.md) | S | done | T04 | no |
 | T06 | [Enhancement metrics in TS](tasks/T06-core-metrics.md) | M | done | T05 | no |
-| T07 | [Findings and score](tasks/T07-findings-score.md) | M | todo | T06 | no |
+| T07 | [Findings and score](tasks/T07-findings-score.md) | M | done | T06 | no |
 | T08 | [Build per pull, history schema 6](tasks/T08-schema-6.md) | M | todo | T05 | no |
 | T09 | [Timeline](tasks/T09-timeline.md) | M | todo | T07 | no |
 | T10 | [Pull card and spec per player](tasks/T10-card.md) | M | todo | T08, T09 | human: Arnau, before any push |

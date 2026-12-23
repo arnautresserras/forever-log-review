@@ -1,21 +1,11 @@
 import { round1 } from '../../core/num.ts'
 import { f1, mean, plural, range, sum } from '../../format.ts'
-import { counted, findingsOf, sharedFindings } from '../shared-findings.ts'
+import { counted, extreme, findingsOf, sharedFindings } from '../shared-findings.ts'
 import type { Finding, FindingDefs } from '../spec.ts'
 import type { Pull, Report } from './report.ts'
 import type { FindingRules, Rules, SpecRules } from './rules.ts'
 
 export type FindingKind = keyof FindingRules
-
-// The pull holding the extreme of a per-pull value, first one on ties.
-function extreme(pulls: Pull[], of: (p: Pull) => number | undefined, pick: (a: number, b: number) => boolean) {
-  let best: { pull: number; value: number } | undefined
-  for (const p of pulls) {
-    const v = of(p)
-    if (v !== undefined && (!best || pick(v, best.value))) best = { pull: p.pull, value: v }
-  }
-  return best
-}
 
 const capPct = (p: Pull) => (p.boss_s > 0 ? (p.energy_capped_s / p.boss_s) * 100 : undefined)
 const lowBleed = (p: Pull, r: FindingRules['bleed-uptime']) => {
