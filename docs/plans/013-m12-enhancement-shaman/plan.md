@@ -54,7 +54,7 @@ Links: [ROADMAP](../ROADMAP.md) M12 · built on [012](../implemented/012-m11-spe
 | T02 | [Build from talents, per pull](tasks/T02-build.md) | M | done | T01 | no |
 | T03 | [Enhancement metrics in the oracle](tasks/T03-oracle-metrics.md) | M | done | T02 | no |
 | T04 | [Threshold table and gate](tasks/T04-threshold-gate.md) | S | done | T03 | human (gate) |
-| T05 | [Reincarnation in alive time](tasks/T05-self-res.md) | S | todo | T04 | no |
+| T05 | [Reincarnation in alive time](tasks/T05-self-res.md) | S | done | T04 | no |
 | T06 | [Enhancement metrics in TS](tasks/T06-core-metrics.md) | M | todo | T05 | no |
 | T07 | [Findings and score](tasks/T07-findings-score.md) | M | todo | T06 | no |
 | T08 | [Build per pull, history schema 6](tasks/T08-schema-6.md) | M | todo | T05 | no |

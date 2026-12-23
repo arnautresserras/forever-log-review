@@ -1,0 +1,283 @@
+[
+ {
+  "commit": "golden",
+  "guid": "Player-1-0000000A",
+  "key": "Player-1-0000000A@2026-12-14T20:00:10.000Z",
+  "player": "Testrogue-Realm-EU",
+  "pull": {
+   "add_segments": [],
+   "add_units": [],
+   "alive_s": 23,
+   "alive_segments": [
+    [
+     0,
+     10
+    ],
+    [
+     17,
+     30
+    ]
+   ],
+   "avoidable_hits": {},
+   "boss_dps_alive": 17.8,
+   "boss_s": 23,
+   "cast_ids": {
+    "Death Mark": {
+     "1000001": 2
+    },
+    "Garrote": {
+     "703": 1
+    },
+    "Shank": {
+     "1000002": 3
+    }
+   },
+   "casts": {
+    "Death Mark": 2,
+    "Garrote": 1,
+    "Shank": 3
+   },
+   "casts_on_boss": {
+    "Death Mark": 2,
+    "Ghostly Strike": 0,
+    "Shank": 3
+   },
+   "cp_check": {
+    "matched": 0,
+    "misses": [
+     {
+      "rebuilt": 0,
+      "spell": "Death Mark",
+      "spent": 4,
+      "t_s": 2
+     },
+     {
+      "rebuilt": 0,
+      "spell": "Death Mark",
+      "spent": 5,
+      "t_s": 18
+     }
+    ],
+    "total": 2
+   },
+   "cp_wasted": {},
+   "crippling_only": false,
+   "damage_share": {
+    "Melee": 100
+   },
+   "deadly": {
+    "avg_stacks": 0,
+    "drops": [],
+    "pct_at_5": 0
+   },
+   "death_mark_bleed_ctx": {
+    "": 2
+   },
+   "death_mark_waits": [],
+   "deaths": [
+    {
+     "at_s": 10,
+     "killing_blow": {
+      "ability": "Frost Breath",
+      "amount": 700,
+      "spell_id": 1300001
+     },
+     "recap": [
+      {
+       "ability": "Frost Breath",
+       "amount": 700,
+       "dt": -1,
+       "spell_id": 1300001
+      }
+     ]
+    },
+    {
+     "at_s": 30,
+     "killing_blow": {
+      "ability": "Melee",
+      "amount": 900,
+      "spell_id": null
+     },
+     "recap": [
+      {
+       "ability": "Melee",
+       "amount": 900,
+       "dt": -1,
+       "spell_id": null
+      }
+     ]
+    }
+   ],
+   "died_at_s": 10,
+   "duration_s": 40,
+   "encounter": "Chillhowl",
+   "encounter_id": "3491",
+   "energy_capped_s": 23,
+   "energy_wasted": 0,
+   "finisher_cp": {
+    "Death Mark": {
+     "4": 1,
+     "5": 1
+    },
+    "Rupture": {}
+   },
+   "first_death_mark_s": 2,
+   "kill": false,
+   "lateness_s": {
+    "Death Mark": [],
+    "Ghostly Strike": [],
+    "Shank": [
+     0.5
+    ]
+   },
+   "possible": {
+    "Death Mark": 3,
+    "Ghostly Strike": 2,
+    "Shank": 3
+   },
+   "pull": 1,
+   "raid_rank": {
+    "of": 2,
+    "rank": 1
+   },
+   "tank_hits": [],
+   "uptime_pct": {
+    "Deadly Poison IV": 0,
+    "Death Mark": 0,
+    "Garrote": 0,
+    "Hemorrhage": 0,
+    "Rupture": 0
+   }
+  },
+  "savedAt": "2026-01-01T00:00:00.000Z",
+  "schema": 5,
+  "start": 1797278410,
+  "timeline": {
+   "adds": [],
+   "alive": [
+    [
+     0,
+     10
+    ],
+    [
+     17,
+     30
+    ]
+   ],
+   "auras": [],
+   "casts": [
+    {
+     "cp": 0,
+     "spell": "Garrote",
+     "t": 1
+    },
+    {
+     "cp": 4,
+     "spell": "Death Mark",
+     "t": 2
+    },
+    {
+     "cp": 0,
+     "spell": "Shank",
+     "t": 3
+    },
+    {
+     "cp": 0,
+     "spell": "Shank",
+     "t": 17
+    },
+    {
+     "cp": 5,
+     "spell": "Death Mark",
+     "t": 18
+    },
+    {
+     "cp": 0,
+     "spell": "Shank",
+     "t": 27.5
+    }
+   ],
+   "cp": [
+    {
+     "cp": 0,
+     "t": 0
+    },
+    {
+     "cp": 0,
+     "t": 1
+    },
+    {
+     "cp": 0,
+     "t": 2
+    },
+    {
+     "cp": 0,
+     "t": 3
+    },
+    {
+     "cp": 0,
+     "t": 10
+    },
+    {
+     "cp": 0,
+     "t": 17
+    },
+    {
+     "cp": 0,
+     "t": 18
+    },
+    {
+     "cp": 0,
+     "t": 27.5
+    },
+    {
+     "cp": 0,
+     "t": 30
+    }
+   ],
+   "deadly": [],
+   "energy": [
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 1
+    },
+    {
+     "cost": 25,
+     "energy": 75,
+     "t": 2
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 2.5
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 3
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 17
+    },
+    {
+     "cost": 25,
+     "energy": 75,
+     "t": 18
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 19
+    },
+    {
+     "cost": 0,
+     "energy": 100,
+     "t": 27.5
+    }
+   ]
+  }
+ }
+]

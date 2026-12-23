@@ -195,6 +195,26 @@ const scenarios: Record<string, string[]> = {
     swing(54, ROGUE, BOSS, 190),
     encounterEnd(60, 10, false),
   ],
+  // A self-res has no event: the first cast after the death, 7 s later, starts the second life.
+  'self-res': [
+    header(0),
+    encounterStart(10),
+    combatant(10, ROGUE, SUBTLETY),
+    combatant(10, DRUID),
+    cast(11, ROGUE, BOSS, S.garrote),
+    cast(12, ROGUE, BOSS, S.deathMark, FINISHER(4)),
+    swing(12.5, ROGUE, BOSS, 200),
+    cast(13, ROGUE, BOSS, S.shank),
+    damage(19, BOSS, ROGUE, S.frostBreath, 700),
+    died(20, ROGUE),
+    cast(27, ROGUE, BOSS, S.shank),
+    cast(28, ROGUE, BOSS, S.deathMark, FINISHER(5)),
+    swing(29, ROGUE, BOSS, 210),
+    cast(37.5, ROGUE, BOSS, S.shank),
+    swing(39, BOSS, ROGUE, 900),
+    died(40, ROGUE),
+    encounterEnd(50, 10, false),
+  ],
   // Alive for exactly 40 s, so `possible` sits on a cooldown multiple. The second Ghostly Strike
   // and the third Shank come back late.
   'no-death': [

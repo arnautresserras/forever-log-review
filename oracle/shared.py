@@ -51,6 +51,8 @@ def alive_segments(ev, st, en, me):
     for t, r in ev:
         if r[0] == 'UNIT_DIED' and r[5] == me and s is not None: segs.append((s, t)); s = None
         if r[0] == 'SPELL_RESURRECT' and r[5] == me and s is None: s = t
+        # Plan 013 D9: Reincarnation has no event, so the player's own cast while dead opens a life.
+        if r[0] == 'SPELL_CAST_SUCCESS' and r[1] == me and s is None: s = t
     if s is not None:
         if s != st:  # count a res from the player's first action after it
             s = next((t for t, r in ev if t >= s and r[1] == me and r[0] == 'SPELL_CAST_SUCCESS'), en)

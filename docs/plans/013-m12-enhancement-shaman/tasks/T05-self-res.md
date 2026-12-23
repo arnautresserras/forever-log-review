@@ -1,7 +1,7 @@
 ---
 id: T05
 title: Reincarnation in alive time
-status: todo
+status: done
 size: S
 depends_on: [T04]
 verifier: default
@@ -46,3 +46,5 @@ A pull where the player comes back without a res event is reviewed after the sel
 ## As built
 
 ## Verification log
+
+- 2026-12-23 PASS (default model), 0 gaps fixed
