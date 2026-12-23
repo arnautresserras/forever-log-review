@@ -68,7 +68,7 @@ wrong the review produces confident false findings.
 | M6 | Sim-backed spec calibration | A converted WoWSims log of ideal Deep Sub play checks the rebuilt state, sets a baseline for the rules, and the pull card shows an evaluation metric against it | done | [008](implemented/008-m6-sim-calibration/) | M5 |
 | M9 | Encounter coverage | Every boss of Barrow Deeps, Hyjal Summit and Onyxia's Lair is measured on its real boss units and has tagged abilities; team calls are not punished | done | [011](implemented/011-m9-encounter-coverage/) | M6 |
 | M11 | Spec split | A second spec is a new folder in the oracle and in the app; Deep Sub's numbers and pages are unchanged | done | [012](implemented/012-m11-spec-split/) | M9 |
-| M12 | Enhancement Shaman | Gebe drops a log and gets a scored review of the pulls played as Enhancement | outline | — | M11 |
+| M12 | Enhancement Shaman | Gebe drops a log and gets a scored review of the pulls played as Enhancement | planned | [013](013-m12-enhancement-shaman/) | M11 |
 | M8 | Player comparison | A pull is compared against top rogues on the same fight, showing where they did better | outline | — | M9; WCL feasibility |
 | M10 | Encounter mechanics | Pulls are also judged on interrupts, avoidable debuffs and damage into immunity | outline | — | M9 |
 | M7 | WCL report import | A public Warcraft Logs report link reviews like a dropped log | outline | — | M8 |
@@ -81,36 +81,8 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 
 ### M12 — Enhancement Shaman
 
-Decided by Arnau on 2026-12-23:
-
-- The picker is one list, each player with class icon and spec name.
-- Findings at launch: Stormstrike held, Maelstrom held at 5 stacks, low Flame Shock uptime, shock cooldown unused. The sim log
-  checks them and may add missing rules.
-- The card also shows totems, cooldowns (casts vs possible) and mana. A gap in Windfury Totem is a WATCH. The log shows
-  drops, not range, so its uptime is an estimate.
-- A pull played in another build, for any class, is shown in pull order without a review: deaths and avoidable hits only. It
-  is saved to history and never counts in scores or trends.
-- The score ships at launch, from a WoWSims baseline (D13, D14).
-- The card layout is the current one, without a mock. Arnau and Gebe agree the thresholds on sim and log numbers before the
-  findings are final.
-
-Technical, hard to reverse: each stored pull gains a `spec` field, with a migration that marks old pulls as Deep Sub.
-
-Known from the fixtures (2026-12-23):
-
-- Gebe is in both raid logs. In the fixture, pulls 9–12 are in a healing build: other talents in `COMBATANT_INFO`, no
-  Stormstrike, 29–47 heals each. The other ten have 0–2 heals.
-- A build is its main talent tree, not "any point in Restoration": one guide's Enhancement build is 12/34/5. The log lists
-  talents as `(node, entry, rank)`; which tree each node belongs to still has to be mapped.
-- In the 21 Enhancement raid pulls, Stormstrike gaps start at 8.0 s, 5 stacks to Lightning Bolt mostly takes 0.7–3 s
-  (worst 12.7 s), and Flame Shock is up 43–94% of the pull.
-- `Maelstrom Ready!` (408501) is applied at 5 stacks. Mana is power type 0 on casts and swings.
-- The parser drops `SPELL_SUMMON`, `SPELL_CAST_START` and `SPELL_AURA_REFRESH`; totems need the first.
-- Sim baseline: `test-logs/sim/enhancement-baseline.csv`, 181 s, one target. Flame Shock is up 81%; Stormstrike gaps are
-  8.0–12.7 s; 5 stacks to Lightning Bolt takes 0.1–1.5 s; Earth Shock is cast 11 times, with gaps up to 33 s; Windfury Totem
-  is dropped once, before the pull; mana falls to 1. Thresholds must not punish what the sim does (D14).
-- The sim converter knows only Deep Sub's spells and has to learn Enhancement's.
-- Guides disagree on talents (17/34/0 or 12/34/5), and one keeps Flame Shock up only with spare mana.
+Planned in [013](013-m12-enhancement-shaman/), which holds its decisions. The tasks after its threshold gate are still to be
+written.
 
 Known from building M11:
 
@@ -162,9 +134,6 @@ Known from building M11:
 | Question | Owner | Needed by |
 |---|---|---|
 | M6: one baseline per spec, or per fight length too? Short pulls skew uptimes (6 s Rupture opener gap). Kept open | user | after the first baseline |
-| M12: are self buffs (Flurry, Lightning Shield, Improved Stormstrike) shown? In the sim, Improved Stormstrike (99%) and Flurry (76%) come from normal play, and Lightning Shield is never cast | Arnau | planning M12 |
-| M12: is Magma Totem with Fire Nova a missing rule? The sim uses both on one target; Gebe mostly drops Searing Totem | Arnau, Gebe | planning M12 |
-| M12: how is "shock cooldown unused" judged when mana is short? The sim itself leaves shocks unused, down to 1 mana | Arnau, Gebe | planning M12 |
 | M8, M7: what does the API of `forever.warcraftlogs.com` expose: cast and uptime totals for M8; resources, CP, auras and advanced fields for M7? | research | before planning M8 |
 | M8, M7: how does the app authenticate to WCL without a backend: PKCE user login (documented; whether it works without a client secret is unconfirmed), user-supplied credentials, or something else? | research + user | before planning M8 |
 | M7: are WCL-imported nights saved to History like dropped logs? | user | before planning M7 |
