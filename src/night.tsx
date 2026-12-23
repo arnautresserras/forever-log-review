@@ -1,9 +1,10 @@
 import { useEffect } from 'preact/hooks'
 import { Icon, Spell, TierChip } from './icon.tsx'
 import type { BossSection, FindingRow, LeftOutRow, OverviewRow, ScoreRow, Summary, TierTable, Trend } from './summary.ts'
-import { plural, TIERS } from './summary.ts'
-import type { Tier } from './specs/deep-sub/rules.ts'
-import type { Band } from './specs/deep-sub/score.ts'
+import { plural } from './format.ts'
+import { TIERS } from './summary.ts'
+import type { Tier } from './specs/spec.ts'
+import type { Band } from './specs/score.ts'
 
 const legend: Record<Tier, string> = { FIX: 'mistake to fix', WATCH: 'near-miss', INFO: 'context, not a mistake' }
 const tally = (t: Record<Tier, number>) => TIERS.map((k) => t[k]).join('·')

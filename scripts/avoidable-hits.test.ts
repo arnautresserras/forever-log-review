@@ -5,9 +5,10 @@ import { historyGrid, type PullRecord } from '../src/history.ts'
 import { buildFindings } from '../src/specs/deep-sub/findings.ts'
 import type { Report } from '../src/specs/deep-sub/report.ts'
 import { buildSummary } from '../src/summary.ts'
-import { loadRules } from './rules.ts'
+import { loadRules, loadSpec } from './rules.ts'
 
 const rules = loadRules()
+const spec = loadSpec(rules)
 const report = (): Report => JSON.parse(readFileSync('test-logs/ground-effect.oracle.json', 'utf8'))
 const hits = (me: number, raid_median: number, raid_max = me) => ({ me, raid_median, raid_max })
 
@@ -16,7 +17,7 @@ function articles(r: Report) {
 }
 const article = (r: Report, kind: string) => articles(r).find((a) => a.kind === kind)
 function row(r: Report) {
-  const s = buildSummary({ report: r, findings: buildFindings(r, rules), unclassified: [], rules, source: () => undefined })
+  const s = buildSummary({ report: r, findings: buildFindings(r, rules), unclassified: [], spec, source: () => undefined })
   return s.sections[0].tables.flatMap((t) => t.rows).find((x) => x.kind === 'avoidable-hits')!
 }
 
@@ -66,7 +67,7 @@ describe('avoidable hits above the raid median (plan 011 D10)', () => {
     const record: PullRecord = {
       key: 'k', schema: 5, guid: r.guid, player: r.player, start: 1797282000, savedAt: '2026-12-16T10:00:00.000Z', commit: 'abc1234', pull: r.pulls[0],
     }
-    const grid = historyGrid([record], r.guid, rules)[0].rows.find((x) => x.kind === 'avoidable-hits')
+    const grid = historyGrid([record], r.guid, spec)[0].rows.find((x) => x.kind === 'avoidable-hits')
     expect(grid).toMatchObject({ tier: 'WATCH', label: 'Avoidable hits above the raid', cells: [{ fired: 1, pulls: 1 }] })
   })
 })

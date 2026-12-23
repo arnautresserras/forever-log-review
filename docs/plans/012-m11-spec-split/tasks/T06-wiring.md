@@ -22,9 +22,8 @@ The app, the worker and the scripts get Deep Sub from the registry, so M12 adds 
 
 ## Changes
 
-- `src/rules.ts` keeps loading the encounter files and pairs them with a spec's rules by spec ID.
-- `app.tsx` and `worker.ts` take the spec from the registry, `deep-sub` for now. Class and tree icons come from it.
-- `Tier` and `Band` are imported from shared files, not from Deep Sub.
+- `src/rules.ts` exports the paired `spec` only; its Deep Sub `rules` export goes.
+- `app.tsx` and `worker.ts` use only that `spec`, `deep-sub` for now. Class and tree icons come from it.
 - The worker's message type `rogues` becomes `players`, and the matching names in `app.tsx` follow. On-screen text and CSS
   class names stay.
 - `scripts/oracle.ts` and `scripts/bench.ts` take the spec from the registry. `oracle.ts` passes its ID to the Python

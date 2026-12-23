@@ -2,7 +2,7 @@
 // no request and no spell name from a log leaves the browser (roadmap D12).
 import type { ComponentChildren } from 'preact'
 import names from './icons.json'
-import type { Tier } from './specs/deep-sub/rules.ts'
+import type { Tier } from './specs/spec.ts'
 
 const files = import.meta.glob<string>('./icons/*.jpg', { eager: true, query: '?inline', import: 'default' })
 const icons: Record<string, string | undefined> = names

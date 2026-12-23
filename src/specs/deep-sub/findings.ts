@@ -1,106 +1,143 @@
 import { round1 } from '../../core/num.ts'
-import { encounterRules, tagOf } from '../../core/rules.ts'
+import { f1, mean, plural, range, sum } from '../../format.ts'
+import { counted, findingsOf, sharedFindings } from '../shared-findings.ts'
+import type { Finding, FindingDefs } from '../spec.ts'
 import type { Pull, Report } from './report.ts'
-import type { FindingRules, Rules, Tier } from './rules.ts'
+import type { FindingRules, Rules, SpecRules } from './rules.ts'
 
 export type FindingKind = keyof FindingRules
 
-export interface Finding {
-  kind: FindingKind
-  tier: Tier
-  pull: number
-  count: number
-  value?: number
+// The pull holding the extreme of a per-pull value, first one on ties.
+function extreme(pulls: Pull[], of: (p: Pull) => number | undefined, pick: (a: number, b: number) => boolean) {
+  let best: { pull: number; value: number } | undefined
+  for (const p of pulls) {
+    const v = of(p)
+    if (v !== undefined && (!best || pick(v, best.value))) best = { pull: p.pull, value: v }
+  }
+  return best
 }
 
-type Hit = { count: number; value?: number } | undefined
-type Check<K extends FindingKind> = (p: Pull, rule: FindingRules[K], rules: Rules) => Hit
-
-const counted = (count: number): Hit => (count > 0 ? { count } : undefined)
-const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
-
-export interface LowRank { spell: string; id: number; count: number; top: number[] }
-
-// Casts of a spell listed in `top_rank` at an ID not listed for it. Empty for a pull stored before
-// schema 3 (`cast_ids` null); the caller tells that apart from a clean pull (plan 008 D8).
-export function lowRankCasts(p: Pull, rules: Rules): LowRank[] {
-  const top = rules.spec.top_rank
-  return Object.entries(p.cast_ids ?? {}).flatMap(([spell, ids]) =>
-    spell in top
-      ? Object.entries(ids)
-          .filter(([id]) => !top[spell].includes(Number(id)))
-          .map(([id, count]) => ({ spell, id: Number(id), count, top: top[spell] }))
-      : [],
-  )
+const capPct = (p: Pull) => (p.boss_s > 0 ? (p.energy_capped_s / p.boss_s) * 100 : undefined)
+const lowBleed = (p: Pull, r: FindingRules['bleed-uptime']) => {
+  if (p.boss_s === 0) return undefined
+  const ups = r.auras.map((a) => p.uptime_pct[a]).filter((u) => u !== undefined)
+  return ups.length ? Math.min(...ups) : undefined
+}
+const meanLate = (p: Pull, spell: string) => {
+  const late = p.lateness_s[spell] ?? []
+  return late.length ? mean(late) : undefined
 }
 
-export interface ExcessHits { ability: string; me: number; median: number; over: number }
-
-// The avoidable abilities that hit the player well above the raid median, worst first (plan 011 D10).
-export function excessHits(p: Pull, rule: FindingRules['avoidable-hits']): ExcessHits[] {
-  return Object.entries(p.avoidable_hits)
-    .map(([ability, h]) => ({ ability, me: h.me, median: h.raid_median, over: h.me - h.raid_median }))
-    .filter((h) => h.over >= rule.over_median)
-    .sort((a, b) => b.over - a.over)
+// Key order is the order findings, rows and articles are listed in.
+export const findings: FindingDefs<Pull, SpecRules> = {
+  'dm-wait': {
+    check: (p, r) => {
+      const held = p.death_mark_waits.map((w) => w.ready_4cp_s).filter((s) => s >= r.min_s)
+      return held.length ? { count: held.length, value: Math.max(...held) } : undefined
+    },
+    evidence: (pulls, r) => {
+      const held = pulls.flatMap((p) => p.death_mark_waits.filter((w) => w.ready_4cp_s >= r.min_s).map((w) => ({ p, w })))
+      if (!held.length) return 'no waits'
+      const top = held.reduce((a, b) => (b.w.ready_4cp_s > a.w.ready_4cp_s ? b : a))
+      return `${plural(held.length, 'wait')}; longest ${f1(top.w.ready_4cp_s)} s (pull ${top.p.pull})`
+    },
+    trend: { of: (p, r) => p.death_mark_waits.filter((w) => w.ready_4cp_s >= r.min_s).length, unit: '' },
+  },
+  'rupture-while-dm-ready': {
+    check: (p) => counted(p.death_mark_waits.filter((w) => w.rupture_while_ready).length),
+    evidence: (pulls) => {
+      const waits = pulls.flatMap((p) => p.death_mark_waits)
+      return `${waits.filter((w) => w.rupture_while_ready).length} of ${plural(waits.length, 'wait')}`
+    },
+    trend: { of: (p) => p.death_mark_waits.filter((w) => w.rupture_while_ready).length, unit: '' },
+  },
+  'late-first-dm': {
+    check: (p, r) => (p.first_death_mark_s > r.max_s ? { count: 1, value: p.first_death_mark_s } : undefined),
+    evidence: (pulls) => {
+      const best = extreme(pulls, (p) => p.first_death_mark_s, (a, b) => a < b)
+      if (!best) return '—'
+      return `${range(pulls.map((p) => p.first_death_mark_s))} s, best ${f1(best.value)} s (pull ${best.pull})`
+    },
+    trend: { of: (p) => p.first_death_mark_s, unit: ' s' },
+  },
+  'avoidable-death': sharedFindings['avoidable-death'],
+  'avoidable-hits': sharedFindings['avoidable-hits'],
+  'tank-hit-while-tank-alive': sharedFindings['tank-hit-while-tank-alive'],
+  'deadly-drop-in-melee': {
+    check: (p) => counted(p.deadly.drops.filter((d) => d.cause === 'in_melee').length),
+    evidence: (pulls) => {
+      const drops = pulls.flatMap((p) => p.deadly.drops)
+      return `${drops.filter((d) => d.cause === 'in_melee').length} of ${plural(drops.length, 'drop')}`
+    },
+    trend: { of: (p) => p.deadly.drops.filter((d) => d.cause === 'in_melee').length, unit: '' },
+  },
+  'energy-capped': {
+    check: (p, r) => {
+      if (p.boss_s === 0) return undefined
+      const pct = round1((p.energy_capped_s / p.boss_s) * 100)
+      return pct > r.max_pct ? { count: 1, value: pct } : undefined
+    },
+    evidence: (pulls) => {
+      const worst = extreme(pulls, capPct, (a, b) => a > b)
+      return worst ? `worst ${f1(worst.value)}% (pull ${worst.pull})` : '—'
+    },
+    trend: { of: capPct, unit: '%' },
+  },
+  'bleed-uptime': {
+    check: (p, r) => {
+      if (p.boss_s === 0) return undefined
+      const low = r.auras.map((a) => p.uptime_pct[a]).filter((u) => u !== undefined && u < r.min_pct)
+      return low.length ? { count: low.length, value: Math.min(...low) } : undefined
+    },
+    evidence: (pulls, r) => {
+      const low = extreme(pulls, (p) => lowBleed(p, r), (a, b) => a < b)
+      if (!low) return '—'
+      const p = pulls.find((x) => x.pull === low.pull) as Pull
+      const aura = r.auras.find((a) => p.uptime_pct[a] === low.value)
+      return `lowest ${f1(low.value)}% (${aura}, pull ${low.pull})`
+    },
+    trend: { of: lowBleed, unit: '%', better: 'up' },
+  },
+  'dm-wait-near': {
+    check: (p, r) =>
+      counted(p.death_mark_waits.filter((w) => w.ready_4cp_s >= r.min_s && w.ready_4cp_s < r.max_s).length),
+    evidence: (pulls, r) => {
+      const n = sum(pulls.map((p) => p.death_mark_waits.filter((w) => w.ready_4cp_s >= r.min_s && w.ready_4cp_s < r.max_s).length))
+      return plural(n, 'wait')
+    },
+    trend: { of: (p, r) => p.death_mark_waits.filter((w) => w.ready_4cp_s >= r.min_s && w.ready_4cp_s < r.max_s).length, unit: '' },
+  },
+  'wasted-cp': {
+    check: (p) => {
+      const wasted = round1(sum(Object.values(p.cp_wasted)))
+      return wasted > 0 ? { count: 1, value: wasted } : undefined
+    },
+    evidence: (pulls) => {
+      const by = new Map<string, number>()
+      for (const p of pulls) for (const [s, n] of Object.entries(p.cp_wasted)) by.set(s, (by.get(s) ?? 0) + n)
+      const total = sum([...by.values()])
+      if (!total) return 'none'
+      const parts = [...by].sort((a, b) => b[1] - a[1]).map(([s, n]) => `${s} ${Math.round(n)}`)
+      return `${Math.round(total)} CP: ${parts.join(', ')}`
+    },
+    trend: { of: (p) => sum(Object.values(p.cp_wasted)), unit: ' CP' },
+  },
+  'shank-late': {
+    check: (p, r) => {
+      const late = p.lateness_s[r.spell] ?? []
+      if (!late.length) return undefined
+      const mean = round1(sum(late) / late.length)
+      return mean > r.max_mean_s ? { count: 1, value: mean } : undefined
+    },
+    evidence: (pulls, r) => {
+      const means = pulls.map((p) => meanLate(p, r.spell)).filter((m) => m !== undefined)
+      return means.length ? `means ${range(means)} s per pull` : `no repeated ${r.spell} casts`
+    },
+    trend: { of: (p, r) => meanLate(p, r.spell), unit: ' s' },
+  },
+  'casts-vs-possible': sharedFindings['casts-vs-possible'],
+  'low-rank': sharedFindings['low-rank'],
+  'add-time': sharedFindings['add-time'],
 }
 
-// Key order is the order findings are listed in within a pull.
-const checks: { [K in FindingKind]: Check<K> } = {
-  'dm-wait': (p, r) => {
-    const held = p.death_mark_waits.map((w) => w.ready_4cp_s).filter((s) => s >= r.min_s)
-    return held.length ? { count: held.length, value: Math.max(...held) } : undefined
-  },
-  'rupture-while-dm-ready': (p) => counted(p.death_mark_waits.filter((w) => w.rupture_while_ready).length),
-  'late-first-dm': (p, r) => (p.first_death_mark_s > r.max_s ? { count: 1, value: p.first_death_mark_s } : undefined),
-  // A `tank` ability never counts here: tank hits are their own finding (plan 004 D6).
-  'avoidable-death': (p, _r, rules) => {
-    const enc = encounterRules(rules, p.encounter_id, p.encounter)
-    return counted(p.deaths.filter((d) => d.recap.some((h) => tagOf(enc, h.spell_id, h.ability) === 'avoidable')).length)
-  },
-  'avoidable-hits': (p, r) => {
-    const over = excessHits(p, r)
-    return over.length ? { count: over.length, value: over[0].over } : undefined
-  },
-  // Null means no tank could be identified, which counts as a tank being up (plan 004 D6).
-  'tank-hit-while-tank-alive': (p) => counted(p.tank_hits.filter((h) => h.tank_alive !== false).length),
-  'deadly-drop-in-melee': (p) => counted(p.deadly.drops.filter((d) => d.cause === 'in_melee').length),
-  'energy-capped': (p, r) => {
-    if (p.boss_s === 0) return undefined
-    const pct = round1((p.energy_capped_s / p.boss_s) * 100)
-    return pct > r.max_pct ? { count: 1, value: pct } : undefined
-  },
-  'bleed-uptime': (p, r) => {
-    if (p.boss_s === 0) return undefined
-    const low = r.auras.map((a) => p.uptime_pct[a]).filter((u) => u !== undefined && u < r.min_pct)
-    return low.length ? { count: low.length, value: Math.min(...low) } : undefined
-  },
-  'dm-wait-near': (p, r) =>
-    counted(p.death_mark_waits.filter((w) => w.ready_4cp_s >= r.min_s && w.ready_4cp_s < r.max_s).length),
-  'wasted-cp': (p) => {
-    const wasted = round1(sum(Object.values(p.cp_wasted)))
-    return wasted > 0 ? { count: 1, value: wasted } : undefined
-  },
-  'shank-late': (p, r) => {
-    const late = p.lateness_s[r.spell] ?? []
-    if (!late.length) return undefined
-    const mean = round1(sum(late) / late.length)
-    return mean > r.max_mean_s ? { count: 1, value: mean } : undefined
-  },
-  'casts-vs-possible': (p) => (p.boss_s > 0 ? { count: 1 } : undefined),
-  'low-rank': (p, _r, rules) => counted(sum(lowRankCasts(p, rules).map((l) => l.count))),
-  // The cost of a team call stays visible, never a mistake (plan 011 D5).
-  'add-time': (p) => (p.add_segments.length ? { count: p.add_segments.length, value: round1(p.alive_s - p.boss_s) } : undefined),
-}
-
-const kinds = Object.keys(checks) as FindingKind[]
-
-function check<K extends FindingKind>(kind: K, p: Pull, rules: Rules): Finding | undefined {
-  const rule = rules.spec.findings[kind]
-  const hit = checks[kind](p, rule, rules)
-  return hit && { kind, tier: rule.tier, pull: p.pull, ...hit }
-}
-
-// The D7 findings of every pull, in pull order. Kinds, tiers and thresholds come from the rules.
-export function buildFindings(report: Report, rules: Rules): Finding[] {
-  return report.pulls.flatMap((p) => kinds.flatMap((k) => check(k, p, rules) ?? []))
-}
+export const buildFindings = (report: Report, rules: Rules): Finding[] => findingsOf(findings, report, rules)

@@ -27,7 +27,8 @@ The docs describe the split, and M12 can be planned from them.
   intended visible change.
 - `CLAUDE.md` Rules: shared code receives a `Spec` and never names a spec's spells.
 - `docs/HANDOFF.md`: fix paths that moved.
-- `ROADMAP.md`: M11 `done`, its outline deleted; anything M12 must know from the build goes in M12's outline.
+- `ROADMAP.md`: M11 `done`, its outline deleted; anything M12 must know from the build goes in M12's outline,
+  starting with `isTimeline` in `history.ts`, which checks imported timelines for Deep Sub's keys.
 - `LESSONS.md`: add what would change the next plan.
 - Move the folder to `docs/plans/implemented/`. If `git mv` of the folder fails on Windows, move its files one by one.
 

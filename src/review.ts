@@ -1,12 +1,10 @@
 import type { Facts } from './core/parse.ts'
 import { selectPulls, type LeftOut } from './core/pull.ts'
+import type { Report } from './core/shared.ts'
 import { unclassifiedAbilities, type UnclassifiedEncounter } from './core/unclassified.ts'
 import { nightOf } from './history.ts'
 import { abilityLookup } from './core/rules.ts'
-import { buildFindings, type Finding } from './specs/deep-sub/findings.ts'
-import { buildReport, type Report } from './specs/deep-sub/report.ts'
-import type { Rules } from './specs/deep-sub/rules.ts'
-import { buildTimelines, type Timeline } from './specs/deep-sub/timeline.ts'
+import type { Finding, Spec } from './specs/spec.ts'
 import { nightName, type Source } from './summary.ts'
 
 // A left-out pull with its start, read from the encounter at its `index` (plan 009 D2).
@@ -18,7 +16,7 @@ export interface LeftOutPull extends LeftOut {
 // night by nightReview, as the stored-night route builds them.
 export interface FileReview {
   report: Report
-  timelines: Timeline[]
+  timelines: object[]
   // One per `report.pulls` (plan 009 D4).
   starts: number[]
   // The log's zone name of each pull, aligned with `starts` (plan 010 D1).
@@ -37,7 +35,7 @@ export interface FileNight {
 export interface NightReview {
   night: string | undefined
   report: Report
-  timelines: Timeline[]
+  timelines: object[]
   starts: number[]
   zones: (string | undefined)[]
   findings: Finding[]
@@ -45,9 +43,9 @@ export interface NightReview {
   leftOut: LeftOutPull[]
 }
 
-export function buildReview(facts: Facts, guid: string, rules: Rules): FileReview {
-  const report = buildReport(facts, guid, rules)
-  const { pulls } = selectPulls(facts, guid, rules.spec.pulls.min_raid_size)
+export function buildReview(facts: Facts, guid: string, spec: Spec): FileReview {
+  const report = spec.buildReport(facts, guid, spec.rules)
+  const { pulls } = selectPulls(facts, guid, spec.rules.spec.pulls.min_raid_size)
   const byNight = new Map<string, typeof pulls>()
   for (const enc of pulls) {
     const night = nightOf(enc.start)
@@ -55,18 +53,18 @@ export function buildReview(facts: Facts, guid: string, rules: Rules): FileRevie
   }
   return {
     report,
-    timelines: buildTimelines(facts, guid, rules),
+    timelines: spec.buildTimelines(facts, guid, spec.rules),
     starts: pulls.map((e) => e.start),
     zones: pulls.map((e) => e.zone),
     leftOut: report.left_out.map((l) => ({ ...l, start: facts.encounters[l.index - 1].start })),
-    unclassified: Object.fromEntries([...byNight].map(([night, encs]) => [night, unclassifiedAbilities(facts, encs, abilityLookup(rules))])),
+    unclassified: Object.fromEntries([...byNight].map(([night, encs]) => [night, unclassifiedAbilities(facts, encs, abilityLookup(spec.rules))])),
   }
 }
 
 // Every pull of a file without a raid pull that has a roster, for the picker's empty state (plan 009
 // D7); undefined when the file has none at all or holds a raid pull with a roster.
-export function noRaidPulls(facts: Facts, rules: Rules): LeftOutPull[] | undefined {
-  const { left_out } = selectPulls(facts, '', rules.spec.pulls.min_raid_size)
+export function noRaidPulls(facts: Facts, spec: Spec): LeftOutPull[] | undefined {
+  const { left_out } = selectPulls(facts, '', spec.rules.spec.pulls.min_raid_size)
   if (facts.encounters.length === 0 || left_out.some((l) => l.reason === 'not-in-roster')) return undefined
   return left_out.map((l) => ({ ...l, start: facts.encounters[l.index - 1].start }))
 }
@@ -85,7 +83,7 @@ export function reviewNights(review: FileReview, source: (id: string, name: stri
 
 // One night of the file: its pulls renumbered 1…n, findings rebuilt under the current rules, and
 // the left-out pulls that fall on it. With no night, no pulls and every left-out pull.
-export function nightReview(review: FileReview, night: string | undefined, rules: Rules): NightReview {
+export function nightReview(review: FileReview, night: string | undefined, spec: Spec): NightReview {
   const keep = review.starts.map((s, i) => (nightOf(s) === night ? i : -1)).filter((i) => i >= 0)
   const onNight = (l: LeftOutPull) => night === undefined || nightOf(l.start) === night
   const leftOut = review.leftOut.filter(onNight)
@@ -100,7 +98,7 @@ export function nightReview(review: FileReview, night: string | undefined, rules
     timelines: keep.map((i) => review.timelines[i]),
     starts: keep.map((i) => review.starts[i]),
     zones: keep.map((i) => review.zones[i]),
-    findings: buildFindings(report, rules),
+    findings: spec.buildFindings(report, spec.rules),
     unclassified: night === undefined ? [] : (review.unclassified[night] ?? []),
     leftOut,
   }

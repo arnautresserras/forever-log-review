@@ -7,9 +7,10 @@ import { buildFindings } from '../src/specs/deep-sub/findings.ts'
 import type { Report } from '../src/specs/deep-sub/report.ts'
 import { abilityLookup, encounterRules, tagOf, type EncounterRules } from '../src/core/rules.ts'
 import { buildSummary, sourceIn, type EncounterFile, type Source } from '../src/summary.ts'
-import { loadRules } from './rules.ts'
+import { loadRules, loadSpec } from './rules.ts'
 
 const rules = loadRules()
+const spec = loadSpec(rules)
 const report: Report = JSON.parse(readFileSync('test-logs/guide-tags.oracle.json', 'utf8'))
 const parser = createParser()
 parser.push(readFileSync('test-logs/guide-tags.txt', 'utf8'))
@@ -21,7 +22,7 @@ const files: Record<string, EncounterFile> = Object.fromEntries(
 )
 const encounterSource = (id: string, name: string) => sourceIn(files, id, name)
 const panel = (source: (id: string, name: string) => Source) =>
-  buildSummary({ report, findings, unclassified, rules, source }).sections[0].unclassified!
+  buildSummary({ report, findings, unclassified, spec, source }).sections[0].unclassified!
 
 describe('guide tags (plan 011 D7, D8)', () => {
   it('an encounter is found by ID, then by name', () => {

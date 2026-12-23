@@ -3,7 +3,8 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Article, Card, Part, Text } from './card.ts'
 import { Icon, iconUrl, Spell, TierChip } from './icon.tsx'
 import type { TimelineView } from './timeline.ts'
-import { f1, TIERS } from './summary.ts'
+import { f1 } from './format.ts'
+import { TIERS } from './summary.ts'
 
 const part = (x: Part, i: number) =>
   typeof x === 'string' ? x : 'spell' in x ? <Spell key={i} name={x.spell} /> : <strong key={i} class={x.bad ? 'bad' : undefined}>{x.strong}</strong>

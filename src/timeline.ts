@@ -4,7 +4,7 @@ import { overlap, without } from './core/pull.ts'
 import type { Pull } from './specs/deep-sub/report.ts'
 import type { Rules } from './specs/deep-sub/rules.ts'
 import { readyWindows, type ReadyWindow, type Timeline } from './specs/deep-sub/timeline.ts'
-import { f1 } from './summary.ts'
+import { f1 } from './format.ts'
 
 // Below this the timeline scrolls sideways instead of shrinking (plan 007 D6).
 export const PX_PER_S_MIN = 3

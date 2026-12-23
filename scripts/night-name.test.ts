@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { Pull, Report } from '../src/specs/deep-sub/report.ts'
 import { buildSummary, nightName, type Source } from '../src/summary.ts'
-import { loadRules } from './rules.ts'
+import { loadRules, loadSpec } from './rules.ts'
 
 const source = (id: string): Source =>
   ({ '3491': { path: 'rules/encounters/barrow-deeps.json', instance: 'The Barrow Deeps' } })[id]
@@ -35,6 +35,7 @@ describe('nightName', () => {
 
 describe('night summary title', () => {
   const rules = loadRules()
+  const spec = loadSpec(rules)
   const sim = (JSON.parse(readFileSync('test-logs/sim-deep-sub.oracle.json', 'utf8')) as Report).pulls[0]
   const report: Report = {
     player: 'Testrogue-Realm-EU',
@@ -43,7 +44,7 @@ describe('night summary title', () => {
     left_out: [],
   }
   const title = (zones?: (string | undefined)[]) =>
-    buildSummary({ report, findings: [], unclassified: [], rules, source: () => undefined, zones }).title
+    buildSummary({ report, findings: [], unclassified: [], spec, source: () => undefined, zones }).title
 
   it('names the night from its zones, not its bosses', () => {
     expect(title(['The Barrow Deeps', undefined])).toBe('The Barrow Deeps')

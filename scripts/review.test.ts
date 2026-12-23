@@ -4,15 +4,16 @@ import { createParser, findPlayer } from '../src/core/parse.ts'
 import { nightOf, toRecords } from '../src/history.ts'
 import { buildReview, nightReview, noRaidPulls, reviewNights } from '../src/review.ts'
 import { leftOutRows } from '../src/summary.ts'
-import { loadRules } from './rules.ts'
+import { loadRules, loadSpec } from './rules.ts'
 
 // test-logs/merged.txt: night A holds two dungeon pulls, the player's raid pull and two left-out
 // raid pulls; night B holds one raid pull (plan 009 T01).
 const rules = loadRules()
+const spec = loadSpec(rules)
 const parser = createParser()
 parser.push(readFileSync('test-logs/merged.txt', 'utf8'))
 const facts = parser.finish()
-const review = buildReview(facts, findPlayer(facts, 'Testrogue-Realm-EU'), rules)
+const review = buildReview(facts, findPlayer(facts, 'Testrogue-Realm-EU'), spec)
 const nights = reviewNights(review, () => undefined)
 const [newer, older] = nights.map((n) => n.night)
 
@@ -44,7 +45,7 @@ describe('review nights', () => {
   })
 
   it('slices the older night: pull 1 only and the four left-out pulls', () => {
-    const n = nightReview(review, older, rules)
+    const n = nightReview(review, older, spec)
     expect(n.report.pulls.map((p) => p.pull)).toEqual([1])
     expect(n.leftOut.map((l) => l.index)).toEqual([1, 2, 4, 5])
     expect(n.report.left_out.map((l) => l.index)).toEqual([1, 2, 4, 5])
@@ -53,7 +54,7 @@ describe('review nights', () => {
   })
 
   it('slices the newer night: its pull renumbered 1, nothing left out', () => {
-    const n = nightReview(review, newer, rules)
+    const n = nightReview(review, newer, spec)
     expect(n.report.pulls.map((p) => p.pull)).toEqual([1])
     expect(n.starts).toEqual([review.starts[1]])
     expect(n.zones).toEqual([review.zones[1]])
@@ -63,14 +64,14 @@ describe('review nights', () => {
 
   it('keeps each night\'s unclassified abilities to that night', () => {
     const count = (night: string) =>
-      nightReview(review, night, rules).unclassified.flatMap((u) => u.spells).find((s) => s.name === 'Rime Shard')?.pulls
+      nightReview(review, night, spec).unclassified.flatMap((u) => u.spells).find((s) => s.name === 'Rime Shard')?.pulls
     expect([count(older), count(newer)]).toEqual([1, 1])
   })
 })
 
 describe('left-out rows and the no-raid state', () => {
   it('labels each left-out pull with its log time and reason', () => {
-    const n = nightReview(review, older, rules)
+    const n = nightReview(review, older, spec)
     expect(leftOutRows(n.leftOut).map((r) => [r.encounter, r.time, r.reason])).toEqual([
       ['Testgatekeeper', '18:01', 'not a raid pull'],
       ['Testgatekeeper', '19:01', 'not a raid pull'],
@@ -80,7 +81,7 @@ describe('left-out rows and the no-raid state', () => {
   })
 
   it('is undefined for a log with a raid pull that has a roster', () => {
-    expect(noRaidPulls(facts, rules)).toBeUndefined()
+    expect(noRaidPulls(facts, spec)).toBeUndefined()
   })
 
   it('lists every pull of a log holding only dungeon runs', () => {
@@ -89,6 +90,6 @@ describe('left-out rows and the no-raid state', () => {
     dungeons.push(text.slice(0, text.indexOf('ENCOUNTER_START,3491')).replace(/[^\n]*$/, ''))
     const only = dungeons.finish()
     expect(only.encounters).toHaveLength(2)
-    expect(noRaidPulls(only, rules)?.map((l) => l.reason)).toEqual(['not-raid', 'not-raid'])
+    expect(noRaidPulls(only, spec)?.map((l) => l.reason)).toEqual(['not-raid', 'not-raid'])
   })
 })

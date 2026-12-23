@@ -11,9 +11,12 @@ History for this plan. Agents add to it; nobody reads it to do a task.
 
 - (T03, won't fix) Key order inside a stored pull changed, shared keys first: same keys and values, but the raw JSON of a
   new record is not byte-identical to `747e4c7`. Nothing reads the order; the goldens sort keys.
+- (T04, moved to T07) `isTimeline` in `history.ts` checks an imported timeline for Deep Sub's keys (`cp`, `deadly`, `energy`).
+  M12 must check by spec, or a Shaman export won't import.
 
 ## Changes
 
 - 2026-12-23: Plan created from the grill-me interview.
 - 2026-12-23 (T01): the fixture's player came from `PLAYER` or the default in `scripts/oracle.ts`; it is now read from
   `fixtures/oracle.json`, because a real name may not appear in a test (roadmap D1).
+- 2026-12-23 (T04): T06 lost two changes T04 already made: pairing rules with encounters, and the `Tier` and `Band` imports.

@@ -1,8 +1,8 @@
-import { buildFindings, type FindingKind } from './specs/deep-sub/findings.ts'
-import type { Pull, Report } from './specs/deep-sub/report.ts'
-import type { Rules, Tier } from './specs/deep-sub/rules.ts'
-import { bandOf, meanScore, type Band } from './specs/deep-sub/score.ts'
+import type { Report, SharedPull } from './core/shared.ts'
+import type { Pull } from './specs/deep-sub/report.ts'
 import type { Timeline } from './specs/deep-sub/timeline.ts'
+import { bandOf, meanScore, type Band } from './specs/score.ts'
+import type { Spec, Tier } from './specs/spec.ts'
 
 // Plan 006 D3, plan 007 D3, plan 010 D2, plan 011 D12: bump with a migration whenever the top-level keys of
 // `Pull`, the `Timeline` shape or the fields of `PullRecord` change.
@@ -17,8 +17,9 @@ export interface PullRecord {
   start: number
   savedAt: string
   commit: string
-  pull: Pull
-  timeline?: Timeline
+  // The pull and timeline as its spec built them.
+  pull: SharedPull
+  timeline?: object
   // The log's zone name; absent when the log named none or the record predates schema 4.
   zone?: string
 }
@@ -55,7 +56,7 @@ export function toRecords(
   starts: number[],
   zones: (string | undefined)[],
   meta: { savedAt: string; commit: string },
-  timelines: Timeline[],
+  timelines: object[],
 ): PullRecord[] {
   return report.pulls.map((pull, i) => ({
     key: pullKey(report.guid, starts[i]),
@@ -100,25 +101,25 @@ export function nightReport(night: Night): Report {
 }
 
 // Undefined for a pull saved under schema 1, before timelines were stored.
-export const nightTimelines = (night: Night): (Timeline | undefined)[] => night.records.map((r) => r.timeline)
+export const nightTimelines = (night: Night): (object | undefined)[] => night.records.map((r) => r.timeline)
 
 export interface ScoreValue { value: string; band: Band | undefined }
 
-export const scoreValue = (score: number | null, rules: Rules): ScoreValue =>
-  score === null ? { value: '—', band: undefined } : { value: String(score), band: bandOf(score, rules) }
+export const scoreValue = (score: number | null, spec: Spec): ScoreValue =>
+  score === null ? { value: '—', band: undefined } : { value: String(score), band: bandOf(score, spec.rules) }
 
 export interface LastNight {
   night: string
   pulls: number
   // Null: the kind could not be checked on any of the night's pulls.
-  fired: Partial<Record<FindingKind, number | null>>
+  fired: Partial<Record<string, number | null>>
   score: number | null
 }
 
 interface BossNight extends LastNight {
   encounter: string
   latest: number
-  list: Pull[]
+  list: SharedPull[]
 }
 
 export interface BossHistory {
@@ -126,11 +127,11 @@ export interface BossHistory {
   encounter: string
   nights: string[]
   score: ScoreValue[]
-  rows: { kind: FindingKind; tier: Tier; label: string; icon: string; cells: { fired: number | null; pulls: number }[] }[]
+  rows: { kind: string; tier: Tier; label: string; icon: string; cells: { fired: number | null; pulls: number }[] }[]
 }
 
 // Per boss, its nights oldest first, with findings and scores recomputed under the current rules.
-function bossNights(records: PullRecord[], guid: string, rules: Rules): Map<string, BossNight[]> {
+function bossNights(records: PullRecord[], guid: string, spec: Spec): Map<string, BossNight[]> {
   const out = new Map<string, BossNight[]>()
   for (const night of nightsOf(records, guid).reverse()) {
     const report = nightReport(night)
@@ -143,12 +144,12 @@ function bossNights(records: PullRecord[], guid: string, rules: Rules): Map<stri
       b.list.push(p)
       byBoss.set(p.encounter_id, b)
     })
-    for (const f of buildFindings(report, rules)) {
+    for (const f of spec.buildFindings(report, spec.rules)) {
       const b = byBoss.get(report.pulls[f.pull - 1].encounter_id) as BossNight
       b.fired[f.kind] = (b.fired[f.kind] ?? 0) + 1
     }
     for (const [id, b] of byBoss) {
-      b.score = meanScore(b.list, rules)
+      b.score = meanScore(b.list, spec)
       // Stored before schema 3: no spell IDs, so ranks are unknown, not clean (plan 008 D8).
       if (b.list.every((p) => p.cast_ids === null)) b.fired['low-rank'] = null
       out.set(id, [...(out.get(id) ?? []), b])
@@ -158,11 +159,11 @@ function bossNights(records: PullRecord[], guid: string, rules: Rules): Map<stri
 }
 
 // INFO is left out (plan 006 D5).
-export function historyGrid(records: PullRecord[], guid: string, rules: Rules, max = 8): BossHistory[] {
-  const findings = rules.spec.findings
-  const kinds = (Object.keys(findings) as FindingKind[]).filter((k) => findings[k].tier !== 'INFO')
+export function historyGrid(records: PullRecord[], guid: string, spec: Spec, max = 8): BossHistory[] {
+  const { findings } = spec.rules.spec
+  const kinds = Object.keys(spec.findings).filter((k) => findings[k].tier !== 'INFO')
   const ordered = [...kinds.filter((k) => findings[k].tier === 'FIX'), ...kinds.filter((k) => findings[k].tier === 'WATCH')]
-  return [...bossNights(records, guid, rules)]
+  return [...bossNights(records, guid, spec)]
     .sort((x, y) => (y[1].at(-1) as BossNight).latest - (x[1].at(-1) as BossNight).latest)
     .map(([encounterId, all]) => {
       const shown = all.slice(-max)
@@ -170,7 +171,7 @@ export function historyGrid(records: PullRecord[], guid: string, rules: Rules, m
         encounterId,
         encounter: (all.at(-1) as BossNight).encounter,
         nights: shown.map((b) => b.night),
-        score: shown.map((b) => scoreValue(b.score, rules)),
+        score: shown.map((b) => scoreValue(b.score, spec)),
         rows: ordered.map((kind) => ({
           kind,
           tier: findings[kind].tier,
@@ -183,9 +184,9 @@ export function historyGrid(records: PullRecord[], guid: string, rules: Rules, m
 }
 
 // Per boss, the newest night earlier than `before` that includes it.
-export function lastNight(records: PullRecord[], guid: string, before: string, rules: Rules): Map<string, LastNight> {
+export function lastNight(records: PullRecord[], guid: string, before: string, spec: Spec): Map<string, LastNight> {
   const out = new Map<string, LastNight>()
-  for (const [id, all] of bossNights(records, guid, rules)) {
+  for (const [id, all] of bossNights(records, guid, spec)) {
     const prev = all.findLast((b) => b.night < before)
     if (prev) out.set(id, { night: prev.night, pulls: prev.pulls, fired: prev.fired, score: prev.score })
   }
@@ -202,9 +203,10 @@ export const exportFile = (records: PullRecord[], exportedAt: string): ExportFil
 export function migrate(record: PullRecord): PullRecord {
   if (record.schema > HISTORY_SCHEMA) throw new HistoryError('newer-schema', record.key)
   if (record.schema >= HISTORY_SCHEMA) return record
+  // Every record below schema 5 is Deep Sub (plan 012 T04).
   // Below schema 5 add time was unknown: the pull reads as all boss time, so its numbers stay as they
   // were stored (plan 011 D12).
-  const old = record.pull
+  const old = record.pull as Pull
   const pull: Pull = {
     ...old,
     cast_ids: record.schema < 3 ? null : old.cast_ids,
@@ -214,7 +216,7 @@ export function migrate(record: PullRecord): PullRecord {
     casts_on_boss: Object.fromEntries(Object.keys(old.possible).map((s) => [s, old.casts[s] ?? 0])),
     crippling_only: false,
   }
-  return { ...record, schema: HISTORY_SCHEMA, pull, ...(record.timeline && { timeline: { ...record.timeline, adds: [] } }) }
+  return { ...record, schema: HISTORY_SCHEMA, pull, ...(record.timeline && { timeline: { ...(record.timeline as Timeline), adds: [] } }) }
 }
 
 const fields: [keyof PullRecord, string][] = [
@@ -248,7 +250,7 @@ const isCastIds = (v: unknown) =>
 
 const timelineKeys = ['alive', 'casts', 'cp', 'auras', 'deadly', 'energy'] as const
 
-function isTimeline(t: unknown, schema: number): t is Timeline {
+function isTimeline(t: unknown, schema: number): t is object {
   if (typeof t !== 'object' || t === null) return false
   const o = t as Record<string, unknown>
   // Below schema 5 `adds` is absent; migrate sets it.

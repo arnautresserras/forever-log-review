@@ -5,13 +5,16 @@ import { createParser, findPlayer } from '../src/core/parse.ts'
 import { historyGrid, lastNight, nightReport, nightsOf, toRecords, type LastNight } from '../src/history.ts'
 import { buildFindings } from '../src/specs/deep-sub/findings.ts'
 import { buildReport, type Pull, type Report } from '../src/specs/deep-sub/report.ts'
-import type { Rules, ScoreItemRule } from '../src/specs/deep-sub/rules.ts'
-import { bandOf, scorePull } from '../src/specs/deep-sub/score.ts'
+import type { Rules } from '../src/specs/deep-sub/rules.ts'
+import type { ScoreItemRule } from '../src/specs/score.ts'
+import { scorePull } from '../src/specs/deep-sub/score.ts'
+import { bandOf } from '../src/specs/score.ts'
 import { buildTimelines } from '../src/specs/deep-sub/timeline.ts'
 import { buildSummary } from '../src/summary.ts'
-import { loadRules } from './rules.ts'
+import { loadRules, loadSpec } from './rules.ts'
 
 const rules = loadRules()
+const spec = loadSpec(rules)
 const sim = (): Pull => (JSON.parse(readFileSync('test-logs/sim-deep-sub.oracle.json', 'utf8')) as Report).pulls[0]
 const asReport = (pulls: Pull[]): Report => ({
   player: 'Testrogue-Realm-EU',
@@ -20,7 +23,7 @@ const asReport = (pulls: Pull[]): Report => ({
   left_out: [],
 })
 const summary = (r: Report, previous?: Map<string, LastNight>) =>
-  buildSummary({ report: r, findings: buildFindings(r, rules), unclassified: [], rules, source: () => undefined, previous })
+  buildSummary({ report: r, findings: buildFindings(r, rules), unclassified: [], spec, source: () => undefined, previous })
 const scoreOf = (p: Pull) => scorePull(p, rules).score as number
 
 // The sim pull, alive 60 s, with every uptime at 0: it loses the Uptimes group.
@@ -147,19 +150,19 @@ describe('History score row and unchecked ranks', () => {
 
   it('recompute: a History row recomputes after a rules.json baseline change, with no record rewritten', () => {
     const before = JSON.stringify(all)
-    const first = historyGrid(all, guid, scoring)[0].score
+    const first = historyGrid(all, guid, loadSpec(scoring))[0].score
     expect(first.every((c) => c.value !== '—')).toBe(true)
     const edited = structuredClone(scoring)
     for (const g of Object.values(edited.spec.score.groups)) {
       for (const r of Object.values(g.items as Record<string, ScoreItemRule>)) r.baseline = r.zero + (r.baseline - r.zero) * 2
     }
-    const second = historyGrid(all, guid, edited)[0].score
+    const second = historyGrid(all, guid, loadSpec(edited))[0].score
     expect(second).not.toEqual(first)
     expect(JSON.stringify(all)).toBe(before)
   })
 
   it('a night of pulls too short to score reads a dash', () => {
-    expect(historyGrid(all, guid, rules)[0].score).toEqual([
+    expect(historyGrid(all, guid, spec)[0].score).toEqual([
       { value: '—', band: undefined },
       { value: '—', band: undefined },
     ])
@@ -167,13 +170,13 @@ describe('History score row and unchecked ranks', () => {
 
   it('a night whose pulls have cast_ids null shows a dash for low-rank, not 0', () => {
     const stored = [...recordsB, ...recordsA.map((r) => ({ ...r, pull: { ...r.pull, cast_ids: null } }))]
-    const row = historyGrid(stored, guid, rules)[0].rows.find((r) => r.kind === 'low-rank')!
+    const row = historyGrid(stored, guid, spec)[0].rows.find((r) => r.kind === 'low-rank')!
     // The synthetic logs cast rank-1 IDs, so night B's three pulls all fire low-rank.
     expect(row.cells.map((c) => c.fired)).toEqual([null, 3])
 
-    const prev = lastNight(stored, guid, '2026-12-14', rules)
+    const prev = lastNight(stored, guid, '2026-12-14', spec)
     expect([...prev.values()][0].fired['low-rank']).toBeNull()
-    const report = nightReport(nightsOf(stored, guid).find((n) => n.night === '2026-12-14')!)
+    const report = nightReport(nightsOf(stored, guid).find((n) => n.night === '2026-12-14')!) as Report
     const rows = summary(report, prev).sections.flatMap((s) => s.tables.flatMap((t) => t.rows))
     expect(rows.find((r) => r.kind === 'low-rank')!.last).toBe('—')
   })

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { buildCard } from './card.ts'
 import type { LogErrorCode } from './core/parse.ts'
 import { allRecords, deleteRecords, putRecords } from './db.ts'
+import { plural } from './format.ts'
 import {
   exportFile,
   HistoryError,
@@ -24,9 +25,8 @@ import { HistoryView } from './history-view.tsx'
 import { LeftOutTable, Night, type Folds } from './night.tsx'
 import { PullCard } from './pull.tsx'
 import { nightReview, reviewNights, type LeftOutPull } from './review.ts'
-import { encounterSource, rules } from './rules.ts'
-import { buildFindings } from './specs/deep-sub/findings.ts'
-import { buildSummary, leftOutRows, nightName, plural } from './summary.ts'
+import { encounterSource, rules, spec } from './rules.ts'
+import { buildSummary, leftOutRows, nightName } from './summary.ts'
 import type { FromWorker, ToWorker } from './worker.ts'
 
 type Rogue = { guid: string; name: string }
@@ -114,15 +114,15 @@ export function App() {
   const fileNights = useMemo(() => (review ? reviewNights(review, encounterSource) : []), [review])
   const choosing = fileNights.length > 1 && pickedNight === undefined
   const shown = useMemo(
-    () => (review && !choosing ? nightReview(review, pickedNight ?? fileNights[0]?.night, rules) : undefined),
+    () => (review && !choosing ? nightReview(review, pickedNight ?? fileNights[0]?.night, spec) : undefined),
     [review, choosing, pickedNight, fileNights],
   )
   const summary = useMemo(() => {
     if (!shown) return undefined
     // A night with no reviewed pull has no start, so no night to compare.
     const startedAt = shown.starts[0]
-    const previous = startedAt !== undefined ? lastNight(records, shown.report.guid, nightOf(startedAt), rules) : undefined
-    return buildSummary({ ...shown, rules, source: encounterSource, startedAt, previous })
+    const previous = startedAt !== undefined ? lastNight(records, shown.report.guid, nightOf(startedAt), spec) : undefined
+    return buildSummary({ ...shown, spec, source: encounterSource, startedAt, previous })
   }, [shown, records])
   const pullNo = /^#pull-(\d+)$/.exec(hash)?.[1]
   // An unknown pull number has no card, so the summary shows.
@@ -142,12 +142,12 @@ export function App() {
   const stored = useMemo(() => {
     if (!storedNight) return undefined
     const report = nightReport(storedNight)
-    const findings = buildFindings(report, rules)
+    const findings = spec.buildFindings(report, spec.rules)
     const prefix = `night-${storedNight.night}/`
     const startedAt = storedNight.records[0].start
-    const previous = lastNight(records, report.guid, nightOf(startedAt), rules)
+    const previous = lastNight(records, report.guid, nightOf(startedAt), spec)
     const zones = storedNight.records.map((r) => r.zone)
-    const summary = buildSummary({ report, findings, unclassified: [], rules, source: encounterSource, startedAt, previous, zones })
+    const summary = buildSummary({ report, findings, unclassified: [], spec, source: encounterSource, startedAt, previous, zones })
     return { prefix, report, findings, summary, timelines: nightTimelines(storedNight) }
   }, [storedNight, records])
   // Plan 006 D4: the picked rogue when a log is reviewed, otherwise the remembered one.
@@ -156,7 +156,7 @@ export function App() {
     () =>
       historyGuid === undefined
         ? undefined
-        : { grid: historyGrid(records, historyGuid, rules), player: nightsOf(records, historyGuid)[0]?.player },
+        : { grid: historyGrid(records, historyGuid, spec), player: nightsOf(records, historyGuid)[0]?.player },
     [records, historyGuid],
   )
   const overlay = stored !== undefined || hash === '#history'

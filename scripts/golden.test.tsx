@@ -12,7 +12,7 @@ import { historyGrid, lastNight, nightOf, toRecords, type PullRecord } from '../
 import { Night } from '../src/night.tsx'
 import { PullCard } from '../src/pull.tsx'
 import { buildReview, nightReview, reviewNights } from '../src/review.ts'
-import { encounterSource, rules } from '../src/rules.ts'
+import { encounterSource, rules, spec } from '../src/rules.ts'
 import { buildSummary } from '../src/summary.ts'
 
 const FIXTURE = 'fixtures/WoWCombatLog-121426_211114.txt'
@@ -32,7 +32,7 @@ function review(path: string, player: string) {
   const parser = createParser()
   parser.push(readFileSync(path, 'utf8'))
   const facts = parser.finish()
-  const file = buildReview(facts, findPlayer(facts, player), rules)
+  const file = buildReview(facts, findPlayer(facts, player), spec)
   const records = toRecords(file.report, file.starts, file.zones, { savedAt: '2026-01-01T00:00:00.000Z', commit: 'golden' }, file.timelines)
   return { file, records }
 }
@@ -43,10 +43,10 @@ function pages({ file, records }: ReturnType<typeof review>, stored: PullRecord[
   const nights = reviewNights(file, encounterSource).map((n) => n.night)
   const out: string[] = []
   for (const night of nights.length ? nights : [undefined]) {
-    const shown = nightReview(file, night, rules)
+    const shown = nightReview(file, night, spec)
     const startedAt = shown.starts[0]
-    const previous = startedAt === undefined ? undefined : lastNight(stored, guid, nightOf(startedAt), rules)
-    const summary = buildSummary({ ...shown, rules, source: encounterSource, startedAt, previous })
+    const previous = startedAt === undefined ? undefined : lastNight(stored, guid, nightOf(startedAt), spec)
+    const summary = buildSummary({ ...shown, spec, source: encounterSource, startedAt, previous })
     const open = new Set(summary.sections.map((s) => s.encounterId))
     out.push(html(<Night summary={summary} prefix="" open={open} onToggle={none} onOpen={none} focus={undefined} onFocused={none} />))
     for (const { pull } of shown.report.pulls) {
@@ -55,7 +55,7 @@ function pages({ file, records }: ReturnType<typeof review>, stored: PullRecord[
       out.push(html(<PullCard card={card} prefix="" />))
     }
   }
-  out.push(html(<HistoryView grid={historyGrid(stored, guid, rules)} player={player} />))
+  out.push(html(<HistoryView grid={historyGrid(stored, guid, spec)} player={player} />))
   return `${out.join('\n\n')}\n`
 }
 
@@ -81,8 +81,8 @@ describe('pages and records match their golden files', () => {
 
   it('night-a.txt folded, and its cards without stored timelines', async () => {
     const { file, records } = review('test-logs/night-a.txt', PLAYER)
-    const shown = { ...nightReview(file, nightOf(file.starts[0]), rules), timelines: [] }
-    const summary = buildSummary({ ...shown, rules, source: encounterSource, startedAt: records[0].start })
+    const shown = { ...nightReview(file, nightOf(file.starts[0]), spec), timelines: [] }
+    const summary = buildSummary({ ...shown, spec, source: encounterSource, startedAt: records[0].start })
     const out = [html(<Night summary={summary} prefix="" open={new Set()} onToggle={none} onOpen={none} focus={undefined} onFocused={none} />)]
     for (const { pull } of shown.report.pulls) {
       const card = buildCard({ ...shown, rules, pull })

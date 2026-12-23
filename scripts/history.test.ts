@@ -19,12 +19,13 @@ import {
   type PullRecord,
 } from '../src/history.ts'
 import { buildFindings } from '../src/specs/deep-sub/findings.ts'
-import { buildReport } from '../src/specs/deep-sub/report.ts'
-import { buildTimelines } from '../src/specs/deep-sub/timeline.ts'
+import { buildReport, type Pull, type Report } from '../src/specs/deep-sub/report.ts'
+import { buildTimelines, type Timeline } from '../src/specs/deep-sub/timeline.ts'
 import { buildSummary, type Summary } from '../src/summary.ts'
-import { loadRules } from './rules.ts'
+import { loadRules, loadSpec } from './rules.ts'
 
 const rules = loadRules()
+const spec = loadSpec(rules)
 const meta = { savedAt: '2026-12-16T10:00:00.000Z', commit: 'abc1234' }
 
 function review(name: string) {
@@ -52,9 +53,9 @@ function withoutCastIds(r: PullRecord) {
 
 // A record as stored under schema 4: no add time, and no `adds` in its timeline (plan 011 D12).
 function schema4(r: PullRecord): PullRecord {
-  const pull: Partial<PullRecord['pull']> = { ...r.pull }
+  const pull: Partial<Pull> = { ...r.pull }
   for (const k of ['boss_s', 'add_segments', 'add_units', 'casts_on_boss', 'crippling_only'] as const) delete pull[k]
-  const timeline: Partial<NonNullable<PullRecord['timeline']>> = { ...r.timeline }
+  const timeline: Partial<Timeline> = { ...r.timeline }
   delete timeline.adds
   return { ...r, schema: 4, pull: pull as PullRecord['pull'], timeline: timeline as PullRecord['timeline'] }
 }
@@ -103,7 +104,7 @@ describe('nights', () => {
   })
 
   it('rebuilds a report whose findings match the log', () => {
-    expect(buildFindings(nightReport(nightA), rules)).toEqual(buildFindings(a.report, rules))
+    expect(buildFindings(nightReport(nightA) as Report, rules)).toEqual(buildFindings(a.report, rules))
   })
 
   it('gives back the timeline built from the log, pull by pull', () => {
@@ -118,7 +119,7 @@ describe('comparison', () => {
   const cells = (row: { cells: { fired: number | null; pulls: number }[] }) => row.cells.map((c) => `${c.fired}/${c.pulls}`)
 
   it('grids one boss by night, FIX and WATCH kinds only', () => {
-    const grid = historyGrid(all, guid, rules)
+    const grid = historyGrid(all, guid, spec)
     expect(grid).toHaveLength(1)
     expect(grid[0].nights).toEqual(['2026-12-07', '2026-12-14'])
     expect(cells(grid[0].rows.find((r) => r.kind === 'dm-wait')!)).toEqual(['3/3', '1/3'])
@@ -132,24 +133,24 @@ describe('comparison', () => {
     const many = Array.from({ length: 10 }, (_, w) =>
       recordsA.map((r) => ({ ...r, key: `${r.key}#${w}`, start: r.start + w * week })),
     ).flat()
-    const nights = historyGrid(many, guid, rules)[0].nights
+    const nights = historyGrid(many, guid, spec)[0].nights
     expect(nights).toHaveLength(8)
     expect(nights.at(-1)).toBe('2027-02-08')
     expect([...nights].sort()).toEqual(nights)
   })
 
   it('finds the previous night per boss', () => {
-    const prev = lastNight(all, guid, '2026-12-14', rules)
+    const prev = lastNight(all, guid, '2026-12-14', spec)
     expect([...prev.values()]).toEqual([expect.objectContaining({ night: '2026-12-07', pulls: 3 })])
     expect([...prev.values()][0].fired['dm-wait']).toBe(3)
-    expect(lastNight(all, guid, '2026-12-07', rules).size).toBe(0)
+    expect(lastNight(all, guid, '2026-12-07', spec).size).toBe(0)
   })
 
   describe('summary last-night cell', () => {
     const nightB = nightsOf(all, guid).find((n) => n.night === '2026-12-14')!
-    const report = nightReport(nightB)
-    const input = { report, findings: buildFindings(report, rules), unclassified: [], rules, source: () => undefined }
-    const withPrev = buildSummary({ ...input, previous: lastNight(all, guid, '2026-12-14', rules) })
+    const report = nightReport(nightB) as Report
+    const input = { report, findings: buildFindings(report, rules), unclassified: [], spec, source: () => undefined }
+    const withPrev = buildSummary({ ...input, previous: lastNight(all, guid, '2026-12-14', spec) })
     const without = buildSummary(input)
     const rows = (s: Summary) => s.sections.flatMap((sec) => sec.tables.flatMap((t) => t.rows))
     const strip = (s: Summary) => ({
@@ -201,7 +202,7 @@ describe('export and import', () => {
   it('imports a schema-4 file as schema 5 with no add time', () => {
     const got = parseImport(file({ schema: 4, pulls: recordsA.map(schema4) }))
     expect(got).toEqual(recordsA)
-    expect(got.every((r) => r.pull.add_segments.length === 0 && r.timeline?.adds.length === 0)).toBe(true)
+    expect(got.every((r) => r.pull.add_segments.length === 0 && (r.timeline as Timeline).adds.length === 0)).toBe(true)
   })
 
   it('refuses a schema-5 record whose timeline has no adds', () => {

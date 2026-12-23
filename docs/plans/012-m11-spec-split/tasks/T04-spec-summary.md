@@ -1,7 +1,7 @@
 ---
 id: T04
 title: Spec object, findings, score and summary
-status: todo
+status: done
 size: M
 depends_on: [T03]
 verifier: default
@@ -54,4 +54,12 @@ none
 
 ## As built
 
+- A spec folder exports a `SpecModule`, whose `rules` is its own JSON. `withEncounters` turns it into the `Spec` that shared
+  code takes, so a spec without its encounter tags can't be passed. `src/rules.ts` exports that `spec` already.
+- Number and list wording moved from `summary.ts` to `src/format.ts`, because the specs' findings use it too.
+- `Tier` and `Band` moved to `src/specs/spec.ts` and `score.ts`; every import follows. `Report` moved to `src/core/shared.ts`.
+- Existing tests pass a `Spec` (`loadSpec` in `scripts/rules.ts`) where they passed rules; no assertion changed.
+
 ## Verification log
+
+- 2026-12-23 PASS (session model), 1 gap fixed

@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import type { EncounterRules } from '../src/core/rules.ts'
 import type { Rules } from '../src/specs/deep-sub/rules.ts'
+import { specs } from '../src/specs/index.ts'
+import type { Spec } from '../src/specs/spec.ts'
 
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'))
 
@@ -12,3 +14,5 @@ export function loadRules(): Rules {
   }
   return { spec: read('src/specs/deep-sub/rules.json'), encounters }
 }
+
+export const loadSpec = (rules: Rules = loadRules()): Spec => ({ ...specs['deep-sub'], rules })

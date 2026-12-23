@@ -1,6 +1,6 @@
 import type { Encounter, Facts } from '../../core/parse.ts'
-import { selectPulls, type LeftOut } from '../../core/pull.ts'
-import { buildShared, type SharedCtx } from '../../core/shared.ts'
+import { selectPulls } from '../../core/pull.ts'
+import { buildShared, type Report as SharedReport, type SharedCtx } from '../../core/shared.ts'
 import { auraMetrics } from './auras.ts'
 import { finisherMetrics } from './casts.ts'
 import { cpMetrics, cpWalk, type CpWalk } from './cp.ts'
@@ -26,13 +26,7 @@ function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules:
 
 export type Pull = ReturnType<typeof buildPull>
 
-export interface Report {
-  player: string
-  guid: string
-  pulls: Pull[]
-  // Pulls of the file that are not reviewed, with why (plan 009 D2).
-  left_out: LeftOut[]
-}
+export type Report = SharedReport<Pull>
 
 export function buildReport(facts: Facts, guid: string, rules: Rules): Report {
   const cp = cpWalk(facts, guid, rules.spec)

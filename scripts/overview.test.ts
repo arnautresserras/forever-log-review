@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { buildFindings } from '../src/specs/deep-sub/findings.ts'
 import type { Pull, Report } from '../src/specs/deep-sub/report.ts'
 import { buildSummary } from '../src/summary.ts'
-import { loadRules } from './rules.ts'
+import { loadRules, loadSpec } from './rules.ts'
 
 const rules = loadRules()
+const spec = loadSpec(rules)
 const sim = (): Pull => (JSON.parse(readFileSync('test-logs/sim-deep-sub.oracle.json', 'utf8')) as Report).pulls[0]
 const asReport = (pulls: Pull[]): Report => ({
   player: 'Testrogue-Realm-EU',
@@ -19,7 +20,7 @@ describe('night overview', () => {
   const other = (kill: boolean): Pull => ({ ...sim(), encounter_id: '9999', encounter: 'Second Boss', kill, alive_s: 60, boss_s: 60 })
   // Boss A, boss B, boss A: rows follow first appearance, as the sections do.
   const report = asReport([{ ...sim(), kill: false }, other(true), { ...sim(), kill: true }, other(true), other(false)])
-  const s = buildSummary({ report, findings: buildFindings(report, rules), unclassified: [], rules, source: () => undefined })
+  const s = buildSummary({ report, findings: buildFindings(report, rules), unclassified: [], spec, source: () => undefined })
 
   it('one row per boss, in section order', () => {
     expect(s.overview.map((r) => r.encounterId)).toEqual([first, '9999'])
@@ -40,7 +41,7 @@ describe('night overview', () => {
       expect(r.delta).toEqual(s.sections[i].score.delta)
     })
     const prev = new Map([[first, { night: '2026-12-07', pulls: 3, fired: {}, score: 10 }]])
-    const withPrev = buildSummary({ report, findings: buildFindings(report, rules), unclassified: [], rules, source: () => undefined, previous: prev })
+    const withPrev = buildSummary({ report, findings: buildFindings(report, rules), unclassified: [], spec, source: () => undefined, previous: prev })
     expect(withPrev.overview[0].delta).toBeDefined()
     expect(withPrev.overview[0].delta).toEqual(withPrev.sections[0].score.delta)
   })

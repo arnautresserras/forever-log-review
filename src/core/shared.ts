@@ -4,7 +4,7 @@ import { damageMetrics, tankMetrics } from './damage.ts'
 import { lives } from './lives.ts'
 import { round1 } from './num.ts'
 import type { Encounter, Ev, Facts } from './parse.ts'
-import { addWindows, aliveSegments, aliveTime, bossGuids, pullEvents, raidMembers, without, type Segment } from './pull.ts'
+import { addWindows, aliveSegments, aliveTime, bossGuids, pullEvents, raidMembers, without, type LeftOut, type Segment } from './pull.ts'
 import { encounterRules, type EncounterRules, type Rules, type SharedRules } from './rules.ts'
 
 // What every metric of one pull reads. A spec extends it with its own state.
@@ -70,3 +70,11 @@ export function buildShared(facts: Facts, enc: Encounter, n: number, guid: strin
 }
 
 export type SharedPull = ReturnType<typeof buildShared>['pull']
+
+export interface Report<P extends SharedPull = SharedPull> {
+  player: string
+  guid: string
+  pulls: P[]
+  // Pulls of the file that are not reviewed, with why (plan 009 D2).
+  left_out: LeftOut[]
+}

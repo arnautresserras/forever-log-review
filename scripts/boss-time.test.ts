@@ -8,9 +8,10 @@ import { buildCard } from '../src/card.ts'
 import { buildFindings } from '../src/specs/deep-sub/findings.ts'
 import { buildSummary } from '../src/summary.ts'
 import { timelineView } from '../src/timeline.ts'
-import { loadRules } from './rules.ts'
+import { loadRules, loadSpec } from './rules.ts'
 
 const rules = loadRules()
+const spec = loadSpec(rules)
 
 function review(name: string) {
   const parser = createParser()
@@ -105,7 +106,7 @@ describe('add time on screen (plan 011 D5)', () => {
   })
 
   it('sums add time in the night summary', () => {
-    const s = buildSummary({ report, findings, unclassified: [], rules, source: () => undefined })
+    const s = buildSummary({ report, findings, unclassified: [], spec, source: () => undefined })
     const row = s.sections[0].tables.flatMap((t) => t.rows).find((r) => r.kind === 'add-time')
     expect(row).toMatchObject({ label: 'Time on adds', fired: 1, evidence: '12.0 s in 1 pull' })
   })

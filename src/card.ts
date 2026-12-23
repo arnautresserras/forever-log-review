@@ -1,12 +1,17 @@
 // What a pull card shows, from the report, the findings and the rules (plan 004 T06).
 // Pure: no Preact, no DOM. The wait table reads the pull directly.
 import { encounterRules, tagOf } from './core/rules.ts'
-import { excessHits, lowRankCasts, type Finding, type FindingKind } from './specs/deep-sub/findings.ts'
+import type { Report as SharedReport } from './core/shared.ts'
+import { and, f1, plural, range } from './format.ts'
+import type { FindingKind } from './specs/deep-sub/findings.ts'
 import type { Pull, Report } from './specs/deep-sub/report.ts'
-import type { Rules, ScoreItemRule, Tier } from './specs/deep-sub/rules.ts'
-import { bandOf, scorePull, type Band, type ItemValues, type ScoreGroupKey } from './specs/deep-sub/score.ts'
+import type { Rules } from './specs/deep-sub/rules.ts'
+import { scorePull, type ItemValues, type ScoreGroupKey } from './specs/deep-sub/score.ts'
 import type { Timeline } from './specs/deep-sub/timeline.ts'
-import { and, f1, plural, range, TIERS } from './summary.ts'
+import { bandOf, type Band, type BaseScoreRules } from './specs/score.ts'
+import { excessHits, lowRankCasts } from './specs/shared-findings.ts'
+import type { Finding, Tier } from './specs/spec.ts'
+import { TIERS } from './summary.ts'
 import { timelineView, type TimelineView } from './timeline.ts'
 
 // A `spell` part shows as its icon and name.
@@ -72,7 +77,7 @@ export interface Card {
 }
 
 // timelines[pull - 1] is undefined for a pull saved before timelines were stored (plan 007 D3).
-export interface CardInput { report: Report; findings: Finding[]; rules: Rules; pull: number; timelines?: (Timeline | undefined)[] }
+export interface CardInput { report: SharedReport; findings: Finding[]; rules: Rules; pull: number; timelines?: (object | undefined)[] }
 
 interface Ctx {
   p: Pull
@@ -286,12 +291,12 @@ function scoreView(p: Pull, rules: Rules): CardScore {
   const r = rules.spec.score
   const s = scorePull(p, rules)
   if (s.score === null) return { value: '—', note: 'Too short to score', alive: `${f1(p.boss_s)} s`, needs: `${r.min_alive_s} s` }
-  const groups = r.groups as Record<ScoreGroupKey, { label: string; items: Record<string, ScoreItemRule> }>
+  const { groups } = r as BaseScoreRules
   return {
     value: String(s.score),
     band: bandOf(s.score, rules),
     groups: s.groups.map((g) => {
-      const fmt = formats[g.group] as Record<string, (v: number) => string>
+      const fmt = formats[g.group as ScoreGroupKey] as Record<string, (v: number) => string>
       const pct = (g.points / g.of) * 100
       return {
         label: groups[g.group].label,
@@ -323,12 +328,14 @@ function passedLines({ p, rules, fired }: Ctx): Card['passed'] {
   return kinds.filter((k) => r[k].tier !== 'INFO' && !fired.has(k) && !unchecked.includes(k)).map((k) => ({ label: r[k].label, icon: r[k].icon }))
 }
 
-export function buildCard({ report, findings, rules, pull, timelines }: CardInput): Card | undefined {
+export function buildCard({ report: shared, findings, rules, pull, timelines }: CardInput): Card | undefined {
+  // Cards are Deep Sub's until the spec builds them (plan 012 T05).
+  const report = shared as Report
   const i = report.pulls.findIndex((x) => x.pull === pull)
   if (i < 0) return undefined
   const p = report.pulls[i]
   const mine = findings.filter((f) => f.pull === pull)
-  const fired = new Map(mine.map((f) => [f.kind, f]))
+  const fired = new Map(mine.map((f) => [f.kind as FindingKind, f]))
   const dm = rules.spec.findings['casts-vs-possible'].spell
   const c: Ctx = { p, rules, report, findings, fired, dm, cp: rules.spec.death_mark_ready_cp }
   const alive = p.alive_s > 0
@@ -359,7 +366,7 @@ export function buildCard({ report, findings, rules, pull, timelines }: CardInpu
       { label: `${dm} casts`, icon: dm, value: String(p.casts_on_boss[dm]), of: p.boss_s > 0 ? ` / ≤${p.possible[dm] ?? 0}` : undefined },
     ],
     aliveNote: `${f1(p.alive_s)}/${f1(p.duration_s)} s`,
-    timeline: timelineView(p, timelines?.[pull - 1], rules),
+    timeline: timelineView(p, timelines?.[pull - 1] as Timeline | undefined, rules),
     articles,
     readyCp: rules.spec.death_mark_ready_cp,
     waitFix: rules.spec.findings['dm-wait'].min_s,

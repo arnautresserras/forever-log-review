@@ -34,6 +34,7 @@ The pull card draws whatever tables, lanes and charts the spec hands it, and Dee
 - Alive, dead, add and marker handling stays shared.
 - `Article.waits` becomes a generic table: columns, and rows of cells with text, spells or a tier chip. The Death Mark
   waits table is built in `src/specs/deep-sub/`.
+- `buildCard` takes a `Spec`, and the casts to Deep Sub's `Report` and `Timeline` that T04 left in it go.
 - `Card` loses `readyCp`, `waitFix` and `waitNear`.
 - Deep Sub's builders move to `src/specs/deep-sub/card.ts` and `timeline-view.ts`. Builders of the shared kinds go
   beside the shared findings.
