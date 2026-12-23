@@ -67,75 +67,50 @@ wrong the review produces confident false findings.
 | M5 | Cast timeline | Per-pull SVG timeline with Death Mark ready windows and bleed uptimes | done | [007](implemented/007-m5-cast-timeline/) | M3 |
 | M6 | Sim-backed spec calibration | A converted WoWSims log of ideal Deep Sub play checks the rebuilt state, sets a baseline for the rules, and the pull card shows an evaluation metric against it | done | [008](implemented/008-m6-sim-calibration/) | M5 |
 | M9 | Encounter coverage | Every boss of Barrow Deeps, Hyjal Summit and Onyxia's Lair is measured on its real boss units and has tagged abilities; team calls are not punished | done | [011](implemented/011-m9-encounter-coverage/) | M6 |
+| M11 | Spec split | A second spec is a new folder in the oracle and in the app; Deep Sub's numbers and pages are unchanged | planned | [012](012-m11-spec-split/) | M9 |
+| M12 | Enhancement Shaman | Gebe drops a log and gets a scored review of the pulls played as Enhancement | outline | — | M11 |
 | M8 | Player comparison | A pull is compared against top rogues on the same fight, showing where they did better | outline | — | M9; WCL feasibility |
 | M10 | Encounter mechanics | Pulls are also judged on interrupts, avoidable debuffs and damage into immunity | outline | — | M9 |
 | M7 | WCL report import | A public Warcraft Logs report link reviews like a dropped log | outline | — | M8 |
 
-Rows are in the order they are planned: M9, then M8, then M10 (plan 012) and M7.
+Rows are in the order they are planned: M11, M12, M8, M10, M7.
 
 Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 
 ## Milestone outlines
 
-### M1 — Oracle fixes
+### M12 — Enhancement Shaman
 
-- Fix the five gaps in [research/fixture-and-oracle.md](../research/fixture-and-oracle.md): raid
-  rank (pets folded via ownerGUID), cross-raid avoidable hits, Rime Slam as `tank`, creature melee
-  in the death recap, CP state carried from before `ENCOUNTER_START`.
-- Add the CP self-check to the oracle output (matches / total, list of misses).
-- Move the avoidable list out of the Python into `rules/encounters/barrow-deeps.json` (D9) so
-  oracle and app read the same file.
-- Regenerate `fixtures/oracle.json`; Arnau checks every changed value against his memory of the
-  night or WCL. HANDOFF.md §6 table updated if headline values move.
-- Must not touch the TS app beyond what the oracle harness needs.
+Decided by Arnau on 2026-12-23:
 
-### M2 — Core parity
+- The picker is one list, each player with class icon and spec name.
+- Findings at launch: Stormstrike held, Maelstrom held at 5 stacks, low Flame Shock uptime, shock cooldown unused. The sim log
+  checks them and may add missing rules.
+- The card also shows totems, cooldowns (casts vs possible) and mana. A gap in Windfury Totem is a WATCH. The log shows
+  drops, not range, so its uptime is an estimate.
+- A pull played in another build, for any class, is shown in pull order without a review: deaths and avoidable hits only. It
+  is saved to history and never counts in scores or trends.
+- The score ships at launch, from a WoWSims baseline (D13, D14).
+- The card layout is the current one, without a mock. Arnau and Gebe agree the thresholds on sim and log numbers before the
+  findings are final.
 
-- Streaming line parser (header anywhere, quoted CSV, non-ASCII names), advanced-block
-  accessors, encounter slicing, alive segments.
-- Generic facts layer (D5), then the Deep Sub module computing every oracle key.
-- Detect missing Advanced Combat Logging per header and report it as a typed error.
-- Node benchmark script for D10. Unit tests on synthetic snippets for each metric's edge cases
-  (battle-rez, no death, Deadly never applied).
-- Must not build UI.
+Technical, hard to reverse: each stored pull gains a `spec` field, with a migration that marks old pulls as Deep Sub.
 
-### M3 — Review UI (v1)
+Known from the fixtures (2026-12-23):
 
-- Worker wrapper with progress; drop zone; player picker (P3).
-- Night summary with per-finding pull counts and sparklines; per-pull cards; findings from D7.
-- Caveats from HANDOFF.md §7 rendered next to the numbers they qualify.
-- Unclassified-abilities panel (D9). Clear message when advanced logging is off.
-
-### M4 — History
-
-- IndexedDB store per D8, version number on first write, export/import JSON.
-- Summary compares nights; same log dropped twice does not duplicate.
-
-### M5 — Cast timeline
-
-- Per-pull SVG replacing the alive bar: cast lanes, Death Mark ready windows, CP step line, bleed
-  and Deadly uptime bars, death and rez markers; shown for stored nights too.
-
-### M6 — Sim-backed spec calibration
-
-- Converter (D13): WoWSims log → combat-log lines, with a spell ID → name table. The
-  converted log has no real names, so it is committed under `test-logs/` and compared in CI.
-- Correctness: the rebuilt CP, energy and aura state match the sim's own logged values at every
-  step (ground truth for the riskiest assumption, beyond the powerCost check).
-- Baseline: one Deep Sub baseline per spec for now (one Patchwerk-style sim). Its oracle values
-  are compared with the D7 thresholds; every disagreement goes to Arnau (D14). Known so far:
-  ideal Rupture uptime is about 90%, the FIX line.
-- Evaluation metric: each pull shows one overall score against the baseline, so pulls are easy
-  to compare. It scores rotation and spell usage (cooldown use, Death Mark timing, uptimes,
-  wasted resources), not damage, so it compares play rather than gear and consumables (and
-  serves M8). Nights in History show it too, recomputed from the stored metrics with the
-  current baseline and formula, like findings (P4); the score itself is not stored.
-- WoWSims is a live app and cannot be pinned to a version. The committed converted log is the
-  baseline; the rules config records when it was captured and with what settings. Re-capturing
-  rescores every stored night, because scores are recomputed.
-- Not comparing every fight with a sim: real pulls have movement and mechanics the sim lacks.
-- New specs and classes are their own milestones, each using M6's converter and baseline flow.
-- HANDOFF §9 lists DPS simulation as out of scope for v1; this milestone is post-v1.
+- Gebe is in both raid logs. In the fixture, pulls 9–12 are in a healing build: other talents in `COMBATANT_INFO`, no
+  Stormstrike, 29–47 heals each. The other ten have 0–2 heals.
+- A build is its main talent tree, not "any point in Restoration": one guide's Enhancement build is 12/34/5. The log lists
+  talents as `(node, entry, rank)`; which tree each node belongs to still has to be mapped.
+- In the 21 Enhancement raid pulls, Stormstrike gaps start at 8.0 s, 5 stacks to Lightning Bolt mostly takes 0.7–3 s
+  (worst 12.7 s), and Flame Shock is up 43–94% of the pull.
+- `Maelstrom Ready!` (408501) is applied at 5 stacks. Mana is power type 0 on casts and swings.
+- The parser drops `SPELL_SUMMON`, `SPELL_CAST_START` and `SPELL_AURA_REFRESH`; totems need the first.
+- Sim baseline: `test-logs/sim/enhancement-baseline.csv`, 181 s, one target. Flame Shock is up 81%; Stormstrike gaps are
+  8.0–12.7 s; 5 stacks to Lightning Bolt takes 0.1–1.5 s; Earth Shock is cast 11 times, with gaps up to 33 s; Windfury Totem
+  is dropped once, before the pull; mana falls to 1. Thresholds must not punish what the sim does (D14).
+- The sim converter knows only Deep Sub's spells and has to learn Enhancement's.
+- Guides disagree on talents (17/34/0 or 12/34/5), and one keeps Flame Shock up only with spare mana.
 
 ### M7 — WCL report import
 
@@ -158,14 +133,9 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 - Compares boss time only (plan 011 D3): top rogues ignore Elder Tangleclaw's totems, so their
   whole-pull uptimes are not comparable with a pull that helped the raid.
 
-### M9 — Encounter coverage
-
-- Planned as [011](implemented/011-m9-encounter-coverage/): several boss units, add time left out, guide tags
-  matched by name, a WATCH for avoidable hits, and no Deadly Poison score on Crippling pulls.
-
 ### M10 — Encounter mechanics
 
-- Plan 012. Interrupts (own, the raid's, and casts that got through), debuffs gained by standing wrong,
+- Interrupts (own, the raid's, and casts that got through), debuffs gained by standing wrong,
   and time spent hitting an immune target.
 - The four bosses in Arnau's logs show no interrupt, and his only immune hits are poisons and bleeds,
   mostly on totems. It needs a log of a fight that has these, such as Council of Thorns or Sonya
@@ -176,7 +146,9 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 | Question | Owner | Needed by |
 |---|---|---|
 | M6: one baseline per spec, or per fight length too? Short pulls skew uptimes (6 s Rupture opener gap). Kept open | user | after the first baseline |
-| Which spec or class comes after Deep Sub? | user | before planning that milestone |
+| M12: are self buffs (Flurry, Lightning Shield, Improved Stormstrike) shown? In the sim, Improved Stormstrike (99%) and Flurry (76%) come from normal play, and Lightning Shield is never cast | Arnau | planning M12 |
+| M12: is Magma Totem with Fire Nova a missing rule? The sim uses both on one target; Gebe mostly drops Searing Totem | Arnau, Gebe | planning M12 |
+| M12: how is "shock cooldown unused" judged when mana is short? The sim itself leaves shocks unused, down to 1 mana | Arnau, Gebe | planning M12 |
 | M8, M7: what does the API of `forever.warcraftlogs.com` expose: cast and uptime totals for M8; resources, CP, auras and advanced fields for M7? | research | before planning M8 |
 | M8, M7: how does the app authenticate to WCL without a backend: PKCE user login (documented; whether it works without a client secret is unconfirmed), user-supplied credentials, or something else? | research + user | before planning M8 |
 | M7: are WCL-imported nights saved to History like dropped logs? | user | before planning M7 |
@@ -185,132 +157,3 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 | M8: other players' names would be shown and maybe stored; is that acceptable under the D12 privacy promise? | user | before planning M8 |
 | Confirm the last two Barrow Deeps bosses from a log: which two has Arnau killed, what are their encounter and spell IDs, and does the raid kill adds there? (plan 011 T09) | user | when the log arrives |
 | Should Arnau be able to hand-pick which pulls of a night are reviewed? (from plan 009) | user | a later plan |
-
-## Changes
-
-- 2026-12-15: Created after the grill-me interview.
-- 2026-12-15: M1 planned as [002](implemented/002-m1-oracle-fixes/). The open question "Is the
-  Premeditation-before-pull explanation of the 11 CP misses right?" was answered on the fixture:
-  yes, together with CP carried from before the pull and reset on death (271/271). The closing
-  condition moved from "self-check 271/271" to a per-pull `cp_check` of 197/197, because the
-  oracle reports per pull.
-- 2026-12-15: M1 done; [002](implemented/002-m1-oracle-fixes/) moved to `implemented/`. The
-  riskiest assumption is closed: 197/197 in-encounter finishers matched, every changed value
-  checked against WCL. No headline value in HANDOFF §6 moved.
-- 2026-12-15: Five open questions added from a design mock of the M3 night summary and pull
-  card, built from the fixture's oracle output with D7 applied as written.
-- 2026-12-15: M2 planned as [003](implemented/003-m2-core-parity/). Added to the outline: synthetic logs in
-  `test-logs/` with committed oracle output, compared in CI; the Deep Sub constants move to
-  `src/specs/deep-sub/rules.json`, read by the oracle too.
-- 2026-12-15: M2 done; [003](implemented/003-m2-core-parity/) moved to `implemented/`.
-  `npm run oracle -- --strict` matches every key on the fixture and 9 synthetic logs;
-  `npm run bench` median 880 ms on the fixture (budget 3000 ms). Line times are now Python's
-  `timestamp()` floats and rounding is CPython's, so values match the oracle exactly, not
-  only within the gate's tolerance.
-- 2026-12-15: M3 planned as [004](implemented/004-m3-review-ui/), with the M3 design canvas as UI reference.
-  D7's Death Mark rules were "FIX: Death Mark wait ≥3 s with ≥4 CP at ready; WATCH: Death Mark
-  wait 1.5–3 s". They now use the new oracle key `ready_4cp_s` (seconds of the wait at ≥4 CP),
-  because CP at the ready moment missed long waits that crossed 4 CP later (fixture: 25.1 s at
-  1 CP). Open questions answered in plan 004:
-  - findings are built in TS from the report (D1);
-  - the oracle gains `alive_segments` and `encounter_id` (D2);
-  - the tally counts kinds, with D7 otherwise unchanged (D5);
-  - a death to a `tank` ability is no finding (D6);
-  - the advanced-logging error includes the how-to (D11).
-- 2026-12-15: Plan 004 D6 revised. A hit from a `tank` ability is a FIX while a tank is alive,
-  and no finding once every tank is dead. A new oracle key, `tank_hits`, carries that state
-  (plan 004 T08).
-- 2026-12-15: M3 done; [004](implemented/004-m3-review-ui/) moved to `implemented/`. On the live
-  site the fixture reviews in 0.8 s in the browser (budget 5 s); `npm run bench` median 860 ms.
-  Every FIX finding on the fixture read as actionable, so no threshold went to open questions.
-  No open question closed: Barrow Deeps avoidables beyond Chillhowl wait on real nights.
-- 2026-12-15: Plan [005](implemented/005-terse-copy/) D2: the HANDOFF §7 caveats leave the UI and stay in
-  HANDOFF; the UI keeps only "≤" in front of possible cast counts.
-- 2026-12-15: Plan 005 done; [005](implemented/005-terse-copy/) moved to `implemented/`.
-- 2026-12-15: M4 planned as [006](implemented/006-m4-history/). D8's pull key takes the encounter start
-  from Facts, not from an oracle key: Python's local-time `timestamp()` would differ by the
-  timezone offset. History adds a History page and a last-night column, reopens stored nights
-  without the log, and is tested on two synthetic nights in `test-logs/`.
-- 2026-12-16: M4 done; [006](implemented/006-m4-history/) moved to `implemented/`. Every review
-  saves its pulls to IndexedDB (schema 1); stored nights reopen without the log, the History page
-  grids FIX/WATCH kinds by night, and export/import round-trips the store.
-- 2026-12-16: M5 planned as [007](implemented/007-m5-cast-timeline/). D8 was "History (M4) in IndexedDB stores
-  per-pull metrics, not findings; …". It now also stores rule-free timeline primitives, so a night
-  reopened from History shows its timeline. Ready windows are recomputed with current rules (P4).
-  History moves to schema 2. The timeline is built in TS only and is tied to the oracle-checked
-  keys by invariants, with no new oracle keys. The M5 outline gains a combo-point step line, and the
-  timeline replaces the pull card's alive bar.
-- 2026-12-16: M5 done; [007](implemented/007-m5-cast-timeline/) moved to `implemented/`. The pull
-  card draws the timeline as SVG, and stored nights show it without the log (history schema 2).
-  `npm run oracle` measures 163 KB of timelines for the fixture night (14 pulls, about 12 KB a
-  pull), with every invariant holding; `npm run bench` median 904 ms (budget 3000 ms). In T03 Arnau added an
-  energy lane, an energy step line from the logged samples, which the draft had listed as a
-  non-goal; the lane list and order stayed as proposed.
-- 2026-12-16: Arnau added three post-v1 milestones as outlines: M6 simulation logs, M7 WCL
-  report import, M8 player comparison. M7 conflicts with D12 as written; open questions added
-  for each.
-- 2026-12-16: M6 "what produces the simulated logs?" answered: WoWSims. Its log is
-  `MM:SS:mmm;[Unit] event` text: spell IDs without names, explicit CP and energy before/after,
-  one target dummy, no names, no `ENCOUNTER_START`, no deaths or movement. The other rogue spell
-  IDs match the fixture; only Death Mark differs (and Initiative, 13976 vs 13977).
-- 2026-12-16: M6 reframed as "Sim-backed spec calibration": converter, not a second parser
-  (D13); sim and guide disagreements reviewed case by case (D14); one baseline per spec for now;
-  the pull card gains an evaluation metric; new specs split into their own milestones; no
-  per-fight sim comparison.
-- 2026-12-16: The evaluation metric is one overall score against the baseline, shown in History
-  too. The Death Mark spell ID question moves to research.
-- 2026-12-16: The score covers rotation and spell usage, not DPS, and History recomputes it
-  (confirmed). WoWSims cannot be pinned, so the committed converted log is the baseline.
-- 2026-12-16: M6 planned as [008](implemented/008-m6-sim-calibration/). The following open questions are answered:
-  - M6 comes before M7 and M8.
-  - Death Mark 1316709 in the fixture is rank 1, and 1325758 is the top rank. M6 adds a FIX finding
-    for a cast below the sim's rank, stored as `cast_ids` (history schema 3).
-  - The score: capped 0–100, four equal groups (plan 008 D1, D2), with a History row.
-  - The baseline is one ~180 s run with Arnau's gear, recaptured each Forever patch (plan 008 D11).
-- 2026-12-17: M6 done; [008](implemented/008-m6-sim-calibration/) moved to `implemented/`. The baseline is
-  one 175.7 s WoWSims run captured 2026-12-16 with Arnau's gear and talents, committed as
-  `test-logs/sim/deep-sub-baseline.csv`. On the fixture night (Karg, 14 Chillhowl wipes) pull scores range
-  37–72 and the night score is 60. Arnau's rulings on the sim (D14, plan 008 T07) changed D7, which read
-  "… FIX: …; Deadly drop `in_melee`; … WATCH: Death Mark ready 1.5–3 s while at ≥4 CP; … INFO: Ghostly Strike
-  lateness, possible casts": Deadly drop moves to WATCH, the near wait starts at 2 s, Ghostly Strike
-  lateness is no longer a finding, and `low-rank` is a new FIX. D8 read "stores per-pull metrics and, from
-  M5, rule-free timeline primitives (plan 007 D2), not findings or drawn windows"; it now also stores
-  `cast_ids` (history schema 3).
-- 2026-12-20: Plan [009](implemented/009-merged-logs/) created, outside the milestones: Forever logs while
-  Advanced Combat Logging is on, so one file can hold several runs, and Gebe's raid log was refused
-  for a Scholomance run Arnau was not in. Only raid pulls the player is in are reviewed, the rest are
-  listed as left out, and a file with several nights offers a night list. This replaces plan 003 D6.
-  M8 waits: there is no other rogue in the guild, and comparing with top WCL rogues needs M7.
-- 2026-12-21: Plan 009 done; [009](implemented/009-merged-logs/) moved to `implemented/`. It replaces
-  plan 003 D6, which read "fail loudly until a real log hits it": the `no-combatant-info` and
-  `player-not-in-pull` refusals are gone, and pulls without a roster or without the player are left out
-  instead. On Gebe's merged log (Karg) the oracle and TS agree on all 1821 keys, its 10 reviewed pulls equal the
-  hand-split file's, and its 13 Scholomance pulls are left out as `not-raid`. The open question on
-  hand-picking a night's pulls moves here.
-- 2026-12-21: Plan [010](implemented/010-night-overview/) created and done, outside the milestones: a
-  night is named by its instance, from the log's `ZONE_CHANGE` lines (history schema 4), an overview
-  table heads every night with its bosses folded below, and a header nav plus History date links give
-  every page a way back.
-- 2026-12-22: M9 (encounter coverage) added and planned as [011](implemented/011-m9-encounter-coverage/), from two of
-  Arnau's logs and community guides; M10 (encounter mechanics) added as an outline. Arnau ruled that a
-  call made for the team (killing totems, Crippling Poison on Khalith) is never a mistake, though its
-  cost stays visible.
-- 2026-12-22: M8 comes before M7, and its data is top rogues from WCL. M8 read "compared against other
-  players on the same fight", depending on "M4; data source open", and M7 depended on M5. D12 read "No
-  network calls carrying log data, no analytics", instead of "Telemetry"; Arnau amended it to allow
-  WCL fetches on explicit request that send nothing from his logs.
-- 2026-12-22: "Which Barrow Deeps bosses' abilities count as avoidable beyond Chillhowl?" moves to plan
-  011 (T02, T08, T09).
-- 2026-12-22: Plan 011 changed three decisions. D7 gains the `avoidable-hits` WATCH and the `add-time` INFO,
-  and its energy-capped FIX read ">5% of alive time". D8 read "from M5 rule-free timeline primitives (plan
-  007 D2), and from M6 spell IDs per cast (`cast_ids`, plan 008 D7), not findings, …"; it now also stores
-  boss time and add time (history schema 5). D9 read "keyed by encounter ID, abilities by spell ID with name
-  and tag"; it gains name keys, `guide`, `bosses` and `adds`.
-- 2026-12-22: UI pass, outside the milestones and without a plan: class and spell icons on every view,
-  and a shape per tier besides its colour. The icons are Blizzard's, committed under `src/icons/` and
-  inlined into the bundle rather than loaded from an icon CDN, because a request per icon would tell
-  a third party which spells a log holds (D12). Each finding's icon is set in `rules.json` (D7).
-- 2026-12-23: M9 done; [011](implemented/011-m9-encounter-coverage/) moved to `implemented/`. On Arnau's 17
-  December log the Tangleclaw kill scores 71 with 90.0 s on totems left out, and the Khalith kill 87 with
-  Crippling Poison on. T09 was dropped for want of Gebe's log and is now an open question. The guide tags of
-  the other bosses wait for a log.

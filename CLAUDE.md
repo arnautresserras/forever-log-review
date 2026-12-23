@@ -69,10 +69,10 @@ deploys `main` to GitHub Pages.
 
 ## Plans
 
-Plans live in `docs/plans/<NNN>-<slug>/` as `plan.md` plus `tasks/T##-*.md`.
-To implement a task: read `plan.md` and that one task file, then its Context
-files. After building, run the `task-verifier` subagent with only the task
-path and base ref; do not summarise your work to it. Record the verdict in
-the task's Verification log, keep As built to deviations only, and log
-anything outside the task under plan.md "Found while working". Body text is
-current truth only; superseded text moves to plan.md "Changes".
+Plans live in `docs/plans/<NNN>-<slug>/`: `plan.md`, `log.md`, `tasks/T##-*.md`.
+To plan, or to implement, verify or close a task, use the `grill-me` skill.
+Without it: read `plan.md` and the one task file, then the parts of its Context
+files it names; not `log.md`. After building, run the `task-verifier` subagent
+with only the task path and the commit you started from (and the model, if the
+task has `verifier: <model>`). Record the verdict in the task. Superseded text
+goes to `log.md`, never struck through in the body.
