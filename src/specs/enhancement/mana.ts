@@ -5,23 +5,25 @@ import type { PullCtx } from './report.ts'
 
 const MANA = 0
 
-interface Sample { t: number; pct: number }
+export interface ManaSample { t: number; mana: number; max: number; cost: number }
 
-// Mana after the cost, as a % of max, at each of the player's casts and swings.
-function manaSamples(own: Ev[]): Sample[] {
-  const out: Sample[] = []
+// Mana before the cost at each of the player's casts and swings.
+export function manaSamples(own: Ev[]): ManaSample[] {
+  const out: ManaSample[] = []
   for (const e of own) {
     if (e.kind !== 'SPELL_CAST_SUCCESS' && e.kind !== 'SWING_DAMAGE') continue
     const types = e.powerTypes as number[]
     if (types.length !== 1 || types[0] !== MANA) continue
-    const cur = (e.curPower as number[])[0] - (e.powerCost?.[0] ?? 0)
-    out.push({ t: e.t, pct: (cur / (e.maxPower as number[])[0]) * 100 })
+    out.push({ t: e.t, mana: (e.curPower as number[])[0], max: (e.maxPower as number[])[0], cost: e.powerCost?.[0] ?? 0 })
   }
   return out
 }
 
+// Mana after the cost, as a % of max.
+export const pctAfter = ({ mana, max, cost }: Omit<ManaSample, 't'>) => ((mana - cost) / max) * 100
+
 // Plan 013 D6: the shock slot is free from its cooldown after a shock or a Fire Nova to the next one.
-function shockIdle({ own, enc, bossSegs, spec }: PullCtx, samples: Sample[]): Record<string, number> {
+function shockIdle({ own, enc, bossSegs, spec }: PullCtx, samples: { t: number; pct: number }[]): Record<string, number> {
   const { spells, slot_spells, cooldown_s, idle_mana_pcts } = spec.shocks
   const free: Segment[] = []
   let start = enc.start
@@ -42,7 +44,7 @@ function shockIdle({ own, enc, bossSegs, spec }: PullCtx, samples: Sample[]): Re
 }
 
 export function manaMetrics(ctx: PullCtx) {
-  const samples = manaSamples(ctx.own)
+  const samples = manaSamples(ctx.own).map((s) => ({ t: s.t, pct: pctAfter(s) }))
   const inPull = samples.filter((s) => s.t >= ctx.enc.start).map((s) => s.pct)
   return {
     shock_idle_s: shockIdle(ctx, samples),

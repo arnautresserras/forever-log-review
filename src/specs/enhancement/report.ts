@@ -29,12 +29,15 @@ export type Pull = SharedPull | OwnPull
 
 export type Report = SharedReport<Pull>
 
+export function pullCtx(ctx: SharedCtx, facts: Facts, rules: Rules, mine: Ev[]): PullCtx {
+  const after = mine.findIndex((e) => e.t > ctx.enc.end)
+  const own = after === -1 ? mine : mine.slice(0, after)
+  return { ...ctx, spec: rules.spec, own, logStart: facts.start }
+}
+
 function buildPull(facts: Facts, enc: Encounter, n: number, guid: string, rules: Rules, mine: Ev[], build: Build | null): Pull {
   const { ctx, pull } = buildShared(facts, enc, n, guid, rules)
-  if (!isOwnBuild(build, rules.spec)) return pull
-  const after = mine.findIndex((e) => e.t > enc.end)
-  const own = after === -1 ? mine : mine.slice(0, after)
-  return { ...pull, ...specMetrics({ ...ctx, spec: rules.spec, own, logStart: facts.start }) }
+  return isOwnBuild(build, rules.spec) ? { ...pull, ...specMetrics(pullCtx(ctx, facts, rules, mine)) } : pull
 }
 
 export function buildReport(facts: Facts, guid: string, rules: Rules): Report {

@@ -96,6 +96,10 @@ export function overlap(a: number, b: number, segs: Segment[]): number {
   return sum
 }
 
+// The parts of [from, to] inside the segments.
+export const clip = (segs: Segment[], from: number, to: number): Segment[] =>
+  segs.flatMap(([a, b]): Segment[] => (Math.min(b, to) > Math.max(a, from) ? [[Math.max(a, from), Math.min(b, to)]] : []))
+
 // Plan 011 D3, as the oracle: add time runs from the player's first swing or cast on a listed add to
 // the next one on a boss unit, or to the pull's end. Half-open: the hit that ends it is boss time.
 export function addWindows(events: Ev[], enc: Encounter, guid: string, bosses: Set<string>, names: string[]) {

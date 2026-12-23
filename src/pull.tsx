@@ -2,7 +2,7 @@ import { Fragment } from 'preact'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Article, Card, Cell, Part, Table, Text } from './card.ts'
 import { Icon, iconUrl, Spell, TierChip } from './icon.tsx'
-import type { Lane, TimelineView } from './timeline.ts'
+import type { AuraRow, Lane, TimelineView } from './timeline.ts'
 import { f1 } from './format.ts'
 import { TIERS } from './summary.ts'
 
@@ -17,6 +17,7 @@ const NAME_X = ICON + 7
 const ROW = 30
 const LANE = 22
 const TALL_LANE = 28
+const EVENT_LANE = 30
 const CHART = 40
 const CHART_ROW = 60
 const AURA = 20
@@ -48,9 +49,12 @@ function TimelineChart({ view }: { view: TimelineView }) {
   }
   const lanesEnd = y
   const tallTop = laneTops[view.lanes.findIndex((l) => l.kind === 'tall')]
-  const chartsTop = lanesEnd + 18
+  const events = view.eventLane
+  const chartsTop = lanesEnd + (events ? EVENT_LANE : 0) + 18
   const auraTop = chartsTop + view.charts.length * CHART_ROW + 16
-  const bottom = view.missing ? top + 26 : auraTop + view.auras.length * AURA
+  const aurasEnd = auraTop + view.auras.length * AURA
+  const selfTop = aurasEnd + 20
+  const bottom = view.missing ? top + 26 : view.selfAuras ? selfTop + view.selfAuras.length * AURA : aurasEnd
 
   const step = (pts: { t: number; v: number }[], end?: number) =>
     pts.map((p, i) => (i ? `H${x(p.t)} V${p.v}` : `M${x(p.t)} ${p.v}`)).join(' ') + (end === undefined || !pts.length ? '' : ` H${end}`)
@@ -60,6 +64,24 @@ function TimelineChart({ view }: { view: TimelineView }) {
       <text class="tl-name" x={NAME_X} y={textY}>{name}</text>
     </>
   )
+  const auraRow = (a: AuraRow, ay: number) => (
+    <Fragment key={a.aura}>
+      {label(a.aura, ay + 9, a.aura)}
+      <rect class="tl-track" x={NAMES} y={ay} width={plot} height={10} rx={2} />
+      {a.spans.map((s, j) => (
+        <rect key={j} class="tl-aura" x={x(s.from)} y={ay} width={x(s.to) - x(s.from)} height={10} fill-opacity={s.stacks === undefined || a.max === undefined ? undefined : 0.2 + (0.8 * s.stacks) / a.max}>
+          <title>{s.title}</title>
+        </rect>
+      ))}
+    </Fragment>
+  )
+  // Marks of one moment sit side by side: the totems from before the pull, or those one cast drops,
+  // which the log writes 1 ms apart.
+  const eventX = (marks: { t: number }[], i: number) => {
+    let first = i
+    while (first > 0 && marks[first].t - marks[first - 1].t < 0.05) first--
+    return Math.min(Math.max(NAMES, x(marks[first].t) - ICON / 2) + (i - first) * ICON, width - ICON)
+  }
   const anchor = (px: number) => (px - NAMES < 20 ? 'start' : width - px < 20 ? 'end' : 'middle')
 
   return (
@@ -119,6 +141,22 @@ function TimelineChart({ view }: { view: TimelineView }) {
               }),
             )}
 
+            {events && (
+              <>
+                {label(events.name, lanesEnd + 15, events.icon)}
+                {events.gaps.map((g, i) => (
+                  <rect key={i} class="tl-gap" x={x(g.from)} y={lanesEnd + 1} width={x(g.to) - x(g.from)} height={EVENT_LANE - 2}><title>{g.title}</title></rect>
+                ))}
+                {events.marks.map((m, i) => (
+                  <image key={i} href={iconUrl(m.spell)} x={eventX(events.marks, i)} y={lanesEnd + 3} width={ICON} height={ICON}><title>{m.title}</title></image>
+                ))}
+                {events.ticks.map((t, i) => (
+                  <rect key={i} class="tl-tick-mark" x={x(t.t) - 1} y={lanesEnd + 21} width={2} height={7}><title>{t.title}</title></rect>
+                ))}
+                <line class="tl-grid" x1={NAMES} x2={width} y1={lanesEnd + EVENT_LANE} y2={lanesEnd + EVENT_LANE} />
+              </>
+            )}
+
             {view.charts.map((c, i) => {
               const cy = chartsTop + i * CHART_ROW
               const vy = (v: number) => cy + CHART - (v / c.max) * CHART
@@ -141,20 +179,9 @@ function TimelineChart({ view }: { view: TimelineView }) {
             })}
 
             <text class="tl-head" x={0} y={auraTop - 10}>ON BOSS</text>
-            {view.auras.map((a, i) => {
-              const ay = auraTop + i * AURA
-              return (
-                <Fragment key={a.aura}>
-                  {label(a.aura, ay + 9, a.aura)}
-                  <rect class="tl-track" x={NAMES} y={ay} width={plot} height={10} rx={2} />
-                  {a.spans.map((s, j) => (
-                    <rect key={j} class="tl-aura" x={x(s.from)} y={ay} width={x(s.to) - x(s.from)} height={10} fill-opacity={s.stacks === undefined || a.max === undefined ? undefined : 0.2 + (0.8 * s.stacks) / a.max}>
-                      <title>{s.title}</title>
-                    </rect>
-                  ))}
-                </Fragment>
-              )
-            })}
+            {view.auras.map((a, i) => auraRow(a, auraTop + i * AURA))}
+            {view.selfAuras && <text class="tl-head" x={0} y={selfTop - 10}>ON YOU</text>}
+            {view.selfAuras?.map((a, i) => auraRow(a, selfTop + i * AURA))}
           </>
         )}
 

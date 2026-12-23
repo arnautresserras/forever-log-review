@@ -14,6 +14,8 @@ History for this plan. Agents add to it; nobody reads it to do a task.
   skipped: the group would show NaN.
 - (T08, won't fix) An import does not check that a pull in the spec's own build holds the spec's keys: a hand-edited file
   could import and then break the score. Older than this task.
+- (T09, moved to T10) The timeline marks a Reincarnation as "Battle-rez", as `markers` in `src/timeline.ts` calls every new
+  life: merged raid, pull 9 at 121.0 s.
 
 ## Changes
 

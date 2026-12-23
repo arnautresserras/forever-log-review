@@ -5,12 +5,14 @@ import type { BaseRules, FindingRule } from '../spec.ts'
 
 // Shapes of the rules JSON.
 export interface SpecRules extends BaseRules {
-  maelstrom: { aura_id: number; spender: string; spend_window_s: number }
+  // `aura` and `aura_id` are the buff that is ready to spend; `stacks_id` is the one that builds up to it.
+  maelstrom: { aura: string; aura_id: number; stacks_id: number; max_stacks: number; spender: string; spend_window_s: number }
   // `slot_spells` use the shocks' cooldown without being shocks (plan 013 D6).
   shocks: { spells: string[]; cooldown_s: number; slot_spells: string[]; idle_mana_pcts: number[] }
   windfury_proc_id: number
   totems: { before_pull_s: number; recall: string }
   self_auras: string[]
+  timeline: { lanes: string[] }
   findings: FindingRules
   score: ScoreRules
 }

@@ -1,7 +1,7 @@
 ---
 id: T09
 title: Enhancement timeline
-status: todo
+status: done
 size: M
 depends_on: [T07]
 verifier: default
@@ -58,4 +58,12 @@ An Enhancement pull has a stored timeline and the view the pull card draws from 
 
 ## As built
 
+- `Totemic Call` is itself a `SPELL_SUMMON`, so `totems` equals the report's list. `Totemic Recall` and `Call of the Elements`
+  drop nothing, so their casts are in Other.
+- The log writes `Maelstrom Ready!` as a cast: it is stored in `casts`, as the report counts it, and left out of the lanes.
+- Every Stormstrike hold is drawn, but only one at the limit has its seconds above it; the rest are in the tooltip.
+- `clip` moved from Deep Sub's `timeline.ts` to `src/core/pull.ts`. The check also covers totems and lowest and final mana.
+
 ## Verification log
+
+- 2026-12-23 PASS (default), 1 gap fixed

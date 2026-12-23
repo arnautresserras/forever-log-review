@@ -20,5 +20,5 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["vite.config.ts", "scripts"],
-  "exclude": ["scripts/golden.test.tsx"]
+  "exclude": ["scripts/*.test.tsx"]
 }

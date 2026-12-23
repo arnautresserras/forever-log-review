@@ -7,7 +7,7 @@ interface Span { from: number; to: number; removed: boolean }
 
 // The spans of one of the player's own auras that reach into the pull. One removed before it was ever
 // applied was up when the log began; one still up at the pull's end closes there, not `removed`.
-function auraSpans({ own, guid, enc, logStart }: PullCtx, matches: (e: Ev) => boolean): Span[] {
+export function auraSpans({ own, guid, enc, logStart }: PullCtx, matches: (e: Ev) => boolean): Span[] {
   const spans: Span[] = []
   let on: number | null = null
   let seen = false

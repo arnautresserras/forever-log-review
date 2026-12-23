@@ -3,7 +3,7 @@ import { BossAuras } from '../../core/boss-auras.ts'
 import { playerCasts } from '../../core/casts.ts'
 import { round4 } from '../../core/num.ts'
 import type { Ev, Facts } from '../../core/parse.ts'
-import { addWindows, aliveSegments, aliveTime, bossGuids, inWindow, pullEvents, sameLife, selectPulls, without } from '../../core/pull.ts'
+import { addWindows, aliveSegments, aliveTime, bossGuids, clip, inWindow, pullEvents, sameLife, selectPulls, without } from '../../core/pull.ts'
 import { encounterRules } from '../../core/rules.ts'
 import type { SharedTimeline } from '../spec.ts'
 import { DeadlyStacks } from './auras.ts'
@@ -102,10 +102,6 @@ export interface ReadyWindow {
   held: [number, number][]
   between: { t: number; spell: string }[]
 }
-
-// The parts of [from, to] inside the segments.
-export const clip = (segs: [number, number][], from: number, to: number): [number, number][] =>
-  segs.flatMap(([a, b]): [number, number][] => (Math.min(b, to) > Math.max(a, from) ? [[Math.max(a, from), Math.min(b, to)]] : []))
 
 // Recomputed from the stored primitives with the current rules (plan 007 D4), following
 // cpMetrics: same life, a wait of at least death_mark_wait_min_s, CP at ready = the latest point

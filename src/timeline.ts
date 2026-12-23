@@ -32,6 +32,8 @@ export interface StepChart {
 // `max` is set on a row shaded by its spans' stacks.
 export interface AuraRow { aura: string; max?: number; spans: AuraSpan[] }
 export interface AuraSpan extends Span { stacks?: number }
+// A row of icons under the lanes, with ticks along its bottom edge and shaded gaps between them.
+export interface EventLane { name: string; icon: string; marks: Omit<Mark, 'highlight'>[]; ticks: { t: number; title: string }[]; gaps: Span[] }
 // `class` picks the swatch.
 export interface LegendEntry { class: string; label: string }
 
@@ -40,8 +42,12 @@ export interface TimelineContent {
   lanes: Lane[]
   windows: LaneWindow[]
   charts: StepChart[]
+  // Auras on the boss.
   auras: AuraRow[]
   legend: LegendEntry[]
+  eventLane?: EventLane
+  // The player's own buffs.
+  selfAuras?: AuraRow[]
 }
 
 export interface TimelineView extends TimelineContent {

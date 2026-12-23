@@ -15,7 +15,7 @@
   },
   "uptime_auras": ["Flame Shock"],
   "death_recap_s": 6,
-  "maelstrom": { "aura_id": 408501, "spender": "Lightning Bolt", "spend_window_s": 0.3 },
+  "maelstrom": { "aura": "Maelstrom Ready!", "aura_id": 408501, "stacks_id": 408505, "max_stacks": 5, "spender": "Lightning Bolt", "spend_window_s": 0.3 },
   "shocks": {
     "spells": ["Earth Shock", "Flame Shock", "Frost Shock"],
     "cooldown_s": 6,
@@ -25,6 +25,7 @@
   "windfury_proc_id": 10610,
   "totems": { "before_pull_s": 120, "recall": "Totemic Recall" },
   "self_auras": ["Flurry", "Improved Stormstrike", "Lightning Shield"],
+  "timeline": { "lanes": ["Stormstrike", "Lightning Bolt", "Flame Shock", "Earth Shock", "Fire Nova"] },
   "top_rank": {
     "Blood Fury": [20572],
     "Blackhand's Breadth": [1318944],
