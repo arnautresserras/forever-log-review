@@ -39,6 +39,13 @@
     "Restore Energy": [9512],
     "Blackhand's Breadth": [1318944]
   },
+  "compare": {
+    "consumables": [
+      "Restore Energy", "First Aid", "Major Frenzy Potion", "Frenzy Potion", "Potion of Beast Slaying", "Nature Protection",
+      "Healing Potion", "Major Healthstone", "Goblin Sapper Charge", "Dense Dynamite"
+    ],
+    "items": ["Blackhand's Breadth"]
+  },
   "findings": {
     "dm-wait": { "tier": "FIX", "label": "Death Mark held at 4+ CP", "icon": "Death Mark", "min_s": 3 },
     "rupture-while-dm-ready": { "tier": "FIX", "label": "Rupture while Death Mark was ready", "icon": "Rupture" },

@@ -49,7 +49,7 @@ Links: [ROADMAP](../ROADMAP.md) M8 · [WCL API facts](reference/wcl-api.md)
 |---|---|---|---|---|---|
 | T01 | [WCL queries and a cached local fetch](tasks/T01-wcl-fetch.md) | S | done | — | no |
 | T02 | [WCL events to Facts, checked against the 14 December log](tasks/T02-wcl-facts.md) | M | done | T01 | no |
-| T03 | [Pick the kills and compute the gaps](tasks/T03-compare.md) | M | todo | T02 | no |
+| T03 | [Pick the kills and compute the gaps](tasks/T03-compare.md) | M | done | T02 | no |
 | T04 | [Gap table, mock and gate](tasks/T04-gate.md) | S | todo | T03 | human (gate): Arnau |
 
 ## After the gate
@@ -61,6 +61,7 @@ Written once Arnau has ruled on T04:
 - Own item level: read from the log's gear and stored. This adds a `PullRecord` field, so it bumps `HISTORY_SCHEMA` with a
   migration (old pulls read "unknown").
 - Comparison store (D6): save, load, delete with the pull, export and import. Stronger verifier.
+- Onyxia's encounter ID mapped from the log's to WCL's (251084), for the rankings and in `toFacts`.
 - "Top players" section on the pull card, with loading, few-matches and no-match states.
 - Gap findings: a line on the existing finding, else a WATCH; thresholds in `src/specs/deep-sub/rules.json`.
 - Their timeline under the pull's own, on one time scale, with a switch between the five.

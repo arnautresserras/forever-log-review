@@ -26,8 +26,12 @@ export interface Ranking {
   amount: number
   /** Milliseconds. */
   duration: number
+  /** The kill's start, Unix milliseconds. */
+  startTime: number
   report: { code: string; fightID: number; startTime: number }
-  server: { id: number; name: string; region: string }
+  /** Absent on a hidden entry, which has no real name either. */
+  server?: { id: number; name: string; region: string }
+  hidden?: boolean
   /** Item level. */
   bracketData: number
 }

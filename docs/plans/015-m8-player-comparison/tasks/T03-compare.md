@@ -1,7 +1,7 @@
 ---
 id: T03
 title: Pick the kills and compute the gaps
-status: todo
+status: done
 size: M
 depends_on: [T02]
 verifier: default
@@ -57,4 +57,12 @@ none
 
 ## As built
 
+- `compare` takes the pull with its timeline, which has the casts made on adds, and the `Spec`, so it names no Deep Sub spell.
+- The pull's own item level is null until the after-gate task reads the log's gear.
+- A listed consumable or item has no casts-per-minute row. For casts, consumables and items, `kills` counts the kills that cast it.
+- Hidden ranking entries (no name, no server) are skipped; their rank still counts.
+- `median` in `src/core/damage.ts` is now exported.
+
 ## Verification log
+
+2026-12-24 PASS (default model), 1 gap fixed (stale local gaps file)

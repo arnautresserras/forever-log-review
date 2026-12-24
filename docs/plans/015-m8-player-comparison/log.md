@@ -22,6 +22,8 @@ History for this plan. Agents add to it; nobody reads it to do a task.
   (Arnau): 70.7% became 4.9%, on both the log and WCL. Pulls saved before history schema 7 keep the old number until their log is dropped again.
 - (T02, open) The other metrics do not know free casts: `energy_wasted` still counts them, and so would Beast Mastery's affordable time,
   which reads mana.
+- (T03, open) Onyxia is 251084 on WCL and has another ID in the combat log, so its rankings need the ID mapped, and `toFacts` gives the
+  WCL one. Added to the after-gate list.
 
 ## Changes
 

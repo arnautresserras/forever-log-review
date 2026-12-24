@@ -15,6 +15,8 @@ export interface SpecRules extends BaseRules {
   timeline: { lanes: string[] }
   // `crippling_aura`: the poison a pull can be played with instead (plan 011 D6).
   deadly: { aura: string; crippling_aura: string; max_stacks: number; swing_window_s: number; movement_gap_s: number }
+  // Casts of consumables and of items with a cooldown, by name, for the comparison with top kills (plan 015 D5).
+  compare: { consumables: string[]; items: string[] }
   findings: FindingRules
   score: ScoreRules
 }

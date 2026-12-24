@@ -19,7 +19,8 @@
     "bench": "node scripts/bench.ts",
     "survey": "node scripts/survey.ts",
     "wcl": "node --env-file=.env.local scripts/wcl.ts",
-    "wcl-check": "node --env-file=.env.local scripts/wcl-check.ts"
+    "wcl-check": "node --env-file=.env.local scripts/wcl-check.ts",
+    "wcl-gaps": "node --env-file=.env.local scripts/wcl-gaps.ts"
   },
   "dependencies": {
     "preact": "^11.3.0"

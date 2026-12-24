@@ -23,7 +23,8 @@ so nothing here comes from them. The schema can be read by GraphQL introspection
 in one query through aliases. Refused rankings come back as `{ error }` with HTTP 200.
 
 An entry: `name, class, spec, amount` (DPS)`, duration` (ms)`, startTime, report { code, fightID, startTime }, guild, server,
-bracketData` (item level)`, faction, size`; with `includeCombatantInfo: true` also `talents, gear`.
+bracketData` (item level)`, faction, size`; a hidden entry has `hidden: true` and no
+`server` (1 of the 1,500 read); with `includeCombatantInfo: true` also `talents, gear`.
 
 Encounter IDs equal the combat log's for Hyjal Summit and Barrow Deeps (3491 Chillhowl, 3486 Elder Tangleclaw, 3489 Khalith,
 3484 Amethrax). Onyxia is 251084 on WCL. IDs with a leading 5 (53486) returned no rankings.
