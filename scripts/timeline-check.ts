@@ -3,6 +3,12 @@
 import { isOwnBuild } from '../src/core/build.ts'
 import { inWindow, overlap, without, type Segment } from '../src/core/pull.ts'
 import type { Report, SharedPull } from '../src/core/shared.ts'
+import { round1 } from '../src/core/num.ts'
+import type { OwnPull as BeastMasteryPull } from '../src/specs/beast-mastery/report.ts'
+import type { Rules as BeastMasteryRules } from '../src/specs/beast-mastery/rules.ts'
+import {
+  affordable, autoShotGaps, bossSegments, cooldownHolds, petGaps, type Timeline as BeastMasteryTimeline,
+} from '../src/specs/beast-mastery/timeline.ts'
 import type { Pull } from '../src/specs/deep-sub/report.ts'
 import type { Rules } from '../src/specs/deep-sub/rules.ts'
 import { readyWindows, type Timeline } from '../src/specs/deep-sub/timeline.ts'
@@ -143,5 +149,54 @@ export const checkEnhancementTimelines = (report: Report, timelines: (Enhancemen
     }
     for (const aura of spec.self_auras) {
       checkUptime(`self_uptime_pct.${aura}`, tl.buffs.filter((a) => a.aura === aura), pull.self_uptime_pct[aura], pull, tl, fail)
+    }
+  })
+
+export const checkBeastMasteryTimelines = (report: Report, timelines: (BeastMasteryTimeline | undefined)[], { spec }: BeastMasteryRules): string[] =>
+  checkAll<BeastMasteryPull, BeastMasteryTimeline>(report, timelines, spec, (pull, tl, fail) => {
+    const near = (key: string, got: number, want: number) => {
+      if (Math.abs(got - want) > 0.1001) fail(key, `timeline ${got.toFixed(2)} ≠ report ${want}`)
+    }
+    // Entry by entry, every number named in `keys`.
+    const list = <K extends string>(key: string, keys: K[], got: Record<K, number>[], want: Record<K, number>[]) => {
+      if (got.length !== want.length) fail(key, `timeline ${got.length} ≠ report ${want.length}`)
+      else got.forEach((g, i) => keys.forEach((k) => near(`${key}[${i}].${k}`, g[k], want[i][k])))
+    }
+    list('auto_shot_gaps', ['from_s', 'gap_s'], autoShotGaps(tl, spec).map((g) => ({ from_s: g.from, gap_s: g.held_s })), pull.auto_shot_gaps)
+    list('pet.idle_gaps', ['from_s', 'gap_s'], petGaps(tl, spec.pet.min_idle_s).map((g) => ({ from_s: g.from, gap_s: g.held_s })), pull.pet.idle_gaps)
+    const deaths = tl.pet_lives.filter(({ to, died }) => died && tl.alive.some(([a, b]) => a <= to && to < b))
+    list('pet.deaths', ['at_s'], deaths.map((l) => ({ at_s: l.to })), pull.pet.deaths)
+
+    for (const spell of spec.held_cooldowns) {
+      const holds = cooldownHolds(tl, pull, spell, spec)
+      const want = pull.cooldown_holds[spell]
+      const key = `cooldown_holds.${spell}`
+      list(key, ['ready_s', 'held_s', 'affordable_s'], holds.map((h) => ({ ready_s: h.from, held_s: h.held_s, affordable_s: h.affordable_s })), want)
+      const used = (hs: { used: boolean }[]) => hs.map((h) => h.used).join(', ')
+      if (used(holds) !== used(want)) fail(`${key}.used`, `timeline ${used(holds)} ≠ report ${used(want)}`)
+    }
+
+    const boss = bossSegments(tl)
+    const spansOf = (spans: { aura: string; from: number; to: number }[], aura: string) => spans.filter((a) => a.aura === aura)
+    const down = without(boss, spansOf(tl.auras, spec.sting).map(({ from, to }): Segment => [from, to]))
+    const seconds = (segs: Segment[]) => round1(down.reduce((sum, [a, b]) => sum + overlap(a, b, segs), 0))
+    near('sting.down_s', seconds(boss), pull.sting.down_s)
+    near('sting.down_affordable_s', seconds(affordable(tl, spec.mana_costs[spec.sting])), pull.sting.down_affordable_s)
+
+    // The samples from before the pull are not in the report's mana.
+    const mana = tl.mana.filter((s) => s.t >= 0).map(pctAfter)
+    if ((mana.length === 0) !== (pull.mana.min_pct === null)) fail('mana', `timeline ${mana.length} samples, report ${pull.mana.min_pct}`)
+    else if (pull.mana.min_pct !== null && pull.mana.end_pct !== null) {
+      near('mana.min_pct', Math.min(...mana), pull.mana.min_pct)
+      near('mana.end_pct', mana[mana.length - 1], pull.mana.end_pct)
+    }
+
+    if (pull.boss_s === 0) return
+    const { mark, trueshot, aspect_prefix } = spec.support
+    checkUptime('support.hunters_mark_pct', spansOf(tl.auras, mark), pull.support.hunters_mark_pct, pull, tl, fail)
+    checkUptime('support.trueshot_pct', spansOf(tl.buffs, trueshot), pull.support.trueshot_pct, pull, tl, fail)
+    const aspects = tl.buffs.map((b) => b.aura).filter((name) => name.startsWith(aspect_prefix))
+    for (const name of new Set([...aspects, ...Object.keys(pull.support.aspects)])) {
+      checkUptime(`support.aspects.${name}`, spansOf(tl.buffs, name), pull.support.aspects[name] ?? 0, pull, tl, fail)
     }
   })

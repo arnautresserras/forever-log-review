@@ -11,7 +11,7 @@ interface PetLife { from: number; to: number; died: boolean; unit: string }
 
 // The player's pets and hawks in the whole log. The owner is in the advanced block of the pet's own swings
 // and casts, and in its summon.
-function units({ log, guid, spec }: PullCtx) {
+export function units({ log, guid, spec }: PullCtx) {
   const pets = new Set<string>()
   const hawks = new Set<string>()
   for (const e of log) {
@@ -25,7 +25,7 @@ function units({ log, guid, spec }: PullCtx) {
 
 // Each pet's lives in the pull, and the times it swung or cast. A dead or dismissed pet comes back only by a
 // summon or as another unit: its last hits can be logged after it is gone.
-function petLives({ log, enc, guid, spec }: PullCtx, pets: Set<string>) {
+export function petLives({ log, enc, guid, spec }: PullCtx, pets: Set<string>) {
   const lives: PetLife[] = []
   const acts: number[] = []
   const gone = new Set<string>()

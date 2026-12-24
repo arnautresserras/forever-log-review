@@ -63,7 +63,7 @@ Links: [ROADMAP](../ROADMAP.md) M13 · follows the pattern of [013](../implement
 | T05 | [Hunter metrics in TS](tasks/T05-core-metrics.md) | M | done | T03, T04 | no |
 | T06 | [Findings and score](tasks/T06-findings-score.md) | M | done | T05 | no |
 | T07 | [Feigns in the shared views](tasks/T07-feign-views.md) | S | done | T02 | no |
-| T08 | [Hunter timeline](tasks/T08-timeline.md) | M | todo | T06, T07 | no |
+| T08 | [Hunter timeline](tasks/T08-timeline.md) | M | done | T06, T07 | no |
 | T09 | [Pull card and registration](tasks/T09-card.md) | M | todo | T08 | human: Arnau, before any push |
 | T10 | [Night summary and History](tasks/T10-night.md) | S | todo | T09 | human: Arnau |
 | T11 | [Start page, docs and close-out](tasks/T11-close-out.md) | S | todo | T10 | live: the hunter, on the site |

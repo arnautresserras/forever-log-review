@@ -120,6 +120,20 @@ function TimelineChart({ view }: { view: TimelineView }) {
               )
             })}
             {view.lanes.map((l, i) =>
+              l.shaded?.map((s, j) => {
+                const h = laneHeight(l) - (l.kind === 'tall' ? 8 : 4)
+                return (
+                  <g key={`${i}-${j}`} class={`tl-window ${s.tier?.toLowerCase() ?? 'none'}`}>
+                    <title>{s.title}</title>
+                    <rect class="tl-ready" x={x(s.from)} y={laneTops[i] + 2} width={x(s.to) - x(s.from)} height={h} />
+                    {s.tier && s.held.map(([a, b], k) => (
+                      <rect key={k} class="tl-held" x={x(a)} y={laneTops[i] + 2} width={x(b) - x(a)} height={h} />
+                    ))}
+                  </g>
+                )
+              }),
+            )}
+            {view.lanes.map((l, i) =>
               l.marks.map((m, j) => {
                 const ty = laneTops[i]
                 if (l.kind === 'tall') {

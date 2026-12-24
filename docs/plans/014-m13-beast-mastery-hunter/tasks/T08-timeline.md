@@ -1,7 +1,7 @@
 ---
 id: T08
 title: Hunter timeline
-status: todo
+status: done
 size: M
 depends_on: [T06, T07]
 verifier: opus
@@ -70,4 +70,11 @@ A Beast Mastery pull has a stored timeline and the view the pull card draws from
 
 ## As built
 
+- Gaps and holds use a new optional `Lane.shaded`, drawn in their own lane; `windows` is empty, as it bands every lane.
+- A FIX hold is filled only where the mana covered the spell.
+- A pet death is a "Death" icon among the Pet lane's marks, not a tick.
+- `rules.json` has a new `timeline` key with the buff rows' names.
+
 ## Verification log
+
+- 2026-12-24 PASS (opus), 0 gaps fixed

@@ -10,7 +10,8 @@ export const PX_PER_S_MIN = 3
 export interface Marker { kind: 'death' | 'rez' | 'feign'; s: number; label: string; sub: string; row: number }
 export interface Mark { t: number; spell: string; title: string; highlight: boolean }
 // The `tall` lane carries the windows. An `icons` lane mixes spells, so each mark is its spell's icon.
-export interface Lane { name: string; kind: 'tall' | 'line' | 'icons'; marks: Mark[] }
+// `shaded` stretches are the lane's own, where `LaneWindow`s cover every lane.
+export interface Lane { name: string; kind: 'tall' | 'line' | 'icons'; marks: Mark[]; shaded?: Omit<LaneWindow, 'label'>[] }
 // A stretch over the lanes, its `label` above it. `held` spans are filled in the tall lane when there is a tier.
 export interface LaneWindow { from: number; to: number; label: string; tier: 'FIX' | 'WATCH' | undefined; held: [number, number][]; title: string }
 export interface Span { from: number; to: number; title: string }

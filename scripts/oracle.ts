@@ -2,13 +2,14 @@ import { spawnSync } from 'node:child_process'
 import { createReadStream, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createParser, findPlayer, type Facts } from '../src/core/parse.ts'
 import { buildReport as beastMasteryReport } from '../src/specs/beast-mastery/report.ts'
+import { buildTimelines as beastMasteryTimelines } from '../src/specs/beast-mastery/timeline.ts'
 import { buildReport as enhancementReport } from '../src/specs/enhancement/report.ts'
 import { buildTimelines as enhancementTimelines } from '../src/specs/enhancement/timeline.ts'
 import type { Report } from '../src/core/shared.ts'
 import type { Timeline } from '../src/specs/deep-sub/timeline.ts'
 import { compare } from './compare.ts'
 import { loadBeastMasteryRules, loadEnhancementRules, loadRules, loadSpec } from './rules.ts'
-import { checkEnhancementTimelines, checkTimelines } from './timeline-check.ts'
+import { checkBeastMasteryTimelines, checkEnhancementTimelines, checkTimelines } from './timeline-check.ts'
 
 const SPEC_IDS = ['deep-sub', 'enhancement', 'beast-mastery'] as const
 type SpecId = (typeof SPEC_IDS)[number]
@@ -61,9 +62,12 @@ function runOracle(log: string, name: string, spec: SpecId, out: string): boolea
 }
 
 // Plan 007 D9: the timeline primitives agree with the oracle-checked report.
-function timelinesOk(file: string | undefined, facts: Facts, guid: string, report: Report, spec: Exclude<SpecId, 'beast-mastery'>): boolean {
+function timelinesOk(file: string | undefined, facts: Facts, guid: string, report: Report, spec: SpecId): boolean {
   let timelines, failures
-  if (spec === 'enhancement') {
+  if (spec === 'beast-mastery') {
+    timelines = beastMasteryTimelines(facts, guid, beastMasteryRules)
+    failures = checkBeastMasteryTimelines(report, timelines, beastMasteryRules)
+  } else if (spec === 'enhancement') {
     timelines = enhancementTimelines(facts, guid, enhancementRules)
     failures = checkEnhancementTimelines(report, timelines, enhancementRules)
   } else {
@@ -95,8 +99,7 @@ async function check(log: string, name: string, spec: SpecId, oracleOut: string)
   if (strict) {
     for (const key of new Set(r.notImplemented.map((p) => p.replace(/\[\d+\]/g, '[]')))) console.log(`  not implemented ${key}`)
   }
-  // Beast Mastery has no timeline yet (plan 014 T08).
-  return (spec === 'beast-mastery' || timelinesOk(file, facts, guid, report, spec)) && r.ok
+  return timelinesOk(file, facts, guid, report, spec) && r.ok
 }
 
 const mtime = (p: string) => statSync(p).mtimeMs

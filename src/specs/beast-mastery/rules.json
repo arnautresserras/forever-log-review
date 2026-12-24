@@ -31,6 +31,7 @@
   "pet": { "hawk_summon": "Summon Hawk", "dismiss": "Dismiss Pet", "min_idle_s": 5 },
   "support": { "mark": "Hunter's Mark", "trueshot": "Trueshot Aura", "aspect_prefix": "Aspect of" },
   "mana_items": ["Restore Mana", "Dark Rune", "Demonic Rune"],
+  "timeline": { "self_buffs": ["Rapid Fire", "Blood Fury", "Trueshot Aura"], "pet_buffs": ["Bestial Wrath"] },
   "top_rank": {
     "Bestial Wrath": [19574],
     "Rapid Fire": [3045],

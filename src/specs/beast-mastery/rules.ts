@@ -15,6 +15,8 @@ export interface SpecRules extends BaseRules {
   pet: { hawk_summon: string; dismiss: string; min_idle_s: number }
   support: { mark: string; trueshot: string; aspect_prefix: string }
   mana_items: string[]
+  // The timeline's buff rows, besides the aspects: the ones on the player, and the ones the log puts on the pet.
+  timeline: { self_buffs: string[]; pet_buffs: string[] }
   findings: FindingRules
   score: ScoreRules
 }
