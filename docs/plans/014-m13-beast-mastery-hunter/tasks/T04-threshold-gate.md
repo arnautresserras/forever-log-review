@@ -1,7 +1,7 @@
 ---
 id: T04
 title: Threshold table and gate
-status: agent-verified
+status: done
 size: S
 depends_on: [T03]
 verifier: default
@@ -59,4 +59,5 @@ Arnau has one table with the sim beside every raid pull of the hunter, and has s
 
 ## Verification log
 
-- 2026-12-24 PASS (default model), 1 gap fixed; gate pending
+- 2026-12-24 PASS (default model), 1 gap fixed
+- 2026-12-24 gate PASS (Arnau): all proposed limits and answers accepted, plan.md D11–D15

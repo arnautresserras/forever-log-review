@@ -44,6 +44,11 @@ Links: [ROADMAP](../ROADMAP.md) M13 · follows the pattern of [013](../implement
 | D8 | Baseline: the sim export saved 2026-12-24 00:34, with 2 runes and 2 mana potions | The first export had none | Yes |
 | D9 | The hunter's data is the spec's own pull and timeline keys; no history schema change | Not new shared keys, which need a migration | Yes until stored |
 | D10 | Pet deaths and idle time count only while the hunter is alive | The pet dies after a wipe or a feign too | Yes |
+| D11 | Limits (Arnau, T04 gate). Auto Shot gaps: 15 s per minute or more, summing gaps of 4 s or more. Serpent Sting: under 80%, time down without the mana for it left out of the pull's time. Bestial Wrath or Rapid Fire: longest affordable hold 20 s or more. Hawk slot idle: 30 s per minute or more. Aimed Shot idle at 310 mana: 30 s per minute or more. Pet deaths: 1 or more. Longest pet gap: 10 s or more | None fires on the sim. Not the lower candidates: they flag brief waits and one-off moves | Yes |
+| D12 | The card's DPS includes the pet and the hawks (Arnau) | They are 39–53% of the hunter's boss damage | Yes |
+| D13 | A pet death is always a FIX, and it shows the killing hit (Arnau) | Not judging which hits were avoidable: the hunter can | Yes |
+| D14 | Bestial Wrath held to the pull's end is flagged like any other hold (Arnau) | Not excusing a save for the end | Yes |
+| D15 | The Aimed Shot INFO suggests rank 1 only when mana is short (Arnau) | Not as a replacement for the top rank, which the sim casts 8 times | Yes |
 
 ## Tasks
 
@@ -52,11 +57,11 @@ Links: [ROADMAP](../ROADMAP.md) M13 · follows the pattern of [013](../implement
 | T01 | [Convert the hunter's sim log](tasks/T01-convert-sim.md) | M | done | — | no |
 | T02 | [Feign Death and Auto Shot damage in the shared metrics](tasks/T02-feign-and-range.md) | S | done | — | no |
 | T03 | [Hunter metrics in the oracle](tasks/T03-oracle-metrics.md) | M | done | T01, T02 | no |
-| T04 | [Threshold table and gate](tasks/T04-threshold-gate.md) | S | agent-verified | T03 | human (gate): Arnau |
+| T04 | [Threshold table and gate](tasks/T04-threshold-gate.md) | S | done | T03 | human (gate): Arnau |
 
 ## After the gate
 
-Written once Arnau has ruled on T04's table:
+Arnau ruled on T04's table on 2026-12-24 (D11–D15). These still need their own planning session:
 
 - Hunter metrics in TypeScript, matching the oracle.
 - Findings and score.
@@ -73,9 +78,4 @@ Written once Arnau has ruled on T04's table:
 
 ## Open questions
 
-| Question | Owner | Needed by |
-|---|---|---|
-| Does the card's DPS include the pet? It is about half of the hunter's damage; proposed: yes | Arnau | T04 |
-| Is a pet death always a FIX, whatever killed it? | Arnau | T04 |
-| May Bestial Wrath be saved near the end of a fight? | Arnau | T04 |
-| The sim casts top-rank Aimed Shot 8 times and rank 1 14 times. Does the INFO still suggest rank 1? | Arnau | T04 |
+None.
