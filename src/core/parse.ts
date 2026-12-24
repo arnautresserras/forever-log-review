@@ -110,7 +110,11 @@ function toEvent(t: number, f: string[]): Ev | undefined {
     }
     return ev
   }
-  if (kind === 'UNIT_DIED') return ev
+  if (kind === 'UNIT_DIED') {
+    // Plan 014 D2: a Feign Death is a UNIT_DIED ending in 1. It is not a death.
+    if (f[f.length - 1] === '1') ev.kind = 'UNIT_FEIGNED'
+    return ev
+  }
   ev.spellId = Number(f[9])
   ev.spell = f[10]
   if (kind === 'SPELL_CAST_SUCCESS') {

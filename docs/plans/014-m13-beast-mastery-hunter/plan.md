@@ -50,7 +50,7 @@ Links: [ROADMAP](../ROADMAP.md) M13 · follows the pattern of [013](../implement
 | ID | Task | Size | Status | Depends on | Live / human check |
 |---|---|---|---|---|---|
 | T01 | [Convert the hunter's sim log](tasks/T01-convert-sim.md) | M | done | — | no |
-| T02 | [Feign Death and Auto Shot damage in the shared metrics](tasks/T02-feign-and-range.md) | S | todo | — | no |
+| T02 | [Feign Death and Auto Shot damage in the shared metrics](tasks/T02-feign-and-range.md) | S | done | — | no |
 | T03 | [Hunter metrics in the oracle](tasks/T03-oracle-metrics.md) | M | todo | T01, T02 | no |
 | T04 | [Threshold table and gate](tasks/T04-threshold-gate.md) | S | todo | T03 | human (gate): Arnau |
 

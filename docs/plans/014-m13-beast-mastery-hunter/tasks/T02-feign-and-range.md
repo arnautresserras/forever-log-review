@@ -1,7 +1,7 @@
 ---
 id: T02
 title: Feign Death and Auto Shot damage in the shared metrics
-status: todo
+status: done
 size: S
 depends_on: []
 verifier: default
@@ -55,3 +55,5 @@ The oracle and the TS core no longer report a Feign Death as a death, and count 
 ## As built
 
 ## Verification log
+
+- 2026-12-24 PASS (opus), 1 gap fixed

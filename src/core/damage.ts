@@ -4,7 +4,7 @@ import { round1 } from './num.ts'
 import { tagOf } from './rules.ts'
 import type { SharedCtx } from './shared.ts'
 
-const PLAYER_DAMAGE = new Set(['SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'SWING_DAMAGE'])
+const PLAYER_DAMAGE = new Set(['SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'RANGE_DAMAGE', 'SWING_DAMAGE'])
 
 const add = <K>(m: Map<K, number>, k: K, v: number) => m.set(k, (m.get(k) ?? 0) + v)
 

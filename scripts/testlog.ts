@@ -107,7 +107,8 @@ export const aura = (at: number, kind: AuraKind, src: Unit, dst: Unit, s: Spell,
 export const summon = (at: number, src: Unit, dst: Unit, s: Spell) =>
   line(at, `${base('SPELL_SUMMON', src, dst)},${spellPart(s)}`)
 
-export const died = (at: number, u: Unit) => line(at, `${base('UNIT_DIED', NOBODY, u)},0`)
+// A Feign Death is a UNIT_DIED ending in 1.
+export const died = (at: number, u: Unit, feigned = false) => line(at, `${base('UNIT_DIED', NOBODY, u)},${feigned ? 1 : 0}`)
 
 export const res = (at: number, src: Unit, dst: Unit) =>
   line(at, `${base('SPELL_RESURRECT', src, dst)},20484,"Rebirth",0x8`)

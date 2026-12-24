@@ -51,14 +51,14 @@ export function bossGuids(events: Ev[], names: string[]): Set<string> {
   return new Set([...taken].sort((a, b) => b[1] - a[1]).slice(0, 1).map(([guid]) => guid))
 }
 
-// As the oracle: a death closes a segment, and a res or the player's own cast while dead opens one:
-// Reincarnation has no event (plan 013 D9). Only a segment still open at pull end starts at the
+// As the oracle: a death or a feign closes a segment, and a res or the player's own cast opens one:
+// Reincarnation and the end of a feign have no event (plan 013 D9, plan 014 D2). Only a segment still open at pull end starts at the
 // player's first cast after the res (or at pull end).
 export function aliveSegments(events: Ev[], enc: Encounter, guid: string): Segment[] {
   const segs: Segment[] = []
   let s: number | null = enc.start
   for (const e of events) {
-    if (e.kind === 'UNIT_DIED' && e.dst === guid && s !== null) {
+    if ((e.kind === 'UNIT_DIED' || e.kind === 'UNIT_FEIGNED') && e.dst === guid && s !== null) {
       segs.push([s, e.t])
       s = null
     }

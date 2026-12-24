@@ -38,7 +38,10 @@ class Log:
         self.events = []
         for line in open(path, encoding='utf-8'):
             t, _, rest = line.rstrip('\n').partition('  ')
-            self.events.append((ts(t), next(csv.reader([rest]))))
+            r = next(csv.reader([rest]))
+            # Plan 014 D2: a Feign Death is a UNIT_DIED ending in 1. It is not a death.
+            if r[0] == 'UNIT_DIED' and r[-1] == '1': r[0] = 'UNIT_FEIGNED'
+            self.events.append((ts(t), r))
         self.me = next(r[1] for t, r in self.events if len(r) > 2 and r[2] == player)
         self.encounters, cur = [], None
         for i, (t, r) in enumerate(self.events):
@@ -49,9 +52,10 @@ class Log:
 def alive_segments(ev, st, en, me):
     segs, s = [], st
     for t, r in ev:
-        if r[0] == 'UNIT_DIED' and r[5] == me and s is not None: segs.append((s, t)); s = None
+        if r[0] in ('UNIT_DIED', 'UNIT_FEIGNED') and r[5] == me and s is not None: segs.append((s, t)); s = None
         if r[0] == 'SPELL_RESURRECT' and r[5] == me and s is None: s = t
         # Plan 013 D9: Reincarnation has no event, so the player's own cast while dead opens a life.
+        # The same cast ends a feign (plan 014 D2).
         if r[0] == 'SPELL_CAST_SUCCESS' and r[1] == me and s is None: s = t
     if s is not None:
         if s != st:  # count a res from the player's first action after it
@@ -170,7 +174,7 @@ class Pull:
 
         for t, r in self.ev:
             k = r[0]
-            if k in ('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'SWING_DAMAGE') and r[1] == me and r[5] in bosses:
+            if k in ('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'RANGE_DAMAGE', 'SWING_DAMAGE') and r[1] == me and r[5] in bosses:
                 adv = SWING_ADV if k == 'SWING_DAMAGE' else SPELL_ADV
                 amt = float(r[adv + ADV_LEN]); self.dmg_boss += amt
                 self.by_ability['Melee' if k == 'SWING_DAMAGE' else r[10]] += amt
