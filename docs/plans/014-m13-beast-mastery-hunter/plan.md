@@ -17,17 +17,16 @@ Links: [ROADMAP](../ROADMAP.md) M13 · follows the pattern of [013](../implement
 
 ## Current state
 
-- At `d8190c5`: 409 tests, typecheck, lint and `npm run oracle -- --strict` pass.
-- `npm run test-logs` fails until T01: `test-logs/sim/bm-baseline.csv` (untracked) has no profile.
-- A `UNIT_DIED` line ending in `1` is a Feign Death. The oracle and the core count it as a death.
-- The player's own damage leaves out `RANGE_DAMAGE`, which is what Auto Shot logs.
+- At `8c2b3fe`: 437 tests, typecheck, lint and `npm run oracle -- --strict` pass.
+- The oracle reports every hunter metric. The TS core has none of them, and does not know the hunter's talents.
+- The shared views read a feign as a death followed by a battle-rez.
 - Guides are thin: Method gives an opener and "press what is off cooldown, mind your mana". The sim and Arnau's rulings
   set the rules.
 
 ## Constraints
 
 - `fixtures/` exists only on Arnau's PC: every task runs there. Never commit the hunter's name or a real log line.
-- `src/icons.json` has an uncommitted change that is not this plan's: leave it out of every commit.
+- `src/icons.json` shows as modified but equals the committed file. Only T09 commits it.
 - Pushing `main` deploys. Nothing is pushed until the card's human check passes.
 
 ## Decisions
@@ -45,10 +44,13 @@ Links: [ROADMAP](../ROADMAP.md) M13 · follows the pattern of [013](../implement
 | D9 | The hunter's data is the spec's own pull and timeline keys; no history schema change | Not new shared keys, which need a migration | Yes until stored |
 | D10 | Pet deaths and idle time count only while the hunter is alive | The pet dies after a wipe or a feign too | Yes |
 | D11 | Limits (Arnau, T04 gate). Auto Shot gaps: 15 s per minute or more, summing gaps of 4 s or more. Serpent Sting: under 80%, time down without the mana for it left out of the pull's time. Bestial Wrath or Rapid Fire: longest affordable hold 20 s or more. Hawk slot idle: 30 s per minute or more. Aimed Shot idle at 310 mana: 30 s per minute or more. Pet deaths: 1 or more. Longest pet gap: 10 s or more | None fires on the sim. Not the lower candidates: they flag brief waits and one-off moves | Yes |
-| D12 | The card's DPS includes the pet and the hawks (Arnau) | They are 39–53% of the hunter's boss damage | Yes |
+| D12 | DPS on the card and in the night table, and the damage share bars, include the pet and the hawks (Arnau) | They are 39–53% of the hunter's boss damage, and raid rank counts them; not the hunter alone | Yes |
 | D13 | A pet death is always a FIX, and it shows the killing hit (Arnau) | Not judging which hits were avoidable: the hunter can | Yes |
 | D14 | Bestial Wrath held to the pull's end is flagged like any other hold (Arnau) | Not excusing a save for the end | Yes |
 | D15 | The Aimed Shot INFO suggests rank 1 only when mana is short (Arnau) | Not as a replacement for the top rank, which the sim casts 8 times | Yes |
+| D16 | No "Not judged" table; mana, mana items, Hunter's Mark, Trueshot Aura and aspects show on the timeline only (Arnau) | Too much on screen; not Enhancement's table | Yes |
+| D17 | The views work out feigns from the stored deaths and alive segments | Not a new shared key, which needs a migration | Yes |
+| D18 | Serpent Sting shows its real %, red only when its finding fires (Arnau) | The limit applies to the judged %, so no 80% line; not showing the judged % | Yes |
 
 ## Tasks
 
@@ -58,18 +60,13 @@ Links: [ROADMAP](../ROADMAP.md) M13 · follows the pattern of [013](../implement
 | T02 | [Feign Death and Auto Shot damage in the shared metrics](tasks/T02-feign-and-range.md) | S | done | — | no |
 | T03 | [Hunter metrics in the oracle](tasks/T03-oracle-metrics.md) | M | done | T01, T02 | no |
 | T04 | [Threshold table and gate](tasks/T04-threshold-gate.md) | S | done | T03 | human (gate): Arnau |
-
-## After the gate
-
-Arnau ruled on T04's table on 2026-12-24 (D11–D15). These still need their own planning session:
-
-- Hunter metrics in TypeScript, matching the oracle.
-- Findings and score.
-- Timeline: shots with Auto Shot gaps, cooldowns and buffs, pet and hawks, mana. A new life after a feign must not read
-  "Battle-rez".
-- Pull card and registration. Shown only: pet damage share, Arcane Shot and hawk counts, Hunter's Mark, Trueshot Aura,
-  aspects, mana, mana items. The findings every spec shares stay on. Human check by Arnau before any push.
-- Night summary, start page, icons, docs and close-out. Live check by the hunter on the site.
+| T05 | [Hunter metrics in TS](tasks/T05-core-metrics.md) | M | todo | T03, T04 | no |
+| T06 | [Findings and score](tasks/T06-findings-score.md) | M | todo | T05 | no |
+| T07 | [Feigns in the shared views](tasks/T07-feign-views.md) | S | todo | T02 | no |
+| T08 | [Hunter timeline](tasks/T08-timeline.md) | M | todo | T06, T07 | no |
+| T09 | [Pull card and registration](tasks/T09-card.md) | M | todo | T08 | human: Arnau, before any push |
+| T10 | [Night summary and History](tasks/T10-night.md) | S | todo | T09 | human: Arnau |
+| T11 | [Start page, docs and close-out](tasks/T11-close-out.md) | S | todo | T10 | live: the hunter, on the site |
 
 ## Risks to watch
 

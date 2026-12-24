@@ -13,3 +13,7 @@ History for this plan. Agents add to it; nobody reads it to do a task.
 - 2026-12-24, T01: a timed cast ends at `Cast Time`, not `Effective Time`: the sim spends Aimed Shot's mana then.
 - 2026-12-24, T01: `SPELL_SUMMON` is written when the hawk arrives, not at the cast: the raid logs do so.
 - 2026-12-24, T01: 17531 and 27869 are in the raid logs, so they carry no "not confirmed by a log" mark.
+- 2026-12-24: "After the gate" became T05–T11, after a second interview. Dropped from that outline: showing pet damage share,
+  cast counts, Hunter's Mark, Trueshot Aura, aspects and mana on the card. Arnau: what is judged is shown, the rest is too much
+  on screen (D16).
+- 2026-12-24: D12 covered only the card's DPS; it now covers the night table and the damage share bars too (Arnau).
