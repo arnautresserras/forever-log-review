@@ -70,12 +70,12 @@ export function timelineContent(p: Pull, tl: Timeline, rules: Rules): TimelineCo
   }
   const capped: Span[] = []
   // As resourceMetrics: the whole interval between two capped samples, if it touches alive time,
-  // minus its part on adds.
+  // minus its parts on adds and with free casts.
   for (let i = 1; i < tl.energy.length; i++) {
     const a = tl.energy[i - 1]
     const b = tl.energy[i]
     if (a.energy >= spec.energy_cap && b.energy >= spec.energy_cap && overlap(a.t, b.t, tl.alive) > 0) {
-      for (const [from, to] of without([[a.t, b.t]], tl.adds)) capped.push({ from, to, title: `Energy capped ${secondsSpan(from, to)}` })
+      for (const [from, to] of without(without([[a.t, b.t]], tl.adds), tl.free)) capped.push({ from, to, title: `Energy capped ${secondsSpan(from, to)}` })
     }
   }
 

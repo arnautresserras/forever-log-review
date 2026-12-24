@@ -40,6 +40,7 @@
     },
     "Well of Sorrow": {
       "name": "Well of Sorrow",
+      "free_cast_auras": { "1293537": "Power Overwhelming" },
       "abilities": {},
       "guide": {
         "Power Overwhelming": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/well-of-sorrow" },

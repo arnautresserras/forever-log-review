@@ -16,6 +16,7 @@ describe('the encounter rules files', () => {
       expect(id).toMatch(/^\d+$/)
       expect(TAGS, a.name).toContain(a.tag)
     }
+    for (const id of Object.keys(enc.free_cast_auras ?? {})) expect(id).toMatch(/^\d+$/)
     for (const [name, g] of Object.entries(enc.guide ?? {})) {
       expect(TAGS, name).toContain(g.tag)
       expect(g.source, name).toMatch(/^https:\/\//)

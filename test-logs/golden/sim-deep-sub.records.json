@@ -191,6 +191,7 @@
     }
    },
    "first_death_mark_s": 2,
+   "free_casts_s": 0,
    "kill": true,
    "lateness_s": {
     "Death Mark": [
@@ -256,7 +257,7 @@
    }
   },
   "savedAt": "2026-01-01T00:00:00.000Z",
-  "schema": 6,
+  "schema": 7,
   "spec": "deep-sub",
   "start": 1797278400,
   "timeline": {
@@ -3083,7 +3084,8 @@
      "energy": 32,
      "t": 175.06
     }
-   ]
+   ],
+   "free": []
   }
  }
 ]

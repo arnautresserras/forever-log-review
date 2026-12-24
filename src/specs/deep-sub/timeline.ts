@@ -9,7 +9,7 @@ import type { SharedTimeline } from '../spec.ts'
 import { DeadlyStacks } from './auras.ts'
 import { cpSpent } from './casts.ts'
 import { cpWalk } from './cp.ts'
-import { ENERGY } from './resources.ts'
+import { ENERGY, freeWindows } from './resources.ts'
 import type { Rules, SpecRules } from './rules.ts'
 
 // Rule-free primitives of one pull (plan 007 D2), stored with the pull in History. Times are
@@ -24,10 +24,12 @@ export interface Timeline extends SharedTimeline {
   // The energy samples resourceMetrics takes. A cast logs the energy before paying `cost`, so the
   // drop shows only at the next sample; a swing costs 0.
   energy: { t: number; energy: number; cost: number }[]
+  // The windows with free casts, outside `adds`.
+  free: [from: number, to: number][]
 }
 
 // The array keys an import checks, next to the shared `alive` and `adds`.
-export const timelineKeys = ['casts', 'cp', 'auras', 'deadly', 'energy'] satisfies (keyof Timeline)[]
+export const timelineKeys = ['casts', 'cp', 'auras', 'deadly', 'energy', 'free'] satisfies (keyof Timeline)[]
 
 // One timeline per pull, in buildReport's order; none for a pull in another build (plan 013 D3). Built in TS only and tied to the oracle-checked
 // report by invariants (plan 007 D1, D9).
@@ -78,15 +80,17 @@ export function buildTimelines(facts: Facts, guid: string, rules: Rules): (Timel
       energy.push({ t: at(e.t), energy: (e.curPower as number[])[0], cost })
     }
 
+    const adds = addWindows(events, enc, guid, bosses, encRules?.adds ?? []).windows
     const inPull = walk.points.filter((p) => p.i >= enc.first && p.i <= enc.last)
     return {
       alive: aliveSegments(events, enc, guid).map(([a, b]): [number, number] => [at(a), at(b)]),
-      adds: addWindows(events, enc, guid, bosses, encRules?.adds ?? []).windows.map(([a, b]): [number, number] => [at(a), at(b)]),
+      adds: adds.map(([a, b]): [number, number] => [at(a), at(b)]),
       casts: playerCasts(events, guid).map((c) => ({ t: at(c.t), spell: c.spell, cp: cpSpent(c.ev) })),
       cp: [{ t: 0, cp: walk.atEvent.get(enc.first) as number }, ...inPull.map((p) => ({ t: at(p.t), cp: p.cp }))],
       auras,
       deadly,
       energy,
+      free: freeWindows(events, enc, guid, adds, encRules).map(([a, b]): [number, number] => [at(a), at(b)]),
     }
   })
 }

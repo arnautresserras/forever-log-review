@@ -3,7 +3,7 @@ from collections import defaultdict, Counter
 from functools import lru_cache
 from pathlib import Path
 
-from shared import SPELL_ADV, SWING_ADV, overlap
+from shared import SPELL_ADV, SWING_ADV, overlap, without
 
 # Deep Sub constants (plan 003 D3), shared with the TS spec module.
 RULES_PATH = Path(__file__).resolve().parents[2] / 'src' / 'specs' / 'deep-sub' / 'rules.json'
@@ -12,8 +12,8 @@ KEY_ORDER = (
     'pull', 'encounter', 'encounter_id', 'kill', 'duration_s', 'alive_s', 'alive_segments', 'boss_s', 'add_segments',
     'add_units', 'crippling_only', 'died_at_s', 'deaths', 'tank_hits', 'boss_dps_alive', 'damage_share', 'uptime_pct',
     'casts', 'casts_on_boss', 'cast_ids', 'possible', 'lateness_s', 'finisher_cp', 'death_mark_bleed_ctx',
-    'death_mark_waits', 'cp_check', 'first_death_mark_s', 'energy_capped_s', 'energy_wasted', 'cp_wasted', 'deadly',
-    'avoidable_hits', 'raid_rank',
+    'death_mark_waits', 'cp_check', 'first_death_mark_s', 'energy_capped_s', 'free_casts_s', 'energy_wasted', 'cp_wasted',
+    'deadly', 'avoidable_hits', 'raid_rank',
 )
 
 def is_finisher(r): return len(r[SPELL_ADV + 10].split('|')) > 1
@@ -31,6 +31,17 @@ def cp_at_start(log, cp_cap):
         elif k == 'SPELL_ENERGIZE' and r[-2] == '4': cp = min(cp_cap, cp + int(float(r[-4])))
         elif k == 'SPELL_CAST_SUCCESS' and is_finisher(r): cp = 0
     return at_start
+
+def free_windows(p):
+    # While an aura that makes every ability free is on me, whoever put it there, full energy wastes nothing.
+    # Outside add windows, whose time is already left out.
+    auras, wins, on = p.rules.get('free_cast_auras', {}), [], None
+    for t, r in p.ev:
+        if r[0] not in ('SPELL_AURA_APPLIED', 'SPELL_AURA_REMOVED') or r[5] != p.me or r[9] not in auras: continue
+        if r[0] == 'SPELL_AURA_APPLIED': on = t
+        elif on is not None: wins.append((on, t)); on = None
+    if on is not None: wins.append((on, p.en))
+    return without(wins, p.adds)
 
 def pull_keys(p, spec):
     ev, st, en, me, bosses, casts = p.ev, p.st, p.en, p.me, p.bosses, p.casts
@@ -93,7 +104,8 @@ def pull_keys(p, spec):
             else: dp_on[unit], dp_removed_at[unit] = 0, t
     dp_advance(en)
 
-    capped = sum(t2 - t1 - overlap(t1, t2, p.adds) for (t1, e1), (t2, e2) in zip(energy_samples, energy_samples[1:])
+    free = free_windows(p)
+    capped = sum(t2 - t1 - overlap(t1, t2, p.adds) - overlap(t1, t2, free) for (t1, e1), (t2, e2) in zip(energy_samples, energy_samples[1:])
                  if e1 >= spec['energy_cap'] and e2 >= spec['energy_cap'] and overlap(t1, t2, p.segs) > 0)
 
     dm_idx = [i for i, c in enumerate(casts) if c['spell'] == 'Death Mark']
@@ -123,6 +135,7 @@ def pull_keys(p, spec):
         death_mark_bleed_ctx=dict(Counter(bleed_ctx(casts[i]) for i in dm_idx)),
         death_mark_waits=dm_waits, cp_check=cp_check,
         first_death_mark_s=round((casts[dm_idx[0]]['t'] if dm_idx else en) - st, 1),
-        energy_capped_s=round(capped, 1), energy_wasted=round(energy_waste), cp_wasted=dict(cp_waste),
+        energy_capped_s=round(capped, 1), free_casts_s=round(sum(overlap(a, b, p.bsegs) for a, b in free), 1),
+        energy_wasted=round(energy_waste), cp_wasted=dict(cp_waste),
         deadly=dict(avg_stacks=round(p.per_boss_time(dp_area), 2), pct_at_5=round(p.per_boss_time(dp5) * 100, 1), drops=dp_drops),
     )

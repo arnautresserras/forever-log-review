@@ -30,6 +30,8 @@ const expected: Record<string, [number, string][]> = {
   'early-death': [
     [1, 'late-first-dm'], [1, 'avoidable-death'], [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'casts-vs-possible'], [1, 'low-rank'],
   ],
+  // Energy capped for 1.5 s of the 20 s in which abilities cost energy.
+  'free-casts': [[1, 'late-first-dm'], [1, 'energy-capped'], [1, 'bleed-uptime'], [1, 'casts-vs-possible'], [1, 'low-rank']],
   'ground-effect': [
     [1, 'late-first-dm'], [1, 'avoidable-death'], [1, 'avoidable-hits'], [1, 'bleed-uptime'], [1, 'casts-vs-possible'],
   ],

@@ -84,6 +84,7 @@
    },
    "first_death_mark_s": 1.0,
    "energy_capped_s": 0,
+   "free_casts_s": 0,
    "energy_wasted": 0,
    "cp_wasted": {},
    "deadly": {
@@ -179,6 +180,7 @@
    },
    "first_death_mark_s": 1.0,
    "energy_capped_s": 0,
+   "free_casts_s": 0,
    "energy_wasted": 0,
    "cp_wasted": {},
    "deadly": {
@@ -274,6 +276,7 @@
    },
    "first_death_mark_s": 1.0,
    "energy_capped_s": 0,
+   "free_casts_s": 0,
    "energy_wasted": 0,
    "cp_wasted": {},
    "deadly": {

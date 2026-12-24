@@ -76,6 +76,7 @@
     "Rupture": {}
    },
    "first_death_mark_s": 1,
+   "free_casts_s": 0,
    "kill": true,
    "lateness_s": {
     "Death Mark": [
@@ -104,7 +105,7 @@
    }
   },
   "savedAt": "2026-01-01T00:00:00.000Z",
-  "schema": 6,
+  "schema": 7,
   "spec": "deep-sub",
   "start": 1796686800,
   "timeline": {
@@ -172,7 +173,8 @@
      "energy": 100,
      "t": 16
     }
-   ]
+   ],
+   "free": []
   }
  },
  {
@@ -252,6 +254,7 @@
     "Rupture": {}
    },
    "first_death_mark_s": 1,
+   "free_casts_s": 0,
    "kill": true,
    "lateness_s": {
     "Death Mark": [
@@ -280,7 +283,7 @@
    }
   },
   "savedAt": "2026-01-01T00:00:00.000Z",
-  "schema": 6,
+  "schema": 7,
   "spec": "deep-sub",
   "start": 1796687520,
   "timeline": {
@@ -348,7 +351,8 @@
      "energy": 100,
      "t": 16
     }
-   ]
+   ],
+   "free": []
   }
  },
  {
@@ -428,6 +432,7 @@
     "Rupture": {}
    },
    "first_death_mark_s": 1,
+   "free_casts_s": 0,
    "kill": true,
    "lateness_s": {
     "Death Mark": [
@@ -456,7 +461,7 @@
    }
   },
   "savedAt": "2026-01-01T00:00:00.000Z",
-  "schema": 6,
+  "schema": 7,
   "spec": "deep-sub",
   "start": 1796688300,
   "timeline": {
@@ -524,7 +529,8 @@
      "energy": 100,
      "t": 16
     }
-   ]
+   ],
+   "free": []
   }
  }
 ]

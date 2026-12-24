@@ -2,6 +2,7 @@
   "encounters": {
     "Testguide": {
       "name": "Testguide",
+      "free_cast_auras": { "1399906": "Test Surge" },
       "abilities": {
         "1399905": { "name": "Test Pool", "tag": "unavoidable" }
       },

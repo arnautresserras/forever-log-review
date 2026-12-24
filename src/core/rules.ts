@@ -14,6 +14,8 @@ export interface EncounterRules {
   bosses?: string[]
   // Units whose time counts as add time, not boss time (plan 011 D3).
   adds?: string[]
+  // Auras that make every ability of the player free while up, name by spell ID.
+  free_cast_auras?: Record<string, string>
   // Keyed by spell ID, confirmed by a log.
   abilities: Record<string, { name: string; tag: string }>
   // A guide's tags, keyed by spell name, for spells whose ID no log has confirmed (plan 011 D7).

@@ -16,8 +16,12 @@ History for this plan. Agents add to it; nobody reads it to do a task.
 - (T02, fixed) `rules/encounters/barrow-deeps.json` keyed the two-boss fight by its guide name, "Ravus and Darlissa". The log calls it
   "Torment of the Sayaad", ID 3485, so its `bosses` never applied and a pull was measured on one of the two. On one 23 December wipe that
   was the one the player never hit: 0% uptimes and 0 boss DPS. Now keyed by 3485: WCL and the log agree on all four pulls.
-- (T02, open) On Well of Sorrow energy read 100 at most samples (137 of 194 s) through 92 Hemorrhages. It looks like the fight refills
-  energy, so "Energy capped" would be a false FIX there. Cause not confirmed.
+- (T02, fixed) On Well of Sorrow the aura Power Overwhelming (1293537) makes every ability cost 0 energy, so "Energy capped" was a false
+  FIX there (Arnau, confirmed in the 23 December log: up 155 of 194 s, 126 of 152 casts free, none on any other boss). The encounter's
+  rules now name it in `free_cast_auras`. Its time is left out of `energy_capped_s`, and of the time the percentage is taken over
+  (Arnau): 70.7% became 4.9%, on both the log and WCL. Pulls saved before history schema 7 keep the old number until their log is dropped again.
+- (T02, open) The other metrics do not know free casts: `energy_wasted` still counts them, and so would Beast Mastery's affordable time,
+  which reads mana.
 
 ## Changes
 

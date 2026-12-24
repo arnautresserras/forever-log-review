@@ -44,6 +44,7 @@ function metrics(p: Pull): Map<string, number | string> {
   for (const items of Object.values(scoreItems(p))) for (const [k, v] of Object.entries(items)) out.set(k, v)
   for (const [spell, n] of Object.entries(p.casts)) out.set(`casts ${spell}`, n)
   out.set('boss_dps_alive', p.boss_dps_alive)
+  out.set('free_casts_s', p.free_casts_s)
   out.set('cp_check matched', p.cp_check.matched)
   out.set('cp_check total', p.cp_check.total)
   out.set('deadly avg_stacks', p.deadly.avg_stacks)
@@ -73,7 +74,7 @@ function cappedFromCasts(facts: Facts, guid: string, enc: Encounter, tl: Timelin
   for (let j = 1; j < samples.length; j++) {
     const [a, b] = [samples[j - 1], samples[j]]
     if (a.energy >= rules.spec.energy_cap && b.energy >= rules.spec.energy_cap && overlap(a.t, b.t, tl.alive) > 0) {
-      capped += b.t - a.t - overlap(a.t, b.t, tl.adds)
+      capped += b.t - a.t - overlap(a.t, b.t, tl.adds) - overlap(a.t, b.t, tl.free)
     }
   }
   return capped

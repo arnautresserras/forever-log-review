@@ -121,6 +121,7 @@
    },
    "first_death_mark_s": 5.0,
    "energy_capped_s": 9.5,
+   "free_casts_s": 0,
    "energy_wasted": 0,
    "cp_wasted": {
     "Initiative": 1.0

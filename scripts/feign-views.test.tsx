@@ -13,7 +13,7 @@ import { loadSpec } from './rules.ts'
 
 const deepSub = loadSpec()
 const spec = { ...deepSub, card: { ...deepSub.card, feignMarker: 'Feign Death' } }
-const stored: Timeline = { alive: [], adds: [], casts: [], cp: [], auras: [], deadly: [], energy: [] }
+const stored: Timeline = { alive: [], adds: [], casts: [], cp: [], auras: [], deadly: [], energy: [], free: [] }
 const sim = (JSON.parse(readFileSync('test-logs/sim-deep-sub.oracle.json', 'utf8')) as Report).pulls[0]
 
 // A 160 s wipe with these lives and deaths.

@@ -73,6 +73,7 @@
    },
    "first_death_mark_s": 40.0,
    "energy_capped_s": 10.0,
+   "free_casts_s": 0,
    "energy_wasted": 0,
    "cp_wasted": {},
    "deadly": {

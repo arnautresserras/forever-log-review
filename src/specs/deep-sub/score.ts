@@ -13,6 +13,9 @@ function use(p: Pull, spell: string): number {
   return possible === 0 ? 1 : p.casts_on_boss[spell] / possible
 }
 
+// Boss time in which abilities cost energy. Free casts can fill all of it, and then no energy was wasted.
+export const paidTime = (p: Pull) => p.boss_s - p.free_casts_s
+
 // Each item's raw value. Rates are per minute, so long and short pulls compare (plan 008 D1): of boss
 // time, except wasted CP, which add time also earns and spends (plan 011 D4).
 export function scoreItems(p: Pull): ItemValues {
@@ -32,7 +35,7 @@ export function scoreItems(p: Pull): ItemValues {
       first_death_mark_s: p.first_death_mark_s,
     },
     waste: {
-      energy_capped_pct: (p.energy_capped_s / p.boss_s) * 100,
+      energy_capped_pct: paidTime(p) > 0 ? (p.energy_capped_s / paidTime(p)) * 100 : 0,
       cp_wasted_per_min: perMin(sum(Object.values(p.cp_wasted)), p.alive_s),
     },
   }

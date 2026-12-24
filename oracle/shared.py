@@ -15,7 +15,8 @@ BOSS_DAMAGE_AT = dict.fromkeys(('SPELL_DAMAGE', 'SPELL_PERIODIC_DAMAGE', 'RANGE_
 BOSS_DAMAGE_AT['SWING_DAMAGE'] = SWING_ADV + ADV_LEN
 
 # Encounter rules (plan D3): encounter ID, or name when the ID is unknown -> {name, abilities: spell ID -> {name, tag},
-# guide?: spell name -> {tag, source}, bosses?: [unit name], adds?: [unit name]}. Resolved from the script, not the cwd.
+# guide?: spell name -> {tag, source}, bosses?: [unit name], adds?: [unit name], free_cast_auras?: spell ID -> name}.
+# Resolved from the script, not the cwd.
 RULES = {}
 for f in sorted((Path(__file__).resolve().parent.parent / 'rules' / 'encounters').glob('*.json')):
     for enc_id, enc in json.load(open(f, encoding='utf-8'))['encounters'].items():

@@ -5,6 +5,7 @@ import { addTimeArticle, sharedArticles } from '../shared-articles.ts'
 import type { BuiltArticle, CardContent, CardCtx, Finding } from '../spec.ts'
 import type { Pull } from './report.ts'
 import type { Rules, SpecRules } from './rules.ts'
+import { paidTime } from './score.ts'
 
 type Ctx = CardCtx<Pull, SpecRules>
 
@@ -90,10 +91,15 @@ export const card: CardContent<Pull, SpecRules> = {
         body: [[`${f.count} of ${plural(p.deadly.drops.length, 'drop')} in melee: `, ...drops, '.']],
       }
     },
-    'energy-capped': ({ p }, f) => ({
-      title: `Energy capped ${f1(f.value ?? 0)}% of ${p.add_segments.length ? 'the time on the boss' : 'alive time'}`,
-      body: [[`${f1(p.energy_capped_s)} s capped of ${f1(p.boss_s)} s ${p.add_segments.length ? 'on the boss' : 'alive'}.` + (p.energy_wasted > 0 ? ` ${p.energy_wasted} energy wasted.` : '')]],
-    }),
+    'energy-capped': ({ p }, f) => {
+      const [time, of] = p.free_casts_s > 0
+        ? ['the time abilities cost energy', `in which abilities cost energy; ${f1(p.free_casts_s)} s of free casts left out`]
+        : p.add_segments.length ? ['the time on the boss', 'on the boss'] : ['alive time', 'alive']
+      return {
+        title: `Energy capped ${f1(f.value ?? 0)}% of ${time}`,
+        body: [[`${f1(p.energy_capped_s)} s capped of ${f1(paidTime(p))} s ${of}.` + (p.energy_wasted > 0 ? ` ${p.energy_wasted} energy wasted.` : '')]],
+      }
+    },
     'bleed-uptime': ({ p, rules }) => {
       const r = rules.spec.findings['bleed-uptime']
       const low = r.auras.filter((a) => (p.uptime_pct[a] ?? 0) < r.min_pct)
@@ -131,8 +137,8 @@ export const card: CardContent<Pull, SpecRules> = {
     'low-rank': sharedArticles['low-rank'],
     'add-time': addTimeArticle('uptimes, Death Mark holds, possible casts, energy capping and the score'),
   },
-  // With no boss time, energy and bleed uptime are not checked.
-  unchecked: (p) => (p.boss_s > 0 ? [] : ['energy-capped', 'bleed-uptime']),
+  // With no boss time, energy and bleed uptime are not checked; with free casts through all of it, energy is not.
+  unchecked: (p) => (p.boss_s === 0 ? ['energy-capped', 'bleed-uptime'] : paidTime(p) > 0 ? [] : ['energy-capped']),
   uptimeLine: ({ spec }) => ({ names: spec.findings['bleed-uptime'].auras, min_pct: spec.findings['bleed-uptime'].min_pct }),
   // As in the approved mock.
   scoreFormats: {

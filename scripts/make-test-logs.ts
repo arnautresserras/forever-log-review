@@ -65,6 +65,8 @@ const S = {
   testSlam: { id: 1399904, name: 'Test Slam' },
   // Its ID is listed as unavoidable, which wins over the guide's tag for the name.
   testPoolListed: { id: 1399905, name: 'Test Pool' },
+  // Listed under Testguide's free_cast_auras.
+  testSurge: { id: 1399906, name: 'Test Surge' },
 } satisfies Record<string, Spell>
 
 const FINISHER = (cp: number, energy = 100) => ({ types: '3|4', cur: `${energy - 25}|0`, cost: `25|${cp}` })
@@ -542,6 +544,23 @@ const scenarios: Record<string, string[]> = {
     damage(26, NOBODY, ROGUE, S.testPool, 720, 'SPELL_PERIODIC_DAMAGE'),
     died(28, ROGUE),
     encounterEnd(40, 10, false, GUIDE_ENC),
+  ],
+  // Test Surge, put on the rogue by the mage, makes every cast free from 10 to 30 s of the pull. Energy is full
+  // from 9 to 30.5 s: 1.5 s of it outside the aura, 7.5 % of the 20 s in which abilities cost energy.
+  'free-casts': [
+    header(0),
+    encounterStart(10, GUIDE_ENC),
+    combatant(10, ROGUE, SUBTLETY),
+    combatant(10, MAGE),
+    cast(12, ROGUE, GUIDE_BOSS, S.hemorrhage, { cur: '80', cost: '35' }),
+    cast(19, ROGUE, GUIDE_BOSS, S.garrote),
+    aura(20, 'SPELL_AURA_APPLIED', MAGE, ROGUE, S.testSurge),
+    ...[21, 25, 29, 33, 37].map((t) => cast(t, ROGUE, GUIDE_BOSS, S.hemorrhage)),
+    aura(23, 'SPELL_AURA_APPLIED_DOSE', MAGE, ROGUE, S.testSurge, 2),
+    aura(40, 'SPELL_AURA_REMOVED', MAGE, ROGUE, S.testSurge),
+    swing(40.5, ROGUE, GUIDE_BOSS, 200),
+    cast(42, ROGUE, GUIDE_BOSS, S.hemorrhage, { cur: '70', cost: '35' }),
+    encounterEnd(50, 10, true, GUIDE_ENC),
   ],
 }
 

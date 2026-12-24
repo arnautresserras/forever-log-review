@@ -8,7 +8,7 @@ import type { Spec, Tier } from './specs/spec.ts'
 
 // Plan 006 D3, plan 007 D3, plan 010 D2, plan 011 D12, plan 013 D1: bump with a migration whenever the
 // top-level keys of `Pull`, the `Timeline` shape or the fields of `PullRecord` change.
-export const HISTORY_SCHEMA = 6
+export const HISTORY_SCHEMA = 7
 export const HISTORY_FORMAT = 'forever-log-review/history'
 
 export interface PullRecord {
@@ -213,14 +213,21 @@ export const exportFile = (records: PullRecord[], exportedAt: string): ExportFil
 export function migrate(record: PullRecord): PullRecord {
   if (record.schema > HISTORY_SCHEMA) throw new HistoryError('newer-schema', record.key)
   if (record.schema >= HISTORY_SCHEMA) return record
-  // Every record below schema 6 is Deep Sub (plan 013 D1).
-  return {
+  const old: PullRecord = {
     ...record,
     ...(record.schema < 5 && toSchema5(record)),
+    // Every record below schema 6 is Deep Sub (plan 013 D1).
+    ...(record.schema < 6 && { spec: 'deep-sub', build: { class: 'Rogue', tree: 'Subtlety' } }),
     schema: HISTORY_SCHEMA,
-    spec: 'deep-sub',
-    build: { class: 'Rogue', tree: 'Subtlety' },
   }
+  // A pull in another build has the shared keys only.
+  return old.spec === 'deep-sub' && 'energy_capped_s' in old.pull ? { ...old, ...toSchema7(old) } : old
+}
+
+// Below schema 7 free casts were unknown: none are assumed, so the pull's numbers stay as they were stored.
+function toSchema7(record: PullRecord): Pick<PullRecord, 'pull' | 'timeline'> {
+  const pull: Pull = { ...(record.pull as Pull), free_casts_s: 0 }
+  return { pull, ...(record.timeline && { timeline: { ...(record.timeline as Timeline), free: [] } }) }
 }
 
 function toSchema5(record: PullRecord): Pick<PullRecord, 'pull' | 'timeline'> {
@@ -280,8 +287,9 @@ const isBuild = (v: unknown) => v === null || (isObject(v) && typeof v.class ===
 function isTimeline(t: unknown, schema: number, specKeys: string[]): t is object {
   if (typeof t !== 'object' || t === null) return false
   const o = t as Record<string, unknown>
-  // Below schema 5 `adds` is absent; migrate sets it.
-  return ['alive', ...specKeys].every((k) => Array.isArray(o[k])) && (schema < 5 || Array.isArray(o.adds))
+  // Below schema 5 `adds` is absent, and below schema 7 Deep Sub's `free`; migrate sets them.
+  const keys = schema < 7 ? specKeys.filter((k) => k !== 'free') : specKeys
+  return ['alive', ...keys].every((k) => Array.isArray(o[k])) && (schema < 5 || Array.isArray(o.adds))
 }
 
 // One bad record refuses the whole file (plan 006 D7).

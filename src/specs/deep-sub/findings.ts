@@ -4,11 +4,12 @@ import { f1, mean, plural, range, sum } from '../../format.ts'
 import { counted, extreme, findingsOf, sharedFindings } from '../shared-findings.ts'
 import type { Finding, FindingDefs } from '../spec.ts'
 import type { Pull } from './report.ts'
+import { paidTime } from './score.ts'
 import type { FindingRules, Rules, SpecRules } from './rules.ts'
 
 export type FindingKind = keyof FindingRules
 
-const capPct = (p: Pull) => (p.boss_s > 0 ? (p.energy_capped_s / p.boss_s) * 100 : undefined)
+const capPct = (p: Pull) => (paidTime(p) > 0 ? (p.energy_capped_s / paidTime(p)) * 100 : undefined)
 const lowBleed = (p: Pull, r: FindingRules['bleed-uptime']) => {
   if (p.boss_s === 0) return undefined
   const ups = r.auras.map((a) => p.uptime_pct[a]).filter((u) => u !== undefined)
@@ -64,8 +65,9 @@ export const findings: FindingDefs<Pull, SpecRules> = {
   },
   'energy-capped': {
     check: (p, r) => {
-      if (p.boss_s === 0) return undefined
-      const pct = round1((p.energy_capped_s / p.boss_s) * 100)
+      const raw = capPct(p)
+      if (raw === undefined) return undefined
+      const pct = round1(raw)
       return pct > r.max_pct ? { count: 1, value: pct } : undefined
     },
     evidence: (pulls) => {
