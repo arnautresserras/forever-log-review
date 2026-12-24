@@ -9,7 +9,7 @@ import { and, f1, mean, plural, sum } from './format.ts'
 import { scoreValue, type LastNight, type ScoreValue } from './history.ts'
 import type { LeftOutPull } from './review.ts'
 import { bandOf, meanScore, type Band } from './specs/score.ts'
-import type { Finding, Kpi, Spec, Tier } from './specs/spec.ts'
+import { shownDamage, type Finding, type Kpi, type Spec, type Tier } from './specs/spec.ts'
 import { feignSpans } from './timeline.ts'
 
 export const TIERS: Tier[] = ['FIX', 'WATCH', 'INFO']
@@ -117,6 +117,7 @@ export interface BossSection {
   tables: TierTable[]
   uptimeAuras: string[]
   castsSpell: string
+  castsLabel: string
   rows: (PullRow | OtherRow)[]
   unclassified: Unclassified | undefined
 }
@@ -247,25 +248,29 @@ const diedTo = (p: SharedPull): DiedTo =>
 const otherRow = (p: SharedPull, build: string): OtherRow =>
   ({ pull: p.pull, build, diedTo: diedTo(p), avoidable: sum(Object.values(p.avoidable_hits).map((h) => h.me)) })
 
-function pullRow(p: SharedPull, findings: Finding[], { summary, rules }: Spec): PullRow {
+function pullRow(p: SharedPull, findings: Finding[], spec: Spec): PullRow {
+  const { summary, rules } = spec
+  const mine = findings.filter((f) => f.pull === p.pull)
   const auras = summary.auras(rules)
+  const isBad = (pct: number) => 'finding' in auras ? mine.some((f) => f.kind === auras.finding) : pct < auras.min_pct
   const spell = summary.castSpell(rules)
+  const { casts, possible } = summary.castCounts?.of(p, rules) ?? { casts: p.casts_on_boss[spell], possible: p.possible[spell] ?? 0 }
   const bar = (a: number, b: number) => ({ left: (a / p.duration_s) * 100, width: ((b - a) / p.duration_s) * 100 })
   return {
     pull: p.pull,
     segments: p.alive_segments.map(([a, b]) => bar(a, b)),
     feigns: feignSpans(p).map((x) => ({ ...bar(x.from, x.to), title: x.title })),
     alive: `${f1(p.alive_s)}/${f1(p.duration_s)} s`,
-    dps: p.alive_s === 0 ? '—' : f1(p.boss_dps_alive),
+    dps: p.alive_s === 0 ? '—' : f1(shownDamage(p, spec).dps),
     rank: `${p.raid_rank.rank}/${p.raid_rank.of}`,
     uptimes: auras.names.map((a) => {
       const u = p.uptime_pct[a]
-      return p.boss_s === 0 || u === undefined ? { value: '—', bad: false } : { value: f1(u), bad: u < auras.min_pct }
+      return p.boss_s === 0 || u === undefined ? { value: '—', bad: false } : { value: f1(u), bad: isBad(u) }
     }),
-    casts: String(p.casts_on_boss[spell]),
-    possible: `≤${p.possible[spell] ?? 0}`,
+    casts: String(casts),
+    possible: `≤${possible}`,
     diedTo: diedTo(p),
-    tiers: tierCounts(findings.filter((f) => f.pull === p.pull)),
+    tiers: tierCounts(mine),
   }
 }
 
@@ -330,6 +335,7 @@ function section(id: string, all: SharedPull[], pulls: SharedPull[], input: Summ
     }),
     uptimeAuras: spec.summary.auras(spec.rules).names,
     castsSpell: spec.summary.castSpell(spec.rules),
+    castsLabel: spec.summary.castCounts?.label ?? `${spec.summary.castSpell(spec.rules)} casts`,
     rows: all.map((p) => (pulls.includes(p) ? pullRow(p, mine, spec) : otherRow(p, report.builds[report.pulls.indexOf(p)]!.tree))),
     unclassified: unclassifiedOf(input.unclassified.find((u) => u.encounterId === id), id, input.source(id, all[0].encounter)),
   }

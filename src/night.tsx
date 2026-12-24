@@ -356,7 +356,7 @@ function Pulls({ s, prefix }: { s: BossSection; prefix: string }) {
                 </th>
               ))}
               <th scope="col">
-                <Spell name={s.castsSpell} size={16}>{s.castsSpell} casts</Spell>
+                <Spell name={s.castsSpell} size={16}>{s.castsLabel}</Spell>
               </th>
               <th scope="col" class="left">Died to</th>
               {TIERS.map((t) => (

@@ -4,7 +4,7 @@ import { ownReport } from './core/build.ts'
 import type { Report, SharedPull } from './core/shared.ts'
 import { f1, times } from './format.ts'
 import { bandOf, type Band } from './specs/score.ts'
-import type { CardCtx, Finding, SharedTimeline, Spec, Tier } from './specs/spec.ts'
+import { shownDamage, type CardCtx, type Finding, type SharedTimeline, type Spec, type Tier } from './specs/spec.ts'
 import { TIERS } from './summary.ts'
 import { feignSpans, newLives, timelineView, type TimelineView } from './timeline.ts'
 
@@ -153,7 +153,7 @@ export function buildCard({ report: night, findings, spec, pull, timelines }: Ca
   const line = spec.card.uptimeLine(rules)
   const lineAt = 'min_pct' in line ? line.min_pct : undefined
   const lineFired = 'finding' in line && fired.has(line.finding)
-  const damage = spec.damage?.(p) ?? { dps: p.boss_dps_alive, share: p.damage_share }
+  const damage = shownDamage(p, spec)
   const shares = Object.entries(damage.share)
   const top = Math.max(0, ...shares.map(([, v]) => v))
 

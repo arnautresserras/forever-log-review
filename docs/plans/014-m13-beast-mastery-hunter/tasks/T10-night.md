@@ -1,7 +1,7 @@
 ---
 id: T10
 title: Night summary and History
-status: todo
+status: agent-verified
 size: S
 depends_on: [T09]
 verifier: default
@@ -51,4 +51,8 @@ number without a finding.
 
 ## As built
 
+- The gap tile (T09) and History needed no code change; both got tests.
+
 ## Verification log
+
+- 2026-12-24 PASS (default model), 1 gap fixed

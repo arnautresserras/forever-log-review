@@ -49,10 +49,12 @@ export interface Kpi { label: string; icon?: string; value: string }
 // The parts of a boss's night summary that differ per spec.
 export interface SummaryContent<P, S extends BaseRules> {
   kpis: (pulls: P[], rules: Rules<S>) => Kpi[]
-  // The pull table's aura columns, marked bad below `min_pct`.
-  auras: (rules: Rules<S>) => { names: string[]; min_pct: number }
+  // The pull table's aura columns.
+  auras: (rules: Rules<S>) => UptimeLimit
   // The pull table's casts vs possible column; one of the rules' `cooldowns_s`.
   castSpell: (rules: Rules<S>) => string
+  // For a column that counts more than that spell, which then gives only the icon.
+  castCounts?: { label: string; of: (p: P, rules: Rules<S>) => { casts: number; possible: number } }
 }
 
 // What every spec's stored timeline has, in seconds from pull start; the rest is the spec's own.
@@ -120,6 +122,10 @@ export interface SpecModule<P extends SharedPull = SharedPull, S extends BaseRul
 
 // A spec ready to review with: its rules paired with the encounter files.
 export interface Spec extends Omit<SpecModule, 'rules'> { rules: Rules<BaseRules> }
+
+// The DPS and damage share the card and the night table show.
+export const shownDamage = (p: SharedPull, spec: Spec): { dps: number; share: Record<string, number> } =>
+  spec.damage?.(p) ?? { dps: p.boss_dps_alive, share: p.damage_share }
 
 export const withEncounters = (spec: SpecModule, encounters: Record<string, EncounterRules>): Spec => ({
   ...spec,
