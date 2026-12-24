@@ -1,7 +1,7 @@
 ---
 id: T09
 title: Pull card and registration
-status: todo
+status: agent-verified
 size: M
 depends_on: [T08]
 verifier: default
@@ -73,4 +73,10 @@ Dropping the hunter's log in the app reviews, saves and shows the Beast Mastery 
 
 ## As built
 
+- With no boss time, `unchecked` also lists the hold, gap and idle kinds, as Enhancement's card does.
+- The 5 s of the rank 1 tip and the trinket list are in the rules config (`tip_min_s`, `trinkets`).
+- First Aid now has an icon, so it no longer shows the question mark on a rogue's card in the raid log; the private golden was updated for that alone.
+
 ## Verification log
+
+- 2026-12-24 PASS (default model), 0 gaps

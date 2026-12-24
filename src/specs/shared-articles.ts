@@ -2,11 +2,12 @@
 import type { DeathEvidence, HitRow, Part, Text } from '../card.ts'
 import { encounterRules, tagOf } from '../core/rules.ts'
 import type { SharedPull } from '../core/shared.ts'
-import { and, f1, plural, times } from '../format.ts'
+import { and, f1, plural, sum, times } from '../format.ts'
 import { excessHits, lowRankCasts, type SharedFindingRules } from './shared-findings.ts'
-import type { ArticleBuilder, BaseRules, CardCtx } from './spec.ts'
+import type { ArticleBuilder, BaseRules, CardCtx, FindingRule } from './spec.ts'
 
-type SharedKindRules = BaseRules & { findings: SharedFindingRules }
+// `casts-vs-possible` names one spell for the summary only, so a spec can leave it out.
+type SharedKindRules = BaseRules & { findings: Omit<SharedFindingRules, 'casts-vs-possible'> & { 'casts-vs-possible': FindingRule } }
 type Ctx = CardCtx<SharedPull, SharedKindRules>
 
 const thousands = (n: number) => n.toLocaleString('en-GB')
@@ -48,10 +49,18 @@ function hitRows({ p, rules }: Ctx): HitRow[] {
   }))
 }
 
-// `spellsOf` picks which of the spells with a cooldown the article lists.
-export const castsArticle = <P extends SharedPull, S extends SharedKindRules>(spellsOf: (c: CardCtx<P, S>) => string[]): ArticleBuilder<P, S> => (c) => ({
+// `spellsOf` picks which of the spells with a cooldown the article lists. Spells in a list of their own share one
+// cooldown, so they show as one entry.
+export const castsArticle = <P extends SharedPull, S extends SharedKindRules>(spellsOf: (c: CardCtx<P, S>) => (string | string[])[]): ArticleBuilder<P, S> => (c) => ({
   title: c.rules.spec.findings['casts-vs-possible'].label,
-  body: [spellsOf(c).flatMap((s, i): Part[] => [...(i ? [' · '] : []), { spell: s }, ` ${c.p.casts_on_boss[s]}/≤${c.p.possible[s] ?? 0}`])],
+  body: [spellsOf(c).flatMap((entry, i): Part[] => {
+    const slot = [entry].flat()
+    return [
+      ...(i ? [' · '] : []),
+      ...slot.flatMap((spell, j): Part[] => [...(j ? [' + '] : []), { spell }]),
+      ` ${sum(slot.map((s) => c.p.casts_on_boss[s]))}/≤${c.p.possible[slot[0]] ?? 0}`,
+    ]
+  })],
 })
 
 export const sharedArticles: Record<Exclude<keyof SharedFindingRules, 'add-time'>, ArticleBuilder<SharedPull, SharedKindRules>> = {

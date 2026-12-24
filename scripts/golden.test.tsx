@@ -114,6 +114,10 @@ describe('pages and records match their golden files', () => {
     await check(`test-logs/enhancement/${f}`, 'Testshaman-Realm-EU', `../test-logs/golden/enhancement/${f.replace(/\.txt$/, '')}`, specs.enhancement)
   })
 
+  it.each(logsIn('test-logs/beast-mastery'))('beast-mastery/%s', async (f) => {
+    await check(`test-logs/beast-mastery/${f}`, 'Testhunter-Realm-EU', `../test-logs/golden/beast-mastery/${f.replace(/\.txt$/, '')}`, specs['beast-mastery'])
+  })
+
   it('night-b.txt with night-a.txt stored, for the last-night comparison', async () => {
     const a = review('test-logs/night-a.txt', PLAYER)
     const b = review('test-logs/night-b.txt', PLAYER)

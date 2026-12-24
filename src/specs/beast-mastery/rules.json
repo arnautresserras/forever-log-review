@@ -30,6 +30,7 @@
   "aimed_shot": { "spell": "Aimed Shot", "top_id": 20904, "top_mana": 310, "low_id": 19434, "low_mana": 75 },
   "pet": { "hawk_summon": "Summon Hawk", "dismiss": "Dismiss Pet", "min_idle_s": 5 },
   "support": { "mark": "Hunter's Mark", "trueshot": "Trueshot Aura", "aspect_prefix": "Aspect of" },
+  "trinkets": ["Blackhand's Breadth"],
   "mana_items": ["Restore Mana", "Dark Rune", "Demonic Rune"],
   "timeline": { "self_buffs": ["Rapid Fire", "Blood Fury", "Trueshot Aura"], "pet_buffs": ["Bestial Wrath"] },
   "top_rank": {
@@ -51,7 +52,7 @@
     "hawk-idle": { "tier": "WATCH", "label": "Summon Hawk or Arcane Shot unused", "icon": "Summon Hawk", "min_s_per_min": 30 },
     "aimed-idle": { "tier": "WATCH", "label": "Aimed Shot unused", "icon": "Aimed Shot", "min_s_per_min": 30 },
     "pet-idle": { "tier": "WATCH", "label": "Pet idle", "icon": "Pet", "min_s": 10 },
-    "aimed-mana": { "tier": "INFO", "label": "Mana spent on Aimed Shot", "icon": "Aimed Shot" },
+    "aimed-mana": { "tier": "INFO", "label": "Mana spent on Aimed Shot", "icon": "Aimed Shot", "tip_min_s": 5 },
     "avoidable-death": { "tier": "FIX", "label": "Death to an avoidable ability", "icon": "Death" },
     "avoidable-hits": { "tier": "WATCH", "label": "Avoidable hits above the raid", "icon": "Evasion", "over_median": 2 },
     "tank-hit-while-tank-alive": { "tier": "FIX", "label": "Hit by a tank ability while a tank was up", "icon": "Tank" },

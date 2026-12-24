@@ -1,0 +1,379 @@
+[
+ {
+  "build": {
+   "class": "Hunter",
+   "tree": "Beast Mastery"
+  },
+  "commit": "golden",
+  "guid": "Player-1-00000010",
+  "key": "Player-1-00000010@2026-12-14T20:00:10.000Z",
+  "player": "Testhunter-Realm-EU",
+  "pull": {
+   "add_segments": [],
+   "add_units": [],
+   "aimed": {
+    "low": 0,
+    "top": 0,
+    "top_mana": 0
+   },
+   "aimed_idle_s": {
+    "75": 29,
+    "310": 29
+   },
+   "alive_s": 30,
+   "alive_segments": [
+    [
+     0,
+     30
+    ]
+   ],
+   "auto_shot_gaps": [],
+   "avoidable_hits": {
+    "Snowdrift": {
+     "me": 1,
+     "raid_max": 1,
+     "raid_median": 0.5
+    }
+   },
+   "boss_dps_alive": 133.3,
+   "boss_s": 30,
+   "cast_ids": {
+    "Auto Shot": {
+     "75": 10
+    },
+    "Bestial Wrath": {
+     "19574": 1
+    }
+   },
+   "casts": {
+    "Auto Shot": 10,
+    "Bestial Wrath": 1
+   },
+   "casts_on_boss": {
+    "Aimed Shot": 0,
+    "Arcane Shot": 0,
+    "Bestial Wrath": 1,
+    "Blackhand's Breadth": 0,
+    "Blood Fury": 0,
+    "Rapid Fire": 0,
+    "Summon Hawk": 0
+   },
+   "cooldown_holds": {
+    "Bestial Wrath": [
+     {
+      "affordable_s": 1,
+      "held_s": 2,
+      "ready_s": 0,
+      "used": true
+     }
+    ],
+    "Rapid Fire": [
+     {
+      "affordable_s": 29,
+      "held_s": 30,
+      "ready_s": 0,
+      "used": false
+     }
+    ]
+   },
+   "damage_share": {
+    "Auto Shot": 100
+   },
+   "deaths": [],
+   "died_at_s": null,
+   "duration_s": 30,
+   "encounter": "Chillhowl",
+   "encounter_id": "3491",
+   "hawk_idle_s": 29,
+   "kill": false,
+   "lateness_s": {
+    "Aimed Shot": [],
+    "Arcane Shot": [],
+    "Bestial Wrath": [],
+    "Blackhand's Breadth": [],
+    "Blood Fury": [],
+    "Rapid Fire": [],
+    "Summon Hawk": []
+   },
+   "mana": {
+    "end_pct": 60,
+    "min_pct": 59.9
+   },
+   "mana_items": [],
+   "pet": {
+    "damage_pct": 16.7,
+    "deaths": [],
+    "dps_alive": 160,
+    "hawk_damage_pct": 0,
+    "idle_gaps": []
+   },
+   "possible": {
+    "Aimed Shot": 6,
+    "Arcane Shot": 6,
+    "Bestial Wrath": 1,
+    "Blackhand's Breadth": 1,
+    "Blood Fury": 1,
+    "Rapid Fire": 1,
+    "Summon Hawk": 6
+   },
+   "pull": 1,
+   "raid_rank": {
+    "of": 2,
+    "rank": 1
+   },
+   "sting": {
+    "down_affordable_s": 29,
+    "down_s": 30
+   },
+   "support": {
+    "aspects": {},
+    "hunters_mark_pct": 0,
+    "trueshot_pct": 0
+   },
+   "tank_hits": [],
+   "uptime_pct": {
+    "Serpent Sting": 0
+   }
+  },
+  "savedAt": "2026-01-01T00:00:00.000Z",
+  "schema": 6,
+  "spec": "beast-mastery",
+  "start": 1797278410,
+  "timeline": {
+   "adds": [],
+   "alive": [
+    [
+     0,
+     30
+    ]
+   ],
+   "auras": [],
+   "buffs": [],
+   "casts": [
+    {
+     "spell": "Auto Shot",
+     "t": 1
+    },
+    {
+     "spell": "Bestial Wrath",
+     "t": 2
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 4
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 7
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 10
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 13
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 16
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 19
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 22
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 25
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 28
+    }
+   ],
+   "hawks": [],
+   "mana": [
+    {
+     "cost": 0,
+     "mana": 3000,
+     "max": 5000,
+     "t": 1
+    },
+    {
+     "cost": 206,
+     "mana": 3200,
+     "max": 5000,
+     "t": 2
+    },
+    {
+     "cost": 0,
+     "mana": 3000,
+     "max": 5000,
+     "t": 4
+    },
+    {
+     "cost": 0,
+     "mana": 3000,
+     "max": 5000,
+     "t": 7
+    },
+    {
+     "cost": 0,
+     "mana": 3000,
+     "max": 5000,
+     "t": 10
+    },
+    {
+     "cost": 0,
+     "mana": 3000,
+     "max": 5000,
+     "t": 13
+    },
+    {
+     "cost": 0,
+     "mana": 3000,
+     "max": 5000,
+     "t": 16
+    },
+    {
+     "cost": 0,
+     "mana": 3000,
+     "max": 5000,
+     "t": 19
+    },
+    {
+     "cost": 0,
+     "mana": 3000,
+     "max": 5000,
+     "t": 22
+    },
+    {
+     "cost": 0,
+     "mana": 3000,
+     "max": 5000,
+     "t": 25
+    },
+    {
+     "cost": 0,
+     "mana": 3000,
+     "max": 5000,
+     "t": 28
+    }
+   ],
+   "pet_acts": [
+    2,
+    5,
+    8,
+    11,
+    14,
+    17,
+    20,
+    23,
+    26,
+    29
+   ],
+   "pet_lives": [
+    {
+     "died": false,
+     "from": 0,
+     "to": 30
+    }
+   ]
+  }
+ },
+ {
+  "build": {
+   "class": "Hunter",
+   "tree": "Marksmanship"
+  },
+  "commit": "golden",
+  "guid": "Player-1-00000010",
+  "key": "Player-1-00000010@2026-12-14T20:03:20.000Z",
+  "player": "Testhunter-Realm-EU",
+  "pull": {
+   "add_segments": [],
+   "add_units": [],
+   "alive_s": 30,
+   "alive_segments": [
+    [
+     0,
+     30
+    ]
+   ],
+   "avoidable_hits": {
+    "Snowdrift": {
+     "me": 2,
+     "raid_max": 2,
+     "raid_median": 1
+    }
+   },
+   "boss_dps_alive": 53.3,
+   "boss_s": 30,
+   "cast_ids": {
+    "Auto Shot": {
+     "75": 4
+    },
+    "Bestial Wrath": {
+     "19574": 1
+    }
+   },
+   "casts": {
+    "Auto Shot": 4,
+    "Bestial Wrath": 1
+   },
+   "casts_on_boss": {
+    "Aimed Shot": 0,
+    "Arcane Shot": 0,
+    "Bestial Wrath": 1,
+    "Blackhand's Breadth": 0,
+    "Blood Fury": 0,
+    "Rapid Fire": 0,
+    "Summon Hawk": 0
+   },
+   "damage_share": {
+    "Auto Shot": 100
+   },
+   "deaths": [],
+   "died_at_s": null,
+   "duration_s": 30,
+   "encounter": "Chillhowl",
+   "encounter_id": "3491",
+   "kill": true,
+   "lateness_s": {
+    "Aimed Shot": [],
+    "Arcane Shot": [],
+    "Bestial Wrath": [],
+    "Blackhand's Breadth": [],
+    "Blood Fury": [],
+    "Rapid Fire": [],
+    "Summon Hawk": []
+   },
+   "possible": {
+    "Aimed Shot": 6,
+    "Arcane Shot": 6,
+    "Bestial Wrath": 1,
+    "Blackhand's Breadth": 1,
+    "Blood Fury": 1,
+    "Rapid Fire": 1,
+    "Summon Hawk": 6
+   },
+   "pull": 2,
+   "raid_rank": {
+    "of": 2,
+    "rank": 1
+   },
+   "tank_hits": [],
+   "uptime_pct": {
+    "Serpent Sting": 0
+   }
+  },
+  "savedAt": "2026-01-01T00:00:00.000Z",
+  "schema": 6,
+  "spec": "beast-mastery",
+  "start": 1797278600
+ }
+]

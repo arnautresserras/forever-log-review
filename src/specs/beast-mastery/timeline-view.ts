@@ -13,7 +13,7 @@ const rows = (names: string[], spans: Timeline['auras'], where: (aura: string) =
     spans: spans.filter((s) => s.aura === aura).map(({ from, to }) => ({ from, to, title: `${aura}${where(aura)} ${secondsSpan(from, to)}` })),
   }))
 
-const killingHit = (hit: OwnPull['pet']['deaths'][number]['killing_blow']) =>
+export const killingHit = (hit: OwnPull['pet']['deaths'][number]['killing_blow']) =>
   hit ? `${hit.ability}${hit.source === null ? '' : ` from ${hit.source}`}, ${hit.amount}` : 'no hit in the log'
 
 function manaPoints(tl: Timeline, items: string[]): StepPoint[] {

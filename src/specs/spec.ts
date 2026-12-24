@@ -76,6 +76,9 @@ export type BuiltArticle = Omit<Article, 'tier' | 'kind' | 'icons'> & { icons?: 
 // Undefined when another kind's article covers the finding.
 export type ArticleBuilder<P extends SharedPull, S extends BaseRules> = (c: CardCtx<P, S>, f: Finding) => BuiltArticle | undefined
 
+// The uptimes marked bad: below a line, or while a finding fires that judges more than the uptime itself.
+export type UptimeLimit = { names: string[]; min_pct: number } | { names: string[]; finding: string }
+
 type ScoreFormats<G extends BaseScoreRules['groups']> = { [K in keyof G]: Record<keyof G[K]['items'], (v: number) => string> }
 
 // The parts of a pull card that differ per spec.
@@ -85,8 +88,7 @@ export interface CardContent<P extends SharedPull, S extends BaseRules> {
   articles: { [K in keyof S['findings']]: ArticleBuilder<P, S> }
   // Kinds this pull can't be checked for, so they don't show as passed.
   unchecked: (p: P) => (keyof S['findings'])[]
-  // The uptimes with a threshold line, marked bad below it.
-  uptimeLine: (rules: Rules<S>) => { names: string[]; min_pct: number }
+  uptimeLine: (rules: Rules<S>) => UptimeLimit
   // How each score item's value and baseline read.
   scoreFormats: ScoreFormats<S['score']['groups']>
   // Shown instead of a skipped score item's value.
@@ -109,6 +111,8 @@ export interface SpecModule<P extends SharedPull = SharedPull, S extends BaseRul
   buildFindings: (report: Report<P | SharedPull>, rules: Rules<S>) => Finding[]
   scorePull: (p: P, rules: Rules<S>) => Score
   findings: FindingDefs<P, S>
+  // The damage shown, when it is more than the player's own hits: DPS while alive, and each source's % of it.
+  damage?: (p: P) => { dps: number; share: Record<string, number> }
   summary: SummaryContent<P, S>
   card: CardContent<P, S>
   timeline: (p: P, tl: T, rules: Rules<S>) => TimelineContent

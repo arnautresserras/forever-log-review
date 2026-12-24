@@ -8,10 +8,8 @@ import { PullCard } from '../src/pull.tsx'
 import { buildReview, nightReview } from '../src/review.ts'
 import { buildReport, type OwnPull } from '../src/specs/beast-mastery/report.ts'
 import { cooldownHolds, petGaps, buildTimelines, timelineKeys, type Timeline } from '../src/specs/beast-mastery/timeline.ts'
-import { timelineContent } from '../src/specs/beast-mastery/timeline-view.ts'
-import type { Spec } from '../src/specs/spec.ts'
 import { timelineView, type Lane, type TimelineView } from '../src/timeline.ts'
-import { loadBeastMasteryRules, loadEnhancementSpec } from './rules.ts'
+import { loadBeastMasteryRules, loadBeastMasterySpec } from './rules.ts'
 import { checkBeastMasteryTimelines } from './timeline-check.ts'
 
 const DIR = 'test-logs/beast-mastery'
@@ -20,9 +18,7 @@ const EDGES = 'edges.txt'
 const rules = loadBeastMasteryRules()
 const limits = rules.spec.findings
 const logs = readdirSync(DIR).filter((f) => f.endsWith('.txt')).sort()
-const shaman = loadEnhancementSpec()
-// The hunter has no card until plan 014 T09: the shared view only reads its new-life wording.
-const spec = { ...shaman, rules, timeline: timelineContent } as unknown as Spec
+const spec = loadBeastMasterySpec(rules)
 
 function parse(path: string, player: string) {
   const parser = createParser()
@@ -47,12 +43,13 @@ function first(f: string, edit: Partial<Timeline> = {}, pullEdit: Partial<OwnPul
 const lane = (view: TimelineView, name: string) => view.lanes.find((l) => l.name === name) as Lane
 const titled = (view: TimelineView) => view.charts[0].points.filter((p) => p.title)
 
-// The view drawn on another spec's card.
+// The view drawn on the card of edges.txt.
 function page(timeline: TimelineView): string {
-  const { facts, guid } = parse('test-logs/enhancement/edges.txt', 'Testshaman-Realm-EU')
-  const file = buildReview(facts, guid, shaman)
-  const card = buildCard({ ...nightReview(file, nightOf(file.starts[0]), shaman), spec: shaman, pull: 1 })!
-  return renderToString(<PullCard card={{ ...card, timeline }} prefix="" />)
+  const { facts, guid } = parse(`${DIR}/${EDGES}`, 'Testhunter-Realm-EU')
+  const file = buildReview(facts, guid, spec)
+  const card = buildCard({ ...nightReview(file, nightOf(file.starts[0]), spec), spec, pull: 1 })!
+  // Without the icons: their base64 can spell NaN.
+  return renderToString(<PullCard card={{ ...card, timeline }} prefix="" />).replace(/data:[^"]+/g, '')
 }
 
 describe('Beast Mastery timeline primitives', () => {

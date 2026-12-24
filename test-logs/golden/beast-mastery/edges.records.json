@@ -1,0 +1,605 @@
+[
+ {
+  "build": {
+   "class": "Hunter",
+   "tree": "Beast Mastery"
+  },
+  "commit": "golden",
+  "guid": "Player-1-00000010",
+  "key": "Player-1-00000010@2026-12-14T20:01:40.000Z",
+  "player": "Testhunter-Realm-EU",
+  "pull": {
+   "add_segments": [],
+   "add_units": [],
+   "aimed": {
+    "low": 1,
+    "top": 1,
+    "top_mana": 310
+   },
+   "aimed_idle_s": {
+    "75": 57,
+    "310": 45
+   },
+   "alive_s": 69,
+   "alive_segments": [
+    [
+     0,
+     30
+    ],
+    [
+     35,
+     60
+    ],
+    [
+     66,
+     80
+    ]
+   ],
+   "auto_shot_gaps": [
+    {
+     "from_s": 7,
+     "gap_s": 6
+    },
+    {
+     "from_s": 38,
+     "gap_s": 4
+    }
+   ],
+   "avoidable_hits": {},
+   "boss_dps_alive": 121.7,
+   "boss_s": 69,
+   "cast_ids": {
+    "Aimed Shot": {
+     "19434": 1,
+     "20904": 1
+    },
+    "Arcane Shot": {
+     "14287": 1
+    },
+    "Auto Shot": {
+     "75": 21
+    },
+    "Bestial Wrath": {
+     "19574": 1
+    },
+    "Dismiss Pet": {
+     "2641": 1
+    },
+    "Rapid Fire": {
+     "3045": 1
+    },
+    "Restore Mana": {
+     "17531": 1
+    },
+    "Serpent Sting": {
+     "13555": 1
+    },
+    "Summon Hawk": {
+     "1293527": 1
+    }
+   },
+   "casts": {
+    "Aimed Shot": 2,
+    "Arcane Shot": 1,
+    "Auto Shot": 21,
+    "Bestial Wrath": 1,
+    "Dismiss Pet": 1,
+    "Rapid Fire": 1,
+    "Restore Mana": 1,
+    "Serpent Sting": 1,
+    "Summon Hawk": 1
+   },
+   "casts_on_boss": {
+    "Aimed Shot": 2,
+    "Arcane Shot": 1,
+    "Bestial Wrath": 1,
+    "Blackhand's Breadth": 0,
+    "Blood Fury": 0,
+    "Rapid Fire": 1,
+    "Summon Hawk": 1
+   },
+   "cooldown_holds": {
+    "Bestial Wrath": [
+     {
+      "affordable_s": 5,
+      "held_s": 18,
+      "ready_s": 23,
+      "used": true
+     }
+    ],
+    "Rapid Fire": [
+     {
+      "affordable_s": 4,
+      "held_s": 4,
+      "ready_s": 0,
+      "used": true
+     }
+    ]
+   },
+   "damage_share": {
+    "Auto Shot": 100
+   },
+   "deaths": [
+    {
+     "at_s": 60,
+     "killing_blow": {
+      "ability": "Melee",
+      "amount": 2000,
+      "spell_id": null
+     },
+     "recap": [
+      {
+       "ability": "Melee",
+       "amount": 2000,
+       "dt": -0.5,
+       "spell_id": null
+      }
+     ]
+    }
+   ],
+   "died_at_s": 60,
+   "duration_s": 100,
+   "encounter": "Chillhowl",
+   "encounter_id": "3491",
+   "hawk_idle_s": 43,
+   "kill": false,
+   "lateness_s": {
+    "Aimed Shot": [],
+    "Arcane Shot": [],
+    "Bestial Wrath": [],
+    "Blackhand's Breadth": [],
+    "Blood Fury": [],
+    "Rapid Fire": [],
+    "Summon Hawk": []
+   },
+   "mana": {
+    "end_pct": 18,
+    "min_pct": 2.3
+   },
+   "mana_items": [
+    {
+     "at_s": 41,
+     "spell": "Restore Mana"
+    }
+   ],
+   "pet": {
+    "damage_pct": 12.2,
+    "deaths": [
+     {
+      "at_s": 16,
+      "back_s": 24,
+      "killing_blow": {
+       "ability": "Frost Breath",
+       "amount": 900,
+       "source": "Chillhowl"
+      }
+     }
+    ],
+    "dps_alive": 142.6,
+    "hawk_damage_pct": 2.4,
+    "idle_gaps": [
+     {
+      "from_s": 24,
+      "gap_s": 5.5
+     }
+    ]
+   },
+   "possible": {
+    "Aimed Shot": 12,
+    "Arcane Shot": 12,
+    "Bestial Wrath": 1,
+    "Blackhand's Breadth": 1,
+    "Blood Fury": 1,
+    "Rapid Fire": 1,
+    "Summon Hawk": 12
+   },
+   "pull": 1,
+   "raid_rank": {
+    "of": 3,
+    "rank": 1
+   },
+   "sting": {
+    "down_affordable_s": 40,
+    "down_s": 54
+   },
+   "support": {
+    "aspects": {
+     "Aspect of the Hawk": 72.5
+    },
+    "hunters_mark_pct": 50.7,
+    "trueshot_pct": 100
+   },
+   "tank_hits": [],
+   "uptime_pct": {
+    "Serpent Sting": 21.7
+   }
+  },
+  "savedAt": "2026-01-01T00:00:00.000Z",
+  "schema": 6,
+  "spec": "beast-mastery",
+  "start": 1797278500,
+  "timeline": {
+   "adds": [],
+   "alive": [
+    [
+     0,
+     30
+    ],
+    [
+     35,
+     60
+    ],
+    [
+     66,
+     80
+    ]
+   ],
+   "auras": [
+    {
+     "aura": "Serpent Sting",
+     "from": 2,
+     "to": 17
+    },
+    {
+     "aura": "Hunter's Mark",
+     "from": 0,
+     "to": 40
+    }
+   ],
+   "buffs": [
+    {
+     "aura": "Trueshot Aura",
+     "from": 0,
+     "to": 100
+    },
+    {
+     "aura": "Aspect of the Hawk",
+     "from": 0,
+     "to": 55
+    }
+   ],
+   "casts": [
+    {
+     "spell": "Auto Shot",
+     "t": 1
+    },
+    {
+     "spell": "Serpent Sting",
+     "t": 2
+    },
+    {
+     "spell": "Summon Hawk",
+     "t": 3
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 4
+    },
+    {
+     "spell": "Rapid Fire",
+     "t": 4
+    },
+    {
+     "spell": "Aimed Shot",
+     "t": 6
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 7
+    },
+    {
+     "spell": "Arcane Shot",
+     "t": 11
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 13
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 16
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 19
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 22
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 25
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 28
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 35
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 38
+    },
+    {
+     "spell": "Aimed Shot",
+     "t": 39
+    },
+    {
+     "spell": "Restore Mana",
+     "t": 41
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 42
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 45
+    },
+    {
+     "spell": "Bestial Wrath",
+     "t": 46
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 48
+    },
+    {
+     "spell": "Dismiss Pet",
+     "t": 50
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 51
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 54
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 57
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 68
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 71
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 74
+    },
+    {
+     "spell": "Auto Shot",
+     "t": 77
+    }
+   ],
+   "hawks": [
+    3.5
+   ],
+   "mana": [
+    {
+     "cost": 206,
+     "mana": 5000,
+     "max": 5000,
+     "t": -97
+    },
+    {
+     "cost": 0,
+     "mana": 1500,
+     "max": 5000,
+     "t": 1
+    },
+    {
+     "cost": 230,
+     "mana": 2400,
+     "max": 5000,
+     "t": 2
+    },
+    {
+     "cost": 189,
+     "mana": 2170,
+     "max": 5000,
+     "t": 3
+    },
+    {
+     "cost": 0,
+     "mana": 1500,
+     "max": 5000,
+     "t": 4
+    },
+    {
+     "cost": 100,
+     "mana": 1980,
+     "max": 5000,
+     "t": 4
+    },
+    {
+     "cost": 310,
+     "mana": 1880,
+     "max": 5000,
+     "t": 6
+    },
+    {
+     "cost": 0,
+     "mana": 1500,
+     "max": 5000,
+     "t": 7
+    },
+    {
+     "cost": 189,
+     "mana": 1500,
+     "max": 5000,
+     "t": 11
+    },
+    {
+     "cost": 0,
+     "mana": 1500,
+     "max": 5000,
+     "t": 13
+    },
+    {
+     "cost": 0,
+     "mana": 1500,
+     "max": 5000,
+     "t": 16
+    },
+    {
+     "cost": 0,
+     "mana": 1500,
+     "max": 5000,
+     "t": 19
+    },
+    {
+     "cost": 0,
+     "mana": 150,
+     "max": 5000,
+     "t": 22
+    },
+    {
+     "cost": 0,
+     "mana": 150,
+     "max": 5000,
+     "t": 25
+    },
+    {
+     "cost": 0,
+     "mana": 150,
+     "max": 5000,
+     "t": 28
+    },
+    {
+     "cost": 0,
+     "mana": 180,
+     "max": 5000,
+     "t": 35
+    },
+    {
+     "cost": 0,
+     "mana": 180,
+     "max": 5000,
+     "t": 38
+    },
+    {
+     "cost": 75,
+     "mana": 190,
+     "max": 5000,
+     "t": 39
+    },
+    {
+     "cost": 0,
+     "mana": 1600,
+     "max": 5000,
+     "t": 41
+    },
+    {
+     "cost": 0,
+     "mana": 1600,
+     "max": 5000,
+     "t": 42
+    },
+    {
+     "cost": 0,
+     "mana": 1600,
+     "max": 5000,
+     "t": 45
+    },
+    {
+     "cost": 206,
+     "mana": 1600,
+     "max": 5000,
+     "t": 46
+    },
+    {
+     "cost": 0,
+     "mana": 1600,
+     "max": 5000,
+     "t": 48
+    },
+    {
+     "cost": 0,
+     "mana": 1400,
+     "max": 5000,
+     "t": 50
+    },
+    {
+     "cost": 0,
+     "mana": 1600,
+     "max": 5000,
+     "t": 51
+    },
+    {
+     "cost": 0,
+     "mana": 1600,
+     "max": 5000,
+     "t": 54
+    },
+    {
+     "cost": 0,
+     "mana": 1600,
+     "max": 5000,
+     "t": 57
+    },
+    {
+     "cost": 0,
+     "mana": 900,
+     "max": 5000,
+     "t": 68
+    },
+    {
+     "cost": 0,
+     "mana": 900,
+     "max": 5000,
+     "t": 71
+    },
+    {
+     "cost": 0,
+     "mana": 900,
+     "max": 5000,
+     "t": 74
+    },
+    {
+     "cost": 0,
+     "mana": 900,
+     "max": 5000,
+     "t": 77
+    }
+   ],
+   "pet_acts": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    29.5,
+    33,
+    36,
+    39,
+    42,
+    45,
+    48
+   ],
+   "pet_lives": [
+    {
+     "died": true,
+     "from": 0,
+     "to": 16
+    },
+    {
+     "died": false,
+     "from": 24,
+     "to": 50
+    }
+   ]
+  }
+ }
+]

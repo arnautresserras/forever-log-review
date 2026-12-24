@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { detectPlayers } from '../src/core/build.ts'
 import { createParser, type Facts } from '../src/core/parse.ts'
-import { loadEnhancementSpec, loadSpec } from './rules.ts'
+import { loadBeastMasterySpec, loadEnhancementSpec, loadSpec } from './rules.ts'
 
-const specs = [loadSpec(), loadEnhancementSpec()]
-const TALENTS = /^(.*COMBATANT_INFO,(Player-1-0000000[AF]),[^[\n]*)\[.*\]/gm
+const specs = [loadSpec(), loadEnhancementSpec(), loadBeastMasterySpec()]
+const TALENTS = /^(.*COMBATANT_INFO,(Player-1-000000(?:0[AF]|10)),[^[\n]*)\[.*\]/gm
 
 // The log with the reviewed player's talents in each pull replaced; '' leaves the pull without talents.
 function facts(path: string, talents?: string[]): Facts {
@@ -21,7 +21,10 @@ const players = (f: Facts) => detectPlayers(f, specs).map((p) => [p.name, p.spec
 const RESTORATION = '(104724,1,5)'
 const ENHANCEMENT = '(104740,1,5)'
 const COMBAT = '(105757,1,5)'
+const BEAST_MASTERY = '(104960,1,5)'
+const MARKSMANSHIP = '(105002,1,5)'
 const SHAMAN = [['Testshaman-Realm-EU', 'enhancement']]
+const HUNTER = [['Testhunter-Realm-EU', 'beast-mastery']]
 const ROGUE = [['Testrogue-Realm-EU', 'deep-sub']]
 
 describe('players by the build they raided in', () => {
@@ -46,8 +49,21 @@ describe('players by the build they raided in', () => {
     expect(players(facts('enhancement/other-build', ['', RESTORATION]))).toEqual([])
   })
 
+  it('lists a hunter with a Beast Mastery pull, alone or next to a Marksmanship one', () => {
+    expect(players(facts('beast-mastery/sim-beast-mastery'))).toEqual(HUNTER)
+    expect(players(facts('beast-mastery/other-build'))).toEqual(HUNTER)
+    expect(players(facts('beast-mastery/other-build', [MARKSMANSHIP, BEAST_MASTERY]))).toEqual(HUNTER)
+  })
+
+  it('leaves out a hunter with only Marksmanship pulls, who casts Bestial Wrath', () => {
+    const marksmanship = facts('beast-mastery/other-build', [MARKSMANSHIP, MARKSMANSHIP])
+    expect(marksmanship.events.some((e) => e.spell === 'Bestial Wrath')).toBe(true)
+    expect(players(marksmanship)).toEqual([])
+  })
+
   it('with no talents in the log, goes by the spells cast', () => {
     expect(players(facts('enhancement/other-build', ['', '']))).toEqual(SHAMAN)
     expect(players(facts('night-a', ['', '', '']))).toEqual(ROGUE)
+    expect(players(facts('beast-mastery/other-build', ['', '']))).toEqual(HUNTER)
   })
 })

@@ -72,7 +72,7 @@ export interface Card {
   timeline: TimelineView
   articles: Article[]
   uptimes: { aura: string; value: string; width: number; line: boolean; bad: boolean }[]
-  lineAt: number
+  lineAt: number | undefined
   share: { ability: string; value: string; width: number }[]
   passed: { label: string; icon: string }[]
   facts: FactGroup[]
@@ -151,7 +151,10 @@ export function buildCard({ report: night, findings, spec, pull, timelines }: Ca
   )
 
   const line = spec.card.uptimeLine(rules)
-  const shares = Object.entries(p.damage_share)
+  const lineAt = 'min_pct' in line ? line.min_pct : undefined
+  const lineFired = 'finding' in line && fired.has(line.finding)
+  const damage = spec.damage?.(p) ?? { dps: p.boss_dps_alive, share: p.damage_share }
+  const shares = Object.entries(damage.share)
   const top = Math.max(0, ...shares.map(([, v]) => v))
 
   return {
@@ -163,7 +166,7 @@ export function buildCard({ report: night, findings, spec, pull, timelines }: Ca
     outcome: `${p.kill ? 'Kill' : 'Wipe'} at ${f1(p.duration_s)} s · ${lifeLine(p, spec.card.newLife.outcome)}`,
     tiers: Object.fromEntries(TIERS.map((t) => [t, mine.filter((f) => f.tier === t).length])) as Record<Tier, number>,
     kpis: [
-      { label: 'DPS while alive', value: p.alive_s > 0 ? f1(p.boss_dps_alive) : '—' },
+      { label: 'DPS while alive', value: p.alive_s > 0 ? f1(damage.dps) : '—' },
       { label: 'Raid rank', value: `${p.raid_rank.rank}/${p.raid_rank.of}` },
       ...spec.card.kpis(c),
     ],
@@ -174,10 +177,10 @@ export function buildCard({ report: night, findings, spec, pull, timelines }: Ca
       ? rules.spec.uptime_auras.map((a) => {
           const u = p.uptime_pct[a] ?? 0
           const has = line.names.includes(a)
-          return { aura: a, value: `${f1(u)}%`, width: Math.min(u, 100), line: has, bad: has && u < line.min_pct }
+          return { aura: a, value: `${f1(u)}%`, width: Math.min(u, 100), line: has && lineAt !== undefined, bad: has && (lineAt === undefined ? lineFired : u < lineAt) }
         })
       : [],
-    lineAt: line.min_pct,
+    lineAt,
     share: shares.map(([ability, v]) => ({ ability, value: `${f1(v)}%`, width: top ? (v / top) * 100 : 0 })),
     passed: passedLines(c, spec),
     facts: spec.card.facts?.(c) ?? [],

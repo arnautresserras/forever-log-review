@@ -27,4 +27,6 @@ export const loadBeastMasteryRules = (): BeastMasteryRules =>
 
 export const loadSpec = (rules: Rules = loadRules()): Spec => ({ ...specs['deep-sub'], rules })
 
+export const loadBeastMasterySpec = (rules: BeastMasteryRules = loadBeastMasteryRules()): Spec => ({ ...specs['beast-mastery'], rules })
+
 export const loadEnhancementSpec = (rules: EnhancementRules = loadEnhancementRules()): Spec => ({ ...specs.enhancement, rules })

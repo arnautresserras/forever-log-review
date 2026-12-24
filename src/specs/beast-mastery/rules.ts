@@ -14,6 +14,8 @@ export interface SpecRules extends BaseRules {
   aimed_shot: { spell: string; top_id: number; top_mana: number; low_id: number; low_mana: number }
   pet: { hawk_summon: string; dismiss: string; min_idle_s: number }
   support: { mark: string; trueshot: string; aspect_prefix: string }
+  // Listed only on a night with a use: the player may not own them.
+  trinkets: string[]
   mana_items: string[]
   // The timeline's buff rows, besides the aspects: the ones on the player, and the ones the log puts on the pet.
   timeline: { self_buffs: string[]; pet_buffs: string[] }
@@ -41,7 +43,8 @@ export type FindingRules = Omit<SharedFindingRules, 'casts-vs-possible'> & {
   'hawk-idle': FindingRule & { min_s_per_min: number }
   'aimed-idle': FindingRule & { min_s_per_min: number }
   'pet-idle': FindingRule & { min_s: number }
-  'aimed-mana': FindingRule
+  // `tip_min_s`: ready time that only rank 1's mana covered, from which the card suggests it (plan 014 D15).
+  'aimed-mana': FindingRule & { tip_min_s: number }
   'casts-vs-possible': FindingRule
 }
 

@@ -2,7 +2,7 @@
 // icon file). Run it after adding a spell to a rules file; the result is committed and bundled, so the
 // app itself never requests an icon. Sends only the spell IDs below and in the rules files.
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { loadEnhancementRules, loadRules } from './rules.ts'
+import { loadBeastMasteryRules, loadEnhancementRules, loadRules } from './rules.ts'
 
 const TOOLTIP = 'https://nether.wowhead.com/forever/tooltip/spell/'
 const IMAGE = 'https://render.worldofwarcraft.com/us/icons/56/'
@@ -65,6 +65,40 @@ const EXTRA: Record<string, number> = {
   'Disease Cleansing Totem': 8170,
   'Tremor Totem': 8143,
   'Earthbind Totem': 2484,
+  'Auto Shot': 75,
+  'Multi-Shot': 2643,
+  Volley: 14295,
+  'Concussive Shot': 5116,
+  'Raptor Strike': 14266,
+  'Wing Clip': 14268,
+  'Frost Trap': 13809,
+  Flare: 1543,
+  Intimidation: 19577,
+  'Feign Death': 5384,
+  'Trueshot Aura': 20906,
+  'Aspect of the Hawk': 14322,
+  'Aspect of the Cheetah': 5118,
+  'Aspect of the Pack': 13159,
+  'Aspect of the Monkey': 13163,
+  'Aspect of the Beast': 13161,
+  'Aspect of the Wild': 20190,
+  'Aspect of the Viper': 34074,
+  'Call Pet': 883,
+  'Dismiss Pet': 2641,
+  'Revive Pet': 982,
+  'Mend Pet': 13544,
+  'Feed Pet': 6991,
+  'Dark Rune': 27869,
+  'Demonic Rune': 16666,
+  'Behemoth Bone': 1315849,
+  'Magical Awareness': 1297774,
+  'Elixir of the Mongoose': 17538,
+  'First Aid': 18610,
+  'Powerful Anti-Venom': 23787,
+  'Field Repair Bot 74A': 22700,
+  Defibrillate: 22999,
+  'Putrescent Aura': 1295490,
+  'Shatter Curse': 1299026,
 }
 
 // Names that are not spells, and spells whose own icon is the game's "temp" placeholder or missing from IMAGE.
@@ -74,6 +108,10 @@ const FIXED: Record<string, string> = {
   Subtlety: 'ability_stealth',
   Shaman: 'classicon_shaman',
   Enhancement: 'spell_nature_lightningshield',
+  Hunter: 'classicon_hunter',
+  'Beast Mastery': 'ability_hunter_beasttaming',
+  Pet: 'ability_hunter_pet_cat',
+  Hawks: 'ability_hunter_pet_owl',
   Maelstrom: 'spell_shaman_maelstromweapon',
   Mana: 'inv_potion_76',
   Melee: 'ability_meleedamage',
@@ -88,6 +126,7 @@ const FIXED: Record<string, string> = {
   'Restore Mana': 'inv_potion_76',
   'Thistle Tea': 'inv_drink_milk_05',
   'Restore Energy': 'inv_drink_milk_05',
+  'Lesser Mana Oil': 'inv_potion_99',
   'Fiery Weapon': 'spell_fire_immolation',
   'Ruinous Blight': 'spell_nature_corrosivebreath',
   'Unstable Amethyst': 'inv_misc_gem_amethyst_02',
@@ -100,7 +139,7 @@ async function get(url: string): Promise<Response> {
 }
 
 const { spec, encounters } = loadRules()
-const specs = [loadEnhancementRules().spec, spec]
+const specs = [loadBeastMasteryRules().spec, loadEnhancementRules().spec, spec]
 const ids: Record<string, number> = { ...EXTRA }
 for (const s of specs) for (const [name, [id]] of Object.entries(s.top_rank)) ids[name] = id
 // An encounter keyed by name has no spell ID that a log confirmed (plan 011 D7).
