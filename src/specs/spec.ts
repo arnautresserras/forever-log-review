@@ -97,6 +97,8 @@ export interface CardContent<P extends SharedPull, S extends BaseRules> {
   skippedItem: string
   // How a return to life reads on the timeline and in the outcome line.
   newLife: { marker: string; outcome: string }
+  // The timeline marker of a feign, for a spec that can feign.
+  feignMarker?: string
   // Numbers shown and never judged.
   facts?: (c: CardCtx<P, S>) => FactGroup[]
 }

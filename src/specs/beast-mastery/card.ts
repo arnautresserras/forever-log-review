@@ -149,6 +149,7 @@ export const card: CardContent<OwnPull, SpecRules> = {
   },
   skippedItem: 'Not judged',
   newLife: { marker: 'Battle-rez', outcome: 'battle-rezzed' },
+  feignMarker: 'Feign Death',
 }
 
 // The pet's and the hawks' damage with the hunter's own (plan 014 D12).

@@ -66,7 +66,7 @@ Links: [ROADMAP](../ROADMAP.md) M13 · follows the pattern of [013](../implement
 | T08 | [Hunter timeline](tasks/T08-timeline.md) | M | done | T06, T07 | no |
 | T09 | [Pull card and registration](tasks/T09-card.md) | M | agent-verified | T08 | human: Arnau, before any push |
 | T10 | [Night summary and History](tasks/T10-night.md) | S | agent-verified | T09 | human: Arnau |
-| T11 | [Start page, docs and close-out](tasks/T11-close-out.md) | S | todo | T10 | live: the hunter, on the site |
+| T11 | [Start page, docs and close-out](tasks/T11-close-out.md) | S | agent-verified | T10 | live: the hunter, on the site |
 
 ## Risks to watch
 

@@ -150,3 +150,5 @@ History for the roadmap. Nobody reads it to do a task.
   Subtlety kills of similar length, wipes included, gaps are a WATCH outside the score, and names are shown, stored and exported. The
   "light version" from WCL's totals was dropped: events cost about 3 points a kill and let the app's own metrics measure both
   sides, which also gives M7 its base. M8's outline is deleted.
+- 2026-12-24: M13 in progress: [014](014-m13-beast-mastery-hunter/) is built, and waits for Arnau's check of the pages and the hunter's
+  review of a log on the live site.

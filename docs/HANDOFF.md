@@ -116,6 +116,8 @@ Computed by `oracle/specs/beast_mastery.py`, with the constants in `src/specs/be
 - **Support** (`support: {hunters_mark_pct, trueshot_pct, aspects}`): Hunter's Mark on a boss unit from any raid member; Trueshot Aura and each Aspect that was up are the player's own, tracked across the whole log.
 - **Mana** (`mana: {min_pct, end_pct}`), as for Enhancement, and **mana items** (`mana_items: [{at_s, spell}]`): Restore Mana (potions), Dark Rune and Demonic Rune.
 
+**Score and findings.** The score uses metric 12's formula, with four groups of 25 points: Auto Shot gap seconds per boss minute; Serpent Sting uptime, with time down that the mana did not cover left out of the pull's time; the longest affordable hold of Bestial Wrath and of Rapid Fire, sharing one group; and idle hawk slot seconds per boss minute. A cooldown that was never ready leaves its item out. FIX: that Serpent Sting uptime below 80%, Bestial Wrath or Rapid Fire held 20 s or more, and any pet death. WATCH: Auto Shot gaps of 15 s or more per boss minute, the hawk slot idle 30 s or more per boss minute, Aimed Shot idle as long at 310 mana, and a pet gap of 10 s or more. INFO: mana spent on top-rank Aimed Shot. The shared findings are the same as Enhancement's, except that casts vs possible counts Summon Hawk and Arcane Shot together. The DPS and damage shares shown include the pet and the hawks. Mana, mana items, Hunter's Mark, Trueshot Aura and aspects are shown on the timeline and never judged. The limits live in `rules.json`.
+
 ## 6. Verification oracle
 
 Fixture: `WoWCombatLog-121426_211114.txt` from my WoW `Logs` folder (14 Chillhowl wipes, The Barrow Deeps, 14 Dec 2026). **Keep it out of git**: put it in `fixtures/` and gitignore it. Generate the oracle with:

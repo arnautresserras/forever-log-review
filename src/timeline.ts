@@ -82,15 +82,15 @@ export function feignSpans(p: SharedPull, alive: number[][] = p.alive_segments):
 export const newLives = (alive: number[][], feigns: Span[]): number[][] =>
   alive.slice(1).filter(([start]) => !feigns.some((x) => x.to === start))
 
-function markers(p: SharedPull, alive: [number, number][], feigns: Span[], newLife: string): Marker[] {
+function markers(p: SharedPull, alive: [number, number][], feigns: Span[], { newLife, feignMarker = 'Feigned' }: Spec['card']): Marker[] {
   const marks = [
     ...p.deaths.map((x) => ({ kind: 'death' as const, s: x.at_s, label: `Died ${f1(x.at_s)} s`, sub: x.killing_blow?.ability ?? 'no recap' })),
     // A rez's segment starts at the first cast after it, so the rez time is approximate.
     ...newLives(alive, feigns).map(([start]) => {
       const died = p.deaths.findLast((x) => x.at_s <= start)
-      return { kind: 'rez' as const, s: start, label: `${newLife} ≈${f1(start)} s`, sub: died ? `dead ${f1(start - died.at_s)} s` : '' }
+      return { kind: 'rez' as const, s: start, label: `${newLife.marker} ≈${f1(start)} s`, sub: died ? `dead ${f1(start - died.at_s)} s` : '' }
     }),
-    ...feigns.map((x) => ({ kind: 'feign' as const, s: x.from, label: `Feign Death ${f1(x.from)} s`, sub: '' })),
+    ...feigns.map((x) => ({ kind: 'feign' as const, s: x.from, label: `${feignMarker} ${f1(x.from)} s`, sub: '' })),
   ].sort((a, b) => a.s - b.s)
   const d = p.duration_s
   const out: Marker[] = []
@@ -129,7 +129,7 @@ export function timelineView(p: SharedPull, tl: SharedTimeline | undefined, spec
     dead,
     feigns,
     adds,
-    markers: markers(p, alive, feigns, spec.card.newLife.marker),
+    markers: markers(p, alive, feigns, spec.card),
     missing: !tl,
     legend: [
       ...content.legend,

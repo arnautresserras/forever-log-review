@@ -503,7 +503,7 @@ export function App() {
                 <LeftOutTable rows={leftOutRows(noRaid)} />
               </>
             ) : players.length === 0 ? (
-              <p class="lede">No Deep Sub Rogue or Enhancement Shaman raid pull was found in this log.</p>
+              <p class="lede">No Deep Sub Rogue, Enhancement Shaman or Beast Mastery Hunter raid pull was found in this log.</p>
             ) : (
               <>
                 <p class="hint">Players found in this log. The choice is remembered for the next log.</p>

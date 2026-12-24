@@ -10,6 +10,7 @@ History for this plan. Agents add to it; nobody reads it to do a task.
 - Timeline marker labels have two rows: with three markers close together, such as a feign, a death and a res, the first and
   third can overlap. Not seen in a browser. (T07, won't fix here: the limit was there before; look for it in T09's human
   check)
+- `src/timeline.ts` named Feign Death in shared code, against plan 012 D3; the text is now the spec's. (T11, fixed)
 
 ## Changes
 

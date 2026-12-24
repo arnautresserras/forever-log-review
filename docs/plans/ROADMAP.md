@@ -69,7 +69,7 @@ wrong the review produces confident false findings.
 | M9 | Encounter coverage | Every boss of Barrow Deeps, Hyjal Summit and Onyxia's Lair is measured on its real boss units and has tagged abilities; team calls are not punished | done | [011](implemented/011-m9-encounter-coverage/) | M6 |
 | M11 | Spec split | A second spec is a new folder in the oracle and in the app; Deep Sub's numbers and pages are unchanged | done | [012](implemented/012-m11-spec-split/) | M9 |
 | M12 | Enhancement Shaman | Gebe drops a log and gets a scored review of the pulls played as Enhancement | done | [013](implemented/013-m12-enhancement-shaman/) | M11 |
-| M13 | Beast Mastery Hunter | A guildmate drops a log and gets a scored review of their ranged hunter pulls | planned | [014](014-m13-beast-mastery-hunter/) | M11 |
+| M13 | Beast Mastery Hunter | A guildmate drops a log and gets a scored review of their ranged hunter pulls | in-progress | [014](014-m13-beast-mastery-hunter/) | M11 |
 | M8 | Player comparison | A pull is compared against top rogues on the same fight, showing where they did better | planned | [015](015-m8-player-comparison/) | M9, M13 |
 | M10 | Encounter mechanics | Pulls are also judged on interrupts, avoidable debuffs and damage into immunity | outline | — | M9 |
 | M7 | WCL report import | A public Warcraft Logs report link reviews like a dropped log | outline | — | M8 |

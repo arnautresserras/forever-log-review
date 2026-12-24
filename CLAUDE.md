@@ -1,6 +1,7 @@
 # forever-log-review
 
-Browser app that reviews Deep Sub Rogue and Enhancement Shaman combat logs from WoW Forever, locally.
+Browser app that reviews Deep Sub Rogue, Enhancement Shaman and Beast Mastery Hunter combat logs from
+WoW Forever, locally.
 Product decisions: [docs/BRIEF.md](docs/BRIEF.md).
 Milestones and project decisions (D1–D14): [docs/plans/ROADMAP.md](docs/plans/ROADMAP.md).
 Domain facts (game rules, log format, metric definitions, caveats): [docs/HANDOFF.md](docs/HANDOFF.md).
@@ -15,11 +16,12 @@ Domain facts (game rules, log format, metric definitions, caveats): [docs/HANDOF
 - `npm run oracle` — compares the TS core with the Python oracle on `fixtures/`. Local only,
   never in CI. Unimplemented keys are reported, not failed; `npm run oracle -- --strict`
   fails on them too. Also regenerates and compares each `<name>.oracle.json`: those directly in
-  `test-logs/` as Deep Sub, those in `test-logs/enhancement/` as Enhancement. `FIXTURE`, `PLAYER` and
-  `SPEC` (`deep-sub` or `enhancement`) pick another fixture run.
+  `test-logs/` as Deep Sub, those in `test-logs/enhancement/` as Enhancement, those in
+  `test-logs/beast-mastery/` as Beast Mastery. `FIXTURE`, `PLAYER` and `SPEC` (`deep-sub`, `enhancement` or
+  `beast-mastery`) pick another fixture run.
 - `npm run test-logs` — regenerates `test-logs/` from `scripts/make-test-logs.ts` and converts
   each WoWSims log in `test-logs/sim/`: Deep Sub's to `test-logs/sim-deep-sub.txt`, Enhancement's
-  to `test-logs/enhancement/`; then run
+  to `test-logs/enhancement/`, Beast Mastery's to `test-logs/beast-mastery/`; then run
   `npm run oracle` to refresh their `.oracle.json`, which are committed and compared in CI.
 - `npm run bench` — times read, parse, detect players and report on the fixture; local only,
   fixture needed; fails if the median of 3 runs exceeds 3000 ms (roadmap D10).
@@ -56,6 +58,8 @@ deploys `main` to GitHub Pages.
   the content of its card and timeline (`card.ts`, `timeline-view.ts`).
 - `src/specs/enhancement/` — the Enhancement spec, in the same files, plus its mana and totem metrics
   (`mana.ts`, `totems.ts`).
+- `src/specs/beast-mastery/` — the Beast Mastery Hunter spec, in the same files, plus its own metrics
+  (`casts.ts`, `cooldowns.ts`, `gaps.ts`, `pet.ts`, `support.ts`).
 - `rules/classes/` — one JSON per class: the talent node range of each tree, which tells a pull's build
   (plan 013 D2); read by the oracle too.
 - `rules/encounters/` — one JSON per raid: each boss's ability tags, boss units and adds; read by the oracle too.
@@ -63,10 +67,10 @@ deploys `main` to GitHub Pages.
   WoWSims log into combat-log lines (roadmap D13).
 - `oracle/` — the Python oracle. `reference_metrics.py` is its only command and registers the specs;
   `oracle/shared.py` computes the shared metrics, `oracle/specs/` has one module per spec.
-- `test-logs/` — synthetic logs: Deep Sub's at the top, Enhancement's in `enhancement/`, logs that must
-  fail in `errors/`, and the WoWSims exports in `sim/`.
+- `test-logs/` — synthetic logs: Deep Sub's at the top, Enhancement's in `enhancement/`, Beast Mastery's in
+  `beast-mastery/`, logs that must fail in `errors/`, and the WoWSims exports in `sim/`.
 - `test-logs/golden/` — every test log's rendered pages and stored records, compared byte for byte by
-  `scripts/golden.test.tsx`. Update them only for an intended visible change; otherwise fix the code.
+  `scripts/golden.test.tsx`, in the same subfolders per spec. Update them only for an intended visible change; otherwise fix the code.
 - `fixtures/` — private combat logs, gitignored.
 - `docs/` — brief, research, plans.
 

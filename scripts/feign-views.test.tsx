@@ -11,7 +11,8 @@ import { buildSummary } from '../src/summary.ts'
 import { feignSpans, timelineView } from '../src/timeline.ts'
 import { loadSpec } from './rules.ts'
 
-const spec = loadSpec()
+const deepSub = loadSpec()
+const spec = { ...deepSub, card: { ...deepSub.card, feignMarker: 'Feign Death' } }
 const stored: Timeline = { alive: [], adds: [], casts: [], cp: [], auras: [], deadly: [], energy: [] }
 const sim = (JSON.parse(readFileSync('test-logs/sim-deep-sub.oracle.json', 'utf8')) as Report).pulls[0]
 

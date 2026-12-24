@@ -1,7 +1,7 @@
 ---
 id: T11
 title: Start page, docs and close-out
-status: todo
+status: agent-verified
 size: S
 depends_on: [T10]
 verifier: default
@@ -52,4 +52,9 @@ The app and its docs name all three specs, and the hunter has reviewed a log on 
 
 ## As built
 
+- The "Feign Death" marker text moved from `src/timeline.ts` (T07) to the hunter's card content, `feignMarker`. No page changed.
+
 ## Verification log
+
+- 2026-12-24 FAIL (default model): criterion 2, `src/timeline.ts` named Feign Death in shared code
+- 2026-12-24 PASS (default model), 1 gap fixed
