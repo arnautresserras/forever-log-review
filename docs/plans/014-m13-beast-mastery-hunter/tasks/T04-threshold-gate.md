@@ -1,7 +1,7 @@
 ---
 id: T04
 title: Threshold table and gate
-status: todo
+status: agent-verified
 size: S
 depends_on: [T03]
 verifier: default
@@ -54,4 +54,9 @@ Arnau has one table with the sim beside every raid pull of the hunter, and has s
 
 ## As built
 
+- One more column, "Sting % judged": the uptime the Serpent Sting finding uses, with unaffordable time left out.
+- First use is rebuilt from rounded oracle values, so it can be 0.1 s off the log.
+
 ## Verification log
+
+- 2026-12-24 PASS (default model), 1 gap fixed; gate pending
