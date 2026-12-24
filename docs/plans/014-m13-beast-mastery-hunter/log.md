@@ -7,6 +7,9 @@ History for this plan. Agents add to it; nobody reads it to do a task.
 - `aura_spans` misses a self buff that was up when the log began, in the pulls before its first removal. Enhancement's
   `self_uptime_pct` has the same blind spot, in Python and in TypeScript. (T03, won't fix here: this plan leaves
   Enhancement's numbers alone)
+- Timeline marker labels have two rows: with three markers close together, such as a feign, a death and a res, the first and
+  third can overlap. Not seen in a browser. (T07, won't fix here: the limit was there before; look for it in T09's human
+  check)
 
 ## Changes
 

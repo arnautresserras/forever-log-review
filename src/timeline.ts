@@ -7,7 +7,7 @@ import type { SharedTimeline, Spec } from './specs/spec.ts'
 // Below this the timeline scrolls sideways instead of shrinking (plan 007 D6).
 export const PX_PER_S_MIN = 3
 
-export interface Marker { kind: 'death' | 'rez'; s: number; label: string; sub: string; row: number }
+export interface Marker { kind: 'death' | 'rez' | 'feign'; s: number; label: string; sub: string; row: number }
 export interface Mark { t: number; spell: string; title: string; highlight: boolean }
 // The `tall` lane carries the windows. An `icons` lane mixes spells, so each mark is its spell's icon.
 export interface Lane { name: string; kind: 'tall' | 'line' | 'icons'; marks: Mark[] }
@@ -55,6 +55,7 @@ export interface TimelineView extends TimelineContent {
   ticks: number[]
   minWidth: number
   dead: [number, number][]
+  feigns: Span[]
   adds: Span[]
   markers: Marker[]
   missing: boolean
@@ -63,14 +64,32 @@ export interface TimelineView extends TimelineContent {
 // Marker labels within this share of the pull go on a second row so they don't overlap.
 const CROWDED = 0.14
 
-function markers(p: SharedPull, alive: [number, number][], newLife: string): Marker[] {
+// Stored times are rounded, deaths and the duration to 0.1 s: times this close are the same moment.
+const SAME_S = 0.051
+
+// A life that ends before the pull does, with no death then, ended in a feign (plan 014 D17). It lasts until the
+// next life, the next death or the pull's end.
+export function feignSpans(p: SharedPull, alive: number[][] = p.alive_segments): Span[] {
+  return alive.flatMap(([, from], i) => {
+    if (p.duration_s - from <= SAME_S || p.deaths.some((x) => Math.abs(x.at_s - from) <= SAME_S)) return []
+    const to = Math.min(alive[i + 1]?.[0] ?? p.duration_s, p.deaths.find((x) => x.at_s > from)?.at_s ?? p.duration_s)
+    return [{ from, to, title: `Feigning ${secondsSpan(from, to)}` }]
+  })
+}
+
+// The segments opened after a death, not by getting up from a feign.
+export const newLives = (alive: number[][], feigns: Span[]): number[][] =>
+  alive.slice(1).filter(([start]) => !feigns.some((x) => x.to === start))
+
+function markers(p: SharedPull, alive: [number, number][], feigns: Span[], newLife: string): Marker[] {
   const marks = [
     ...p.deaths.map((x) => ({ kind: 'death' as const, s: x.at_s, label: `Died ${f1(x.at_s)} s`, sub: x.killing_blow?.ability ?? 'no recap' })),
     // A rez's segment starts at the first cast after it, so the rez time is approximate.
-    ...alive.slice(1).map(([start]) => {
+    ...newLives(alive, feigns).map(([start]) => {
       const died = p.deaths.findLast((x) => x.at_s <= start)
       return { kind: 'rez' as const, s: start, label: `${newLife} ≈${f1(start)} s`, sub: died ? `dead ${f1(start - died.at_s)} s` : '' }
     }),
+    ...feigns.map((x) => ({ kind: 'feign' as const, s: x.from, label: `Feign Death ${f1(x.from)} s`, sub: '' })),
   ].sort((a, b) => a.s - b.s)
   const d = p.duration_s
   const out: Marker[] = []
@@ -86,15 +105,18 @@ export function timelineView(p: SharedPull, tl: SharedTimeline | undefined, spec
   const step = [10, 15, 30, 60, 120].find((s) => duration / s <= 7) ?? 300
   // The report infers its segments as number[][]; each is a [from, to] pair.
   const alive = tl?.alive ?? (p.alive_segments as [number, number][])
+  const feigns = feignSpans(p, alive)
   const dead: [number, number][] = []
+  // Time dead starts where a feign ends, when the player died feigned.
+  const deadFrom = (t: number) => feigns.find((x) => x.from === t)?.to ?? t
   let from = 0
   for (const [a, b] of alive) {
-    if (a > from) dead.push([from, a])
+    if (a > deadFrom(from)) dead.push([deadFrom(from), a])
     from = Math.max(from, b)
   }
   // duration_s is rounded to 0.1, so an alive segment ending at the pull's end can stop up to
   // 0.05 s short of it; that gap is rounding, not dead time.
-  if (duration - from > 0.05) dead.push([from, duration])
+  if (duration - deadFrom(from) > SAME_S) dead.push([deadFrom(from), duration])
 
   const adds = (tl?.adds ?? []).map(([a, b]) => ({ from: a, to: Math.min(b, duration), title: `On adds ${secondsSpan(a, b)}` }))
   const content = tl ? spec.timeline(p, tl, spec.rules) : { lanes: [], windows: [], charts: [], auras: [], legend: [] }
@@ -104,9 +126,15 @@ export function timelineView(p: SharedPull, tl: SharedTimeline | undefined, spec
     ticks: Array.from({ length: Math.floor(duration / step) + 1 }, (_, i) => i * step),
     minWidth: duration * PX_PER_S_MIN,
     dead,
+    feigns,
     adds,
-    markers: markers(p, alive, spec.card.newLife.marker),
+    markers: markers(p, alive, feigns, spec.card.newLife.marker),
     missing: !tl,
-    legend: [...content.legend, { class: 'dead', label: 'Dead' }, ...(adds.length ? [{ class: 'adds', label: 'On adds' }] : [])],
+    legend: [
+      ...content.legend,
+      { class: 'dead', label: 'Dead' },
+      ...(feigns.length ? [{ class: 'feign', label: 'Feigning' }] : []),
+      ...(adds.length ? [{ class: 'adds', label: 'On adds' }] : []),
+    ],
   }
 }

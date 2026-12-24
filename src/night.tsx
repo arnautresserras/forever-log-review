@@ -293,6 +293,9 @@ function ReviewedRow({ r, prefix }: { r: PullRow; prefix: string }) {
             {r.segments.map((g, i) => (
               <span key={i} class="bar-fill" style={{ left: `${g.left}%`, width: `${g.width}%` }} />
             ))}
+            {r.feigns.map((g, i) => (
+              <span key={i} class="bar-fill feign" style={{ left: `${g.left}%`, width: `${g.width}%` }} title={g.title} />
+            ))}
           </span>
           <span class="num muted nowrap">{r.alive}</span>
         </div>

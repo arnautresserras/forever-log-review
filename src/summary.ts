@@ -10,6 +10,7 @@ import { scoreValue, type LastNight, type ScoreValue } from './history.ts'
 import type { LeftOutPull } from './review.ts'
 import { bandOf, meanScore, type Band } from './specs/score.ts'
 import type { Finding, Kpi, Spec, Tier } from './specs/spec.ts'
+import { feignSpans } from './timeline.ts'
 
 export const TIERS: Tier[] = ['FIX', 'WATCH', 'INFO']
 
@@ -64,6 +65,7 @@ export interface TierTable { tier: Tier; fired: number; rows: FindingRow[] }
 export interface PullRow {
   pull: number
   segments: { left: number; width: number }[]
+  feigns: { left: number; width: number; title: string }[]
   alive: string
   dps: string
   rank: string
@@ -248,9 +250,11 @@ const otherRow = (p: SharedPull, build: string): OtherRow =>
 function pullRow(p: SharedPull, findings: Finding[], { summary, rules }: Spec): PullRow {
   const auras = summary.auras(rules)
   const spell = summary.castSpell(rules)
+  const bar = (a: number, b: number) => ({ left: (a / p.duration_s) * 100, width: ((b - a) / p.duration_s) * 100 })
   return {
     pull: p.pull,
-    segments: p.alive_segments.map(([a, b]) => ({ left: (a / p.duration_s) * 100, width: ((b - a) / p.duration_s) * 100 })),
+    segments: p.alive_segments.map(([a, b]) => bar(a, b)),
+    feigns: feignSpans(p).map((x) => ({ ...bar(x.from, x.to), title: x.title })),
     alive: `${f1(p.alive_s)}/${f1(p.duration_s)} s`,
     dps: p.alive_s === 0 ? '—' : f1(p.boss_dps_alive),
     rank: `${p.raid_rank.rank}/${p.raid_rank.of}`,

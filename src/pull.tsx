@@ -188,6 +188,9 @@ function TimelineChart({ view }: { view: TimelineView }) {
         {view.dead.map(([a, b], i) => (
           <rect key={i} class="tl-dead" x={x(a)} y={top} width={x(b) - x(a)} height={bottom - top}><title>Dead {f1(a)}–{f1(b)} s</title></rect>
         ))}
+        {view.feigns.map((a, i) => (
+          <rect key={i} class="tl-feign" x={x(a.from)} y={top} width={x(a.to) - x(a.from)} height={bottom - top}><title>{a.title}</title></rect>
+        ))}
         {view.markers.map((m, i) => {
           const mx = x(m.s)
           const right = m.kind === 'death' ? mx - 6 >= 130 : mx + 6 > width - 140

@@ -6,7 +6,7 @@ import { f1, times } from './format.ts'
 import { bandOf, type Band } from './specs/score.ts'
 import type { CardCtx, Finding, SharedTimeline, Spec, Tier } from './specs/spec.ts'
 import { TIERS } from './summary.ts'
-import { timelineView, type TimelineView } from './timeline.ts'
+import { feignSpans, newLives, timelineView, type TimelineView } from './timeline.ts'
 
 // A `spell` part shows as its icon and name.
 export type Part = string | { strong: string; bad?: boolean } | { spell: string }
@@ -85,9 +85,9 @@ function lifeLine(p: SharedPull, newLife: string): string {
   const end = p.kill ? 'kill' : 'wipe'
   if (!p.deaths.length) return 'survived'
   const died = p.deaths.length === 1 ? `died at ${f1(p.deaths[0].at_s)} s` : `died ${times(p.deaths.length)}`
-  const rezzes = p.alive_segments.length - 1
+  const rezzes = newLives(p.alive_segments, feignSpans(p)).length
   const rez = rezzes > 0 ? `, ${newLife}${rezzes > 1 ? ` ${times(rezzes)}` : ''}` : ''
-  const aliveAtEnd = p.alive_segments.length > p.deaths.length
+  const aliveAtEnd = p.alive_segments[p.alive_segments.length - 1][1] > p.deaths[p.deaths.length - 1].at_s
   return `${died}${rez}, ${aliveAtEnd ? 'alive' : 'dead'} at the ${end}`
 }
 

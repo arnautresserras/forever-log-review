@@ -106,14 +106,12 @@ describe('the Enhancement card', () => {
   })
 
   it('a return to life reads as resurrected, not as a battle-rez', () => {
-    const [c] = cards((p) => ({
-      alive_segments: [[0, 100], [110, p.duration_s]],
-      deaths: [{ at_s: 100, killing_blow: null, recap: [] }],
-    }))
+    const deaths = [{ at_s: 100, killing_blow: null, recap: [] }]
+    const [c] = cards((p) => ({ alive_segments: [[0, 100], [110, p.duration_s]], deaths }))
     expect(c.outcome).toContain('died at 100.0 s, resurrected, alive')
     const timelines = [{ ...sim.timelines[0], alive: [[0, 100], [110, simPull.duration_s]] }]
-    const marked = buildCard({ report: sim.report, findings: [], spec, pull: 1, timelines })!
-    expect(marked.timeline.markers.map((m) => m.label)).toEqual(['Resurrected ≈110.0 s'])
+    const marked = buildCard({ report: { ...sim.report, pulls: [{ ...simPull, deaths }] }, findings: [], spec, pull: 1, timelines })!
+    expect(marked.timeline.markers.map((m) => m.label)).toEqual(['Died 100.0 s', 'Resurrected ≈110.0 s'])
   })
 
   it.each(['sim-enhancement', 'edges', 'other-build'])('%s shows the same card from History as from the log', (name) => {

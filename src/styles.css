@@ -18,6 +18,7 @@
   --info: #6e9bd1;
   --bad: #f5a06c;
   --ok: #9fd6a8;
+  --feign: rgb(180 142 222 / .5);
   color-scheme: dark;
 }
 
@@ -229,6 +230,7 @@ h3 .chip { margin-right: 10px; vertical-align: 3px; }
 .alive { display: flex; align-items: center; gap: 8px; }
 .bar-track { position: relative; display: block; flex: none; width: 96px; height: 8px; background: var(--line); border-radius: 2px; }
 .bar-fill { position: absolute; top: 0; bottom: 0; background: #5e8fc7; border-radius: 2px; }
+.bar-fill.feign { background: var(--feign); }
 
 .snippet { margin: 0; padding: 12px; overflow-x: auto; background: var(--bg); border-radius: 6px; font: 12px/1.5 'JetBrains Mono', monospace; color: var(--soft); }
 code { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
@@ -283,17 +285,21 @@ code { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
 .tl-aura { fill: #5e8fc7; }
 .tl-adds { fill: var(--ok); fill-opacity: .13; }
 .tl-dead { fill: var(--bg); fill-opacity: .78; }
+.tl-feign { fill: var(--feign); }
 .tl-marker line { stroke-width: 2; }
 .tl-marker.death line { stroke: var(--fix); }
 .tl-marker.rez line { stroke: var(--ok); }
+.tl-marker.feign line { stroke: var(--feign); }
 .tl-label { font-size: 12px; font-weight: 600; }
 .tl-marker.death .tl-label { fill: var(--bad); }
 .tl-marker.rez .tl-label { fill: var(--ok); }
+.tl-marker.feign .tl-label { fill: #c9a9ea; }
 .tl-sub { font-size: 11px; fill: var(--muted); }
 .tl-legend { display: flex; gap: 16px; flex-wrap: wrap; font: 500 12px/1 Inter, sans-serif; color: var(--soft); }
 .tl-legend > span { display: inline-flex; align-items: center; gap: 6px; }
 .tl-legend .sw { display: inline-block; width: 14px; height: 10px; border-radius: 2px; }
 .sw.ready { background: var(--line); box-shadow: inset 0 0 0 1px var(--edge); }
+.sw.feign { background: var(--feign); }
 .sw.fix { background: var(--fix); }
 .sw.watch { background: var(--watch); }
 .sw.hl { width: 3px; height: 12px; border-radius: 0; background: var(--fix); }

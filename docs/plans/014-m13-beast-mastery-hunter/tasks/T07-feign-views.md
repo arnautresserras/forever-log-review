@@ -1,7 +1,7 @@
 ---
 id: T07
 title: Feigns in the shared views
-status: todo
+status: done
 size: S
 depends_on: [T02]
 verifier: default
@@ -55,4 +55,9 @@ A feign never reads as a death or a battle-rez on the timeline, in the outcome l
 
 ## As built
 
+- `scripts/enhancement-card.test.tsx`: its resurrection case had a timeline gap with no death in the report, which now
+  reads as a feign. The report got the matching death.
+
 ## Verification log
+
+2026-12-24 PASS (default model), 0 gaps fixed
