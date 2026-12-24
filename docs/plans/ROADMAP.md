@@ -70,7 +70,7 @@ wrong the review produces confident false findings.
 | M11 | Spec split | A second spec is a new folder in the oracle and in the app; Deep Sub's numbers and pages are unchanged | done | [012](implemented/012-m11-spec-split/) | M9 |
 | M12 | Enhancement Shaman | Gebe drops a log and gets a scored review of the pulls played as Enhancement | done | [013](implemented/013-m12-enhancement-shaman/) | M11 |
 | M13 | Beast Mastery Hunter | A guildmate drops a log and gets a scored review of their ranged hunter pulls | planned | [014](014-m13-beast-mastery-hunter/) | M11 |
-| M8 | Player comparison | A pull is compared against top rogues on the same fight, showing where they did better | outline | — | M9; WCL feasibility |
+| M8 | Player comparison | A pull is compared against top rogues on the same fight, showing where they did better | planned | [015](015-m8-player-comparison/) | M9, M13 |
 | M10 | Encounter mechanics | Pulls are also judged on interrupts, avoidable debuffs and damage into immunity | outline | — | M9 |
 | M7 | WCL report import | A public Warcraft Logs report link reviews like a dropped log | outline | — | M8 |
 
@@ -85,21 +85,10 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 - Paste a public Warcraft Logs report link; the app fetches the report and reviews it like a
   dropped `.txt`.
 - D12 allows the fetch: it is asked for explicitly and sends only the report code.
-- WCL's API (v2, GraphQL) needs OAuth; a static Pages site cannot hold a client secret.
-- WCL returns its own event JSON, not combat-log lines, so the core needs a second input that
-  produces the same Facts (D5), and the oracle (which reads `.txt`) cannot check that path as is.
+- Login, queries and WCL-events-to-Facts come from M8 ([015](015-m8-player-comparison/), its `reference/wcl-api.md`).
+- M8 converts one player's events; an import needs the whole raid's. The oracle reads only `.txt`, so it cannot
+  check that path.
 - HANDOFF §9 lists WCL import as out of scope for v1; this milestone is post-v1.
-
-### M8 — Player comparison
-
-- For one encounter, compare Arnau's metrics with top rogues' on the same fight and show where
-  theirs were better. There is no other rogue in the guild, so the data comes from WCL.
-- Comes before M7, and first tries a light version: only what WCL serves as totals (cast counts,
-  uptimes), without turning WCL events into Facts.
-- Starts with a feasibility check on `forever.warcraftlogs.com`: which fields its API returns, and
-  whether a static page can log in with PKCE and no client secret.
-- Compares boss time only (plan 011 D3): top rogues ignore Elder Tangleclaw's totems, so their
-  whole-pull uptimes are not comparable with a pull that helped the raid.
 
 ### M10 — Encounter mechanics
 
@@ -114,11 +103,6 @@ Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 | Question | Owner | Needed by |
 |---|---|---|
 | M6: one baseline per spec, or per fight length too? Short pulls skew uptimes (6 s Rupture opener gap). Kept open | user | after the first baseline |
-| M8, M7: what does the API of `forever.warcraftlogs.com` expose: cast and uptime totals for M8; resources, CP, auras and advanced fields for M7? | research | before planning M8 |
-| M8, M7: how does the app authenticate to WCL without a backend: PKCE user login (documented; whether it works without a client secret is unconfirmed), user-supplied credentials, or something else? | research + user | before planning M8 |
 | M7: are WCL-imported nights saved to History like dropped logs? | user | before planning M7 |
-| M8: which top rogues: the best parses, or those with similar gear or kill time? Only Deep Sub? Kills only, or wipes too? | user | before planning M8 |
-| M8: which metrics are compared, and is the comparison a finding (FIX/WATCH/INFO) or a separate view? | user | before planning M8 |
-| M8: other players' names would be shown and maybe stored; is that acceptable under the D12 privacy promise? | user | before planning M8 |
 | Confirm the last two Barrow Deeps bosses from a log: which two has Arnau killed, what are their encounter and spell IDs, and does the raid kill adds there? (plan 011 T09) | user | when the log arrives |
 | Should Arnau be able to hand-pick which pulls of a night are reviewed? (from plan 009) | user | a later plan |
