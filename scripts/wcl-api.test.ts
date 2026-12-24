@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { kill, rankings, WclError, type Client } from '../src/wcl/api.ts'
+import { fights, kill, rankings, WclError, type Client } from '../src/wcl/api.ts'
 
 interface Sent { url: string; headers: Record<string, string>; variables: Record<string, unknown> }
 
@@ -55,6 +55,13 @@ describe('rankings', () => {
 
   it('refuses an unknown encounter', async () => {
     expect(await code(rankings(fake(ok({ worldData: { encounter: null } })).client, 1, 1))).toBe('refused')
+  })
+})
+
+describe('fights', () => {
+  it('lists the fights of a report and refuses a missing report', async () => {
+    expect(await fights(fake(report()).client, 'TESTCODE')).toEqual([fight])
+    expect(await code(fights(fake(ok({ reportData: { report: null } })).client, 'TESTCODE'))).toBe('refused')
   })
 })
 

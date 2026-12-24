@@ -87,10 +87,16 @@ const RANKINGS = `query ($encounter: Int!, $page: Int!) {
   worldData { encounter(id: $encounter) { characterRankings(className: "Rogue", specName: "Subtlety", page: $page) } }
 }`
 
+const FIGHT_FIELDS = 'id encounterID name startTime endTime kill friendlyPlayers'
+
+const FIGHTS = `query ($code: String!) {
+  reportData { report(code: $code) { fights { ${FIGHT_FIELDS} } } }
+}`
+
 const FIGHT = `query ($code: String!, $fight: Int!) {
   reportData { report(code: $code) {
     startTime
-    fights(fightIDs: [$fight]) { id encounterID name startTime endTime kill friendlyPlayers }
+    fights(fightIDs: [$fight]) { ${FIGHT_FIELDS} }
     masterData { actors { id name type subType server petOwner } abilities { gameID name } }
   } }
 }`
@@ -133,6 +139,13 @@ export async function rankings(client: Client, encounterId: number, page: number
   if (!answer) throw new WclError('refused', `Warcraft Logs has no encounter ${encounterId}`)
   if ('error' in answer) throw new WclError('refused', answer.error)
   return answer
+}
+
+/** Every fight of a report; trash has encounterID 0. */
+export async function fights(client: Client, code: string): Promise<Fight[]> {
+  const { reportData: { report } } = await query<{ reportData: { report: { fights: Fight[] } | null } }>(client, FIGHTS, { code })
+  if (!report) throw new WclError('refused', 'Warcraft Logs has no such report')
+  return report.fights
 }
 
 /** One player's events in one fight. `actor` is a player name or a report actor ID. */

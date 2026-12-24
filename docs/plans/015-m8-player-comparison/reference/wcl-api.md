@@ -43,6 +43,7 @@ Best-ranked Subtlety kill within 15% of the guild's kill time:
 `events(fightIDs, startTime, endTime, sourceID, dataType: All, includeResources: true, limit: 10000) { data nextPageTimestamp }`,
 cost 3 points and 253 KB for a 101 s kill. `nextPageTimestamp` is null on the last page.
 
+- A player's actor name is `First Last` and its server `PvP`, where the combat log has `First-Last-PvP-EU`. Rankings use the same form.
 - `timestamp` is in ms from the report's start.
 - Events name actors and abilities by number; `masterData` maps them. A spell name carries its rank: `Rupture (Rank 6)`.
 - `sourceID` with `dataType: All` returns events by the player and on the player: other sources' damage and buffs are included.
@@ -52,8 +53,11 @@ cost 3 points and 253 KB for a 101 s kill. `nextPageTimestamp` is null on the la
 - `cast`: `classResources: [{ amount, max, type, cost }]`, type 3 energy and type 4 combo points. The player's own, when
   `resourceActor` is 1.
 - `resourcechange`: `resourceChange, resourceChangeType, waste`.
-- `damage`: `amount, hitType, tick` on periodic damage. Melee is ability 1. Its `classResources` describe the **target**, so a
-  swing gives no energy reading.
+- `damage`: `amount, hitType, tick` on periodic damage. Its `classResources` describe the **target**.
+- Melee is ability 1, and each swing is two events: a `cast` with `melee: true`, then its `damage` up to 27 ms later. The `cast` of a
+  swing that landed has the attacker's own `classResources`, energy included, and the time the combat log gives the swing.
+- A fight's events start at the pull: combo points gained before it are missing.
+- `sourceID` also brings the player's own `death` and `resurrect`, but not other units' deaths.
 - `combatantinfo`: `gear[].itemLevel`, `auras`, and `talentTree[] { id, rank, nodeID }`. `nodeID` is the node the combat log uses.
 - `Debuffs` as a separate data type with `hostilityType: Enemies` returned nothing; the debuffs are in `All`.
 - `table(dataType: Casts)` lists casts, consumables included: potions, sapper charges, dynamite.

@@ -26,7 +26,7 @@ Given one Deep Sub pull, pure code picks the reference kills and returns every c
 - New `src/wcl/pick.ts`: `pickKills(nextPage, pull)`. It reads ranking pages in order and stops at 5 matches, at rank 2,000 or on the
   last page.
   - A kill matches within 15% of the pull's `duration_s` (D3). For a wipe, it matches when it lasted at least as long (D4).
-  - It skips an entry that is the reviewed player (same name and server), and a second kill by a player already picked.
+  - It skips an entry that is the reviewed player (same name and server; `wcl-api.md` "One kill" has WCL's form of a name), and a second kill by a player already picked.
   - Returns the picks with rank, name, server, kill time, report code and fight ID, and how many ranks it read.
 - New `src/wcl/compare.ts`: `compare(pull, kills)`, pure. Each kill goes through `toFacts`, with `until` for a wipe, then the spec's
   `buildReport` and `buildTimelines`. A kill whose build is not Subtlety, or that fails to convert, is dropped and counted.
@@ -35,8 +35,7 @@ Given one Deep Sub pull, pure code picks the reference kills and returns every c
   - A row has the pull's value, their median, minimum and maximum, how many kills had it, and which direction is better, when
     one is. A value that can't be known is null, never 0.
   - Which casts count as consumables or items is a list by name in `rules.json`, filled from the casts seen in the fetched kills.
-  - Energy capped is measured from casts only on both sides if T02 showed the normal value differs. A pull with no log open has
-    no such value: null.
+  - Energy capped is the app's normal value on both sides: T02 showed WCL gives the same one.
 - New `scripts/wcl-gaps.ts`, as `npm run wcl-gaps -- <log> <player> <pull>`: runs both on a local log through the T01 cache and writes
   the result to `fixtures/wcl/gaps-<encounter>-<pull>.json`. Prints rows and points spent, no names.
 

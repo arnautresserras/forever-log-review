@@ -1,7 +1,7 @@
 ---
 id: T02
 title: WCL events to Facts, checked against the 14 December log
-status: todo
+status: done
 size: M
 depends_on: [T01]
 verifier: opus
@@ -30,8 +30,8 @@ log, or each difference has a named cause.
   - Spell names lose their ` (Rank N)` ending; `spellId` stays.
   - Melee (ability 1) becomes `SWING_DAMAGE` or `SWING_MISSED`; `tick` damage `SPELL_PERIODIC_DAMAGE`; `resourcechange`
     `SPELL_ENERGIZE`; debuff and buff events their `SPELL_AURA_*` kinds.
-  - A cast's powers are listed energy first, then combo points, which is present only on a finisher, as in the log. A swing gets
-    empty `powerTypes`.
+  - A cast's powers are listed energy first, then combo points, which is present only on a finisher, as in the log. A swing
+    gets its time and energy from its melee `cast` event.
   - `combatantinfo` becomes `COMBATANT_INFO` with talents from `talentTree` (`nodeID`, `rank`).
   - With `until` (seconds), events after it are dropped and the encounter ends there, not as a kill (D4).
   - An event type or shape it does not know, when a metric needs it, throws. It never guesses.
@@ -61,4 +61,10 @@ none
 
 ## As built
 
+- The T01 cache moved to `scripts/wcl-cache.ts`, which both scripts use, and `src/wcl/api.ts` gained `fights(code)`.
+- The player's name comes from `fixtures/oracle.json`, so no script holds it.
+- `until` was also checked once on the real pulls, cut at 30, 60 and 90 s on both sides: 978 values, none differ.
+
 ## Verification log
+
+2026-12-24 PASS (opus), 1 gap checked (`until` on real pulls)

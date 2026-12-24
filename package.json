@@ -18,7 +18,8 @@
     "test-logs": "node scripts/make-test-logs.ts",
     "bench": "node scripts/bench.ts",
     "survey": "node scripts/survey.ts",
-    "wcl": "node --env-file=.env.local scripts/wcl.ts"
+    "wcl": "node --env-file=.env.local scripts/wcl.ts",
+    "wcl-check": "node --env-file=.env.local scripts/wcl-check.ts"
   },
   "dependencies": {
     "preact": "^11.3.0"
