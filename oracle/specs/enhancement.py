@@ -1,7 +1,7 @@
 """Enhancement part of the oracle: Stormstrike, Maelstrom, shocks, Windfury Totem, totems, mana and self buffs."""
 from pathlib import Path
 
-from shared import SPELL_ADV, SWING_ADV, overlap
+from shared import aura_spans, mana_samples, overlap
 
 RULES_PATH = Path(__file__).resolve().parents[2] / 'src' / 'specs' / 'enhancement' / 'rules.json'
 
@@ -11,33 +11,6 @@ KEY_ORDER = (
     'casts_on_boss', 'cast_ids', 'possible', 'lateness_s', 'stormstrike_holds', 'maelstrom_holds', 'shocks',
     'shock_idle_s', 'windfury', 'totems', 'mana', 'self_uptime_pct', 'avoidable_hits', 'raid_rank',
 )
-
-def aura_spans(p, matches):
-    # Read from the whole log, so an aura put on before the pull counts. One removed before it was ever applied was up
-    # when the log began. A span still open at the pull's end closes there: `removed` is None.
-    spans, on, seen = [], None, False
-    for t, r in p.log.events:
-        if t > p.en: break
-        # Refreshes and stack changes are left out: one before the first removal must not set `seen`.
-        if r[0] not in ('SPELL_AURA_APPLIED', 'SPELL_AURA_REMOVED') or r[1] != p.me or r[5] != p.me or not matches(r): continue
-        if r[0] == 'SPELL_AURA_APPLIED' and on is None: on = t
-        elif r[0] == 'SPELL_AURA_REMOVED':
-            if on is None and not seen: on = p.log.events[0][0]
-            if on is not None: spans.append((on, t))
-            on = None
-        seen = True
-    out = [(a, b, b) for a, b in spans if b > p.st]
-    return out + [(on, p.en, None)] if on is not None else out
-
-def mana_samples(p):
-    # (time, mana after the cost, max mana), from the log's start to the pull's end.
-    out = []
-    for t, r in p.log.events:
-        if t > p.en: break
-        if r[0] not in ('SPELL_CAST_SUCCESS', 'SWING_DAMAGE') or r[1] != p.me: continue
-        ptype, cur, most, cost = r[(SPELL_ADV if r[0] == 'SPELL_CAST_SUCCESS' else SWING_ADV) + 10:][:4]
-        if ptype == '0': out.append((t, float(cur) - float(cost), float(most)))
-    return out
 
 def shock_idle(p, spec, samples):
     # Plan 013 D6: the shock slot is free from 6 s after a shock or a Fire Nova to the next one.

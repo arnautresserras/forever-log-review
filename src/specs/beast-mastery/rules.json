@@ -1,0 +1,31 @@
+{
+  "spec": "Beast Mastery Hunter",
+  "class": "Hunter",
+  "tree": "Beast Mastery",
+  "pulls": { "min_raid_size": 6 },
+  "cooldowns_s": {
+    "Bestial Wrath": 120,
+    "Rapid Fire": 180,
+    "Blood Fury": 120,
+    "Summon Hawk": 6,
+    "Arcane Shot": 6,
+    "Aimed Shot": 6
+  },
+  "uptime_auras": ["Serpent Sting"],
+  "death_recap_s": 6,
+  "mana_costs": {
+    "Bestial Wrath": 206,
+    "Rapid Fire": 100,
+    "Serpent Sting": 230,
+    "Summon Hawk": 189,
+    "Arcane Shot": 189
+  },
+  "auto_shot": { "spell": "Auto Shot", "min_gap_s": 4 },
+  "sting": "Serpent Sting",
+  "held_cooldowns": ["Bestial Wrath", "Rapid Fire"],
+  "hawk_slot": ["Summon Hawk", "Arcane Shot"],
+  "aimed_shot": { "spell": "Aimed Shot", "top_id": 20904, "top_mana": 310, "low_id": 19434, "low_mana": 75 },
+  "pet": { "hawk_summon": "Summon Hawk", "dismiss": "Dismiss Pet", "min_idle_s": 5 },
+  "support": { "mark": "Hunter's Mark", "trueshot": "Trueshot Aura", "aspect_prefix": "Aspect of" },
+  "mana_items": ["Restore Mana", "Dark Rune", "Demonic Rune"]
+}

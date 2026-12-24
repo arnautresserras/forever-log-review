@@ -13,9 +13,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 import shared
-from specs import deep_sub, enhancement
+from specs import beast_mastery, deep_sub, enhancement
 
-SPECS = {'deep-sub': deep_sub, 'enhancement': enhancement}
+SPECS = {'deep-sub': deep_sub, 'enhancement': enhancement, 'beast-mastery': beast_mastery}
 
 log_path, player = sys.argv[1], sys.argv[2]
 spec_name = sys.argv[3] if len(sys.argv) > 3 else 'deep-sub'

@@ -164,11 +164,15 @@ class Pull:
         tags = self.rules.get('abilities', {})
         self.dmg_boss = 0.0; self.by_ability = Counter()
         # Plan 011 D2: an aura is up while any boss unit holds it.
-        aura_on = {}; self.aura_up = defaultdict(float); holders = defaultdict(set); dead_bosses = set()
+        aura_on = {}; self.aura_up = defaultdict(float); self.boss_aura_spans = defaultdict(list)
+        holders = defaultdict(set); dead_bosses = set()
+        def aura_end(name, a, b):
+            self.aura_up[name] += overlap(a, b, self.bsegs)
+            self.boss_aura_spans[name].append((a, b))
         def aura_off(name, unit, t):
             if unit not in holders[name]: return
             holders[name].discard(unit)
-            if not holders[name]: self.aura_up[name] += overlap(aura_on.pop(name), t, self.bsegs)
+            if not holders[name]: aura_end(name, aura_on.pop(name), t)
         # Each cast keeps its log row and the auras up on the boss at that moment, for the spec's own metrics.
         self.casts = []; self.taken = []; self.avoid = defaultdict(Counter)
 
@@ -198,7 +202,34 @@ class Pull:
                     if not holders[name] - {unit}: aura_on[name] = t
                     holders[name].add(unit)
                 elif k == 'SPELL_AURA_REMOVED': aura_off(name, unit, t)
-        for name, a in aura_on.items(): self.aura_up[name] += overlap(a, self.en, self.bsegs)
+        for name, a in aura_on.items(): aura_end(name, a, self.en)
+
+def aura_spans(p, matches):
+    # Read from the whole log, so an aura put on before the pull counts. One removed before it was ever applied was up
+    # when the log began. A span still open at the pull's end closes there: `removed` is None.
+    spans, on, seen = [], None, False
+    for t, r in p.log.events:
+        if t > p.en: break
+        # Refreshes and stack changes are left out: one before the first removal must not set `seen`.
+        if r[0] not in ('SPELL_AURA_APPLIED', 'SPELL_AURA_REMOVED') or r[1] != p.me or r[5] != p.me or not matches(r): continue
+        if r[0] == 'SPELL_AURA_APPLIED' and on is None: on = t
+        elif r[0] == 'SPELL_AURA_REMOVED':
+            if on is None and not seen: on = p.log.events[0][0]
+            if on is not None: spans.append((on, t))
+            on = None
+        seen = True
+    out = [(a, b, b) for a, b in spans if b > p.st]
+    return out + [(on, p.en, None)] if on is not None else out
+
+def mana_samples(p):
+    # (time, mana after the cost, max mana), from the log's start to the pull's end.
+    out = []
+    for t, r in p.log.events:
+        if t > p.en: break
+        if r[0] not in ('SPELL_CAST_SUCCESS', 'SWING_DAMAGE') or r[1] != p.me: continue
+        ptype, cur, most, cost = r[(SPELL_ADV if r[0] == 'SPELL_CAST_SUCCESS' else SWING_ADV) + 10:][:4]
+        if ptype == '0': out.append((t, float(cur) - float(cost), float(most)))
+    return out
 
 def select_pulls(log, min_raid):
     # Plan 009 D1: a log can hold several runs. Only raid pulls the player is in are reviewed; the rest

@@ -1,7 +1,7 @@
 ---
 id: T03
 title: Hunter metrics in the oracle
-status: todo
+status: done
 size: M
 depends_on: [T01, T02]
 verifier: default
@@ -74,4 +74,11 @@ pull in another build.
 
 ## As built
 
+- `Pull` in `shared.py` also keeps `boss_aura_spans`, which `sting` needs; no reported number changed.
+- Dismiss Pet ends the pet's time without a death: the hunter dismisses it before most wipes.
+- The hunter's own auras that were up when the log began are found by the first event of the whole log, on top of
+  `aura_spans`, which misses them in the pulls before their first removal.
+
 ## Verification log
+
+- 2026-12-24 PASS (default model), 1 gap fixed

@@ -4,6 +4,10 @@ History for this plan. Agents add to it; nobody reads it to do a task.
 
 ## Found while working
 
+- `aura_spans` misses a self buff that was up when the log began, in the pulls before its first removal. Enhancement's
+  `self_uptime_pct` has the same blind spot, in Python and in TypeScript. (T03, won't fix here: this plan leaves
+  Enhancement's numbers alone)
+
 ## Changes
 
 - 2026-12-24, T01: a timed cast ends at `Cast Time`, not `Effective Time`: the sim spends Aimed Shot's mana then.

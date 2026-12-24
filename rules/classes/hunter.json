@@ -1,0 +1,8 @@
+{
+  "class": "Hunter",
+  "trees": {
+    "Beast Mastery": [104960, 104976],
+    "Marksmanship": [105002, 105013],
+    "Survival": [104981, 104996]
+  }
+}

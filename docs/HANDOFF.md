@@ -103,6 +103,19 @@ Computed by `oracle/specs/enhancement.py`, with the constants in `src/specs/enha
 
 **Score and findings.** The score uses metric 12's formula, with four groups of one item each, 25 points: Stormstrike `casts_on_boss` ÷ possible, mean Maelstrom hold, Flame Shock uptime, and idle shock time at 30%+ mana per boss minute. A pull where Maelstrom never got ready leaves that group out, and the other three share its points. FIX: Stormstrike or Maelstrom held 5 s or more, and Flame Shock uptime below 70%. WATCH: the shock idle 15 s or more per boss minute at 30%+ mana, and a Windfury Totem gap of 60 s or more. The deaths, avoidable and tank hits, casts vs possible, low rank and add time findings are the shared ones. The fire totem, mana and self buffs are shown and never judged. The limits live in `rules.json`.
 
+### Beast Mastery metrics
+
+Computed by `oracle/specs/beast_mastery.py`, with the constants in `src/specs/beast-mastery/rules.json`. Metrics 1–4, 10 and 11 above are shared; another build is treated as for Enhancement. Times are seconds from pull start, and durations count boss time only. "Affordable" time is time when the last known mana, the current mana of the player's last cast minus its cost, covers the spell; before the first sample nothing is affordable.
+
+- **Auto Shot gaps** (`auto_shot_gaps: [{from_s, gap_s}]`): each stretch of 4 s or more without an Auto Shot cast in one life, the life's start and end included.
+- **Serpent Sting** (`sting: {down_s, down_affordable_s}`): time without the player's sting on any boss unit.
+- **Held cooldowns** (`cooldown_holds: {<spell>: [{ready_s, held_s, affordable_s, used}]}`): Bestial Wrath (120 s) and Rapid Fire (180 s), from ready to the next cast. The first is ready at pull start unless a cast before the pull still has it on cooldown. One never used again ends at the pull's end, `used` false. A death or a feign does not end a hold.
+- **Hawk slot** (`hawk_idle_s`): affordable time with the 6 s cooldown that Summon Hawk and Arcane Shot share free.
+- **Aimed Shot** (`aimed_idle_s: {"75", "310"}`): time with it off its 6 s cooldown and at least that much mana, the costs of rank 1 (19434) and the top rank (20904). The cooldown runs from the end of a cast, so the next cast's own cast time counts as idle. `aimed: {top, low, top_mana}` counts the casts of those two ranks and the mana the top-rank ones cost.
+- **Pet** (`pet: {damage_pct, hawk_damage_pct, dps_alive, deaths, idle_gaps}`): the shares are of player, pet and hawk boss damage together, and `dps_alive` is that total per alive second. The hit of Summon Hawk itself is the player's; the hawks' swings are theirs. `deaths: [{at_s, back_s}]`, `back_s` null if no pet came back in the pull. `idle_gaps: [{from_s, gap_s}]` are stretches of 5 s or more without a swing or cast while the pet is out. Both count only while the hunter is alive. Dismiss Pet ends a pet's time without a death. A pet with no summon in the log was out from the pull's start, unless the pull already had another.
+- **Support** (`support: {hunters_mark_pct, trueshot_pct, aspects}`): Hunter's Mark on a boss unit from any raid member; Trueshot Aura and each Aspect that was up are the player's own, tracked across the whole log.
+- **Mana** (`mana: {min_pct, end_pct}`), as for Enhancement, and **mana items** (`mana_items: [{at_s, spell}]`): Restore Mana (potions), Dark Rune and Demonic Rune.
+
 ## 6. Verification oracle
 
 Fixture: `WoWCombatLog-121426_211114.txt` from my WoW `Logs` folder (14 Chillhowl wipes, The Barrow Deeps, 14 Dec 2026). **Keep it out of git**: put it in `fixtures/` and gitignore it. Generate the oracle with:
