@@ -17,7 +17,8 @@
     "oracle": "node scripts/oracle.ts",
     "test-logs": "node scripts/make-test-logs.ts",
     "bench": "node scripts/bench.ts",
-    "survey": "node scripts/survey.ts"
+    "survey": "node scripts/survey.ts",
+    "wcl": "node --env-file=.env.local scripts/wcl.ts"
   },
   "dependencies": {
     "preact": "^11.3.0"

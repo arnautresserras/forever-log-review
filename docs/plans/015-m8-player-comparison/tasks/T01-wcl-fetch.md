@@ -1,7 +1,7 @@
 ---
 id: T01
 title: WCL queries and a cached local fetch
-status: todo
+status: done
 size: S
 depends_on: []
 verifier: default
@@ -52,4 +52,9 @@ none
 
 ## As built
 
+- `src/wcl/api.ts` also exports `pointsSpent`, which the script needs to print points.
+- A `kill` cache file is named with a hash of the player, because its path is printed.
+
 ## Verification log
+
+2026-12-24 PASS (default model), 1 gap fixed

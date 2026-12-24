@@ -8,4 +8,7 @@ History for this plan. Agents add to it; nobody reads it to do a task.
   `rules/classes/rogue.json` starts Assassination at 105709. Those points are not counted, so a build near a tie could be named
   wrongly. Not this plan's to fix.
 
+- (T01, open) A 200 answer with an unexpected null inside `data` throws a plain `TypeError`, not a `WclError`. The login task's
+  failure states must cover it.
+
 ## Changes

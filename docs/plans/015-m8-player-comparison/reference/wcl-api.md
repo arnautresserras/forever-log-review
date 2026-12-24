@@ -47,7 +47,8 @@ cost 3 points and 253 KB for a 101 s kill. `nextPageTimestamp` is null on the la
 - Events name actors and abilities by number; `masterData` maps them. A spell name carries its rank: `Rupture (Rank 6)`.
 - `sourceID` with `dataType: All` returns events by the player and on the player: other sources' damage and buffs are included.
 - Types seen: `combatantinfo, cast, begincast, damage, heal, resourcechange, applydebuff, applydebuffstack, refreshdebuff,
-  removedebuff, applybuff, applybuffstack, refreshbuff, removebuff, extraattacks`.
+  removedebuff, applybuff, applybuffstack, refreshbuff, removebuff, extraattacks,
+  absorbed`.
 - `cast`: `classResources: [{ amount, max, type, cost }]`, type 3 energy and type 4 combo points. The player's own, when
   `resourceActor` is 1.
 - `resourcechange`: `resourceChange, resourceChangeType, waste`.

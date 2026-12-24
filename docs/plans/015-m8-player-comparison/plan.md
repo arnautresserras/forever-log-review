@@ -47,7 +47,7 @@ Links: [ROADMAP](../ROADMAP.md) M8 · [WCL API facts](reference/wcl-api.md)
 
 | ID | Task | Size | Status | Depends on | Live / human check |
 |---|---|---|---|---|---|
-| T01 | [WCL queries and a cached local fetch](tasks/T01-wcl-fetch.md) | S | todo | — | no |
+| T01 | [WCL queries and a cached local fetch](tasks/T01-wcl-fetch.md) | S | done | — | no |
 | T02 | [WCL events to Facts, checked against the 14 December log](tasks/T02-wcl-facts.md) | M | todo | T01 | no |
 | T03 | [Pick the kills and compute the gaps](tasks/T03-compare.md) | M | todo | T02 | no |
 | T04 | [Gap table, mock and gate](tasks/T04-gate.md) | S | todo | T03 | human (gate): Arnau |
