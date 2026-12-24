@@ -1,3 +1,4 @@
+import hunter from '../../rules/classes/hunter.json' with { type: 'json' }
 import rogue from '../../rules/classes/rogue.json' with { type: 'json' }
 import shaman from '../../rules/classes/shaman.json' with { type: 'json' }
 import type { Facts, Talent } from './parse.ts'
@@ -7,7 +8,7 @@ import type { Report, SharedPull } from './shared.ts'
 export interface Build { class: string; tree: string }
 
 // Talent node ranges per tree, ends included. In file name order, as the oracle's glob.
-const CLASSES: { class: string; trees: Record<string, number[]> }[] = [rogue, shaman]
+const CLASSES: { class: string; trees: Record<string, number[]> }[] = [hunter, rogue, shaman]
 
 // The tree with the most points (plan 013 D2); the first one wins a tie. A node no range holds is ignored.
 export function buildOf(talents: Talent[]): Build | null {

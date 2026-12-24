@@ -1,0 +1,221 @@
+{
+ "player": "Testhunter-Realm-EU",
+ "guid": "Player-1-00000010",
+ "pulls": [
+  {
+   "pull": 1,
+   "encounter": "Chillhowl",
+   "encounter_id": "3491",
+   "kill": false,
+   "duration_s": 30.0,
+   "alive_s": 30.0,
+   "alive_segments": [
+    [
+     0.0,
+     30.0
+    ]
+   ],
+   "boss_s": 30.0,
+   "add_segments": [],
+   "add_units": [],
+   "died_at_s": null,
+   "deaths": [],
+   "tank_hits": [],
+   "boss_dps_alive": 133.3,
+   "damage_share": {
+    "Auto Shot": 100.0
+   },
+   "uptime_pct": {
+    "Serpent Sting": 0.0
+   },
+   "casts": {
+    "Auto Shot": 10,
+    "Bestial Wrath": 1
+   },
+   "casts_on_boss": {
+    "Bestial Wrath": 1,
+    "Rapid Fire": 0,
+    "Blood Fury": 0,
+    "Summon Hawk": 0,
+    "Arcane Shot": 0,
+    "Aimed Shot": 0,
+    "Blackhand's Breadth": 0
+   },
+   "cast_ids": {
+    "Auto Shot": {
+     "75": 10
+    },
+    "Bestial Wrath": {
+     "19574": 1
+    }
+   },
+   "possible": {
+    "Bestial Wrath": 1,
+    "Rapid Fire": 1,
+    "Blood Fury": 1,
+    "Summon Hawk": 6,
+    "Arcane Shot": 6,
+    "Aimed Shot": 6,
+    "Blackhand's Breadth": 1
+   },
+   "lateness_s": {
+    "Bestial Wrath": [],
+    "Rapid Fire": [],
+    "Blood Fury": [],
+    "Summon Hawk": [],
+    "Arcane Shot": [],
+    "Aimed Shot": [],
+    "Blackhand's Breadth": []
+   },
+   "auto_shot_gaps": [],
+   "sting": {
+    "down_s": 30.0,
+    "down_affordable_s": 29.0
+   },
+   "cooldown_holds": {
+    "Bestial Wrath": [
+     {
+      "ready_s": 0.0,
+      "held_s": 2.0,
+      "affordable_s": 1.0,
+      "used": true
+     }
+    ],
+    "Rapid Fire": [
+     {
+      "ready_s": 0.0,
+      "held_s": 30.0,
+      "affordable_s": 29.0,
+      "used": false
+     }
+    ]
+   },
+   "hawk_idle_s": 29.0,
+   "aimed_idle_s": {
+    "75": 29.0,
+    "310": 29.0
+   },
+   "aimed": {
+    "top": 0,
+    "low": 0,
+    "top_mana": 0
+   },
+   "pet": {
+    "damage_pct": 16.7,
+    "hawk_damage_pct": 0.0,
+    "dps_alive": 160.0,
+    "deaths": [],
+    "idle_gaps": []
+   },
+   "support": {
+    "hunters_mark_pct": 0.0,
+    "trueshot_pct": 0.0,
+    "aspects": {}
+   },
+   "mana": {
+    "min_pct": 59.9,
+    "end_pct": 60.0
+   },
+   "mana_items": [],
+   "avoidable_hits": {
+    "Snowdrift": {
+     "me": 1,
+     "raid_median": 0.5,
+     "raid_max": 1
+    }
+   },
+   "raid_rank": {
+    "rank": 1,
+    "of": 2
+   }
+  },
+  {
+   "pull": 2,
+   "encounter": "Chillhowl",
+   "encounter_id": "3491",
+   "kill": true,
+   "duration_s": 30.0,
+   "alive_s": 30.0,
+   "alive_segments": [
+    [
+     0.0,
+     30.0
+    ]
+   ],
+   "boss_s": 30.0,
+   "add_segments": [],
+   "add_units": [],
+   "died_at_s": null,
+   "deaths": [],
+   "tank_hits": [],
+   "boss_dps_alive": 53.3,
+   "damage_share": {
+    "Auto Shot": 100.0
+   },
+   "uptime_pct": {
+    "Serpent Sting": 0.0
+   },
+   "casts": {
+    "Auto Shot": 4,
+    "Bestial Wrath": 1
+   },
+   "casts_on_boss": {
+    "Bestial Wrath": 1,
+    "Rapid Fire": 0,
+    "Blood Fury": 0,
+    "Summon Hawk": 0,
+    "Arcane Shot": 0,
+    "Aimed Shot": 0,
+    "Blackhand's Breadth": 0
+   },
+   "cast_ids": {
+    "Auto Shot": {
+     "75": 4
+    },
+    "Bestial Wrath": {
+     "19574": 1
+    }
+   },
+   "possible": {
+    "Bestial Wrath": 1,
+    "Rapid Fire": 1,
+    "Blood Fury": 1,
+    "Summon Hawk": 6,
+    "Arcane Shot": 6,
+    "Aimed Shot": 6,
+    "Blackhand's Breadth": 1
+   },
+   "lateness_s": {
+    "Bestial Wrath": [],
+    "Rapid Fire": [],
+    "Blood Fury": [],
+    "Summon Hawk": [],
+    "Arcane Shot": [],
+    "Aimed Shot": [],
+    "Blackhand's Breadth": []
+   },
+   "avoidable_hits": {
+    "Snowdrift": {
+     "me": 2,
+     "raid_median": 1.0,
+     "raid_max": 2
+    }
+   },
+   "raid_rank": {
+    "rank": 1,
+    "of": 2
+   }
+  }
+ ],
+ "left_out": [],
+ "builds": [
+  {
+   "class": "Hunter",
+   "tree": "Beast Mastery"
+  },
+  {
+   "class": "Hunter",
+   "tree": "Marksmanship"
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 // What Enhancement draws on the pull card's timeline (plan 013 T09).
 import { f1, secondsSpan } from '../../format.ts'
 import type { AuraRow, Lane, StepPoint, TimelineContent } from '../../timeline.ts'
-import { pctAfter } from './mana.ts'
+import { pctAfter } from '../../core/mana.ts'
 import type { OwnPull } from './report.ts'
 import type { Rules } from './rules.ts'
 import { maelstromHolds, stormstrikeHolds, windfuryGaps, type Timeline } from './timeline.ts'

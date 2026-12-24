@@ -9,7 +9,8 @@
     "Blood Fury": 120,
     "Summon Hawk": 6,
     "Arcane Shot": 6,
-    "Aimed Shot": 6
+    "Aimed Shot": 6,
+    "Blackhand's Breadth": 300
   },
   "uptime_auras": ["Serpent Sting"],
   "death_recap_s": 6,

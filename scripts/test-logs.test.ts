@@ -1,13 +1,15 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createParser, findPlayer, LogError } from '../src/core/parse.ts'
+import { buildReport as buildBeastMasteryReport } from '../src/specs/beast-mastery/report.ts'
 import { buildReport } from '../src/specs/deep-sub/report.ts'
 import { buildReport as buildEnhancementReport } from '../src/specs/enhancement/report.ts'
 import { compare } from './compare.ts'
-import { loadEnhancementRules, loadRules } from './rules.ts'
+import { loadBeastMasteryRules, loadEnhancementRules, loadRules } from './rules.ts'
 
 const rules = loadRules()
 const enhancementRules = loadEnhancementRules()
+const beastMasteryRules = loadBeastMasteryRules()
 const txt = (dir: string) => readdirSync(dir).filter((f) => f.endsWith('.txt')).sort()
 
 function parse(path: string, player: string) {
@@ -27,6 +29,11 @@ function reviewEnhancement(path: string) {
   return buildEnhancementReport(facts, guid, enhancementRules)
 }
 
+function reviewBeastMastery(path: string) {
+  const { facts, guid } = parse(path, 'Testhunter-Realm-EU')
+  return buildBeastMasteryReport(facts, guid, beastMasteryRules)
+}
+
 function expectOracle(path: string, report: unknown) {
   const r = compare(readFileSync(path.replace(/\.txt$/, '.oracle.json'), 'utf8'), report, true)
   expect(r.mismatches).toEqual([])
@@ -42,6 +49,11 @@ describe('synthetic logs match their committed oracle output', () => {
 describe('Enhancement logs match their committed oracle output', () => {
   it.each(txt('test-logs/enhancement'))('%s', (f) =>
     expectOracle(`test-logs/enhancement/${f}`, reviewEnhancement(`test-logs/enhancement/${f}`)))
+})
+
+describe('Beast Mastery logs match their committed oracle output', () => {
+  it.each(txt('test-logs/beast-mastery'))('%s', (f) =>
+    expectOracle(`test-logs/beast-mastery/${f}`, reviewBeastMastery(`test-logs/beast-mastery/${f}`)))
 })
 
 describe('error logs raise the LogError their file names', () => {

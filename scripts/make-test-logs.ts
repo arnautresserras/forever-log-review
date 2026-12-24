@@ -635,6 +635,105 @@ const enhancementScenarios: Record<string, string[]> = {
   ],
 }
 
+const BM = BEAST_MASTERY.player
+// Made up, most points in Marksmanship.
+const MARKSMANSHIP: [node: number, rank: number][] = [[104960, 2], [105002, 5], [105007, 5], [105013, 3]]
+const CAT: Unit = { guid: 'Pet-0-1-3052-1-21-0000000017', name: 'Testcat' }
+const HAWK: Unit = { guid: 'Creature-0-1-3052-1-22-0000000018', name: 'Hawk' }
+const H = {
+  aimedTop: { id: 20904, name: 'Aimed Shot' },
+  aimedLow: { id: 19434, name: 'Aimed Shot' },
+  arcaneShot: { id: 14287, name: 'Arcane Shot' },
+  aspect: { id: 14322, name: 'Aspect of the Hawk' },
+  bestialWrath: { id: 19574, name: 'Bestial Wrath' },
+  callPet: { id: 883, name: 'Call Pet' },
+  dismissPet: { id: 2641, name: 'Dismiss Pet' },
+  hawk: { id: 1293527, name: 'Summon Hawk' },
+  hawkArrives: { id: 1293248, name: 'Summon Hawk' },
+  mark: { id: 14325, name: "Hunter's Mark" },
+  rapidFire: { id: 3045, name: 'Rapid Fire' },
+  restoreMana: { id: 17531, name: 'Restore Mana' },
+  revivePet: { id: 982, name: 'Revive Pet' },
+  sting: { id: 13555, name: 'Serpent Sting' },
+  trueshot: { id: 20906, name: 'Trueshot Aura' },
+} satisfies Record<string, Spell>
+const autoShot = (at: number, mana: number) => [cast(at, BM, BOSS, S.autoShot, MANA(mana)), damage(at + 0.3, BM, BOSS, S.autoShot, 400, 'RANGE_DAMAGE')]
+const petSwing = (at: number, unit = CAT) => swing(at, unit, BOSS, 80, { types: '2', owner: BM })
+
+// The hunter's logs, reviewed as Beast Mastery.
+const beastMasteryScenarios: Record<string, string[]> = {
+  // Before the pull, which starts at 100: Trueshot Aura was up when the log began (only a refresh shows it), and
+  // Bestial Wrath is cast at 3, so it is ready again at 23 s, without the mana for it until the potion at 41 s.
+  // In the pull: a 6 s Auto Shot gap at 7 s; the cat killed at 16 s, back at 24 s, idle for 5.5 s, and dismissed at 50 s;
+  // a feign from 30 to 35 s, a death at 60 s, a res, and a feign from 80 s to the end; the mage's Hunter's Mark.
+  edges: chrono([
+    header(0),
+    aura(1, 'SPELL_AURA_REFRESH', BM, BM, H.trueshot),
+    aura(2, 'SPELL_AURA_APPLIED', BM, BM, H.aspect),
+    cast(3, BM, BM, H.bestialWrath, MANA(5000, 206)),
+    summon(4, BM, CAT, H.callPet),
+    aura(95, 'SPELL_AURA_APPLIED', MAGE, BOSS, H.mark),
+    encounterStart(100),
+    combatant(100, BM, BEAST_MASTERY.talents),
+    combatant(100, MAGE),
+    combatant(100, DRUID),
+    ...[101, 104, 107, 113, 116, 119].flatMap((t) => autoShot(t, 1500)),
+    cast(102, BM, BOSS, H.sting, MANA(2400, 230)),
+    aura(102, 'SPELL_AURA_APPLIED', BM, BOSS, H.sting),
+    cast(103, BM, BOSS, H.hawk, MANA(2170, 189)),
+    summon(103.5, BM, HAWK, H.hawkArrives),
+    ...[104, 106, 108].map((t) => petSwing(t, HAWK)),
+    cast(104, BM, BM, H.rapidFire, MANA(1980, 100)),
+    cast(106, BM, BOSS, H.aimedTop, MANA(1880, 310)),
+    cast(111, BM, BOSS, H.arcaneShot, MANA(1500, 189)),
+    ...[101, 103, 105, 107, 109, 111, 113, 115].map((t) => petSwing(t)),
+    swing(115, BOSS, CAT, 600),
+    damage(116, BOSS, CAT, S.frostBreath, 900),
+    died(116, CAT),
+    aura(117, 'SPELL_AURA_REMOVED', BM, BOSS, H.sting),
+    ...[122, 125, 128].flatMap((t) => autoShot(t, 150)),
+    summon(124, BM, CAT, H.revivePet),
+    ...[129.5, 133, 136, 139, 142, 145, 148].map((t) => petSwing(t)),
+    died(130, BM, true),
+    ...[135, 138].flatMap((t) => autoShot(t, 180)),
+    cast(139, BM, BOSS, H.aimedLow, MANA(190, 75)),
+    aura(140, 'SPELL_AURA_REMOVED', MAGE, BOSS, H.mark),
+    cast(141, BM, BM, H.restoreMana, MANA(1600)),
+    ...[142, 145, 148, 151, 154, 157].flatMap((t) => autoShot(t, 1600)),
+    cast(146, BM, BM, H.bestialWrath, MANA(1600, 206)),
+    cast(150, BM, BM, H.dismissPet, MANA(1400)),
+    aura(155, 'SPELL_AURA_REMOVED', BM, BM, H.aspect),
+    swing(159.5, BOSS, BM, 2000),
+    died(160, BM),
+    res(166, DRUID, BM),
+    ...[168, 171, 174, 177].flatMap((t) => autoShot(t, 900)),
+    died(180, BM, true),
+    encounterEnd(200, 100, false),
+  ]),
+  // The same boss in two builds: Beast Mastery, then Marksmanship. Snowdrift hits in both, and the second pull's
+  // Bestial Wrath must not bring the Beast Mastery keys back.
+  'other-build': chrono([
+    header(0),
+    encounterStart(10),
+    combatant(10, BM, BEAST_MASTERY.talents),
+    combatant(10, MAGE),
+    ...[11, 14, 17, 20, 23, 26, 29, 32, 35, 38].flatMap((t) => autoShot(t, 3000)),
+    ...[12, 15, 18, 21, 24, 27, 30, 33, 36, 39].map((t) => petSwing(t)),
+    cast(12, BM, BM, H.bestialWrath, MANA(3200, 206)),
+    damage(19, BOSS, BM, S.snowdrift, 300),
+    encounterEnd(40, 10, false),
+    encounterStart(200),
+    combatant(200, BM, MARKSMANSHIP),
+    combatant(200, MAGE),
+    ...[201, 204, 207, 210].flatMap((t) => autoShot(t, 3000)),
+    petSwing(202),
+    cast(203, BM, BM, H.bestialWrath, MANA(3200, 206)),
+    damage(207, BOSS, BM, S.snowdrift, 300),
+    damage(208, BOSS, BM, S.snowdrift, 300),
+    encounterEnd(230, 200, true),
+  ]),
+}
+
 // The file name is the LogError code the log must raise.
 const errors: Record<string, string[]> = {
   'advanced-logging-off': [
@@ -652,11 +751,12 @@ mkdirSync('test-logs/errors', { recursive: true })
 for (const [name, lines] of Object.entries(scenarios)) write(`test-logs/${name}.txt`, lines)
 mkdirSync('test-logs/enhancement', { recursive: true })
 for (const [name, lines] of Object.entries(enhancementScenarios)) write(`test-logs/enhancement/${name}.txt`, lines)
+mkdirSync('test-logs/beast-mastery', { recursive: true })
+for (const [name, lines] of Object.entries(beastMasteryScenarios)) write(`test-logs/beast-mastery/${name}.txt`, lines)
 for (const [code, lines] of Object.entries(errors)) write(`test-logs/errors/${code}.txt`, lines)
 
 // WoWSims logs (plan 008 D5), by file name in test-logs/sim/. Enhancement's and Beast Mastery's go to
 // their own folders: every log directly in test-logs/ is read as Deep Sub (plan 013 D4).
-mkdirSync('test-logs/beast-mastery', { recursive: true })
 const sims: Record<string, { profile: SimProfile; out: string }> = {
   'bm-baseline.csv': { profile: BEAST_MASTERY, out: 'test-logs/beast-mastery/sim-beast-mastery.txt' },
   'deep-sub-baseline.csv': { profile: DEEP_SUB, out: 'test-logs/sim-deep-sub.txt' },
@@ -666,4 +766,5 @@ for (const f of readdirSync('test-logs/sim').filter((f) => f.endsWith('.csv'))) 
   if (!sims[f]) throw new Error(`test-logs/sim/${f} has no profile in make-test-logs.ts`)
   writeFileSync(sims[f].out, convertSim(readFileSync(`test-logs/sim/${f}`, 'utf8'), sims[f].profile))
 }
-console.log(`wrote ${Object.keys(scenarios).length + Object.keys(enhancementScenarios).length} logs, ${Object.keys(errors).length} error logs and ${Object.keys(sims).length} sim logs to test-logs/`)
+const written = [scenarios, enhancementScenarios, beastMasteryScenarios].reduce((sum, s) => sum + Object.keys(s).length, 0)
+console.log(`wrote ${written} logs, ${Object.keys(errors).length} error logs and ${Object.keys(sims).length} sim logs to test-logs/`)

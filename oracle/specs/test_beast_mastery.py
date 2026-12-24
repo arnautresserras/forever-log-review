@@ -21,6 +21,8 @@ def cast(spell, mana=1000, cost=0, sid=1, ptype=0):
     return f'{base("SPELL_CAST_SUCCESS", ME, BOSS)},{sid},"{spell}",0x1,{advanced(ME, 0, mana, cost, ptype)}'
 def shot(amount): return f'{base("RANGE_DAMAGE", ME, BOSS)},75,"Auto Shot",0x1,{advanced(BOSS, 0, 0, 0)},{amount}'
 def bite(unit=PET, amount=10, dst=BOSS): return f'{base("SWING_DAMAGE", unit, dst)},{advanced(unit, ME, 0, 0, 2)},{amount}'
+def strike(src, amount): return f'{base("SWING_DAMAGE", src, PET)},{advanced(src, 0, 0, 0)},{amount}'
+def blast(src, spell, amount): return f'{base("SPELL_DAMAGE", src, PET)},1,"{spell}",0x1,{advanced(PET, ME, 0, 0, 2)},{amount}'
 def aura(event, spell, src=ME, dst=ME): return f'{base("SPELL_AURA_" + event, src, dst)},1,"{spell}",0x1,BUFF'
 def summon(spell, unit): return f'{base("SPELL_SUMMON", ME, unit)},1,"{spell}",0x1'
 def died(unit, feigned=0): return f'{base("UNIT_DIED", unit, unit)},{feigned}'
@@ -103,12 +105,25 @@ def pet_dies_and_returns():
     # The hit logged just after the death does not bring it back.
     k = pull_keys(every(2, bite(), 0, 20) + [(20, died(PET)), (20.1, bite()), (35, summon('Revive Pet', PET2))]
                   + every(2, bite(PET2), 42, 60))
-    equal(k['pet']['deaths'], [dict(at_s=20.0, back_s=35.0)])
+    equal(k['pet']['deaths'], [dict(at_s=20.0, back_s=35.0, killing_blow=None)])
     equal(k['pet']['idle_gaps'], [dict(from_s=35.0, gap_s=7.0)])
 
 def pet_dies_for_good():
     k = pull_keys(every(2, bite(), 0, 20) + [(20, died(PET))])
-    equal((k['pet']['deaths'], k['pet']['idle_gaps']), ([dict(at_s=20.0, back_s=None)], []))
+    equal((k['pet']['deaths'], k['pet']['idle_gaps']), ([dict(at_s=20.0, back_s=None, killing_blow=None)], []))
+
+def pet_death_names_the_last_hit():
+    def blow(*hits):
+        return pull_keys(every(2, bite(), 0, 20) + [*hits, (20, died(PET))])['pet']['deaths'][0]['killing_blow']
+    # The hit logged after the death does not count.
+    equal(blow((18, strike(MATE, 50)), (19, strike(BOSS, 700)), (21, strike(ADD, 5))),
+          dict(source='Test Boss', ability='Melee', amount=700))
+    equal(blow((18, strike(BOSS, 700)), (20, blast(ADD, 'Test Blast', 90))), dict(source='Test Add', ability='Test Blast', amount=90))
+
+def pet_death_never_names_a_player_or_pet():
+    for src in (MATE, PET2):
+        k = pull_keys(every(2, bite(), 0, 20) + [(18, strike(BOSS, 700)), (19, blast(src, 'Test Shot', 50)), (20, died(PET))])
+        equal(k['pet']['deaths'][0]['killing_blow'], dict(source=None, ability='Test Shot', amount=50))
 
 def pet_dies_while_the_hunter_is_feigned():
     k = pull_keys(every(2, bite(), 0, 24) + [(20, died(ME, 1)), (25, died(PET))])
@@ -145,7 +160,8 @@ def mana_and_items():
 TESTS = [no_auto_shot, auto_shot_gaps_stay_in_one_life, no_mana_samples, sting_down_with_and_without_mana,
          bestial_wrath_cast_before_the_pull, bestial_wrath_still_on_cooldown_at_the_end, bestial_wrath_held_without_the_mana,
          cooldown_never_used_and_a_feign, hawk_and_arcane_share_a_slot, aimed_shot_ranks_and_idle, no_pet, pet_and_hawk_damage,
-         pet_dies_and_returns, pet_dies_for_good, pet_dies_while_the_hunter_is_feigned, dismissed_pet_is_neither_dead_nor_idle,
+         pet_dies_and_returns, pet_dies_for_good, pet_death_names_the_last_hit, pet_death_never_names_a_player_or_pet,
+         pet_dies_while_the_hunter_is_feigned, dismissed_pet_is_neither_dead_nor_idle,
          pet_called_before_the_pull_never_attacks, support_auras,
          aura_from_before_the_log_removed_after_the_pull, mana_and_items]
 for test in TESTS: test()

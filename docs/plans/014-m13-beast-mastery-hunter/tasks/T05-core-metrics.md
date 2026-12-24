@@ -1,7 +1,7 @@
 ---
 id: T05
 title: Hunter metrics in TS
-status: todo
+status: done
 size: M
 depends_on: [T03, T04]
 verifier: default
@@ -68,4 +68,9 @@ The TS core reports every Beast Mastery metric, equal to the oracle's, and a pet
 
 ## As built
 
+- `src/core/parse.ts` keeps `SPELL_AURA_REFRESH`: a first refresh is how the oracle sees an aura up since the log began.
+- `src/core/auras.ts` also gains `bossAuraSpans`, taken out of `uptimeMetrics`: the sting's downtime needs the spans.
+
 ## Verification log
+
+2026-12-24 PASS (default model), 0 gaps

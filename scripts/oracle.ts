@@ -1,19 +1,21 @@
 import { spawnSync } from 'node:child_process'
 import { createReadStream, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createParser, findPlayer, type Facts } from '../src/core/parse.ts'
+import { buildReport as beastMasteryReport } from '../src/specs/beast-mastery/report.ts'
 import { buildReport as enhancementReport } from '../src/specs/enhancement/report.ts'
 import { buildTimelines as enhancementTimelines } from '../src/specs/enhancement/timeline.ts'
 import type { Report } from '../src/core/shared.ts'
 import type { Timeline } from '../src/specs/deep-sub/timeline.ts'
 import { compare } from './compare.ts'
-import { loadEnhancementRules, loadRules, loadSpec } from './rules.ts'
+import { loadBeastMasteryRules, loadEnhancementRules, loadRules, loadSpec } from './rules.ts'
 import { checkEnhancementTimelines, checkTimelines } from './timeline-check.ts'
 
-type SpecId = 'deep-sub' | 'enhancement'
+const SPEC_IDS = ['deep-sub', 'enhancement', 'beast-mastery'] as const
+type SpecId = (typeof SPEC_IDS)[number]
 
 const fixture = process.env.FIXTURE ?? 'fixtures/WoWCombatLog-121426_211114.txt'
 const player = process.env.PLAYER ?? 'Karg-Threepeaks-PvP-EU'
-// The spec the fixture's player is reviewed as; the test logs are always checked as both.
+// The spec the fixture's player is reviewed as; the test logs are always checked, each as its folder's.
 const fixtureSpec = (process.env.SPEC ?? 'deep-sub') as SpecId
 const python = process.env.PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3')
 const script = 'oracle/reference_metrics.py'
@@ -22,6 +24,7 @@ const rulesDirs = ['rules/encounters', 'rules/classes']
 const deepSubRules = loadRules()
 const deepSub = loadSpec(deepSubRules)
 const enhancementRules = loadEnhancementRules()
+const beastMasteryRules = loadBeastMasteryRules()
 // One cache per fixture, player and spec: a shared file is judged fresh by mtime alone and would hold another
 // run's output. Appended, never replacing the extension, so the cache can't overwrite the log.
 // The default keeps its name because docs and task commands read fixtures/oracle.json.
@@ -30,8 +33,8 @@ const oracleJson = process.env.FIXTURE || process.env.PLAYER || process.env.SPEC
   : 'fixtures/oracle.json'
 const strict = process.argv.includes('--strict')
 
-if (!['deep-sub', 'enhancement'].includes(fixtureSpec)) {
-  console.error(`Unknown SPEC '${fixtureSpec}'; known specs: deep-sub, enhancement`)
+if (!SPEC_IDS.includes(fixtureSpec)) {
+  console.error(`Unknown SPEC '${fixtureSpec}'; known specs: ${SPEC_IDS.join(', ')}`)
   process.exit(2)
 }
 if (!existsSync(fixture)) {
@@ -43,6 +46,7 @@ if (!existsSync(fixture)) {
 const testLogs: { dir: string; player: string; spec: SpecId }[] = [
   { dir: 'test-logs', player: 'Testrogue-Realm-EU', spec: 'deep-sub' },
   { dir: 'test-logs/enhancement', player: 'Testshaman-Realm-EU', spec: 'enhancement' },
+  { dir: 'test-logs/beast-mastery', player: 'Testhunter-Realm-EU', spec: 'beast-mastery' },
 ]
 
 // Python writes \r\n on Windows; committed oracle output must not depend on the OS.
@@ -57,7 +61,7 @@ function runOracle(log: string, name: string, spec: SpecId, out: string): boolea
 }
 
 // Plan 007 D9: the timeline primitives agree with the oracle-checked report.
-function timelinesOk(file: string | undefined, facts: Facts, guid: string, report: Report, spec: SpecId): boolean {
+function timelinesOk(file: string | undefined, facts: Facts, guid: string, report: Report, spec: Exclude<SpecId, 'beast-mastery'>): boolean {
   let timelines, failures
   if (spec === 'enhancement') {
     timelines = enhancementTimelines(facts, guid, enhancementRules)
@@ -78,9 +82,11 @@ async function check(log: string, name: string, spec: SpecId, oracleOut: string)
   for await (const chunk of createReadStream(log, 'utf8')) parser.push(chunk)
   const facts = parser.finish()
   const guid = findPlayer(facts, name)
-  const report = spec === 'enhancement'
-    ? enhancementReport(facts, guid, enhancementRules)
-    : deepSub.buildReport(facts, guid, deepSub.rules)
+  const report = spec === 'beast-mastery'
+    ? beastMasteryReport(facts, guid, beastMasteryRules)
+    : spec === 'enhancement'
+      ? enhancementReport(facts, guid, enhancementRules)
+      : deepSub.buildReport(facts, guid, deepSub.rules)
   const r = compare(readFileSync(oracleOut, 'utf8'), report, strict)
   const file = log.split('/').pop()
   console.log(`${file}: checked ${r.checked} · mismatches ${r.mismatches.length} · not implemented ${r.notImplemented.length} · unexpected ${r.unexpected.length}`)
@@ -89,7 +95,8 @@ async function check(log: string, name: string, spec: SpecId, oracleOut: string)
   if (strict) {
     for (const key of new Set(r.notImplemented.map((p) => p.replace(/\[\d+\]/g, '[]')))) console.log(`  not implemented ${key}`)
   }
-  return timelinesOk(file, facts, guid, report, spec) && r.ok
+  // Beast Mastery has no timeline yet (plan 014 T08).
+  return (spec === 'beast-mastery' || timelinesOk(file, facts, guid, report, spec)) && r.ok
 }
 
 const mtime = (p: string) => statSync(p).mtimeMs

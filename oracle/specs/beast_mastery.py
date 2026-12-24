@@ -1,7 +1,7 @@
 """Beast Mastery part of the oracle: Auto Shot, Serpent Sting, held cooldowns, the hawk slot, Aimed Shot, pet and mana."""
 from pathlib import Path
 
-from shared import BOSS_DAMAGE_AT, SPELL_ADV, SWING_ADV, aura_spans, mana_samples, overlap, without
+from shared import BOSS_DAMAGE_AT, SPELL_ADV, SWING_ADV, aura_spans, is_creature, mana_samples, overlap, without
 
 RULES_PATH = Path(__file__).resolve().parents[2] / 'src' / 'specs' / 'beast-mastery' / 'rules.json'
 
@@ -40,12 +40,12 @@ def gaps(p, acts, start, end, min_s):
     return [dict(from_s=round(a - p.st, 1), gap_s=round(s, 1)) for a, s in lengths if round(s, 3) >= min_s]
 
 def pet_lives(p, pets, dismiss):
-    # (from, to, died) of each pet in the pull, and the times it swung or cast. A dead or dismissed pet comes back only
+    # (from, to, died, unit) of each pet in the pull, and the times it swung or cast. A dead or dismissed pet comes back only
     # by a summon or as another unit: its last hits can be logged after it is gone.
     lives, acts, on, unit, gone = [], [], None, None, set()
     def close(t, died):
         nonlocal on
-        if on is not None and t >= p.st: lives.append((max(on, p.st), t, died))
+        if on is not None and t >= p.st: lives.append((max(on, p.st), t, died, unit))
         on = None
         gone.add(unit)
     for t, r in p.log.events:
@@ -66,6 +66,14 @@ def pet_lives(p, pets, dismiss):
     if on is not None: close(p.en, False)
     return lives, acts
 
+def killing_blow(p, unit, died):
+    # The last hit the pet took. Plan 014 D13: a player or a pet is not named.
+    hits = [r for t, r in p.ev if r[0] in BOSS_DAMAGE_AT and r[5] == unit and t <= died]
+    if not hits: return None
+    r = hits[-1]
+    return dict(source=r[2] if is_creature(r[1]) else None, ability='Melee' if r[0] == 'SWING_DAMAGE' else r[10],
+                amount=int(float(r[BOSS_DAMAGE_AT[r[0]]])))
+
 def pet(p, rules):
     # The owner is in the advanced block of the pet's own swings and casts, and in its summon.
     pets, hawks = set(), set()
@@ -83,17 +91,18 @@ def pet(p, rules):
 
     lives, acts = pet_lives(p, pets, rules['dismiss'])
     deaths = []
-    for i, (_, end, died) in enumerate(lives):
+    for i, (_, end, died, unit) in enumerate(lives):
         # Plan 014 D10: only while the hunter is alive.
         if died and any(a <= end < b for a, b in p.segs):
             back = lives[i + 1][0] if i + 1 < len(lives) else None
-            deaths.append(dict(at_s=round(end - p.st, 1), back_s=None if back is None else round(back - p.st, 1)))
+            deaths.append(dict(at_s=round(end - p.st, 1), back_s=None if back is None else round(back - p.st, 1),
+                               killing_blow=killing_blow(p, unit, end)))
     return dict(
         damage_pct=round(by_pet / total * 100, 1) if total else 0.0,
         hawk_damage_pct=round(by_hawks / total * 100, 1) if total else 0.0,
         dps_alive=round(total / p.alive, 1),
         deaths=deaths,
-        idle_gaps=[g for a, b, _ in lives for g in gaps(p, acts, a, b, rules['min_idle_s'])],
+        idle_gaps=[g for a, b, *_ in lives for g in gaps(p, acts, a, b, rules['min_idle_s'])],
     )
 
 def mark_spans(p, name):

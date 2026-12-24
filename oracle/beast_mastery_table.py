@@ -84,7 +84,7 @@ FINDINGS = [
 def pull_name(i, p): return f"{i} · {p['encounter']}, pull {p['pull']}{' (kill)' if p['kill'] else ''}"
 
 def last_hit(log, pull, at_s):
-    # The oracle reports when the pet died, not what hit it: find its UNIT_DIED again and look back from there.
+    # The oracle names the hit, not when it landed: find its UNIT_DIED again and look back from there.
     owned = {r[1] for t, r in log.events if r[0] in ('SWING_DAMAGE', 'SPELL_CAST_SUCCESS') and r[1].startswith('Pet-')
              and r[(shared.SWING_ADV if r[0] == 'SWING_DAMAGE' else shared.SPELL_ADV) + 1] == log.me}
     died, unit = next((t, r[5]) for t, r in pull.ev

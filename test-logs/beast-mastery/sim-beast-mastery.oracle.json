@@ -1,0 +1,251 @@
+{
+ "player": "Testhunter-Realm-EU",
+ "guid": "Player-1-00000010",
+ "pulls": [
+  {
+   "pull": 1,
+   "encounter": "Sim target",
+   "encounter_id": "90001",
+   "kill": true,
+   "duration_s": 175.8,
+   "alive_s": 175.8,
+   "alive_segments": [
+    [
+     0.0,
+     175.8
+    ]
+   ],
+   "boss_s": 175.8,
+   "add_segments": [],
+   "add_units": [],
+   "died_at_s": null,
+   "deaths": [],
+   "tank_hits": [],
+   "boss_dps_alive": 501.5,
+   "damage_share": {
+    "Auto Shot": 54.6,
+    "Aimed Shot": 22.0,
+    "Serpent Sting": 15.7,
+    "Arcane Shot": 4.4,
+    "Summon Hawk": 3.3
+   },
+   "uptime_pct": {
+    "Serpent Sting": 97.1
+   },
+   "casts": {
+    "Serpent Sting": 12,
+    "Auto Shot": 71,
+    "Summon Hawk": 14,
+    "Aimed Shot": 22,
+    "Blood Fury": 2,
+    "Blackhand's Breadth": 1,
+    "Bestial Wrath": 2,
+    "Rapid Fire": 1,
+    "Arcane Shot": 6,
+    "Dark Rune": 2,
+    "Restore Mana": 2,
+    "Hunter's Mark": 1
+   },
+   "casts_on_boss": {
+    "Bestial Wrath": 2,
+    "Rapid Fire": 1,
+    "Blood Fury": 2,
+    "Summon Hawk": 14,
+    "Arcane Shot": 6,
+    "Aimed Shot": 22,
+    "Blackhand's Breadth": 1
+   },
+   "cast_ids": {
+    "Serpent Sting": {
+     "13551": 3,
+     "13555": 9
+    },
+    "Auto Shot": {
+     "75": 71
+    },
+    "Summon Hawk": {
+     "1293527": 14
+    },
+    "Aimed Shot": {
+     "19434": 14,
+     "20904": 8
+    },
+    "Blood Fury": {
+     "20572": 2
+    },
+    "Blackhand's Breadth": {
+     "1318944": 1
+    },
+    "Bestial Wrath": {
+     "19574": 2
+    },
+    "Rapid Fire": {
+     "3045": 1
+    },
+    "Arcane Shot": {
+     "14287": 6
+    },
+    "Dark Rune": {
+     "27869": 2
+    },
+    "Restore Mana": {
+     "17531": 2
+    },
+    "Hunter's Mark": {
+     "14325": 1
+    }
+   },
+   "possible": {
+    "Bestial Wrath": 2,
+    "Rapid Fire": 1,
+    "Blood Fury": 2,
+    "Summon Hawk": 30,
+    "Arcane Shot": 30,
+    "Aimed Shot": 30,
+    "Blackhand's Breadth": 1
+   },
+   "lateness_s": {
+    "Bestial Wrath": [
+     13.93
+    ],
+    "Rapid Fire": [],
+    "Blood Fury": [
+     0.51
+    ],
+    "Summon Hawk": [
+     0.0,
+     6.0,
+     0.54,
+     6.67,
+     0.0,
+     6.72,
+     0.07,
+     6.0,
+     0.0,
+     6.9,
+     0.61,
+     39.58,
+     18.61
+    ],
+    "Arcane Shot": [
+     13.21,
+     12.72,
+     12.07,
+     12.0,
+     47.09
+    ],
+    "Aimed Shot": [
+     0.95,
+     1.24,
+     1.34,
+     4.08,
+     1.74,
+     1.74,
+     3.24,
+     1.33,
+     1.34,
+     3.4,
+     1.34,
+     2.77,
+     1.74,
+     1.34,
+     1.73,
+     1.34,
+     1.74,
+     1.74,
+     1.74,
+     1.74,
+     1.74
+    ],
+    "Blackhand's Breadth": []
+   },
+   "auto_shot_gaps": [],
+   "sting": {
+    "down_s": 5.1,
+    "down_affordable_s": 3.4
+   },
+   "cooldown_holds": {
+    "Bestial Wrath": [
+     {
+      "ready_s": 0.0,
+      "held_s": 5.2,
+      "affordable_s": 5.2,
+      "used": true
+     },
+     {
+      "ready_s": 125.2,
+      "held_s": 13.9,
+      "affordable_s": 0,
+      "used": true
+     }
+    ],
+    "Rapid Fire": [
+     {
+      "ready_s": 0.0,
+      "held_s": 5.2,
+      "affordable_s": 5.2,
+      "used": true
+     }
+    ]
+   },
+   "hawk_idle_s": 8.0,
+   "aimed_idle_s": {
+    "75": 42.4,
+    "310": 30.6
+   },
+   "aimed": {
+    "top": 8,
+    "low": 14,
+    "top_mana": 2480
+   },
+   "pet": {
+    "damage_pct": 28.8,
+    "hawk_damage_pct": 5.6,
+    "dps_alive": 764.3,
+    "deaths": [],
+    "idle_gaps": []
+   },
+   "support": {
+    "hunters_mark_pct": 100.0,
+    "trueshot_pct": 0.0,
+    "aspects": {
+     "Aspect of the Hawk": 100.0
+    }
+   },
+   "mana": {
+    "min_pct": 0.5,
+    "end_pct": 40.4
+   },
+   "mana_items": [
+    {
+     "at_s": 18.8,
+     "spell": "Dark Rune"
+    },
+    {
+     "at_s": 48.0,
+     "spell": "Restore Mana"
+    },
+    {
+     "at_s": 139.1,
+     "spell": "Dark Rune"
+    },
+    {
+     "at_s": 169.7,
+     "spell": "Restore Mana"
+    }
+   ],
+   "avoidable_hits": {},
+   "raid_rank": {
+    "rank": 1,
+    "of": 1
+   }
+  }
+ ],
+ "left_out": [],
+ "builds": [
+  {
+   "class": "Hunter",
+   "tree": "Beast Mastery"
+  }
+ ]
+}

@@ -6,7 +6,7 @@ import type { Report, SharedPull } from '../src/core/shared.ts'
 import type { Pull } from '../src/specs/deep-sub/report.ts'
 import type { Rules } from '../src/specs/deep-sub/rules.ts'
 import { readyWindows, type Timeline } from '../src/specs/deep-sub/timeline.ts'
-import { pctAfter } from '../src/specs/enhancement/mana.ts'
+import { pctAfter } from '../src/core/mana.ts'
 import type { OwnPull } from '../src/specs/enhancement/report.ts'
 import type { Rules as EnhancementRules } from '../src/specs/enhancement/rules.ts'
 import {

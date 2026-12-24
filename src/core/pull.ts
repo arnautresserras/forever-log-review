@@ -29,7 +29,7 @@ export function selectPulls(facts: Facts, guid: string, minRaidSize: number): { 
 }
 
 const NOBODY = '0000000000000000'
-const isCreature = (guid: string): boolean => guid.startsWith('Creature-') || guid.startsWith('Vehicle-')
+export const isCreature = (guid: string): boolean => guid.startsWith('Creature-') || guid.startsWith('Vehicle-')
 
 // Plan 011 D9: a hostile hit comes from a creature, or from no unit at all (a ground effect).
 export const hostile = (guid: string): boolean => isCreature(guid) || guid === NOBODY

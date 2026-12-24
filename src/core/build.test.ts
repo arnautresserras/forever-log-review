@@ -24,6 +24,7 @@ describe('buildOf', () => {
   it.each([
     ['Enhancement', talents([104724, 5], [104740, 5], [104756, 5], [104772, 3]), { class: 'Shaman', tree: 'Enhancement' }],
     ['Restoration', talents([104724, 5], [104739, 5], [104740, 5]), { class: 'Shaman', tree: 'Restoration' }],
+    ['Beast Mastery', talents([104960, 5], [104976, 5], [104981, 5]), { class: 'Hunter', tree: 'Beast Mastery' }],
     ['Subtlety', talents([105736, 5], [105737, 5], [105756, 3], [105757, 5]), { class: 'Rogue', tree: 'Subtlety' }],
   ])('names %s', (_, list, build) => {
     expect(buildOf(list)).toEqual(build)
