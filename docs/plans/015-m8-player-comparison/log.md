@@ -11,10 +11,13 @@ History for this plan. Agents add to it; nobody reads it to do a task.
 - (T01, open) A 200 answer with an unexpected null inside `data` throws a plain `TypeError`, not a `WclError`. The login task's
   failure states must cover it.
 
-- (T02, open) A cast without a target, such as Sprint, has none in the combat log, but WCL gives it the player's current target. On a
-  fight with listed adds that could open or close add time early. Chillhowl has no adds, so T02's check cannot show it.
-- (T02, open) WCL's events for one player leave out other units' deaths, so on a fight with several bosses an aura on a dead boss
-  ends only if WCL sends its removal. Not seen: the check's fights have one boss.
+- (T02, checked) WCL gives a cast without a target, such as Sprint, the player's current target, and leaves out other units' deaths.
+  Neither changed a compared value on the 23 December log and report: 10 pulls of 7 bosses, with adds and two-boss fights.
+- (T02, fixed) `rules/encounters/barrow-deeps.json` keyed the two-boss fight by its guide name, "Ravus and Darlissa". The log calls it
+  "Torment of the Sayaad", ID 3485, so its `bosses` never applied and a pull was measured on one of the two. On one 23 December wipe that
+  was the one the player never hit: 0% uptimes and 0 boss DPS. Now keyed by 3485: WCL and the log agree on all four pulls.
+- (T02, open) On Well of Sorrow energy read 100 at most samples (137 of 194 s) through 92 Hemorrhages. It looks like the fight refills
+  energy, so "Energy capped" would be a false FIX there. Cause not confirmed.
 
 ## Changes
 

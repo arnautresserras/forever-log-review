@@ -1,5 +1,5 @@
-// Compares the app's Deep Sub metrics on the 14 December pulls between Warcraft Logs and the combat log (plan 015 T02).
-// Local only: it needs fixtures/ and `WCL_REPORT` in .env.local. Exits 1 on a difference EXPLAINED does not cover.
+// Compares the app's Deep Sub metrics on one night's pulls between Warcraft Logs and the combat log (plan 015 T02).
+// Local only: it needs fixtures/ and `WCL_REPORT`, set in .env.local or the environment; `FIXTURE` is that night's log. Exits 1 on a difference EXPLAINED does not cover.
 import { createReadStream, existsSync, readFileSync } from 'node:fs'
 import { createParser, findPlayer, type Encounter, type Facts } from '../src/core/parse.ts'
 import { overlap, selectPulls } from '../src/core/pull.ts'
@@ -11,7 +11,7 @@ import { toFacts } from '../src/wcl/facts.ts'
 import { loadRules } from './rules.ts'
 import { cached, cachedKill, printPoints } from './wcl-cache.ts'
 
-const LOG = 'fixtures/WoWCombatLog-121426_211114.txt'
+const LOG = process.env.FIXTURE ?? 'fixtures/WoWCombatLog-121426_211114.txt'
 // The oracle's output names the player, so no script has to.
 const ORACLE = 'fixtures/oracle.json'
 
@@ -23,10 +23,10 @@ const EXPLAINED: { metric: string; cause: string; holds: (log: Side, wcl: Side) 
     metric: 'cp_check matched',
     cause: "combo points from before the pull are not in the fight's events, so its first finisher does not match",
     holds: (log, wcl) => {
-      const { misses } = wcl.pull.cp_check
+      const [miss, ...rest] = wcl.pull.cp_check.misses
       const first = wcl.timeline.casts.find((c) => c.cp > 0)
-      return log.timeline.cp[0].cp > 0 && wcl.timeline.cp[0].cp === 0 && log.pull.cp_check.misses.length === 0 &&
-        misses.length === 1 && Math.abs(misses[0].t_s - (first?.t ?? Infinity)) <= 0.1
+      return log.timeline.cp[0].cp > 0 && wcl.timeline.cp[0].cp === 0 && miss !== undefined &&
+        Math.abs(miss.t_s - (first?.t ?? Infinity)) <= 0.1 && rest.length === log.pull.cp_check.misses.length
     },
   },
 ]
@@ -96,17 +96,20 @@ const wclFights = (await cached(`fights-${code}`, (client) => fights(client, cod
 
 let unexplained = 0
 let compared = 0
+const unmatched: string[] = []
 const rows: string[][] = []
 const energy: string[][] = []
 for (const id of new Set(logEncs.map((enc) => enc.id))) {
   const encs = logEncs.map((enc, i) => ({ enc, i })).filter(({ enc }) => enc.id === id)
-  const matches = wclFights.filter((f) => String(f.encounterID) === id)
-  if (matches.length !== encs.length) {
-    console.error(`${encs[0].enc.name}: ${encs.length} pulls in the log, ${matches.length} on Warcraft Logs`)
-    process.exit(1)
-  }
-  const kills = await Promise.all(matches.map((f) => cachedKill(code, f.id, name)))
-  for (const [k, { enc, i }] of encs.entries()) {
+  // Warcraft Logs drops very short pulls, so pulls pair up by length, in order.
+  const theirFights = wclFights.filter((f) => String(f.encounterID) === id)
+  const matches = encs.flatMap(({ enc, i }) => {
+    const at = theirFights.findIndex((f) => Math.abs((f.endTime - f.startTime) / 1000 - (enc.end - enc.start)) < 0.5)
+    if (at < 0) unmatched.push(`${i + 1} ${enc.name} (${(enc.end - enc.start).toFixed(1)} s)`)
+    return at < 0 ? [] : [{ enc, i, fight: theirFights.splice(0, at + 1)[at] }]
+  })
+  const kills = await Promise.all(matches.map(({ fight }) => cachedKill(code, fight.id, name)))
+  for (const [k, { enc, i }] of matches.entries()) {
     const wcl = toFacts(kills[k])
     const pull = buildReport(wcl.facts, wcl.guid, rules).pulls[0] as Pull
     const ours: Side = { pull: logPulls[i], timeline: logTimelines[i] }
@@ -135,6 +138,7 @@ console.log()
 print(['pull', 'energy capped s: log', 'WCL', 'from casts: log', 'WCL'], energy)
 console.log()
 if (rows.length) print(['pull', 'metric that differs', 'log', 'WCL', 'cause'], rows)
-console.log(`\n${logPulls.length} pulls, ${compared} values compared, ${rows.length} differ, ${unexplained} not explained`)
+if (unmatched.length) console.log(`\nNot on Warcraft Logs: ${unmatched.join(', ')}`)
+console.log(`\n${energy.length} pulls, ${compared} values compared, ${rows.length} differ, ${unexplained} not explained`)
 await printPoints()
-process.exit(unexplained ? 1 : 0)
+process.exit(unexplained || !energy.length ? 1 : 0)

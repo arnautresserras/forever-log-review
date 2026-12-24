@@ -64,6 +64,7 @@ none
 - The T01 cache moved to `scripts/wcl-cache.ts`, which both scripts use, and `src/wcl/api.ts` gained `fights(code)`.
 - The player's name comes from `fixtures/oracle.json`, so no script holds it.
 - `until` was also checked once on the real pulls, cut at 30, 60 and 90 s on both sides: 978 values, none differ.
+- After the verdict, `wcl-check` learned to pair pulls by length and to take `FIXTURE`, and ran on the 23 December night too.
 
 ## Verification log
 

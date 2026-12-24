@@ -58,8 +58,8 @@
         "Runic Tempest": { "tag": "unavoidable", "source": "https://wowforeverprogress.com/en/raids/barrow-deeps/dellynar-songwood" }
       }
     },
-    "Ravus and Darlissa": {
-      "name": "Ravus and Darlissa",
+    "3485": {
+      "name": "Torment of the Sayaad",
       "bosses": ["Ravus", "Darlissa"],
       "abilities": {},
       "guide": {
