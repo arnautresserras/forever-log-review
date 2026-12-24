@@ -61,7 +61,7 @@ Links: [ROADMAP](../ROADMAP.md) M13 · follows the pattern of [013](../implement
 | T03 | [Hunter metrics in the oracle](tasks/T03-oracle-metrics.md) | M | done | T01, T02 | no |
 | T04 | [Threshold table and gate](tasks/T04-threshold-gate.md) | S | done | T03 | human (gate): Arnau |
 | T05 | [Hunter metrics in TS](tasks/T05-core-metrics.md) | M | done | T03, T04 | no |
-| T06 | [Findings and score](tasks/T06-findings-score.md) | M | todo | T05 | no |
+| T06 | [Findings and score](tasks/T06-findings-score.md) | M | done | T05 | no |
 | T07 | [Feigns in the shared views](tasks/T07-feign-views.md) | S | todo | T02 | no |
 | T08 | [Hunter timeline](tasks/T08-timeline.md) | M | todo | T06, T07 | no |
 | T09 | [Pull card and registration](tasks/T09-card.md) | M | todo | T08 | human: Arnau, before any push |

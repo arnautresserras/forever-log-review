@@ -1,8 +1,10 @@
-import type { Build } from '../../core/build.ts'
-import type { Rules as CoreRules, SharedRules } from '../../core/rules.ts'
+import type { Rules as CoreRules } from '../../core/rules.ts'
+import type { BaseScoreRules, ScoreItemRule } from '../score.ts'
+import type { SharedFindingRules } from '../shared-findings.ts'
+import type { BaseRules, FindingRule } from '../spec.ts'
 
 // Shapes of the rules JSON.
-export interface SpecRules extends SharedRules, Build {
+export interface SpecRules extends BaseRules {
   mana_costs: Record<string, number>
   auto_shot: { spell: string; min_gap_s: number }
   sting: string
@@ -13,6 +15,32 @@ export interface SpecRules extends SharedRules, Build {
   pet: { hawk_summon: string; dismiss: string; min_idle_s: number }
   support: { mark: string; trueshot: string; aspect_prefix: string }
   mana_items: string[]
+  findings: FindingRules
+  score: ScoreRules
+}
+
+interface ScoreGroupRule<Item extends string> { label: string; items: Record<Item, ScoreItemRule> }
+
+export interface ScoreRules extends BaseScoreRules {
+  groups: {
+    auto_shot: ScoreGroupRule<'auto_shot_gap_per_min'>
+    serpent_sting: ScoreGroupRule<'serpent_sting_uptime'>
+    cooldowns: ScoreGroupRule<'bestial_wrath_hold_s' | 'rapid_fire_hold_s'>
+    hawk_slot: ScoreGroupRule<'hawk_idle_per_min'>
+  }
+}
+
+// Keyed by finding kind; the limits are plan 014 D11. `casts-vs-possible` counts the hawk slot, not one spell.
+export type FindingRules = Omit<SharedFindingRules, 'casts-vs-possible'> & {
+  'sting-uptime': FindingRule & { min_pct: number }
+  'cooldown-held': FindingRule & { min_s: number }
+  'pet-death': FindingRule
+  'auto-shot-gaps': FindingRule & { min_s_per_min: number }
+  'hawk-idle': FindingRule & { min_s_per_min: number }
+  'aimed-idle': FindingRule & { min_s_per_min: number }
+  'pet-idle': FindingRule & { min_s: number }
+  'aimed-mana': FindingRule
+  'casts-vs-possible': FindingRule
 }
 
 export type Rules = CoreRules<SpecRules>

@@ -42,6 +42,7 @@ Dropping the hunter's log in the app reviews, saves and shows the Beast Mastery 
     `aimed_idle_s["75"] − aimed_idle_s["310"]` is 5 s or more, and names those seconds (D15, Arnau).
   - `casts-vs-possible`: Summon Hawk + Arcane Shot as one entry, Aimed Shot, Bestial Wrath, Rapid Fire, Blood Fury, and
     Blackhand's Breadth only if used in any pull of the night (Arnau).
+- `unchecked`: `sting-uptime` when `judgedStingPct` is undefined.
 - `newLife`: "Battle-rez" and "battle-rezzed", as Deep Sub.
 - `summary` gets what the type needs, with the Auto Shot gap tile; T10 finishes the night summary.
 - Icons: `fetch-icons.ts` also reads the hunter's rules, and names Hunter, Beast Mastery, Pet, Hawks, Auto Shot, Trueshot Aura, each

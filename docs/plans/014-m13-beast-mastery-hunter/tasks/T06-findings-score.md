@@ -1,7 +1,7 @@
 ---
 id: T06
 title: Findings and score
-status: todo
+status: done
 size: M
 depends_on: [T05]
 verifier: default
@@ -77,3 +77,5 @@ A Beast Mastery pull has its findings and a 0–100 score, and the sim scores 10
 ## As built
 
 ## Verification log
+
+2026-12-24 PASS (default model), 1 gap fixed

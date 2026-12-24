@@ -2,6 +2,8 @@
   "spec": "Beast Mastery Hunter",
   "class": "Hunter",
   "tree": "Beast Mastery",
+  "sources": [],
+  "detect_spells": ["Bestial Wrath"],
   "pulls": { "min_raid_size": 6 },
   "cooldowns_s": {
     "Bestial Wrath": 120,
@@ -28,5 +30,71 @@
   "aimed_shot": { "spell": "Aimed Shot", "top_id": 20904, "top_mana": 310, "low_id": 19434, "low_mana": 75 },
   "pet": { "hawk_summon": "Summon Hawk", "dismiss": "Dismiss Pet", "min_idle_s": 5 },
   "support": { "mark": "Hunter's Mark", "trueshot": "Trueshot Aura", "aspect_prefix": "Aspect of" },
-  "mana_items": ["Restore Mana", "Dark Rune", "Demonic Rune"]
+  "mana_items": ["Restore Mana", "Dark Rune", "Demonic Rune"],
+  "top_rank": {
+    "Bestial Wrath": [19574],
+    "Rapid Fire": [3045],
+    "Blood Fury": [20572],
+    "Blackhand's Breadth": [1318944],
+    "Summon Hawk": [1293527],
+    "Arcane Shot": [14287],
+    "Hunter's Mark": [14325],
+    "Aimed Shot": [20904, 19434],
+    "Serpent Sting": [13555, 13551]
+  },
+  "findings": {
+    "sting-uptime": { "tier": "FIX", "label": "Low Serpent Sting uptime", "icon": "Serpent Sting", "min_pct": 80 },
+    "cooldown-held": { "tier": "FIX", "label": "Bestial Wrath or Rapid Fire held", "icon": "Bestial Wrath", "min_s": 20 },
+    "pet-death": { "tier": "FIX", "label": "Pet died", "icon": "Pet" },
+    "auto-shot-gaps": { "tier": "WATCH", "label": "Auto Shot gaps", "icon": "Auto Shot", "min_s_per_min": 15 },
+    "hawk-idle": { "tier": "WATCH", "label": "Summon Hawk or Arcane Shot unused", "icon": "Summon Hawk", "min_s_per_min": 30 },
+    "aimed-idle": { "tier": "WATCH", "label": "Aimed Shot unused", "icon": "Aimed Shot", "min_s_per_min": 30 },
+    "pet-idle": { "tier": "WATCH", "label": "Pet idle", "icon": "Pet", "min_s": 10 },
+    "aimed-mana": { "tier": "INFO", "label": "Mana spent on Aimed Shot", "icon": "Aimed Shot" },
+    "avoidable-death": { "tier": "FIX", "label": "Death to an avoidable ability", "icon": "Death" },
+    "avoidable-hits": { "tier": "WATCH", "label": "Avoidable hits above the raid", "icon": "Evasion", "over_median": 2 },
+    "tank-hit-while-tank-alive": { "tier": "FIX", "label": "Hit by a tank ability while a tank was up", "icon": "Tank" },
+    "casts-vs-possible": { "tier": "INFO", "label": "Casts vs possible", "icon": "Cast count" },
+    "low-rank": { "tier": "FIX", "label": "Cast below top rank", "icon": "Spell rank" },
+    "add-time": { "tier": "INFO", "label": "Time on adds", "icon": "Blade Flurry" }
+  },
+  "score": {
+    "captured": {
+      "date": "2026-12-24",
+      "source": "test-logs/sim/bm-baseline.csv",
+      "length_s": 175.8,
+      "gear": "Not named in the sim log",
+      "talents": "Not named in the sim log",
+      "provisional": true
+    },
+    "min_alive_s": 60,
+    "bands": { "watch": 50, "ok": 80 },
+    "groups": {
+      "auto_shot": {
+        "label": "Auto Shot",
+        "items": {
+          "auto_shot_gap_per_min": { "label": "Auto Shot gaps, s per minute", "icon": "Auto Shot", "baseline": 0, "zero": 45 }
+        }
+      },
+      "serpent_sting": {
+        "label": "Serpent Sting",
+        "items": {
+          "serpent_sting_uptime": { "label": "Serpent Sting uptime while the mana covers it", "icon": "Serpent Sting", "baseline": 98.0, "zero": 40 }
+        }
+      },
+      "cooldowns": {
+        "label": "Cooldowns",
+        "items": {
+          "bestial_wrath_hold_s": { "label": "Longest Bestial Wrath hold, s", "icon": "Bestial Wrath", "baseline": 5.2, "zero": 40 },
+          "rapid_fire_hold_s": { "label": "Longest Rapid Fire hold, s", "icon": "Rapid Fire", "baseline": 5.2, "zero": 40 }
+        }
+      },
+      "hawk_slot": {
+        "label": "Hawk slot",
+        "items": {
+          "hawk_idle_per_min": { "label": "Hawk slot unused, s per minute", "icon": "Summon Hawk", "baseline": 2.7, "zero": 45 }
+        }
+      }
+    }
+  }
 }
