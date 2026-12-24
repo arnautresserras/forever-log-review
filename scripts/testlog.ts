@@ -102,7 +102,7 @@ export type AuraKind =
   | 'SPELL_AURA_APPLIED' | 'SPELL_AURA_APPLIED_DOSE' | 'SPELL_AURA_REMOVED' | 'SPELL_AURA_REMOVED_DOSE' | 'SPELL_AURA_REFRESH'
 
 export const aura = (at: number, kind: AuraKind, src: Unit, dst: Unit, s: Spell, stacks?: number) =>
-  line(at, `${base(kind, src, dst)},${spellPart(s)},${src === dst ? 'BUFF' : 'DEBUFF'}${stacks === undefined ? '' : `,${stacks}`}`)
+  line(at, `${base(kind, src, dst)},${spellPart(s)},${src === dst || dst.guid.startsWith('Pet-') ? 'BUFF' : 'DEBUFF'}${stacks === undefined ? '' : `,${stacks}`}`)
 
 export const summon = (at: number, src: Unit, dst: Unit, s: Spell) =>
   line(at, `${base('SPELL_SUMMON', src, dst)},${spellPart(s)}`)

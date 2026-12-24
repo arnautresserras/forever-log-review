@@ -1,7 +1,7 @@
 ---
 id: T01
 title: Convert the hunter's sim log
-status: todo
+status: done
 size: M
 depends_on: []
 verifier: default
@@ -26,19 +26,20 @@ verifier: default
 
 - New profile, player `Testhunter-Realm-EU`, mana, made-up talents with most points in nodes 104960–104976.
 - Units: `Player (#1) - Cat` is a `Pet-` GUID; `Hawk 1` and `Hawk 2` are `Creature-` units named `Hawk`. Their swings and
-  casts carry the player as owner in the advanced block, as in the raid logs. Each Summon Hawk cast also writes
-  `SPELL_SUMMON`.
+  casts carry the player as owner in the advanced block, as in the raid logs. Each Summon Hawk cast also gets a
+  `SPELL_SUMMON`, when the hawk arrives (the sim's `Pet summoned`, 1 s after the cast, as in the raid logs): 1293248 for
+  the first hawk, 1312637 for the second.
 - Spells, named as the raid logs name them. Player: 75 Auto Shot (the sim's `OtherID: 4`), 20904 and 19434 Aimed Shot,
   13555 and 13551 Serpent Sting, 1293527 Summon Hawk, 14287 Arcane Shot, 14325 Hunter's Mark, 19574 Bestial Wrath, 3045
   Rapid Fire, 20572 Blood Fury, 14322 Aspect of the Hawk, 19879 Track Dragonkin. Pet: 3009 Claw, 17261 Bite, 23110 Dash.
-- No raid log has 19434 or 13551; their names come from the other rank. Items 13444 (mana potion) and 20520 (rune) cast a
-  spell: look its ID and name up on Wowhead and mark it as not confirmed by a log. Item 13965 keeps Deep Sub's mapping.
+- No raid log has 19434 or 13551; their names come from the other rank. Items 13444 (mana potion) and 20520 (rune) cast
+  17531 Restore Mana and 27869 Dark Rune, on Wowhead and in the raid logs. Item 13965 keeps Deep Sub's mapping.
 - Auto Shot hits are `RANGE_DAMAGE`; Aimed Shot, Arcane Shot and Summon Hawk hits are `SPELL_DAMAGE`.
-- A cast with a cast time writes `SPELL_CAST_SUCCESS` when it ends (`Casting` time plus `Effective Time`, only when
-  `Cast Time` is above 0), not when it starts. One that would end after the run is not written: the last
+- A cast with a cast time writes `SPELL_CAST_SUCCESS` when it ends (`Casting` time plus `Cast Time`, when that is
+  above 0; `Effective Time` is at least the GCD), not when it starts. One that would end after the run is not written: the last
   Auto Shot and the last 20904.
 - Self auras written: 6150 Quick Shots, 3045, 20572, 14322. 19574 is written on the pet, with the player as source.
-- Skipped: the pet's focus lines, `Pet summoned` and pet stat lines, `OtherID: 20`, 460230, 1223755, 1263100, 19596,
+- Skipped: the pet's focus and stat lines, the Cat's `Pet summoned`, 19615 and 23110 auras, `OtherID: 20`, 460230, 1223755, 1263100, 19596,
   consumable auras, and the rune's hit on the player.
 - An unknown ID or line shape, on a pet line too, still throws with its line number.
 - Commit the CSV with this task.
@@ -62,3 +63,5 @@ verifier: default
 ## As built
 
 ## Verification log
+
+- 2026-12-24 PASS (opus), 0 gaps fixed
