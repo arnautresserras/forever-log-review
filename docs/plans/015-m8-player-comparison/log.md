@@ -24,6 +24,10 @@ History for this plan. Agents add to it; nobody reads it to do a task.
   which reads mana.
 - (T03, open) Onyxia is 251084 on WCL and has another ID in the combat log, so its rankings need the ID mapped, and `toFacts` gives the
   WCL one. Added to the after-gate list.
+- (T04, open) `compare` in `rules.json` lacks Greater Frenzy Potion, Superior Frenzy Potion and Ez-Thro Dynamite, so they show as casts per
+  minute. Raised at the gate.
+- (T04, open) The kills' median Rupture uptime is below 90% on all six gate pulls, so the "Low bleed uptime" FIX would fire for most of them.
+  The threshold is not this plan's. Raised at the gate.
 
 ## Changes
 
