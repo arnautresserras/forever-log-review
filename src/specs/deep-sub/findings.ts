@@ -3,6 +3,7 @@ import type { Report } from '../../core/shared.ts'
 import { f1, mean, plural, range, sum } from '../../format.ts'
 import { counted, extreme, findingsOf, sharedFindings } from '../shared-findings.ts'
 import type { Finding, FindingDefs } from '../spec.ts'
+import type { DeathMarkWait } from './cp.ts'
 import type { Pull } from './report.ts'
 import { paidTime } from './score.ts'
 import type { FindingRules, Rules, SpecRules } from './rules.ts'
@@ -10,11 +11,21 @@ import type { FindingRules, Rules, SpecRules } from './rules.ts'
 export type FindingKind = keyof FindingRules
 
 const capPct = (p: Pull) => (paidTime(p) > 0 ? (p.energy_capped_s / paidTime(p)) * 100 : undefined)
-const lowBleed = (p: Pull, r: FindingRules['bleed-uptime']) => {
-  if (p.boss_s === 0) return undefined
-  const ups = r.auras.map((a) => p.uptime_pct[a]).filter((u) => u !== undefined)
-  return ups.length ? Math.min(...ups) : undefined
+// Each bleed's uptime and how far it is under its own line.
+const bleeds = (p: Pull, r: FindingRules['bleed-uptime']) =>
+  p.boss_s === 0 ? [] : Object.entries(r.min_pct).flatMap(([aura, min]) => {
+    const pct = p.uptime_pct[aura]
+    return pct === undefined ? [] : [{ pull: p.pull, aura, pct, under: min - pct }]
+  })
+const worstBleed = (pulls: Pull[], r: FindingRules['bleed-uptime']) =>
+  pulls.flatMap((p) => bleeds(p, r)).sort((a, b) => b.under - a.under).at(0)
+
+// The one finding a wait raises, so that it never raises both.
+export function waitKind(w: Pick<DeathMarkWait, 'ready_4cp_s' | 'ready_5cp_s'>, { findings }: SpecRules): 'dm-wait' | 'dm-wait-near' | undefined {
+  if (w.ready_5cp_s !== null && w.ready_5cp_s >= findings['dm-wait'].min_s) return 'dm-wait'
+  return w.ready_4cp_s >= findings['dm-wait-near'].min_s ? 'dm-wait-near' : undefined
 }
+const waitsOf = (p: Pull, kind: 'dm-wait' | 'dm-wait-near', { spec }: Rules) => p.death_mark_waits.filter((w) => waitKind(w, spec) === kind)
 const meanLate = (p: Pull, spell: string) => {
   const late = p.lateness_s[spell] ?? []
   return late.length ? mean(late) : undefined
@@ -23,17 +34,17 @@ const meanLate = (p: Pull, spell: string) => {
 // Key order is the order findings, rows and articles are listed in.
 export const findings: FindingDefs<Pull, SpecRules> = {
   'dm-wait': {
-    check: (p, r) => {
-      const held = p.death_mark_waits.map((w) => w.ready_4cp_s).filter((s) => s >= r.min_s)
+    check: (p, _, rules) => {
+      const held = waitsOf(p, 'dm-wait', rules).map((w) => w.ready_5cp_s ?? 0)
       return held.length ? { count: held.length, value: Math.max(...held) } : undefined
     },
-    evidence: (pulls, r) => {
-      const held = pulls.flatMap((p) => p.death_mark_waits.filter((w) => w.ready_4cp_s >= r.min_s).map((w) => ({ p, w })))
+    evidence: (pulls, _, rules) => {
+      const held = pulls.flatMap((p) => waitsOf(p, 'dm-wait', rules).map((w) => ({ p, s: w.ready_5cp_s ?? 0 })))
       if (!held.length) return 'no waits'
-      const top = held.reduce((a, b) => (b.w.ready_4cp_s > a.w.ready_4cp_s ? b : a))
-      return `${plural(held.length, 'wait')}; longest ${f1(top.w.ready_4cp_s)} s (pull ${top.p.pull})`
+      const top = held.reduce((a, b) => (b.s > a.s ? b : a))
+      return `${plural(held.length, 'wait')}; longest ${f1(top.s)} s (pull ${top.p.pull})`
     },
-    trend: { of: (p, r) => p.death_mark_waits.filter((w) => w.ready_4cp_s >= r.min_s).length, unit: '' },
+    trend: { of: (p, _, rules) => waitsOf(p, 'dm-wait', rules).length, unit: '' },
   },
   'rupture-while-dm-ready': {
     check: (p) => counted(p.death_mark_waits.filter((w) => w.rupture_while_ready).length),
@@ -78,27 +89,19 @@ export const findings: FindingDefs<Pull, SpecRules> = {
   },
   'bleed-uptime': {
     check: (p, r) => {
-      if (p.boss_s === 0) return undefined
-      const low = r.auras.map((a) => p.uptime_pct[a]).filter((u) => u !== undefined && u < r.min_pct)
+      const low = bleeds(p, r).filter((b) => b.under > 0).map((b) => b.pct)
       return low.length ? { count: low.length, value: Math.min(...low) } : undefined
     },
     evidence: (pulls, r) => {
-      const low = extreme(pulls, (p) => lowBleed(p, r), (a, b) => a < b)
-      if (!low) return '—'
-      const p = pulls.find((x) => x.pull === low.pull) as Pull
-      const aura = r.auras.find((a) => p.uptime_pct[a] === low.value)
-      return `lowest ${f1(low.value)}% (${aura}, pull ${low.pull})`
+      const worst = worstBleed(pulls, r)
+      return worst ? `worst ${f1(worst.pct)}% (${worst.aura}, pull ${worst.pull})` : '—'
     },
-    trend: { of: lowBleed, unit: '%', better: 'up' },
+    trend: { of: (p, r) => worstBleed([p], r)?.pct, unit: '%', better: 'up' },
   },
   'dm-wait-near': {
-    check: (p, r) =>
-      counted(p.death_mark_waits.filter((w) => w.ready_4cp_s >= r.min_s && w.ready_4cp_s < r.max_s).length),
-    evidence: (pulls, r) => {
-      const n = sum(pulls.map((p) => p.death_mark_waits.filter((w) => w.ready_4cp_s >= r.min_s && w.ready_4cp_s < r.max_s).length))
-      return plural(n, 'wait')
-    },
-    trend: { of: (p, r) => p.death_mark_waits.filter((w) => w.ready_4cp_s >= r.min_s && w.ready_4cp_s < r.max_s).length, unit: '' },
+    check: (p, _, rules) => counted(waitsOf(p, 'dm-wait-near', rules).length),
+    evidence: (pulls, _, rules) => plural(sum(pulls.map((p) => waitsOf(p, 'dm-wait-near', rules).length)), 'wait'),
+    trend: { of: (p, _, rules) => waitsOf(p, 'dm-wait-near', rules).length, unit: '' },
   },
   'wasted-cp': {
     check: (p) => {

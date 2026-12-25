@@ -80,7 +80,7 @@ const chrono = (lines: string[]) => lines.map((l, i) => [l.slice(0, 24), i, l] a
 const clock = (days: number, hh: number, mm: number) => days * 86400 + (hh - 20) * 3600 + mm * 60
 
 // One Chillhowl pull starting at `t`. Death Mark is ready at t + 11 with 4 CP since t + 5; a
-// `held` one is cast 4 s later, which is the dm-wait FIX.
+// `held` one is cast 4 s later, which is the dm-wait-near WATCH.
 const nightPull = (t: number, held: boolean) => [
   encounterStart(t),
   combatant(t, ROGUE, SUBTLETY),

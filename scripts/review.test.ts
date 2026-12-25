@@ -50,7 +50,7 @@ describe('review nights', () => {
     expect(n.leftOut.map((l) => l.index)).toEqual([1, 2, 4, 5])
     expect(n.report.left_out.map((l) => l.index)).toEqual([1, 2, 4, 5])
     expect(n.findings.every((f) => f.pull === 1)).toBe(true)
-    expect(n.findings.some((f) => f.kind === 'dm-wait')).toBe(true)
+    expect(n.findings.some((f) => f.kind === 'dm-wait-near')).toBe(true)
   })
 
   it('slices the newer night: its pull renumbered 1, nothing left out', () => {
@@ -59,7 +59,7 @@ describe('review nights', () => {
     expect(n.starts).toEqual([review.starts[1]])
     expect(n.zones).toEqual([review.zones[1]])
     expect(n.leftOut).toEqual([])
-    expect(n.findings.some((f) => f.kind === 'dm-wait')).toBe(false)
+    expect(n.findings.some((f) => f.kind === 'dm-wait-near')).toBe(false)
   })
 
   it('keeps each night\'s unclassified abilities to that night', () => {

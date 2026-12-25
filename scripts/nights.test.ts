@@ -15,7 +15,7 @@ function review(name: string) {
 }
 
 const dmWaitPulls = (name: string) =>
-  buildFindings(review(name), rules).filter((f) => f.kind === 'dm-wait').map((f) => f.pull)
+  buildFindings(review(name), rules).filter((f) => f.kind === 'dm-wait-near').map((f) => f.pull)
 
 describe('the two synthetic nights', () => {
   it('night A holds Death Mark in every pull', () => {

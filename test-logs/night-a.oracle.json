@@ -74,7 +74,8 @@
      "cp_when_ready": 4,
      "rupture_while_ready": false,
      "casts_while_ready": [],
-     "ready_4cp_s": 4.0
+     "ready_4cp_s": 4.0,
+     "ready_5cp_s": 0.0
     }
    ],
    "cp_check": {
@@ -170,7 +171,8 @@
      "cp_when_ready": 4,
      "rupture_while_ready": false,
      "casts_while_ready": [],
-     "ready_4cp_s": 4.0
+     "ready_4cp_s": 4.0,
+     "ready_5cp_s": 0.0
     }
    ],
    "cp_check": {
@@ -266,7 +268,8 @@
      "cp_when_ready": 4,
      "rupture_while_ready": false,
      "casts_while_ready": [],
-     "ready_4cp_s": 4.0
+     "ready_4cp_s": 4.0,
+     "ready_5cp_s": 0.0
     }
    ],
    "cp_check": {

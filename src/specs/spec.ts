@@ -78,8 +78,17 @@ export type BuiltArticle = Omit<Article, 'tier' | 'kind' | 'icons'> & { icons?: 
 // Undefined when another kind's article covers the finding.
 export type ArticleBuilder<P extends SharedPull, S extends BaseRules> = (c: CardCtx<P, S>, f: Finding) => BuiltArticle | undefined
 
-// The uptimes marked bad: below a line, or while a finding fires that judges more than the uptime itself.
-export type UptimeLimit = { names: string[]; min_pct: number } | { names: string[]; finding: string }
+// The uptimes marked bad: below one line or each aura's own, or while a finding fires that judges more than the uptime itself.
+export type UptimeLimit = { names: string[]; min_pct: number } | { min_pct: Record<string, number> } | { names: string[]; finding: string }
+
+export const limitNames = (l: UptimeLimit): string[] => ('names' in l ? l.names : Object.keys(l.min_pct))
+
+// The aura's line, undefined when it has none.
+export function lineOf(l: UptimeLimit, aura: string): number | undefined {
+  if ('finding' in l) return undefined
+  if (!('names' in l)) return l.min_pct[aura]
+  return l.names.includes(aura) ? l.min_pct : undefined
+}
 
 type ScoreFormats<G extends BaseScoreRules['groups']> = { [K in keyof G]: Record<keyof G[K]['items'], (v: number) => string> }
 

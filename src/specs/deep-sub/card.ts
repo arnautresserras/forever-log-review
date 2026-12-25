@@ -3,6 +3,7 @@ import type { Part, Table } from '../../card.ts'
 import { f1, f2, pct1, plural, range, ratio, times } from '../../format.ts'
 import { addTimeArticle, sharedArticles } from '../shared-articles.ts'
 import type { BuiltArticle, CardContent, CardCtx, Finding } from '../spec.ts'
+import { waitKind } from './findings.ts'
 import type { Pull } from './report.ts'
 import type { Rules, SpecRules } from './rules.ts'
 import { paidTime } from './score.ts'
@@ -12,15 +13,14 @@ type Ctx = CardCtx<Pull, SpecRules>
 const dmOf = (rules: Rules) => rules.spec.findings['casts-vs-possible'].spell
 
 function waitsTable({ p, rules }: Ctx): Table {
-  const { findings, death_mark_ready_cp } = rules.spec
-  const near = findings['dm-wait-near']
-  const held = (s: number) => (s >= findings['dm-wait'].min_s ? 'bad' : s >= near.min_s && s < near.max_s ? 'watch-text' : '')
+  const { death_mark_ready_cp, cp_cap } = rules.spec
   return {
     class: 'waits',
     columns: [
       { label: '#', left: true },
       { label: 'Waited' },
       { label: `At ${death_mark_ready_cp}+ CP` },
+      { label: `At ${cp_cap} CP` },
       { label: 'CP at ready' },
       { label: 'Rupture', left: true },
       { label: 'Cast while ready', left: true },
@@ -28,7 +28,8 @@ function waitsTable({ p, rules }: Ctx): Table {
     rows: p.death_mark_waits.map((w, i) => [
       { class: 'num left', text: String(i + 1) },
       { class: 'num', text: `${f1(w.wait_s)} s` },
-      { class: `num ${held(w.ready_4cp_s)}`, text: `${f1(w.ready_4cp_s)} s` },
+      { class: `num ${waitKind(w, rules.spec) === 'dm-wait-near' ? 'watch-text' : ''}`, text: `${f1(w.ready_4cp_s)} s` },
+      { class: `num ${waitKind(w, rules.spec) === 'dm-wait' ? 'bad' : ''}`, text: w.ready_5cp_s === null ? '—' : `${f1(w.ready_5cp_s)} s` },
       { class: 'num', text: String(w.cp_when_ready) },
       w.rupture_while_ready ? { class: 'left', chip: 'FIX', text: 'YES' } : { class: 'left', text: 'no', dim: true },
       { class: 'left soft', spells: w.casts_while_ready.map((name) => ({ name, bad: name === 'Rupture' })) },
@@ -39,13 +40,13 @@ function waitsTable({ p, rules }: Ctx): Table {
 function waitsArticle(c: Ctx, f: Finding): BuiltArticle {
   const { fired, rules } = c
   const dm = dmOf(rules)
-  const cp = rules.spec.death_mark_ready_cp
+  const cp = rules.spec.cp_cap
   const held = fired.get('dm-wait')
   const title =
     held && fired.has('rupture-while-dm-ready')
-      ? `${dm} held ${f1(held.value ?? 0)} s at ${cp}+ CP, and Rupture was cast meanwhile`
+      ? `${dm} held ${f1(held.value ?? 0)} s at ${cp} CP, and Rupture was cast meanwhile`
       : f.kind === 'dm-wait'
-        ? `${dm} held ${f1(f.value ?? 0)} s at ${cp}+ CP`
+        ? `${dm} held ${f1(f.value ?? 0)} s at ${cp} CP`
         : `Rupture cast while ${dm} was ready`
   return {
     title,
@@ -101,8 +102,8 @@ export const card: CardContent<Pull, SpecRules> = {
       }
     },
     'bleed-uptime': ({ p, rules }) => {
-      const r = rules.spec.findings['bleed-uptime']
-      const low = r.auras.filter((a) => (p.uptime_pct[a] ?? 0) < r.min_pct)
+      const lines = Object.entries(rules.spec.findings['bleed-uptime'].min_pct)
+      const low = lines.filter(([a, min]) => (p.uptime_pct[a] ?? 0) < min).map(([a]) => a)
       return {
         icons: low,
         title: `Low bleed uptime: ${low.map((a) => `${a} ${f1(p.uptime_pct[a] ?? 0)}%`).join(', ')}`,
@@ -113,10 +114,10 @@ export const card: CardContent<Pull, SpecRules> = {
       const { p, rules, fired } = c
       const r = rules.spec.findings['dm-wait-near']
       const near = p.death_mark_waits
-        .map((w, i) => ({ i: i + 1, s: w.ready_4cp_s }))
-        .filter((w) => w.s >= r.min_s && w.s < r.max_s)
+        .map((w, i) => ({ i: i + 1, s: w.ready_4cp_s, kind: waitKind(w, rules.spec) }))
+        .filter((w) => w.kind === 'dm-wait-near')
       return {
-        title: `${dmOf(rules)} held at ${rules.spec.death_mark_ready_cp}+ CP for ${r.min_s}–${r.max_s} s, ${times(f.count)}`,
+        title: `${dmOf(rules)} held at ${rules.spec.death_mark_ready_cp}+ CP for ${r.min_s} s or more, ${times(f.count)}`,
         body: [[`${near.map((w) => `wait #${w.i}: ${f1(w.s)} s`).join(' · ')}.`]],
         table: fired.has('dm-wait') || fired.has('rupture-while-dm-ready') ? undefined : waitsTable(c),
       }
@@ -139,7 +140,7 @@ export const card: CardContent<Pull, SpecRules> = {
   },
   // With no boss time, energy and bleed uptime are not checked; with free casts through all of it, energy is not.
   unchecked: (p) => (p.boss_s === 0 ? ['energy-capped', 'bleed-uptime'] : paidTime(p) > 0 ? [] : ['energy-capped']),
-  uptimeLine: ({ spec }) => ({ names: spec.findings['bleed-uptime'].auras, min_pct: spec.findings['bleed-uptime'].min_pct }),
+  uptimeLine: ({ spec }) => ({ min_pct: spec.findings['bleed-uptime'].min_pct }),
   // As in the approved mock.
   scoreFormats: {
     uptimes: { garrote_uptime: pct1, rupture_uptime: pct1, hemorrhage_uptime: pct1, death_mark_uptime: pct1, deadly_at_5: pct1 },

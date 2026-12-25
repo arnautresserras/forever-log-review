@@ -96,14 +96,15 @@ export function buildTimelines(facts: Facts, guid: string, rules: Rules): (Timel
 }
 
 // A Death Mark ready window: from `ready` (previous Death Mark + cooldown) to `cast`. `held` holds
-// the spans spent at ≥ death_mark_ready_cp, `between` the casts made while it was ready. `wait`, `held`
-// and `between` count boss time only (plan 011 D4).
+// the spans spent at ≥ death_mark_ready_cp, `heldAtCap` those at cp_cap, `between` the casts made while
+// it was ready. All but `ready` and `cast` count boss time only (plan 011 D4).
 export interface ReadyWindow {
   ready: number
   cast: number
   wait: number
   cpAtReady: number
   held: [number, number][]
+  heldAtCap: [number, number][]
   between: { t: number; spell: string }[]
 }
 
@@ -130,26 +131,29 @@ export function readyWindows(tl: Timeline, spec: SpecRules): ReadyWindow[] {
       if (p.t <= ready && (!best || p.t > best.t || (p.t === best.t && p.cp > best.cp))) best = p
     }
     const cpAtReady = best?.cp ?? 0
-    const held: [number, number][] = []
-    const hold = (from: number, to: number) => {
-      for (const [x, y] of onBoss(from, to)) {
-        const prev = held[held.length - 1]
-        if (prev && prev[1] === x) prev[1] = y
-        else held.push([x, y])
+    const heldFrom = (minCp: number) => {
+      const held: [number, number][] = []
+      const hold = (from: number, to: number) => {
+        for (const [x, y] of onBoss(from, to)) {
+          const prev = held[held.length - 1]
+          if (prev && prev[1] === x) prev[1] = y
+          else held.push([x, y])
+        }
       }
+      let cpAt = cpAtReady
+      let last = ready
+      for (const p of tl.cp) {
+        if (!(ready < p.t && p.t < b.t)) continue
+        if (cpAt >= minCp) hold(last, p.t)
+        cpAt = p.cp
+        last = p.t
+      }
+      if (cpAt >= minCp) hold(last, b.t)
+      return held
     }
-    let cpAt = cpAtReady
-    let last = ready
-    for (const p of tl.cp) {
-      if (!(ready < p.t && p.t < b.t)) continue
-      if (cpAt >= spec.death_mark_ready_cp) hold(last, p.t)
-      cpAt = p.cp
-      last = p.t
-    }
-    if (cpAt >= spec.death_mark_ready_cp) hold(last, b.t)
     // As cpMetrics: the casts logged between the two Death Marks, after ready.
     const between = tl.casts.slice(idx[k - 1] + 1, idx[k]).filter((c) => c.t > ready && !inWindow(tl.adds, c.t)).map((c) => ({ t: c.t, spell: c.spell }))
-    out.push({ ready, cast: b.t, wait, cpAtReady, held, between })
+    out.push({ ready, cast: b.t, wait, cpAtReady, held: heldFrom(spec.death_mark_ready_cp), heldAtCap: heldFrom(spec.cp_cap), between })
   }
   return out
 }

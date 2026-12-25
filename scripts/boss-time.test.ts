@@ -43,7 +43,7 @@ describe('boss time (plan 011 D3, D4)', () => {
 
   it('counts a Death Mark wait on boss time only', () => {
     expect(pull.death_mark_waits).toEqual([
-      { wait_s: 6, cp_when_ready: 5, rupture_while_ready: false, casts_while_ready: ['Shank'], ready_4cp_s: 6 },
+      { wait_s: 6, cp_when_ready: 5, rupture_while_ready: false, casts_while_ready: ['Shank'], ready_4cp_s: 6, ready_5cp_s: 6 },
     ])
     const [w] = readyWindows(timeline, rules.spec)
     expect([w.ready, w.cast, w.wait]).toEqual([14, 26, 6])

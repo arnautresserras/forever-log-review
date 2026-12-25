@@ -97,7 +97,7 @@
    }
   },
   "savedAt": "2026-01-01T00:00:00.000Z",
-  "schema": 7,
+  "schema": 8,
   "spec": "deep-sub",
   "start": 1797282000,
   "timeline": {
@@ -227,6 +227,7 @@
      "casts_while_ready": [],
      "cp_when_ready": 4,
      "ready_4cp_s": 4,
+     "ready_5cp_s": 0,
      "rupture_while_ready": false,
      "wait_s": 4
     }
@@ -275,7 +276,7 @@
    }
   },
   "savedAt": "2026-01-01T00:00:00.000Z",
-  "schema": 7,
+  "schema": 8,
   "spec": "deep-sub",
   "start": 1797282600,
   "timeline": {
@@ -445,7 +446,7 @@
    }
   },
   "savedAt": "2026-01-01T00:00:00.000Z",
-  "schema": 7,
+  "schema": 8,
   "spec": "deep-sub",
   "start": 1797283200,
   "timeline": {

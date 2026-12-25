@@ -116,17 +116,19 @@ def pull_keys(p, spec):
         wait = overlap(ready, casts[b]['t'], p.bsegs)
         if not p.same_life(casts[a]['t'], casts[b]['t']) or wait < spec['death_mark_wait_min_s']: continue
         cp_ready = max(((t, c) for t, c in cp_timeline if t <= ready), default=(0, 0))[1]
-        # Plan 004 D3: seconds of the wait spent at >= death_mark_ready_cp, walking CP points in log order.
-        held, cp_at, last = 0.0, cp_ready, ready
-        for t, c in cp_timeline:
-            if not ready < t < casts[b]['t']: continue
-            if cp_at >= spec['death_mark_ready_cp']: held += overlap(last, t, p.bsegs)
-            cp_at, last = c, t
-        if cp_at >= spec['death_mark_ready_cp']: held += overlap(last, casts[b]['t'], p.bsegs)
+        # Plan 004 D3: seconds of the wait spent at >= min_cp, walking CP points in log order.
+        def held_from(min_cp):
+            held, cp_at, last = 0.0, cp_ready, ready
+            for t, c in cp_timeline:
+                if not ready < t < casts[b]['t']: continue
+                if cp_at >= min_cp: held += overlap(last, t, p.bsegs)
+                cp_at, last = c, t
+            if cp_at >= min_cp: held += overlap(last, casts[b]['t'], p.bsegs)
+            return round(held, 1)
         between = [c['spell'] for c in casts[a + 1:b] if c['t'] > ready and not p.on_adds(c['t'])]
         dm_waits.append(dict(wait_s=round(wait, 1), cp_when_ready=cp_ready,
                              rupture_while_ready='Rupture' in between, casts_while_ready=between,
-                             ready_4cp_s=round(held, 1)))
+                             ready_4cp_s=held_from(spec['death_mark_ready_cp']), ready_5cp_s=held_from(spec['cp_cap'])))
 
     def bleed_ctx(c): return '+'.join(sorted(a for a in spec['bleed_context_auras'] if a in c['boss_auras']))
     return dict(

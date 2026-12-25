@@ -25,8 +25,8 @@
 <td class="num">3</td>
 <td class="num">
 <span class="dim">—</span> </td>
-<td class="num fix-text">3/8</td>
-<td class="num watch-text">0/5</td>
+<td class="num fix-text">2/8</td>
+<td class="num watch-text">1/5</td>
 <td class="num info-text">1/2</td>
 </tr>
 </tbody>
@@ -146,46 +146,46 @@
 </div>
 </div>
 <div class="columns">
-<a href="#pull-1" class="column" aria-label="Pull 1: 3 FIX, 0 WATCH, 1 INFO">
+<a href="#pull-1" class="column" aria-label="Pull 1: 2 FIX, 1 WATCH, 1 INFO">
 <span class="stack">
 <span class="blk fix">
 </span>
 <span class="blk fix">
 </span>
-<span class="blk fix">
+<span class="blk watch">
 </span>
 <span class="blk info">
 </span>
 </span>
-<span class="num tally-n">3·0·1</span>
+<span class="num tally-n">2·1·1</span>
 <span class="pull-n">1</span>
 </a>
-<a href="#pull-2" class="column" aria-label="Pull 2: 3 FIX, 0 WATCH, 1 INFO">
+<a href="#pull-2" class="column" aria-label="Pull 2: 2 FIX, 1 WATCH, 1 INFO">
 <span class="stack">
 <span class="blk fix">
 </span>
 <span class="blk fix">
 </span>
-<span class="blk fix">
+<span class="blk watch">
 </span>
 <span class="blk info">
 </span>
 </span>
-<span class="num tally-n">3·0·1</span>
+<span class="num tally-n">2·1·1</span>
 <span class="pull-n">2</span>
 </a>
-<a href="#pull-3" class="column" aria-label="Pull 3: 3 FIX, 0 WATCH, 1 INFO">
+<a href="#pull-3" class="column" aria-label="Pull 3: 2 FIX, 1 WATCH, 1 INFO">
 <span class="stack">
 <span class="blk fix">
 </span>
 <span class="blk fix">
 </span>
-<span class="blk fix">
+<span class="blk watch">
 </span>
 <span class="blk info">
 </span>
 </span>
-<span class="num tally-n">3·0·1</span>
+<span class="num tally-n">2·1·1</span>
 <span class="pull-n">3</span>
 </a>
 </div>
@@ -198,7 +198,7 @@
 <svg class="glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
 <path stroke-width="2.4" d="M2.5 2.5l7 7M9.5 2.5l-7 7">
 </path>
-</svg>FIX</span>3 of 8 fired</h3>
+</svg>FIX</span>2 of 8 fired</h3>
 </div>
 <div class="box">
 <table class="t findings">
@@ -212,21 +212,21 @@
 </tr>
 </thead>
 <tbody>
-<tr class>
+<tr class="quiet">
 <th scope="row">
 <div class="label-row">
 <img class="icon" src="data:a9afc18dd729" width="24" height="24" alt/>
-<span class="label-main">Death Mark held at 4+ CP</span>
+<span class="label-main">Death Mark held at 5 CP</span>
 </div>
 </th>
 <td class="left">
 <div class="strip">
 <div class="squares">
-<span class="sq hit" title="Pull 1">
+<span class="sq" title="Pull 1">
 </span>
-<span class="sq hit" title="Pull 2">
+<span class="sq" title="Pull 2">
 </span>
-<span class="sq hit" title="Pull 3">
+<span class="sq" title="Pull 3">
 </span>
 </div>
 <div class="axis">
@@ -237,12 +237,12 @@
 </div>
 </td>
 <td>
-<span class="num count fix-text">3</span>
+<span class="num count fix-text">0</span>
 <span class="num dim">/3</span>
 </td>
-<td class="left soft">3 waits; longest 4.0 s (pull 1)</td>
+<td class="left soft">no waits</td>
 <td class="left nowrap">
-<span class="num soft">1.0</span> <span class="dim">→</span> <span class="num soft">1.0 =</span>
+<span class="num soft">0.0</span> <span class="dim">→</span> <span class="num soft">0.0 =</span>
 </td>
 </tr>
 <tr class="quiet">
@@ -438,7 +438,7 @@
 <span class="num count fix-text">3</span>
 <span class="num dim">/3</span>
 </td>
-<td class="left soft">lowest 0.0% (Garrote, pull 1)</td>
+<td class="left soft">worst 0.0% (Garrote, pull 1)</td>
 <td class="left nowrap">
 <span class="num soft">0.0%</span> <span class="dim">→</span> <span class="num soft">0.0% =</span>
 </td>
@@ -483,11 +483,11 @@
 <section class="block">
 <div class="head">
 <h3>
-<span class="chip watch none">
+<span class="chip watch">
 <svg class="glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
 <path d="M6 1.2L11.2 10.8H.8zM6 5v2.4M6 9.1v.1">
 </path>
-</svg>WATCH</span>0 of 5 fired</h3>
+</svg>WATCH</span>1 of 5 fired</h3>
 </div>
 <div class="box">
 <table class="t findings">
@@ -567,21 +567,21 @@
 <span class="num soft">0.0</span> <span class="dim">→</span> <span class="num soft">0.0 =</span>
 </td>
 </tr>
-<tr class="quiet">
+<tr class>
 <th scope="row">
 <div class="label-row">
 <img class="icon" src="data:a9afc18dd729" width="24" height="24" alt/>
-<span class="label-main">Death Mark held at 4+ CP, briefly</span>
+<span class="label-main">Death Mark held at 4+ CP</span>
 </div>
 </th>
 <td class="left">
 <div class="strip">
 <div class="squares">
-<span class="sq" title="Pull 1">
+<span class="sq w" title="Pull 1">
 </span>
-<span class="sq" title="Pull 2">
+<span class="sq w" title="Pull 2">
 </span>
-<span class="sq" title="Pull 3">
+<span class="sq w" title="Pull 3">
 </span>
 </div>
 <div class="axis">
@@ -592,12 +592,12 @@
 </div>
 </td>
 <td>
-<span class="num count watch-text">0</span>
+<span class="num count watch-text">3</span>
 <span class="num dim">/3</span>
 </td>
-<td class="left soft">0 waits</td>
+<td class="left soft">3 waits</td>
 <td class="left nowrap">
-<span class="num soft">0.0</span> <span class="dim">→</span> <span class="num soft">0.0 =</span>
+<span class="num soft">1.0</span> <span class="dim">→</span> <span class="num soft">1.0 =</span>
 </td>
 </tr>
 <tr class="quiet">
@@ -825,8 +825,8 @@
 <td class="left soft">
 <span class="dim">survived</span>
 </td>
-<td class="num fix-text">3</td>
-<td class="num watch-text">0</td>
+<td class="num fix-text">2</td>
+<td class="num watch-text">1</td>
 <td class="num info-text">1</td>
 <td>
 <a href="#pull-1">Open</a>
@@ -856,8 +856,8 @@
 <td class="left soft">
 <span class="dim">survived</span>
 </td>
-<td class="num fix-text">3</td>
-<td class="num watch-text">0</td>
+<td class="num fix-text">2</td>
+<td class="num watch-text">1</td>
 <td class="num info-text">1</td>
 <td>
 <a href="#pull-2">Open</a>
@@ -887,8 +887,8 @@
 <td class="left soft">
 <span class="dim">survived</span>
 </td>
-<td class="num fix-text">3</td>
-<td class="num watch-text">0</td>
+<td class="num fix-text">2</td>
+<td class="num watch-text">1</td>
 <td class="num info-text">1</td>
 <td>
 <a href="#pull-3">Open</a>
@@ -919,12 +919,12 @@
 <svg class="glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
 <path stroke-width="2.4" d="M2.5 2.5l7 7M9.5 2.5l-7 7">
 </path>
-</svg>3 FIX</span>
-<span class="chip watch none">
+</svg>2 FIX</span>
+<span class="chip watch">
 <svg class="glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
 <path d="M6 1.2L11.2 10.8H.8zM6 5v2.4M6 9.1v.1">
 </path>
-</svg>0 WATCH</span>
+</svg>1 WATCH</span>
 <span class="chip info">
 <svg class="glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
 <path d="M6 .8a5.2 5.2 0 1 0 0 10.4A5.2 5.2 0 1 0 6 .8zM6 5.6v2.9M6 3.4v.1">
@@ -990,10 +990,10 @@
 </span>Death Mark ready</span>
 <span>
 <span class="sw fix">
-</span>At 4+ CP ≥3 s</span>
+</span>At 5 CP ≥3 s</span>
 <span>
 <span class="sw watch">
-</span>At 4+ CP 2–3 s</span>
+</span>At 4+ CP ≥2 s</span>
 <span>
 <span class="sw hl">
 </span>Rupture while ready</span>
@@ -1049,8 +1049,8 @@
 <text class="tl-name" x="23" y="213">Other</text>
 <line class="tl-grid" x1="144" x2="234" y1="220" y2="220">
 </line>
-<g class="tl-window fix">
-<title>Death Mark ready 11.0 s, cast 15.0 s · waited 4.0 s · 4 CP at ready · 4.0 s at 4+ CP</title>
+<g class="tl-window watch">
+<title>Death Mark ready 11.0 s, cast 15.0 s · waited 4.0 s · 4 CP at ready · 4.0 s at 4+ CP, 0.0 s at 5 CP</title>
 <rect class="tl-band" x="177" y="56" width="12" height="164">
 </rect>
 <rect class="tl-ready" x="177" y="62" width="12" height="20">
@@ -1058,7 +1058,7 @@
 <rect class="tl-held" x="177" y="62" width="12" height="20">
 </rect>
 </g>
-<text class="tl-wait num fix" x="183" y="52" text-anchor="middle">4.0 s</text>
+<text class="tl-wait num watch" x="183" y="52" text-anchor="middle">4.0 s</text>
 <rect class="tl-dm" x="145" y="59" width="4" height="26" rx="1">
 <title>Death Mark · 1.0 s</title>
 </rect>
@@ -1153,48 +1153,6 @@
 </path>
 </svg>FIX</span>
 <span class="finding-icons">
-<img class="icon" src="data:a9afc18dd729" width="32" height="32" alt/>
-</span>
-<h3>Death Mark held 4.0 s at 4+ CP</h3>
-</div>
-<div class="inset">
-<table class="t waits">
-<thead>
-<tr>
-<th scope="col" class="left">#</th>
-<th scope="col">Waited</th>
-<th scope="col">At 4+ CP</th>
-<th scope="col">CP at ready</th>
-<th scope="col" class="left">Rupture</th>
-<th scope="col" class="left">Cast while ready</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<th scope="row" class="num left">1</th>
-<td class="num">4.0 s</td>
-<td class="num bad">4.0 s</td>
-<td class="num">4</td>
-<td class="left">
-<span class="dim">no</span>
-</td>
-<td class="left soft">
-<div class="spells">
-</div>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-</article>
-<article class="card finding tier-fix">
-<div class="finding-head">
-<span class="chip fix">
-<svg class="glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-<path stroke-width="2.4" d="M2.5 2.5l7 7M9.5 2.5l-7 7">
-</path>
-</svg>FIX</span>
-<span class="finding-icons">
 <img class="icon" src="data:d30a6cf2648e" width="32" height="32" alt/>
 <img class="icon" src="data:2dba44d49f00" width="32" height="32" alt/>
 </span>
@@ -1218,6 +1176,51 @@
 <img class="icon" src="data:a9afc18dd729" width="18" height="18" alt/>
 <span>Death Mark</span>
 </span> 2 casts at ID 1000001; top rank is 1325758.</p>
+</article>
+<article class="card finding tier-watch">
+<div class="finding-head">
+<span class="chip watch">
+<svg class="glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+<path d="M6 1.2L11.2 10.8H.8zM6 5v2.4M6 9.1v.1">
+</path>
+</svg>WATCH</span>
+<span class="finding-icons">
+<img class="icon" src="data:a9afc18dd729" width="32" height="32" alt/>
+</span>
+<h3>Death Mark held at 4+ CP for 2 s or more, once</h3>
+</div>
+<p>wait #1: 4.0 s.</p>
+<div class="inset">
+<table class="t waits">
+<thead>
+<tr>
+<th scope="col" class="left">#</th>
+<th scope="col">Waited</th>
+<th scope="col">At 4+ CP</th>
+<th scope="col">At 5 CP</th>
+<th scope="col">CP at ready</th>
+<th scope="col" class="left">Rupture</th>
+<th scope="col" class="left">Cast while ready</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" class="num left">1</th>
+<td class="num">4.0 s</td>
+<td class="num watch-text">4.0 s</td>
+<td class="num ">0.0 s</td>
+<td class="num">4</td>
+<td class="left">
+<span class="dim">no</span>
+</td>
+<td class="left soft">
+<div class="spells">
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
 </article>
 <article class="card finding tier-info">
 <div class="finding-head">
@@ -1273,7 +1276,7 @@
 <span class="meter-track">
 <span class="meter-fill" style="width:0%;">
 </span>
-<span class="meter-line" style="left:90%;">
+<span class="meter-line" style="left:85%;">
 </span>
 </span>
 </div>
@@ -1337,6 +1340,13 @@
 <li>
 <span class="ok">✓</span>
 <span class="spell">
+<img class="icon" src="data:a9afc18dd729" width="18" height="18" alt/>
+<span>Death Mark held at 5 CP</span>
+</span>
+</li>
+<li>
+<span class="ok">✓</span>
+<span class="spell">
 <img class="icon" src="data:2dba44d49f00" width="18" height="18" alt/>
 <span>Rupture while Death Mark was ready</span>
 </span>
@@ -1381,13 +1391,6 @@
 <span class="spell">
 <img class="icon" src="data:b6a81b4708e5" width="18" height="18" alt/>
 <span>Energy capped</span>
-</span>
-</li>
-<li>
-<span class="ok">✓</span>
-<span class="spell">
-<img class="icon" src="data:a9afc18dd729" width="18" height="18" alt/>
-<span>Death Mark held at 4+ CP, briefly</span>
 </span>
 </li>
 <li>
@@ -1430,12 +1433,12 @@
 <svg class="glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
 <path stroke-width="2.4" d="M2.5 2.5l7 7M9.5 2.5l-7 7">
 </path>
-</svg>3 FIX</span>
-<span class="chip watch none">
+</svg>2 FIX</span>
+<span class="chip watch">
 <svg class="glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
 <path d="M6 1.2L11.2 10.8H.8zM6 5v2.4M6 9.1v.1">
 </path>
-</svg>0 WATCH</span>
+</svg>1 WATCH</span>
 <span class="chip info">
 <svg class="glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
 <path d="M6 .8a5.2 5.2 0 1 0 0 10.4A5.2 5.2 0 1 0 6 .8zM6 5.6v2.9M6 3.4v.1">
@@ -1501,10 +1504,10 @@
 </span>Death Mark ready</span>
 <span>
 <span class="sw fix">
-</span>At 4+ CP ≥3 s</span>
+</span>At 5 CP ≥3 s</span>
 <span>
 <span class="sw watch">
-</span>At 4+ CP 2–3 s</span>
+</span>At 4+ CP ≥2 s</span>
 <span>
 <span class="sw hl">
 </span>Rupture while ready</span>
@@ -1560,8 +1563,8 @@
 <text class="tl-name" x="23" y="213">Other</text>
 <line class="tl-grid" x1="144" x2="234" y1="220" y2="220">
 </line>
-<g class="tl-window fix">
-<title>Death Mark ready 11.0 s, cast 15.0 s · waited 4.0 s · 4 CP at ready · 4.0 s at 4+ CP</title>
+<g class="tl-window watch">
+<title>Death Mark ready 11.0 s, cast 15.0 s · waited 4.0 s · 4 CP at ready · 4.0 s at 4+ CP, 0.0 s at 5 CP</title>
 <rect class="tl-band" x="177" y="56" width="12" height="164">
 </rect>
 <rect class="tl-ready" x="177" y="62" width="12" height="20">
@@ -1569,7 +1572,7 @@
 <rect class="tl-held" x="177" y="62" width="12" height="20">
 </rect>
 </g>
-<text class="tl-wait num fix" x="183" y="52" text-anchor="middle">4.0 s</text>
+<text class="tl-wait num watch" x="183" y="52" text-anchor="middle">4.0 s</text>
 <rect class="tl-dm" x="145" y="59" width="4" height="26" rx="1">
 <title>Death Mark · 1.0 s</title>
 </rect>
@@ -1664,48 +1667,6 @@
 </path>
 </svg>FIX</span>
 <span class="finding-icons">
-<img class="icon" src="data:a9afc18dd729" width="32" height="32" alt/>
-</span>
-<h3>Death Mark held 4.0 s at 4+ CP</h3>
-</div>
-<div class="inset">
-<table class="t waits">
-<thead>
-<tr>
-<th scope="col" class="left">#</th>
-<th scope="col">Waited</th>
-<th scope="col">At 4+ CP</th>
-<th scope="col">CP at ready</th>
-<th scope="col" class="left">Rupture</th>
-<th scope="col" class="left">Cast while ready</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<th scope="row" class="num left">1</th>
-<td class="num">4.0 s</td>
-<td class="num bad">4.0 s</td>
-<td class="num">4</td>
-<td class="left">
-<span class="dim">no</span>
-</td>
-<td class="left soft">
-<div class="spells">
-</div>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-</article>
-<article class="card finding tier-fix">
-<div class="finding-head">
-<span class="chip fix">
-<svg class="glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-<path stroke-width="2.4" d="M2.5 2.5l7 7M9.5 2.5l-7 7">
-</path>
-</svg>FIX</span>
-<span class="finding-icons">
 <img class="icon" src="data:d30a6cf2648e" width="32" height="32" alt/>
 <img class="icon" src="data:2dba44d49f00" width="32" height="32" alt/>
 </span>
@@ -1729,6 +1690,51 @@
 <img class="icon" src="data:a9afc18dd729" width="18" height="18" alt/>
 <span>Death Mark</span>
 </span> 2 casts at ID 1000001; top rank is 1325758.</p>
+</article>
+<article class="card finding tier-watch">
+<div class="finding-head">
+<span class="chip watch">
+<svg class="glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+<path d="M6 1.2L11.2 10.8H.8zM6 5v2.4M6 9.1v.1">
+</path>
+</svg>WATCH</span>
+<span class="finding-icons">
+<img class="icon" src="data:a9afc18dd729" width="32" height="32" alt/>
+</span>
+<h3>Death Mark held at 4+ CP for 2 s or more, once</h3>
+</div>
+<p>wait #1: 4.0 s.</p>
+<div class="inset">
+<table class="t waits">
+<thead>
+<tr>
+<th scope="col" class="left">#</th>
+<th scope="col">Waited</th>
+<th scope="col">At 4+ CP</th>
+<th scope="col">At 5 CP</th>
+<th scope="col">CP at ready</th>
+<th scope="col" class="left">Rupture</th>
+<th scope="col" class="left">Cast while ready</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" class="num left">1</th>
+<td class="num">4.0 s</td>
+<td class="num watch-text">4.0 s</td>
+<td class="num ">0.0 s</td>
+<td class="num">4</td>
+<td class="left">
+<span class="dim">no</span>
+</td>
+<td class="left soft">
+<div class="spells">
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
 </article>
 <article class="card finding tier-info">
 <div class="finding-head">
@@ -1784,7 +1790,7 @@
 <span class="meter-track">
 <span class="meter-fill" style="width:0%;">
 </span>
-<span class="meter-line" style="left:90%;">
+<span class="meter-line" style="left:85%;">
 </span>
 </span>
 </div>
@@ -1848,6 +1854,13 @@
 <li>
 <span class="ok">✓</span>
 <span class="spell">
+<img class="icon" src="data:a9afc18dd729" width="18" height="18" alt/>
+<span>Death Mark held at 5 CP</span>
+</span>
+</li>
+<li>
+<span class="ok">✓</span>
+<span class="spell">
 <img class="icon" src="data:2dba44d49f00" width="18" height="18" alt/>
 <span>Rupture while Death Mark was ready</span>
 </span>
@@ -1892,13 +1905,6 @@
 <span class="spell">
 <img class="icon" src="data:b6a81b4708e5" width="18" height="18" alt/>
 <span>Energy capped</span>
-</span>
-</li>
-<li>
-<span class="ok">✓</span>
-<span class="spell">
-<img class="icon" src="data:a9afc18dd729" width="18" height="18" alt/>
-<span>Death Mark held at 4+ CP, briefly</span>
 </span>
 </li>
 <li>
@@ -1940,12 +1946,12 @@
 <svg class="glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
 <path stroke-width="2.4" d="M2.5 2.5l7 7M9.5 2.5l-7 7">
 </path>
-</svg>3 FIX</span>
-<span class="chip watch none">
+</svg>2 FIX</span>
+<span class="chip watch">
 <svg class="glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
 <path d="M6 1.2L11.2 10.8H.8zM6 5v2.4M6 9.1v.1">
 </path>
-</svg>0 WATCH</span>
+</svg>1 WATCH</span>
 <span class="chip info">
 <svg class="glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
 <path d="M6 .8a5.2 5.2 0 1 0 0 10.4A5.2 5.2 0 1 0 6 .8zM6 5.6v2.9M6 3.4v.1">
@@ -2011,10 +2017,10 @@
 </span>Death Mark ready</span>
 <span>
 <span class="sw fix">
-</span>At 4+ CP ≥3 s</span>
+</span>At 5 CP ≥3 s</span>
 <span>
 <span class="sw watch">
-</span>At 4+ CP 2–3 s</span>
+</span>At 4+ CP ≥2 s</span>
 <span>
 <span class="sw hl">
 </span>Rupture while ready</span>
@@ -2070,8 +2076,8 @@
 <text class="tl-name" x="23" y="213">Other</text>
 <line class="tl-grid" x1="144" x2="234" y1="220" y2="220">
 </line>
-<g class="tl-window fix">
-<title>Death Mark ready 11.0 s, cast 15.0 s · waited 4.0 s · 4 CP at ready · 4.0 s at 4+ CP</title>
+<g class="tl-window watch">
+<title>Death Mark ready 11.0 s, cast 15.0 s · waited 4.0 s · 4 CP at ready · 4.0 s at 4+ CP, 0.0 s at 5 CP</title>
 <rect class="tl-band" x="177" y="56" width="12" height="164">
 </rect>
 <rect class="tl-ready" x="177" y="62" width="12" height="20">
@@ -2079,7 +2085,7 @@
 <rect class="tl-held" x="177" y="62" width="12" height="20">
 </rect>
 </g>
-<text class="tl-wait num fix" x="183" y="52" text-anchor="middle">4.0 s</text>
+<text class="tl-wait num watch" x="183" y="52" text-anchor="middle">4.0 s</text>
 <rect class="tl-dm" x="145" y="59" width="4" height="26" rx="1">
 <title>Death Mark · 1.0 s</title>
 </rect>
@@ -2174,48 +2180,6 @@
 </path>
 </svg>FIX</span>
 <span class="finding-icons">
-<img class="icon" src="data:a9afc18dd729" width="32" height="32" alt/>
-</span>
-<h3>Death Mark held 4.0 s at 4+ CP</h3>
-</div>
-<div class="inset">
-<table class="t waits">
-<thead>
-<tr>
-<th scope="col" class="left">#</th>
-<th scope="col">Waited</th>
-<th scope="col">At 4+ CP</th>
-<th scope="col">CP at ready</th>
-<th scope="col" class="left">Rupture</th>
-<th scope="col" class="left">Cast while ready</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<th scope="row" class="num left">1</th>
-<td class="num">4.0 s</td>
-<td class="num bad">4.0 s</td>
-<td class="num">4</td>
-<td class="left">
-<span class="dim">no</span>
-</td>
-<td class="left soft">
-<div class="spells">
-</div>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-</article>
-<article class="card finding tier-fix">
-<div class="finding-head">
-<span class="chip fix">
-<svg class="glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-<path stroke-width="2.4" d="M2.5 2.5l7 7M9.5 2.5l-7 7">
-</path>
-</svg>FIX</span>
-<span class="finding-icons">
 <img class="icon" src="data:d30a6cf2648e" width="32" height="32" alt/>
 <img class="icon" src="data:2dba44d49f00" width="32" height="32" alt/>
 </span>
@@ -2239,6 +2203,51 @@
 <img class="icon" src="data:a9afc18dd729" width="18" height="18" alt/>
 <span>Death Mark</span>
 </span> 2 casts at ID 1000001; top rank is 1325758.</p>
+</article>
+<article class="card finding tier-watch">
+<div class="finding-head">
+<span class="chip watch">
+<svg class="glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+<path d="M6 1.2L11.2 10.8H.8zM6 5v2.4M6 9.1v.1">
+</path>
+</svg>WATCH</span>
+<span class="finding-icons">
+<img class="icon" src="data:a9afc18dd729" width="32" height="32" alt/>
+</span>
+<h3>Death Mark held at 4+ CP for 2 s or more, once</h3>
+</div>
+<p>wait #1: 4.0 s.</p>
+<div class="inset">
+<table class="t waits">
+<thead>
+<tr>
+<th scope="col" class="left">#</th>
+<th scope="col">Waited</th>
+<th scope="col">At 4+ CP</th>
+<th scope="col">At 5 CP</th>
+<th scope="col">CP at ready</th>
+<th scope="col" class="left">Rupture</th>
+<th scope="col" class="left">Cast while ready</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" class="num left">1</th>
+<td class="num">4.0 s</td>
+<td class="num watch-text">4.0 s</td>
+<td class="num ">0.0 s</td>
+<td class="num">4</td>
+<td class="left">
+<span class="dim">no</span>
+</td>
+<td class="left soft">
+<div class="spells">
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
 </article>
 <article class="card finding tier-info">
 <div class="finding-head">
@@ -2294,7 +2303,7 @@
 <span class="meter-track">
 <span class="meter-fill" style="width:0%;">
 </span>
-<span class="meter-line" style="left:90%;">
+<span class="meter-line" style="left:85%;">
 </span>
 </span>
 </div>
@@ -2358,6 +2367,13 @@
 <li>
 <span class="ok">✓</span>
 <span class="spell">
+<img class="icon" src="data:a9afc18dd729" width="18" height="18" alt/>
+<span>Death Mark held at 5 CP</span>
+</span>
+</li>
+<li>
+<span class="ok">✓</span>
+<span class="spell">
 <img class="icon" src="data:2dba44d49f00" width="18" height="18" alt/>
 <span>Rupture while Death Mark was ready</span>
 </span>
@@ -2402,13 +2418,6 @@
 <span class="spell">
 <img class="icon" src="data:b6a81b4708e5" width="18" height="18" alt/>
 <span>Energy capped</span>
-</span>
-</li>
-<li>
-<span class="ok">✓</span>
-<span class="spell">
-<img class="icon" src="data:a9afc18dd729" width="18" height="18" alt/>
-<span>Death Mark held at 4+ CP, briefly</span>
 </span>
 </li>
 <li>
@@ -2460,14 +2469,14 @@
 <tr>
 <th scope="row" class="left">
 <div class="label-row">
-<span class="chip fix">
+<span class="chip fix none">
 <svg class="glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
 <path stroke-width="2.4" d="M2.5 2.5l7 7M9.5 2.5l-7 7">
 </path>
 </svg>FIX</span>
-<img class="icon" src="data:a9afc18dd729" width="20" height="20" alt/>Death Mark held at 4+ CP</div>
+<img class="icon" src="data:a9afc18dd729" width="20" height="20" alt/>Death Mark held at 5 CP</div>
 </th>
-<td class="num">3/3</td>
+<td class="num dim">0/3</td>
 </tr>
 <tr>
 <th scope="row" class="left">
@@ -2580,14 +2589,14 @@
 <tr>
 <th scope="row" class="left">
 <div class="label-row">
-<span class="chip watch none">
+<span class="chip watch">
 <svg class="glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
 <path d="M6 1.2L11.2 10.8H.8zM6 5v2.4M6 9.1v.1">
 </path>
 </svg>WATCH</span>
-<img class="icon" src="data:a9afc18dd729" width="20" height="20" alt/>Death Mark held at 4+ CP, briefly</div>
+<img class="icon" src="data:a9afc18dd729" width="20" height="20" alt/>Death Mark held at 4+ CP</div>
 </th>
-<td class="num dim">0/3</td>
+<td class="num">3/3</td>
 </tr>
 <tr>
 <th scope="row" class="left">

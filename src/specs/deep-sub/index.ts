@@ -22,7 +22,7 @@ export const deepSub: SpecModule<Pull, SpecRules, Timeline> = {
       const { spell } = spec.findings['casts-vs-possible']
       return [{ label: `${spell} waits`, icon: spell, value: String(pulls.flatMap((p) => p.death_mark_waits).length) }]
     },
-    auras: ({ spec }) => ({ names: spec.findings['bleed-uptime'].auras, min_pct: spec.findings['bleed-uptime'].min_pct }),
+    auras: ({ spec }) => ({ min_pct: spec.findings['bleed-uptime'].min_pct }),
     castSpell: ({ spec }) => spec.findings['casts-vs-possible'].spell,
   },
   card,

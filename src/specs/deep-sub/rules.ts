@@ -37,13 +37,14 @@ export interface ScoreRules extends BaseScoreRules {
 
 // Keyed by finding kind (plan 004 D1).
 export type FindingRules = SharedFindingRules & {
+  // Seconds at cp_cap; `dm-wait-near` counts those at death_mark_ready_cp or more, in the other waits.
   'dm-wait': FindingRule & { min_s: number }
   'rupture-while-dm-ready': FindingRule
   'late-first-dm': FindingRule & { max_s: number; guide_s: number }
   'deadly-drop-in-melee': FindingRule
   'energy-capped': FindingRule & { max_pct: number }
-  'bleed-uptime': FindingRule & { auras: string[]; min_pct: number }
-  'dm-wait-near': FindingRule & { min_s: number; max_s: number }
+  'bleed-uptime': FindingRule & { min_pct: Record<string, number> }
+  'dm-wait-near': FindingRule & { min_s: number }
   'wasted-cp': FindingRule
   'shank-late': FindingRule & { spell: string; max_mean_s: number }
 }

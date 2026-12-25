@@ -463,7 +463,7 @@ function Side({ card }: { card: Card }) {
             </div>
             <span class="meter-track">
               <span class="meter-fill" style={{ width: `${u.width}%` }} />
-              {u.line && <span class="meter-line" style={{ left: `${card.lineAt}%` }} />}
+              {u.line !== undefined && <span class="meter-line" style={{ left: `${u.line}%` }} />}
             </span>
           </div>
         ))}

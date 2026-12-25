@@ -4,7 +4,7 @@ import { ownReport } from './core/build.ts'
 import type { Report, SharedPull } from './core/shared.ts'
 import { f1, times } from './format.ts'
 import { bandOf, type Band } from './specs/score.ts'
-import { shownDamage, type CardCtx, type Finding, type SharedTimeline, type Spec, type Tier } from './specs/spec.ts'
+import { shownDamage, type CardCtx, limitNames, lineOf, type Finding, type SharedTimeline, type Spec, type Tier } from './specs/spec.ts'
 import { TIERS } from './summary.ts'
 import { feignSpans, newLives, timelineView, type TimelineView } from './timeline.ts'
 
@@ -71,8 +71,7 @@ export interface Card {
   aliveNote: string
   timeline: TimelineView
   articles: Article[]
-  uptimes: { aura: string; value: string; width: number; line: boolean; bad: boolean }[]
-  lineAt: number | undefined
+  uptimes: { aura: string; value: string; width: number; line: number | undefined; bad: boolean }[]
   share: { ability: string; value: string; width: number }[]
   passed: { label: string; icon: string }[]
   facts: FactGroup[]
@@ -151,7 +150,6 @@ export function buildCard({ report: night, findings, spec, pull, timelines }: Ca
   )
 
   const line = spec.card.uptimeLine(rules)
-  const lineAt = 'min_pct' in line ? line.min_pct : undefined
   const lineFired = 'finding' in line && fired.has(line.finding)
   const damage = shownDamage(p, spec)
   const shares = Object.entries(damage.share)
@@ -176,11 +174,10 @@ export function buildCard({ report: night, findings, spec, pull, timelines }: Ca
     uptimes: p.boss_s > 0
       ? rules.spec.uptime_auras.map((a) => {
           const u = p.uptime_pct[a] ?? 0
-          const has = line.names.includes(a)
-          return { aura: a, value: `${f1(u)}%`, width: Math.min(u, 100), line: has && lineAt !== undefined, bad: has && (lineAt === undefined ? lineFired : u < lineAt) }
+          const at = lineOf(line, a)
+          return { aura: a, value: `${f1(u)}%`, width: Math.min(u, 100), line: at, bad: at === undefined ? lineFired && limitNames(line).includes(a) : u < at }
         })
       : [],
-    lineAt,
     share: shares.map(([ability, v]) => ({ ability, value: `${f1(v)}%`, width: top ? (v / top) * 100 : 0 })),
     passed: passedLines(c, spec),
     facts: spec.card.facts?.(c) ?? [],

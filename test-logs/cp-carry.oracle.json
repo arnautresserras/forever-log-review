@@ -104,7 +104,8 @@
       "Shank",
       "Rupture"
      ],
-     "ready_4cp_s": 0.0
+     "ready_4cp_s": 0.0,
+     "ready_5cp_s": 0.0
     }
    ],
    "cp_check": {

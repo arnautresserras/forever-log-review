@@ -1,14 +1,17 @@
 import { ownReport, type Build } from './core/build.ts'
+import { round1 } from './core/num.ts'
+import { aliveTime } from './core/pull.ts'
 import type { Report, SharedPull } from './core/shared.ts'
+import { deepSub } from './specs/deep-sub/index.ts'
 import type { Pull } from './specs/deep-sub/report.ts'
-import type { Timeline } from './specs/deep-sub/timeline.ts'
+import { readyWindows, type Timeline } from './specs/deep-sub/timeline.ts'
 import { specs } from './specs/index.ts'
 import { bandOf, meanScore, type Band } from './specs/score.ts'
 import type { Spec, Tier } from './specs/spec.ts'
 
 // Plan 006 D3, plan 007 D3, plan 010 D2, plan 011 D12, plan 013 D1: bump with a migration whenever the
-// top-level keys of `Pull`, the `Timeline` shape or the fields of `PullRecord` change.
-export const HISTORY_SCHEMA = 7
+// keys of `Pull` or of its Death Mark waits, the `Timeline` shape or the fields of `PullRecord` change.
+export const HISTORY_SCHEMA = 8
 export const HISTORY_FORMAT = 'forever-log-review/history'
 
 export interface PullRecord {
@@ -221,7 +224,21 @@ export function migrate(record: PullRecord): PullRecord {
     schema: HISTORY_SCHEMA,
   }
   // A pull in another build has the shared keys only.
-  return old.spec === 'deep-sub' && 'energy_capped_s' in old.pull ? { ...old, ...toSchema7(old) } : old
+  if (old.spec !== 'deep-sub' || !('energy_capped_s' in old.pull)) return old
+  const seven = { ...old, ...(record.schema < 7 && toSchema7(old)) }
+  return { ...seven, pull: toSchema8(seven) }
+}
+
+// Below schema 8 a wait had only its seconds at 4+ CP. The timeline tells those at 5 CP; without one, or
+// when its waits are not the stored ones, they stay unknown (plan 015 T05).
+function toSchema8({ pull, timeline }: PullRecord): Pull {
+  const old = pull as Pull
+  const windows = timeline ? readyWindows(timeline as Timeline, deepSub.rules) : []
+  const same = windows.length === old.death_mark_waits.length
+  return {
+    ...old,
+    death_mark_waits: old.death_mark_waits.map((w, i) => ({ ...w, ready_5cp_s: same ? round1(aliveTime(windows[i].heldAtCap)) : null })),
+  }
 }
 
 // Below schema 7 free casts were unknown: none are assumed, so the pull's numbers stay as they were stored.

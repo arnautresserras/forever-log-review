@@ -53,6 +53,16 @@ export function cpWalk(facts: Facts, guid: string, spec: SpecRules): CpWalk {
   return walk
 }
 
+export interface DeathMarkWait {
+  wait_s: number
+  cp_when_ready: number
+  rupture_while_ready: boolean
+  casts_while_ready: string[]
+  ready_4cp_s: number
+  // Null for a pull saved before history schema 8 without a timeline: the log alone tells 4 CP from 5.
+  ready_5cp_s: number | null
+}
+
 export function cpMetrics({ enc, casts, segs, adds, bossSegs, spec, cp }: PullCtx) {
   const inPull = <T extends { i: number }>(xs: T[]) => xs.filter((x) => x.i >= enc.first && x.i <= enc.last)
   const timeline = [{ t: enc.start, cp: cp.atEvent.get(enc.first) as number }, ...inPull(cp.points)]
@@ -61,7 +71,7 @@ export function cpMetrics({ enc, casts, segs, adds, bossSegs, spec, cp }: PullCt
 
   const cd = spec.cooldowns_s['Death Mark']
   const dm = casts.flatMap((c, i) => (c.spell === 'Death Mark' ? [i] : []))
-  const waits = []
+  const waits: DeathMarkWait[] = []
   for (let k = 1; k < dm.length; k++) {
     const a = casts[dm[k - 1]]
     const b = casts[dm[k]]
@@ -74,25 +84,29 @@ export function cpMetrics({ enc, casts, segs, adds, bossSegs, spec, cp }: PullCt
     for (const p of timeline) {
       if (p.t <= ready && (!best || p.t > best.t || (p.t === best.t && p.cp > best.cp))) best = p
     }
-    // Plan 004 D3: seconds of the wait at ≥ death_mark_ready_cp, walking the points in log order
+    // Plan 004 D3: seconds of the wait at ≥ minCp, walking the points in log order
     // and summing in the oracle's order so the float result is the same.
-    let held = 0
-    let cpAt = best?.cp ?? 0
-    let last = ready
-    for (const p of timeline) {
-      if (!(ready < p.t && p.t < b.t)) continue
-      if (cpAt >= spec.death_mark_ready_cp) held += overlap(last, p.t, bossSegs)
-      cpAt = p.cp
-      last = p.t
+    const heldFrom = (minCp: number) => {
+      let held = 0
+      let cpAt = best?.cp ?? 0
+      let last = ready
+      for (const p of timeline) {
+        if (!(ready < p.t && p.t < b.t)) continue
+        if (cpAt >= minCp) held += overlap(last, p.t, bossSegs)
+        cpAt = p.cp
+        last = p.t
+      }
+      if (cpAt >= minCp) held += overlap(last, b.t, bossSegs)
+      return round1(held)
     }
-    if (cpAt >= spec.death_mark_ready_cp) held += overlap(last, b.t, bossSegs)
     const between = casts.slice(dm[k - 1] + 1, dm[k]).filter((c) => c.t > ready && !inWindow(adds, c.t)).map((c) => c.spell)
     waits.push({
       wait_s: round1(wait),
       cp_when_ready: best?.cp ?? 0,
       rupture_while_ready: between.includes('Rupture'),
       casts_while_ready: between,
-      ready_4cp_s: round1(held),
+      ready_4cp_s: heldFrom(spec.death_mark_ready_cp),
+      ready_5cp_s: heldFrom(spec.cp_cap),
     })
   }
 

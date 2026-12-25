@@ -47,7 +47,7 @@
     "items": ["Blackhand's Breadth"]
   },
   "findings": {
-    "dm-wait": { "tier": "FIX", "label": "Death Mark held at 4+ CP", "icon": "Death Mark", "min_s": 3 },
+    "dm-wait": { "tier": "FIX", "label": "Death Mark held at 5 CP", "icon": "Death Mark", "min_s": 3 },
     "rupture-while-dm-ready": { "tier": "FIX", "label": "Rupture while Death Mark was ready", "icon": "Rupture" },
     "late-first-dm": { "tier": "FIX", "label": "Late first Death Mark", "icon": "Death Mark", "max_s": 6, "guide_s": 4 },
     "avoidable-death": { "tier": "FIX", "label": "Death to an avoidable ability", "icon": "Death" },
@@ -55,8 +55,8 @@
     "tank-hit-while-tank-alive": { "tier": "FIX", "label": "Hit by a tank ability while a tank was up", "icon": "Tank" },
     "deadly-drop-in-melee": { "tier": "WATCH", "label": "Deadly Poison dropped in melee", "icon": "Deadly Poison" },
     "energy-capped": { "tier": "FIX", "label": "Energy capped", "icon": "Energy", "max_pct": 5 },
-    "bleed-uptime": { "tier": "FIX", "label": "Low bleed uptime", "icon": "Garrote", "auras": ["Garrote", "Rupture"], "min_pct": 90 },
-    "dm-wait-near": { "tier": "WATCH", "label": "Death Mark held at 4+ CP, briefly", "icon": "Death Mark", "min_s": 2, "max_s": 3 },
+    "bleed-uptime": { "tier": "FIX", "label": "Low bleed uptime", "icon": "Garrote", "min_pct": { "Garrote": 90, "Rupture": 85 } },
+    "dm-wait-near": { "tier": "WATCH", "label": "Death Mark held at 4+ CP", "icon": "Death Mark", "min_s": 2 },
     "wasted-cp": { "tier": "WATCH", "label": "Wasted combo points", "icon": "Combo points" },
     "shank-late": { "tier": "WATCH", "label": "Late Shank", "icon": "Shank", "spell": "Shank", "max_mean_s": 2 },
     "casts-vs-possible": { "tier": "INFO", "label": "Casts vs possible", "icon": "Cast count", "spell": "Death Mark" },

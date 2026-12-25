@@ -61,6 +61,7 @@
      "casts_while_ready": [],
      "cp_when_ready": 2,
      "ready_4cp_s": 3,
+     "ready_5cp_s": 0,
      "rupture_while_ready": false,
      "wait_s": 6
     },
@@ -70,6 +71,7 @@
      ],
      "cp_when_ready": 2,
      "ready_4cp_s": 2,
+     "ready_5cp_s": 0,
      "rupture_while_ready": true,
      "wait_s": 6
     },
@@ -77,6 +79,7 @@
      "casts_while_ready": [],
      "cp_when_ready": 5,
      "ready_4cp_s": 3,
+     "ready_5cp_s": 3,
      "rupture_while_ready": false,
      "wait_s": 3
     }
@@ -130,7 +133,7 @@
    }
   },
   "savedAt": "2026-01-01T00:00:00.000Z",
-  "schema": 7,
+  "schema": 8,
   "spec": "deep-sub",
   "start": 1797278410,
   "timeline": {

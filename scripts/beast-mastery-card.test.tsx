@@ -69,8 +69,8 @@ describe('the Beast Mastery card', () => {
       () => ({ boss_s: 100, uptime_pct: { 'Serpent Sting': 60 }, sting: { down_s: 40, down_affordable_s: 10 } }),
       () => ({ boss_s: 100, uptime_pct: { 'Serpent Sting': 60 }, sting: { down_s: 40, down_affordable_s: 30 } }),
     )
-    expect(unpaid.uptimes).toEqual([{ aura: 'Serpent Sting', value: '60.0%', width: 60, line: false, bad: false }])
-    expect(low.uptimes).toMatchObject([{ value: '60.0%', line: false, bad: true }])
+    expect(unpaid.uptimes).toEqual([{ aura: 'Serpent Sting', value: '60.0%', width: 60, line: undefined, bad: false }])
+    expect(low.uptimes).toMatchObject([{ value: '60.0%', line: undefined, bad: true }])
     expect(draw(low)).not.toContain('meter-line')
     expect(article(low, 'sting-uptime').title).toContain('66.7%')
     expect(text(article(low, 'sting-uptime').body)).toBe(

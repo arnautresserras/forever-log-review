@@ -173,7 +173,8 @@
       "Shank",
       "Garrote"
      ],
-     "ready_4cp_s": 1.0
+     "ready_4cp_s": 1.0,
+     "ready_5cp_s": 1.0
     },
     {
      "wait_s": 7.1,
@@ -183,7 +184,8 @@
       "Ghostly Strike",
       "Garrote"
      ],
-     "ready_4cp_s": 1.0
+     "ready_4cp_s": 1.0,
+     "ready_5cp_s": 1.0
     },
     {
      "wait_s": 2.0,
@@ -192,7 +194,8 @@
      "casts_while_ready": [
       "Shank"
      ],
-     "ready_4cp_s": 1.0
+     "ready_4cp_s": 1.0,
+     "ready_5cp_s": 1.0
     },
     {
      "wait_s": 2.0,
@@ -201,14 +204,16 @@
      "casts_while_ready": [
       "Shank"
      ],
-     "ready_4cp_s": 1.0
+     "ready_4cp_s": 1.0,
+     "ready_5cp_s": 1.0
     },
     {
      "wait_s": 1.9,
      "cp_when_ready": 5,
      "rupture_while_ready": false,
      "casts_while_ready": [],
-     "ready_4cp_s": 1.9
+     "ready_4cp_s": 1.9,
+     "ready_5cp_s": 1.9
     }
    ],
    "cp_check": {

@@ -9,7 +9,7 @@ import { and, f1, mean, plural, sum } from './format.ts'
 import { scoreValue, type LastNight, type ScoreValue } from './history.ts'
 import type { LeftOutPull } from './review.ts'
 import { bandOf, meanScore, type Band } from './specs/score.ts'
-import { shownDamage, type Finding, type Kpi, type Spec, type Tier } from './specs/spec.ts'
+import { shownDamage, limitNames, lineOf, type Finding, type Kpi, type Spec, type Tier } from './specs/spec.ts'
 import { feignSpans } from './timeline.ts'
 
 export const TIERS: Tier[] = ['FIX', 'WATCH', 'INFO']
@@ -252,7 +252,7 @@ function pullRow(p: SharedPull, findings: Finding[], spec: Spec): PullRow {
   const { summary, rules } = spec
   const mine = findings.filter((f) => f.pull === p.pull)
   const auras = summary.auras(rules)
-  const isBad = (pct: number) => 'finding' in auras ? mine.some((f) => f.kind === auras.finding) : pct < auras.min_pct
+  const isBad = (aura: string, pct: number) => 'finding' in auras ? mine.some((f) => f.kind === auras.finding) : pct < (lineOf(auras, aura) ?? 0)
   const spell = summary.castSpell(rules)
   const { casts, possible } = summary.castCounts?.of(p, rules) ?? { casts: p.casts_on_boss[spell], possible: p.possible[spell] ?? 0 }
   const bar = (a: number, b: number) => ({ left: (a / p.duration_s) * 100, width: ((b - a) / p.duration_s) * 100 })
@@ -263,9 +263,9 @@ function pullRow(p: SharedPull, findings: Finding[], spec: Spec): PullRow {
     alive: `${f1(p.alive_s)}/${f1(p.duration_s)} s`,
     dps: p.alive_s === 0 ? '—' : f1(shownDamage(p, spec).dps),
     rank: `${p.raid_rank.rank}/${p.raid_rank.of}`,
-    uptimes: auras.names.map((a) => {
+    uptimes: limitNames(auras).map((a) => {
       const u = p.uptime_pct[a]
-      return p.boss_s === 0 || u === undefined ? { value: '—', bad: false } : { value: f1(u), bad: isBad(u) }
+      return p.boss_s === 0 || u === undefined ? { value: '—', bad: false } : { value: f1(u), bad: isBad(a, u) }
     }),
     casts: String(casts),
     possible: `≤${possible}`,
@@ -333,7 +333,7 @@ function section(id: string, all: SharedPull[], pulls: SharedPull[], input: Summ
       const rows = Object.keys(spec.findings).filter((k) => spec.rules.spec.findings[k].tier === tier).map((k) => row(k, pulls, fired, spec, prev))
       return { tier, fired: rows.filter((r) => r.fired > 0).length, rows }
     }),
-    uptimeAuras: spec.summary.auras(spec.rules).names,
+    uptimeAuras: limitNames(spec.summary.auras(spec.rules)),
     castsSpell: spec.summary.castSpell(spec.rules),
     castsLabel: spec.summary.castCounts?.label ?? `${spec.summary.castSpell(spec.rules)} casts`,
     rows: all.map((p) => (pulls.includes(p) ? pullRow(p, mine, spec) : otherRow(p, report.builds[report.pulls.indexOf(p)]!.tree))),

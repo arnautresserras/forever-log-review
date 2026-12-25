@@ -31,9 +31,13 @@ History for this plan. Agents add to it; nobody reads it to do a task.
 - (T04, moved to T05) Arnau wants a lower Rupture line in "Low bleed uptime", and a Death Mark hold at 4 CP judged less harshly than one at 5. Of the 27
   gate kills, 19 are under 90% Rupture uptime and 9 under 85%; 20 hold Death Mark 3 s or more at 4+ CP and 8 at 5 CP. Both change the
   spec's rules, not this comparison: moved to T05.
+- (T05, won't fix) Importing a schema 7 Deep Sub record without `pull.death_mark_waits` throws a plain `TypeError`, not `bad-record`. It takes a
+  hand-damaged file, nothing is stored, and an import checks no other key of the pull but `cast_ids`.
 
 ## Changes
 
+- 2026-12-25 (T05): criterion 4 said no "other spec's file changed". Every stored record carries the schema number, so the bump to 8 changes that
+  line in the other specs' `.records.json` files.
 - 2026-12-25 (after T04): D6 was a versioned IndexedDB store keyed by pull key, and D7 also stored and exported names and ranks. The API terms
   bar stored copies, so comparisons stay in memory. D1 gained the build-time client ID.
 - 2026-12-24 (T04 gate): gaps were to add a line to the finding that covers them, or show as a WATCH among the findings, under the name "Top

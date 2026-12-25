@@ -62,8 +62,7 @@ describe('the Enhancement card', () => {
     expect(article(c, 'flame-shock-uptime').title).toBe('Low Flame Shock uptime: 41.2%')
     expect(article(c, 'shock-idle').body).toEqual([['90.0 s off cooldown at 30% mana or more, of 181.3 s on the boss.']])
     expect(article(c, 'windfury-gap').title).toBe('No Windfury Totem proc for 75.0 s')
-    expect(c.uptimes).toMatchObject([{ aura: 'Flame Shock', line: true, bad: true }])
-    expect(c.lineAt).toBe(rules.spec.findings['flame-shock-uptime'].min_pct)
+    expect(c.uptimes).toMatchObject([{ aura: 'Flame Shock', line: rules.spec.findings['flame-shock-uptime'].min_pct, bad: true }])
   })
 
   it('shows mana, totems, buffs and casts without judging them', () => {

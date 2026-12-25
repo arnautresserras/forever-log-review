@@ -1,7 +1,7 @@
 // Plan 007 D9: the timeline primitives agree with the oracle-checked report. Run on test-logs/ in
 // CI (scripts/timeline.test.ts) and on the fixture by `npm run oracle`.
 import { isOwnBuild } from '../src/core/build.ts'
-import { inWindow, overlap, without, type Segment } from '../src/core/pull.ts'
+import { aliveTime, inWindow, overlap, without, type Segment } from '../src/core/pull.ts'
 import type { Report, SharedPull } from '../src/core/shared.ts'
 import { round1 } from '../src/core/num.ts'
 import type { OwnPull as BeastMasteryPull } from '../src/specs/beast-mastery/report.ts'
@@ -93,8 +93,10 @@ export const checkTimelines = (report: Report, timelines: (Timeline | undefined)
         const key = `death_mark_waits[${i}]`
         if (Math.abs(w.wait - want.wait_s) > 0.1) fail(`${key}.wait_s`, `timeline ${w.wait.toFixed(2)} ≠ report ${want.wait_s}`)
         if (w.cpAtReady !== want.cp_when_ready) fail(`${key}.cp_when_ready`, `timeline ${w.cpAtReady} ≠ report ${want.cp_when_ready}`)
-        const held = w.held.reduce((sum, [a, b]) => sum + (b - a), 0)
-        if (Math.abs(held - want.ready_4cp_s) > 0.1) fail(`${key}.ready_4cp_s`, `timeline ${held.toFixed(2)} ≠ report ${want.ready_4cp_s}`)
+        for (const [k, held] of [['ready_4cp_s', aliveTime(w.held)], ['ready_5cp_s', aliveTime(w.heldAtCap)]] as const) {
+          const s = want[k]
+          if (s === null || Math.abs(held - s) > 0.1) fail(`${key}.${k}`, `timeline ${held.toFixed(2)} ≠ report ${s}`)
+        }
         const finisher = w.between.some((c) => finishers.includes(c.spell))
         if (finisher !== want.rupture_while_ready) fail(`${key}.rupture_while_ready`, `timeline ${finisher} ≠ report ${want.rupture_while_ready}`)
       })

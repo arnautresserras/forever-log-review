@@ -1,7 +1,7 @@
 ---
 id: T05
 title: Softer Rupture line and Death Mark holds
-status: todo
+status: done
 size: M
 depends_on: []
 verifier: opus
@@ -50,7 +50,9 @@ under 90% Rupture uptime and 9 under 85%; 20 hold Death Mark 3 s or more at 4+ C
    and 2 s at 5 CP; 2 s at 4 CP; Rupture at 84.9 and 85; Garrote at 89.9.
 3. Old pulls load: `npx vitest run --root . scripts/history.test.ts --reporter=verbose` — passes, with a schema 7 record with a timeline and
    one without, whose 3 s hold is a WATCH.
-4. No score moved: `npm test`, then `git diff test-logs/golden` — tests pass, and no score value, `Points` cell or other spec's file changed.
+4. No score moved: `npm test`, then `git diff test-logs/golden` — tests pass, and no score value or `Points` cell changed. For
+   the other specs, `git diff cf109b7 -U0 -- test-logs/golden/enhancement test-logs/golden/beast-mastery | grep -E '^[-+] ' | grep -vcE '"schema": [78],'`
+   prints 0: only the schema number changed.
 5. Types and lint: `npm run typecheck` and `npm run lint` — both pass.
 6. Nothing private is tracked: `git ls-files fixtures` — prints nothing.
 
@@ -60,4 +62,11 @@ none
 
 ## As built
 
+- The other specs' `.records.json` golden files change in one line each, `"schema": 7` to `8`: every record carries the shared schema number.
+- With a line per aura, the "Low bleed uptime" evidence and trend follow the bleed furthest under its own line, so the evidence says "worst", not "lowest".
+- A pull without a timeline, or whose timeline has other waits than the pull, stores `ready_5cp_s: null`, shown as "—" in the waits table.
+- `night-a`, `night-b` and `merged` hold Death Mark at 4 CP, so they now raise the WATCH; their logs are unchanged.
+
 ## Verification log
+
+2026-12-25 PASS (opus), 0 gaps fixed; criterion 4 was misworded and is corrected

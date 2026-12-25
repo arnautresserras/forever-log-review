@@ -1,7 +1,9 @@
 // What Deep Sub draws on the pull card's timeline, laid out as the approved mock (plan 007 T03).
-import { overlap, without } from '../../core/pull.ts'
+import { round1 } from '../../core/num.ts'
+import { aliveTime, overlap, without } from '../../core/pull.ts'
 import { f1, secondsSpan } from '../../format.ts'
 import type { AuraSpan, Lane, Span, StepChart, StepPoint, TimelineContent } from '../../timeline.ts'
+import { waitKind } from './findings.ts'
 import type { Pull } from './report.ts'
 import type { Rules } from './rules.ts'
 import { readyWindows, type Timeline } from './timeline.ts'
@@ -26,7 +28,7 @@ export function timelineContent(p: Pull, tl: Timeline, rules: Rules): TimelineCo
   const finishers = spec.tracked_finishers.filter((s) => s !== dm)
   const readyCp = spec.death_mark_ready_cp
   const fix = spec.findings['dm-wait'].min_s
-  const near = spec.findings['dm-wait-near']
+  const near = spec.findings['dm-wait-near'].min_s
   const ready = readyWindows(tl, spec)
   const highlighted = new Set(ready.flatMap((w) => w.between.filter((c) => finishers.includes(c.spell)).map((c) => `${c.t} ${c.spell}`)))
 
@@ -40,14 +42,17 @@ export function timelineContent(p: Pull, tl: Timeline, rules: Rules): TimelineCo
   }
 
   const windows = ready.map((w) => {
-    const held = w.held.reduce((sum, [a, b]) => sum + (b - a), 0)
+    const held = round1(aliveTime(w.held))
+    const atCap = round1(aliveTime(w.heldAtCap))
+    const kind = waitKind({ ready_4cp_s: held, ready_5cp_s: atCap }, spec)
     return {
       from: w.ready,
       to: w.cast,
       label: `${f1(w.wait)} s`,
-      held: w.held,
-      tier: held >= fix ? ('FIX' as const) : held >= near.min_s ? ('WATCH' as const) : undefined,
-      title: `${dm} ready ${f1(w.ready)} s, cast ${f1(w.cast)} s · waited ${f1(w.wait)} s · ${w.cpAtReady} CP at ready · ${f1(held)} s at ${readyCp}+ CP`,
+      // The seconds its tier judges.
+      held: kind === 'dm-wait' ? w.heldAtCap : w.held,
+      tier: kind === 'dm-wait' ? ('FIX' as const) : kind === 'dm-wait-near' ? ('WATCH' as const) : undefined,
+      title: `${dm} ready ${f1(w.ready)} s, cast ${f1(w.cast)} s · waited ${f1(w.wait)} s · ${w.cpAtReady} CP at ready · ${f1(held)} s at ${readyCp}+ CP, ${f1(atCap)} s at ${spec.cp_cap} CP`,
     }
   })
 
@@ -102,8 +107,8 @@ export function timelineContent(p: Pull, tl: Timeline, rules: Rules): TimelineCo
     ),
     legend: [
       { class: 'ready', label: `${dm} ready` },
-      { class: 'fix', label: `At ${readyCp}+ CP ≥${fix} s` },
-      { class: 'watch', label: `At ${readyCp}+ CP ${near.min_s}–${near.max_s} s` },
+      { class: 'fix', label: `At ${spec.cp_cap} CP ≥${fix} s` },
+      { class: 'watch', label: `At ${readyCp}+ CP ≥${near} s` },
       { class: 'hl', label: `${finishers.join(' or ')} while ready` },
       { class: 'cp', label: 'Combo points' },
       { class: 'energy', label: 'Energy' },

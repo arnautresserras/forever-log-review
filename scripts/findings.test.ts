@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { buildFindings } from '../src/specs/deep-sub/findings.ts'
+import { buildFindings, findings } from '../src/specs/deep-sub/findings.ts'
 import type { Report } from '../src/specs/deep-sub/report.ts'
 import { loadRules } from './rules.ts'
 
@@ -62,8 +62,8 @@ describe('findings on the synthetic logs', () => {
   })
 
   it('counts and values', () => {
-    expect(one(oracle('dm-ready-cp'), 'dm-wait')).toEqual({ kind: 'dm-wait', tier: 'FIX', pull: 1, count: 2, value: 3 })
-    expect(one(oracle('dm-ready-cp'), 'dm-wait-near')).toMatchObject({ tier: 'WATCH', count: 1 })
+    expect(one(oracle('dm-ready-cp'), 'dm-wait')).toEqual({ kind: 'dm-wait', tier: 'FIX', pull: 1, count: 1, value: 3 })
+    expect(one(oracle('dm-ready-cp'), 'dm-wait-near')).toMatchObject({ tier: 'WATCH', count: 2 })
     expect(one(oracle('deadly-drops'), 'bleed-uptime')).toMatchObject({ count: 1, value: 85 })
     expect(one(oracle('deadly-drops'), 'late-first-dm')).toMatchObject({ value: 10 })
     expect(one(oracle('pet-and-avoidable'), 'energy-capped')).toMatchObject({ value: 6.7 })
@@ -82,33 +82,46 @@ describe('findings on the synthetic logs', () => {
 describe('boundaries on an edited report', () => {
   // basic's one pull with no waits, no tank hits and no deaths.
   const base = () => oracle('basic')
-  const wait = (ready_4cp_s: number) => ({
-    wait_s: 6, cp_when_ready: 2, rupture_while_ready: false, casts_while_ready: [], ready_4cp_s,
+  const wait = (ready_4cp_s: number, ready_5cp_s: number | null) => ({
+    wait_s: 6, cp_when_ready: 2, rupture_while_ready: false, casts_while_ready: [], ready_4cp_s, ready_5cp_s,
   })
   const tankHit = (tank_alive: boolean | null) => ({ at_s: 5, ability: 'Rime Slam', spell_id: 1302623, tank_alive })
   const kinds = (r: Report) => buildFindings(r, rules).map((f) => f.kind)
 
-  const nearMin = rules.spec.findings['dm-wait-near'].min_s
-
-  it('a wait of exactly dm-wait-near min_s at 4+ CP is dm-wait-near, not dm-wait', () => {
+  it.each([
+    ['3 s at 5 CP', wait(3, 3), 'dm-wait', 3],
+    ['5 s at 4+ CP, 3 s of it at 5 CP', wait(5, 3), 'dm-wait', 3],
+    ['2.9 s at 5 CP', wait(2.9, 2.9), 'dm-wait-near', undefined],
+    ['4 s at 4 CP and 2 s at 5 CP', wait(6, 2), 'dm-wait-near', undefined],
+    ['2 s at 4 CP', wait(2, 0), 'dm-wait-near', undefined],
+    ['6 s at 4+ CP, with the seconds at 5 CP unknown', wait(6, null), 'dm-wait-near', undefined],
+    ['1.9 s at 4 CP', wait(1.9, 0), undefined, undefined],
+  ])('a Death Mark hold of %s', (_, w, kind, value) => {
     const r = base()
-    r.pulls[0].death_mark_waits = [wait(nearMin)]
-    expect(kinds(r)).toContain('dm-wait-near')
-    expect(kinds(r)).not.toContain('dm-wait')
+    r.pulls[0].death_mark_waits = [w]
+    const raised = buildFindings(r, rules).filter((f) => f.kind.startsWith('dm-wait'))
+    expect(raised).toEqual(kind ? [{ kind, tier: kind === 'dm-wait' ? 'FIX' : 'WATCH', pull: 1, count: 1, ...(value && { value }) }] : [])
   })
 
-  it('a wait of exactly 3 s at 4+ CP is dm-wait, not dm-wait-near', () => {
+  it.each([
+    [{ Garrote: 90, Rupture: 84.9 }, { tier: 'FIX', count: 1, value: 84.9 }],
+    [{ Garrote: 90, Rupture: 85 }, undefined],
+    [{ Garrote: 89.9, Rupture: 85 }, { tier: 'FIX', count: 1, value: 89.9 }],
+    [{ Garrote: 89.9, Rupture: 84.9 }, { tier: 'FIX', count: 2, value: 84.9 }],
+  ])('bleed uptimes of %o', (ups, want) => {
     const r = base()
-    r.pulls[0].death_mark_waits = [wait(3)]
-    expect(kinds(r)).toContain('dm-wait')
-    expect(kinds(r)).not.toContain('dm-wait-near')
+    Object.assign(r.pulls[0].uptime_pct, ups)
+    const got = one(r, 'bleed-uptime')
+    if (want) expect(got).toMatchObject(want)
+    else expect(got).toBeUndefined()
   })
 
-  it('a wait just under dm-wait-near min_s at 4+ CP is no finding', () => {
+  it('the bleed evidence and trend name the bleed furthest under its own line, not the lowest one', () => {
     const r = base()
-    r.pulls[0].death_mark_waits = [wait(nearMin - 0.1)]
-    expect(kinds(r)).not.toContain('dm-wait')
-    expect(kinds(r)).not.toContain('dm-wait-near')
+    Object.assign(r.pulls[0].uptime_pct, { Garrote: 88, Rupture: 86 })
+    const rule = rules.spec.findings['bleed-uptime']
+    expect(findings['bleed-uptime'].evidence(r.pulls, rule, rules)).toBe('worst 88.0% (Garrote, pull 1)')
+    expect(findings['bleed-uptime'].trend.of(r.pulls[0], rule, rules)).toBe(88)
   })
 
   it('tank hits count when a tank is alive or unknown, not when every tank is dead', () => {
