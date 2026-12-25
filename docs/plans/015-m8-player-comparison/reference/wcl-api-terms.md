@@ -9,7 +9,7 @@ an agent, not legal advice. Section numbers are theirs.
 | 5d | No copying, modifying, derivative works, public display, or presenting content "substantially unchanged through a new channel", with the same exception | **Unclear** for names, ranks and timelines (D7). Medians and ranges are the app's own calculation, but from their content |
 | 4b | Developer credentials, client IDs named among them, "may not be embedded in open source projects" | The ID stays out of the repo and is added at build time (D1). The live page shows it, as PKCE public clients are meant to |
 | 2d | No "multiple accounts or credentials" | Low risk: there are two clients, one for the scripts and one for the browser, but they share one limit |
-| 3d | The app needs a privacy policy that says what user information it collects and shares | To add |
+| 3d | The app needs a privacy policy that says what user information it collects and shares | The `#privacy` page (T12) |
 | 1d, 6b, 6c | A descriptive client name, any attribution their documentation asks for, nothing that suggests endorsement | To add |
 | 5c | A user's non-public content needs that user's consent | Use only public reports |
 | 8b | On termination, delete cached and stored content | Another reason not to store |

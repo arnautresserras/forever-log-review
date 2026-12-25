@@ -24,6 +24,7 @@ import {
 import { Icon, Spell } from './icon.tsx'
 import { HistoryView } from './history-view.tsx'
 import { LeftOutTable, Night, type Folds } from './night.tsx'
+import { PrivacyView } from './privacy.tsx'
 import { PullCard } from './pull.tsx'
 import { nightReview, reviewNights, type LeftOutPull } from './review.ts'
 import { encounterSource, specs } from './rules.ts'
@@ -166,7 +167,7 @@ export function App() {
     const { guid, spec: id } = newest.records[0]
     return { grid: historyGrid(records, guid, specs[id]), player: newest.player, spec: specs[id] }
   }, [records, historyGuid])
-  const overlay = stored !== undefined || hash === '#history'
+  const overlay = stored !== undefined || hash === '#history' || hash === '#privacy'
   const storedPull = route?.[2]
   const storedCard = useMemo(
     () => (stored && storedPull !== undefined ? buildCard({ ...stored, pull: Number(storedPull) }) : undefined),
@@ -397,7 +398,7 @@ export function App() {
         {(file || records.length > 0) && (
           <div class="bar-right">
             <nav class="nav">
-              <a href="#" aria-current={hash === '#history' ? undefined : 'page'}>
+              <a href="#" aria-current={hash === '#history' || hash === '#privacy' ? undefined : 'page'}>
                 Review
               </a>
               <a href="#history" aria-current={hash === '#history' ? 'page' : undefined}>
@@ -416,6 +417,8 @@ export function App() {
 
       <main>
         {hash === '#history' && <HistoryView grid={historyPage?.grid ?? []} player={historyPage?.player} spec={historyPage?.spec} />}
+
+        {hash === '#privacy' && <PrivacyView />}
 
         {stored &&
           (storedCard ? (
@@ -569,7 +572,7 @@ export function App() {
       </main>
 
       <footer>
-        v{__APP_VERSION__} · {__COMMIT__} · Icons © Blizzard Entertainment
+        v{__APP_VERSION__} · {__COMMIT__} · Icons © Blizzard Entertainment · <a href="#privacy">Privacy</a>
       </footer>
     </div>
   )

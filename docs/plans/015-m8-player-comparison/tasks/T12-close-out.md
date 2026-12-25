@@ -1,7 +1,7 @@
 ---
 id: T12
 title: Privacy page, docs, live check and close-out
-status: todo
+status: agent-verified
 size: S
 depends_on: [T05, T10, T11]
 verifier: opus
@@ -54,4 +54,8 @@ After Arnau has set the repository variable `WCL_CLIENT_ID`, registered the Page
 
 ## As built
 
+- The page also names Google Fonts, the login on Warcraft Logs' own page, and that a reload clears comparisons.
+
 ## Verification log
+
+- 2026-12-25 PASS (opus), 3 gaps fixed. Live and human checks open.

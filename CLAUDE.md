@@ -31,7 +31,14 @@ Domain facts (game rules, log format, metric definitions, caveats): [docs/HANDOF
 - `npm run icons` — downloads the game icon of every spell the rules files name into `src/icons/`
   and rewrites `src/icons.json`; run it after adding a spell or tagging a boss ability, and commit
   the result. Sends spell IDs only. Behind a proxy, set `NODE_USE_ENV_PROXY=1`.
-- `npm run dev` — Vite dev server.
+- `npm run wcl -- rankings <encounterId> [pages]` or `-- kill <code> <fightID> <player>` — reads Warcraft Logs (WCL)
+  into `fixtures/wcl/`, and from there the next time (`--fresh` refetches). The three `wcl` scripts are local only:
+  they need the script client's credentials in `.env.local`.
+- `npm run wcl-check` — compares the Deep Sub metrics of one night between WCL and its combat log; needs
+  `WCL_REPORT`, and `FIXTURE` for the log.
+- `npm run wcl-gaps -- <log> <player> <pull>` — compares one Deep Sub pull with its best similar kills.
+- `npm run dev` — Vite dev server. The WCL login needs `VITE_WCL_CLIENT_ID`, the browser client's ID, in `.env.local`;
+  the live build takes it from the repository variable `WCL_CLIENT_ID`. Never commit it.
 
 Python runs as `python` on this PC (`python3` is a Store stub); set `$PYTHON` to override.
 CI (`.github/workflows/`) runs typecheck, lint, test and build on every push and PR, and
@@ -47,6 +54,9 @@ deploys `main` to GitHub Pages.
   slices it into nights (plan 009 D5); `db.ts` is the IndexedDB wrapper;
   `timeline.ts` shapes the pull card's timeline from the spec's stored primitives; `icon.tsx` holds
   the spell icon and tier badge every view shares, with the icons inlined into the bundle.
+- `src/wcl/` — the player comparison (plan 015): `api.ts` the WCL queries, `auth.ts` the PKCE login, `pick.ts` the
+  similar kills, `facts.ts` WCL events to Facts, `compare.ts` the rows and notes, `session.ts` the comparisons of the open tab.
+- `src/similar.tsx` — the pull card's "Best similar kills" card. `src/privacy.tsx` — the `#privacy` page.
 - `src/icons/`, `src/icons.json` — Blizzard's icons, and spell name → icon file. A rule's `icon` in
   `rules.json` is a name in `icons.json`; a name with no icon shows the question mark.
 - `src/specs/` — what shared code knows of a spec: `spec.ts` holds the `Spec` type (plan 012 D4),
@@ -81,7 +91,9 @@ deploys `main` to GitHub Pages.
 - The oracle is the source of truth; a disagreement is fixed in Python first (D3).
 - `src/core/` imports nothing from the UI and touches no DOM (D4).
 - Relative imports end in `.ts`; erasable syntax only (D11).
-- No network calls carrying log data, no analytics (D12).
+- No network calls carrying log data, no analytics (D12). A change to what is sent or kept changes `src/privacy.tsx` too.
+- Nothing WCL answers is saved, exported or committed: comparisons live in memory only (plan 015 D6). Only the login
+  is kept, in `localStorage`.
 - Spec rules and thresholds live only in the spec's rules config (D5, D7).
 - Code outside a spec's folder receives a `Spec` and never names a spec's spells or resources
   (plan 012 D3, D4). Exceptions: the history migration, the picker's

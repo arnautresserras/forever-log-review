@@ -103,7 +103,8 @@ export function SimilarView(props: ViewProps) {
       <Body {...props} />
       <div class="similar-foot small">
         <span>
-          Rankings and kills come from <a href={WCL_HOST} target="_blank" rel="noreferrer">Warcraft Logs</a>, which has no part in this app.
+          Rankings and kills come from <a href={WCL_HOST} target="_blank" rel="noreferrer">Warcraft Logs</a>, which has no part in this app.{' '}
+          <a href="#privacy">What is sent</a>
         </span>
         {props.loggedIn && <button type="button" class="link" onClick={props.onLogout}>Log out of Warcraft Logs</button>}
       </div>

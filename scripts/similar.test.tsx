@@ -1,6 +1,7 @@
 import type { VNode } from 'preact'
 import { renderToString } from 'preact-render-to-string'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { App } from '../src/app.tsx'
 import { buildCard } from '../src/card.ts'
 import { PullCard, TheirTimelineView } from '../src/pull.tsx'
 import { specs } from '../src/rules.ts'
@@ -155,7 +156,7 @@ describe('a comparison', () => {
     expect(body(html).text[0]).toBe('The 5 best-ranked Subtlety kills within 15% of your 120.0 s. This does not change your score, findings or night summary.')
     expect(cells(html, 'kills').slice(1).map((r) => r.map((c) => c.text))).toEqual([0, 1, 2, 3, 4].map((i) =>
       [String(i + 1), `Other ${i + 1} · Realm-US`, `${120 + i}.0 s`, `2026-01-0${i + 1}`, 'Warcraft Logs']))
-    const links = html.match(/<a [^>]*>/g)!
+    const links = html.match(/<a [^>]*>/g)!.filter((a) => !a.includes('href="#privacy"'))
     expect(links).toHaveLength(6)
     for (const a of links) expect(a).toMatch(/target="_blank" rel="noreferrer"/)
     expect(links[0]).toContain('href="https://forever.warcraftlogs.com/reports/CODE0#fight=7"')
@@ -251,6 +252,29 @@ describe('on the pull card', () => {
     expect(renderToString(<PullCard card={card} prefix="" similar={similar} />)).toMatch(/<\/aside><\/div><section class="card similar".*<\/section><\/div>$/)
     expect(similarPull({ ...night, spec: specs.enhancement })).toBeUndefined()
     expect(similarPull({ ...night, spec: specs['beast-mastery'] })).toBeUndefined()
+  })
+})
+
+describe('the privacy page', () => {
+  const page = (hash: string) => {
+    vi.stubGlobal('location', { href: `http://localhost/${hash}`, hash })
+    return renderToString(<App />)
+  }
+
+  it('draws at #privacy, in place of the start page', () => {
+    const html = page('#privacy')
+    expect(html).toContain('<h1>Privacy</h1>')
+    expect(html).not.toContain('Drop a combat log')
+    const text = decode(html).replace(/\s+/g, ' ')
+    expect(text).toContain('The log is read in this browser and never sent anywhere.')
+    expect(text).toContain('Nothing goes to Warcraft Logs until you press Compare.')
+  })
+
+  it('is linked from the footer and from the comparison card', () => {
+    const start = page('')
+    expect(start).not.toContain('<h1>Privacy</h1>')
+    expect(start.slice(start.indexOf('<footer>'))).toContain('<a href="#privacy">Privacy</a>')
+    for (const loggedIn of [false, true]) expect(draw(IDLE, { loggedIn })).toContain('<a href="#privacy">What is sent</a>')
   })
 })
 
