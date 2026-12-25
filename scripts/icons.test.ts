@@ -30,6 +30,16 @@ test.each([
   expect(names.filter((n) => !(n in icons))).toEqual([])
 })
 
+test('every name the comparison counts or shows has one', () => {
+  const { consumables, items, slots, steps, cast_at_all, used_at_all } = loadRules().spec.compare
+  const names = [
+    ...Object.values(slots).flatMap((s) => [s.icon, ...s.casts]),
+    ...[...consumables, ...items, ...used_at_all].filter((n) => !(n in slots)),
+    ...Object.keys(steps.casts), ...cast_at_all,
+  ]
+  expect(names.filter((n) => !(n in icons))).toEqual([])
+})
+
 test('every name the Enhancement rules and card use besides those has one', () => {
   const names = new Set([
     ...Object.keys(enhancement.cooldowns_s), ...enhancement.uptime_auras, ...enhancement.self_auras, ...enhancement.shocks.spells,

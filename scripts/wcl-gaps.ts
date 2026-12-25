@@ -5,7 +5,7 @@ import { createReadStream, writeFileSync } from 'node:fs'
 import { isOwnBuild } from '../src/core/build.ts'
 import { createParser, findPlayer } from '../src/core/parse.ts'
 import { rankings, WclError } from '../src/wcl/api.ts'
-import { compare, type CastTimeline, type ComparableSpec } from '../src/wcl/compare.ts'
+import { compare, notes, type CastTimeline, type ComparableSpec } from '../src/wcl/compare.ts'
 import { pickKills } from '../src/wcl/pick.ts'
 import { loadRules, loadSpec } from './rules.ts'
 import { cached, cachedKill, printPoints } from './wcl-cache.ts'
@@ -38,7 +38,9 @@ async function main() {
     { player, duration_s: pull.duration_s, kill: pull.kill })
   const kills = []
   for (const p of picks) kills.push(await cachedKill(p.code, p.fightID, p.name))
-  const { rows, used, dropped } = compare({ pull, timeline }, kills, spec)
+  const comparison = compare({ pull, timeline }, kills, spec)
+  const { rows, used, dropped } = comparison
+  const tiers = new Map(notes(comparison, spec).map((note) => [note.row, note.tier]))
 
   const path = `fixtures/wcl/gaps-${id}-${n}.json`
   writeFileSync(path, JSON.stringify({
@@ -49,8 +51,8 @@ async function main() {
   picks.forEach((p, i) =>
     console.log(`  rank ${p.rank}, ${p.duration_s.toFixed(1)} s${dropped.filter((d) => d.index === i).map((d) => `, dropped: ${d.reason}`).join('')}`))
   const table = [
-    ['row', '', 'pull', 'median', 'min', 'max', 'kills', 'better'],
-    ...rows.map((r) => [r.kind, r.key, fmt(r.pull), fmt(r.median), fmt(r.min), fmt(r.max), String(r.kills), r.better ?? '']),
+    ['row', '', 'pull', 'median', 'min', 'max', 'kills', 'better', 'note'],
+    ...rows.map((r) => [r.kind, r.key, fmt(r.pull), fmt(r.median), fmt(r.min), fmt(r.max), String(r.kills), r.better ?? '', tiers.get(r) ?? '']),
   ]
   const width = table[0].map((_, c) => Math.max(...table.map((r) => r[c].length)))
   console.log()

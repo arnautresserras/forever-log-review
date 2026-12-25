@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Kill, WclEvent } from '../src/wcl/api.ts'
-import { compare, type CastTimeline, type ComparableSpec, type RowKind, type Side } from '../src/wcl/compare.ts'
+import { compare, notes, type CastTimeline, type ComparableSpec, type Comparison, type Row, type RowKind, type Side } from '../src/wcl/compare.ts'
 import { toFacts } from '../src/wcl/facts.ts'
 import { loadRules, loadSpec } from './rules.ts'
 
@@ -8,7 +8,8 @@ const ME = 1
 const BOSS = 2
 const SPELLS: Record<string, number> = {
   Hemorrhage: 16511, 'Death Mark': 1325758, Eviscerate: 11300, 'Restore Energy': 9512, "Blackhand's Breadth": 1318944,
-  'Deadly Poison IV': 11354, 'Crippling Poison': 3408,
+  'Deadly Poison IV': 11354, 'Crippling Poison': 3408, 'Blood Fury': 20572, 'Eureka!': 1259812, 'Frenzy Potion': 1251936,
+  'Major Frenzy Potion': 1251940, Premeditation: 14183,
 }
 const SUBTLETY = 105740
 const ASSASSINATION = 105709
@@ -103,6 +104,28 @@ describe('rows', () => {
     expect(c.rows.filter((r) => r.kind === 'casts')).toEqual([])
   })
 
+  it('counts two racials in one slot, under cooldowns', () => {
+    const c = run({ casts: [[5, 'Blood Fury']] }, { casts: [[5, 'Eureka!']] }, { casts: [[5, 'Eureka!'], [100, 'Eureka!']] })
+    expect(find(c, 'item', 'Racial')).toEqual({ kind: 'item', key: 'Racial', pull: 1, median: 1.5, min: 1, max: 2, kills: 2, better: null })
+    expect(c.rows.filter((r) => ['Blood Fury', 'Eureka!'].includes(r.key))).toEqual([])
+  })
+
+  it('counts two kinds of frenzy potion in one slot', () => {
+    const c = run({}, { casts: [[5, 'Frenzy Potion'], [90, 'Major Frenzy Potion']] }, { casts: [[5, 'Major Frenzy Potion']] })
+    expect(find(c, 'consumable', 'Frenzy Potion')).toMatchObject({ pull: 0, median: 1.5, kills: 2 })
+    expect(c.rows.filter((r) => r.key === 'Major Frenzy Potion')).toEqual([])
+  })
+
+  it('come in the approved order', () => {
+    const c = run({ casts: [[5, 'Restore Energy'], [6, 'Blood Fury'], [7, 'Hemorrhage']] }, {})
+    expect([...new Set(c.rows.map((r) => r.kind))]).toEqual(['score', 'casts', 'item', 'consumable', 'boss_dps', 'item_level'])
+  })
+
+  it('leaves out a cast that neither the pull nor the median has', () => {
+    const c = run({}, { casts: [[60, 'Eviscerate']] }, {}, {})
+    expect(find(c, 'casts', 'Eviscerate')).toBeUndefined()
+  })
+
   it('compares item level without shirt, tabard and empty slots, on both sides', () => {
     const gear = Array.from({ length: 19 }, () => ({ id: 0, itemLevel: 0 }))
     gear[0] = { id: 1, itemLevel: 60 }
@@ -125,6 +148,77 @@ describe('a value that is not known', () => {
     const crippling: Shape = { debuffs: [[1, 'Crippling Poison']] }
     const deadly: Shape = { debuffs: [[1, 'Deadly Poison IV']] }
     expect(find(run(crippling, crippling, deadly), 'score', 'deadly_at_5')).toMatchObject({ pull: null, median: 0, kills: 1 })
+  })
+})
+
+describe('notes', () => {
+  const N = 4
+  const given = (...rows: Partial<Row>[]) => notes({
+    rows: rows.map((r) => ({ kind: 'score', key: '', pull: 0, median: 0, min: 0, max: 0, kills: N, better: null, ...r })),
+    used: Array.from({ length: N }, (_, index) => ({ index })), dropped: [],
+  } as unknown as Comparison, spec)
+  const tier = (r: Partial<Row>) => given(r)[0]?.tier
+
+  it('have steps for every score item', () => {
+    expect(Object.keys(rules.spec.compare.steps.score)).toEqual(Object.values(rules.spec.score.groups).flatMap((g) => Object.keys(g.items)))
+  })
+
+  it('reach INFO and WATCH at exactly the step', () => {
+    const garrote = (pull: number) => tier({ key: 'garrote_uptime', pull, median: 95, better: 'up' })
+    expect([90.1, 90, 85.1, 85, 99].map(garrote)).toEqual([undefined, 'INFO', 'INFO', 'WATCH', undefined])
+    // 0.8 - 0.7 and 0.8 - 0.6 are not exactly 0.1 and 0.2 in floating point.
+    const use = (pull: number) => tier({ key: 'death_mark_use', pull, median: 0.8, better: 'up' })
+    expect([0.71, 0.7, 0.61, 0.6].map(use)).toEqual([undefined, 'INFO', 'INFO', 'WATCH'])
+  })
+
+  it('turn round where lower is better', () => {
+    const first = (pull: number) => tier({ key: 'first_death_mark_s', pull, median: 3, better: 'down' })
+    expect([0, 4.9, 5, 8].map(first)).toEqual([undefined, undefined, 'INFO', 'WATCH'])
+  })
+
+  it('cover casts per minute with a step', () => {
+    const cast = (key: string, pull: number) => tier({ kind: 'casts', key, pull, median: 12 })
+    expect(cast('Hemorrhage', 10.5)).toBe('INFO')
+    expect(cast('Hemorrhage', 9)).toBe('WATCH')
+    expect(cast('Eviscerate', 0)).toBeUndefined()
+  })
+
+  it('note Premeditation at half the median and at none, when most kills cast it', () => {
+    const cast = (pull: number, kills = 3) => tier({ kind: 'casts', key: 'Premeditation', pull, median: 1, kills })
+    expect([0.51, 0.5, 0.1, 0].map((p) => cast(p))).toEqual([undefined, 'INFO', 'INFO', 'WATCH'])
+    expect([cast(0.5, 2), cast(0, 2)]).toEqual([undefined, undefined])
+  })
+
+  it('note a consumable that more than half of the kills used and the pull did not', () => {
+    const used = (key: string, pull: number, kills: number) => tier({ kind: 'consumable', key, pull, median: 1, kills })
+    expect(used('Restore Energy', 0, 3)).toBe('INFO')
+    expect(used('Restore Energy', 0, 2)).toBeUndefined()
+    expect(used('Restore Energy', 1, 4)).toBeUndefined()
+    expect(used('First Aid', 0, 4)).toBeUndefined()
+  })
+
+  it('are not given for a null on either side', () => {
+    expect(tier({ key: 'garrote_uptime', pull: null, median: 95, better: 'up' })).toBeUndefined()
+    expect(tier({ key: 'first_death_mark_s', pull: 9, median: null, better: 'down' })).toBeUndefined()
+    expect(tier({ kind: 'casts', key: 'Premeditation', pull: null, median: 1 })).toBeUndefined()
+  })
+
+  it('are never given for boss DPS or item level', () => {
+    expect(given({ kind: 'boss_dps', pull: 1, median: 900, better: 'up' }, { kind: 'item_level', pull: 1, median: 70, better: 'up' })).toEqual([])
+  })
+
+  it('come WATCH first, then INFO, each in row order', () => {
+    const at = (key: string, pull: number): Partial<Row> => ({ key, pull, median: 95, better: 'up' })
+    expect(given(at('garrote_uptime', 90), at('rupture_uptime', 80), at('hemorrhage_uptime', 91), at('death_mark_uptime', 70))
+      .map((n) => [n.tier, n.row.key])).toEqual([
+      ['WATCH', 'rupture_uptime'], ['WATCH', 'death_mark_uptime'], ['INFO', 'garrote_uptime'], ['INFO', 'hemorrhage_uptime'],
+    ])
+  })
+
+  it('come out of a comparison', () => {
+    const c = run({ casts: hemos(4) }, { casts: [...hemos(10), [60, 'Premeditation'], [70, 'Restore Energy']] })
+    expect(notes(c, spec).filter((n) => n.row.kind !== 'score').map((n) => [n.tier, n.row.key]))
+      .toEqual([['WATCH', 'Hemorrhage'], ['WATCH', 'Premeditation'], ['INFO', 'Restore Energy']])
   })
 })
 

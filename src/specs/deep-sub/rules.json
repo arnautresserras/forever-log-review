@@ -41,10 +41,36 @@
   },
   "compare": {
     "consumables": [
-      "Restore Energy", "First Aid", "Major Frenzy Potion", "Frenzy Potion", "Potion of Beast Slaying", "Nature Protection",
-      "Healing Potion", "Major Healthstone", "Goblin Sapper Charge", "Dense Dynamite"
+      "Restore Energy", "First Aid", "Frenzy Potion", "Potion of Beast Slaying", "Nature Protection",
+      "Healing Potion", "Major Healthstone", "Goblin Sapper Charge", "Dense Dynamite", "Ez-Thro Dynamite"
     ],
-    "items": ["Blackhand's Breadth"]
+    "items": ["Blackhand's Breadth", "Racial"],
+    "slots": {
+      "Racial": { "icon": "Blood Fury", "casts": ["Blood Fury", "Eureka!", "Elune's Light"] },
+      "Frenzy Potion": {
+        "icon": "Frenzy Potion",
+        "casts": ["Frenzy Potion", "Major Frenzy Potion", "Greater Frenzy Potion", "Superior Frenzy Potion"]
+      }
+    },
+    "steps": {
+      "score": {
+        "garrote_uptime": [5, 10],
+        "rupture_uptime": [5, 10],
+        "hemorrhage_uptime": [3, 6],
+        "death_mark_uptime": [10, 20],
+        "deadly_at_5": [20, 40],
+        "death_mark_use": [0.1, 0.2],
+        "shank_use": [0.04, 0.15],
+        "held_4cp_per_min": [2, 5],
+        "rupture_while_ready_per_min": [0.5, 1],
+        "first_death_mark_s": [2, 5],
+        "energy_capped_pct": [3, 6],
+        "cp_wasted_per_min": [1, 2]
+      },
+      "casts": { "Hemorrhage": [1.5, 3], "Ghostly Strike": [0.5, 1] }
+    },
+    "cast_at_all": ["Premeditation"],
+    "used_at_all": ["Restore Energy", "Frenzy Potion", "Goblin Sapper Charge"]
   },
   "findings": {
     "dm-wait": { "tier": "FIX", "label": "Death Mark held at 5 CP", "icon": "Death Mark", "min_s": 3 },

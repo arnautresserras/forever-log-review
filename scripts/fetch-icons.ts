@@ -8,7 +8,7 @@ const TOOLTIP = 'https://nether.wowhead.com/forever/tooltip/spell/'
 const IMAGE = 'https://render.worldofwarcraft.com/us/icons/56/'
 const DIR = 'src/icons'
 
-// Spells a reviewed player's log can name that no rules file lists. Poisons are keyed without their rank.
+// Spells a reviewed player's log can name that no rules file gives an ID. Poisons are keyed without their rank.
 const EXTRA: Record<string, number> = {
   'Deadly Poison': 11354,
   'Instant Poison': 11337,
@@ -88,6 +88,18 @@ const EXTRA: Record<string, number> = {
   'Revive Pet': 982,
   'Mend Pet': 13544,
   'Feed Pet': 6991,
+  'Eureka!': 1259812,
+  "Elune's Light": 1259799,
+  'Frenzy Potion': 1251936,
+  'Major Frenzy Potion': 1251940,
+  'Greater Frenzy Potion': 1251937,
+  'Superior Frenzy Potion': 1251938,
+  'Potion of Beast Slaying': 1252559,
+  'Nature Protection': 17546,
+  'Major Healthstone': 11732,
+  'Goblin Sapper Charge': 13241,
+  'Dense Dynamite': 23063,
+  'Ez-Thro Dynamite': 23000,
   'Dark Rune': 27869,
   'Demonic Rune': 16666,
   'Behemoth Bone': 1315849,

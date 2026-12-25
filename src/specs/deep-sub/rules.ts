@@ -1,4 +1,5 @@
 import type { Rules as CoreRules } from '../../core/rules.ts'
+import type { CompareRules } from '../../wcl/compare.ts'
 import type { BaseScoreRules, ScoreItemRule } from '../score.ts'
 import type { SharedFindingRules } from '../shared-findings.ts'
 import type { BaseRules, FindingRule } from '../spec.ts'
@@ -15,8 +16,8 @@ export interface SpecRules extends BaseRules {
   timeline: { lanes: string[] }
   // `crippling_aura`: the poison a pull can be played with instead (plan 011 D6).
   deadly: { aura: string; crippling_aura: string; max_stacks: number; swing_window_s: number; movement_gap_s: number }
-  // Casts of consumables and of items with a cooldown, by name, for the comparison with top kills (plan 015 D5).
-  compare: { consumables: string[]; items: string[] }
+  // The comparison with the best similar kills (plan 015 D5, D10, D12).
+  compare: CompareRules
   findings: FindingRules
   score: ScoreRules
 }

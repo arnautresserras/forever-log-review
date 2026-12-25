@@ -8,9 +8,20 @@ import { shownDamage, type BaseRules, type SharedTimeline, type Spec } from '../
 import type { Kill } from './api.ts'
 import { toFacts } from './facts.ts'
 
-/** Cast names that are not the spec's own spells, compared by how many used them instead of per minute. */
-export interface ComparedItems { consumables: string[]; items: string[] }
-export type ComparableSpec = Omit<Spec, 'rules'> & { rules: Rules<BaseRules & { compare: ComparedItems }> }
+export interface CompareRules {
+  /** Compared by times used instead of per minute; `items` are those with a cooldown. A cast name, or a key of `slots`. */
+  consumables: string[]
+  items: string[]
+  /** Casts that count as one row. */
+  slots: Record<string, { icon: string; casts: string[] }>
+  /** How far behind the median a row gives an INFO and a WATCH, `[info, watch]` by row key. */
+  steps: { score: Record<string, number[]>; casts: Record<string, number[]> }
+  /** Casts noted when most kills cast them and the pull did at most half as often. */
+  cast_at_all: string[]
+  /** Consumables and items noted when most kills used them and the pull did not. */
+  used_at_all: string[]
+}
+export type ComparableSpec = Omit<Spec, 'rules'> & { rules: Rules<BaseRules & { compare: CompareRules }> }
 
 export interface CastTimeline extends SharedTimeline { casts: { t: number; spell: string }[] }
 export interface Side<T extends CastTimeline = CastTimeline> { pull: SharedPull; timeline: T }
@@ -19,7 +30,7 @@ export type RowKind = 'score' | 'casts' | 'boss_dps' | 'item_level' | 'consumabl
 
 export interface Row {
   kind: RowKind
-  /** A score item's key or a spell name; '' where the kind has one row. */
+  /** A score item's key, a spell name or a slot's; '' where the kind has one row. */
   key: string
   /** Null when it can't be known, or doesn't apply. */
   pull: number | null
@@ -39,6 +50,8 @@ export interface Comparison {
   /** The kills left out, with why. */
   dropped: { index: number; reason: string }[]
 }
+
+export interface Note { tier: 'WATCH' | 'INFO'; row: Row }
 
 type Values = Map<string, number | null>
 
@@ -102,24 +115,53 @@ export function compare(ours: Side, kills: Kill[], spec: ComparableSpec): Compar
   const score = Object.values(rules.spec.score.groups).flatMap((g) => Object.entries(g.items)).map(([item, r]) =>
     row('score', item, ourScore.get(item) ?? null, theirScores.map((s) => s.get(item) ?? null), r.baseline > r.zero ? 'up' : 'down'))
 
-  const { consumables, items } = rules.spec.compare
+  const { consumables, items, slots } = rules.spec.compare
+  const castsOf = (name: string) => slots[name]?.casts ?? [name]
+  const byUse = new Set([...consumables, ...items].flatMap(castsOf))
   const cast = [...new Set([ours, ...sides].flatMap((s) => Object.keys(s.pull.casts)))]
-  const uses = (s: Side, spell: string) => s.pull.casts[spell] ?? 0
-  const casters = (spell: string) => sides.filter((s) => uses(s, spell) > 0).length
-  const usage = (kind: RowKind, names: string[]) => names.filter((n) => cast.includes(n)).map((n) =>
+  const uses = (s: Side, name: string) => castsOf(name).reduce((n, spell) => n + (s.pull.casts[spell] ?? 0), 0)
+  const casters = (name: string) => sides.filter((s) => uses(s, name) > 0).length
+  const usage = (kind: RowKind, names: string[]) => names.filter((n) => castsOf(n).some((s) => cast.includes(s))).map((n) =>
     row(kind, n, uses(ours, n), sides.map((s) => uses(s, n)), null, casters(n)))
 
   return {
     rows: [
       ...score,
-      ...cast.filter((s) => !consumables.includes(s) && !items.includes(s)).map((s) =>
-        row('casts', s, perMinute(ours, s), sides.map((side) => perMinute(side, s)), null, casters(s))),
+      ...cast.filter((s) => !byUse.has(s)).map((s) =>
+        row('casts', s, perMinute(ours, s), sides.map((side) => perMinute(side, s)), null, casters(s)))
+        // A spell neither the pull nor most of the kills cast says nothing.
+        .filter((r) => r.pull || r.median),
+      ...usage('item', items),
+      ...usage('consumable', consumables),
       row('boss_dps', '', shownDamage(ours.pull, spec).dps, sides.map((s) => shownDamage(s.pull, spec).dps), 'up'),
       row('item_level', '', ours.pull.item_level, sides.map((s) => s.pull.item_level), 'up'),
-      ...usage('consumable', consumables),
-      ...usage('item', items),
     ],
     used,
     dropped,
   }
+}
+
+function tierOf(row: Row, kills: number, rules: CompareRules): Note['tier'] | null {
+  const { kind, key, pull, median } = row
+  if (pull === null || median === null) return null
+  const most = row.kills > kills / 2
+  if (kind === 'casts' && rules.cast_at_all.includes(key)) {
+    if (!most || pull > median / 2) return null
+    return pull === 0 ? 'WATCH' : 'INFO'
+  }
+  if (kind === 'consumable' || kind === 'item') return rules.used_at_all.includes(key) && most && pull === 0 ? 'INFO' : null
+  const steps = kind === 'score' || kind === 'casts' ? rules.steps[kind][key] : undefined
+  if (!steps) return null
+  // 0.8 - 0.7 is just under 0.1, and a step is reached at exactly its value.
+  const behind = (row.better === 'down' ? pull - median : median - pull) + 1e-9
+  return behind >= steps[1] ? 'WATCH' : behind >= steps[0] ? 'INFO' : null
+}
+
+/** The gaps worth a note, WATCH first, each tier in row order (D9, D12). */
+export function notes({ rows, used }: Comparison, { rules }: ComparableSpec): Note[] {
+  const all = rows.flatMap((row) => {
+    const tier = tierOf(row, used.length, rules.spec.compare)
+    return tier ? [{ tier, row }] : []
+  })
+  return [...all.filter((n) => n.tier === 'WATCH'), ...all.filter((n) => n.tier === 'INFO')]
 }

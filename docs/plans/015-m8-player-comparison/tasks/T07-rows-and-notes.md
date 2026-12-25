@@ -1,7 +1,7 @@
 ---
 id: T07
 title: Rows and notes as approved
-status: todo
+status: done
 size: M
 depends_on: [T06]
 verifier: default
@@ -69,3 +69,5 @@ none
 ## As built
 
 ## Verification log
+
+2026-12-25 PASS (default model), 0 gaps fixed
