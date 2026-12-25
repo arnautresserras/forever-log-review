@@ -153,7 +153,7 @@ function Body({ of, loggedIn, login, state, onCompare, onLogin, onCancel }: View
         <>
           <p>
             See this pull next to the {WANTED} best-ranked {tree} kills of {pull.encounter} {length}. You log in to Warcraft Logs once. It is asked for
-            the boss and those kills; nothing from your log is sent.
+            the boss and those kills; nothing else from your log is sent.
           </p>
           <div class="actions">
             {button}

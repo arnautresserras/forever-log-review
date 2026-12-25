@@ -93,7 +93,7 @@ describe('a state', () => {
   it('before the login', () => {
     const html = draw(IDLE, { loggedIn: false })
     expect(body(html)).toEqual({
-      text: ['See this pull next to the 5 best-ranked Subtlety kills of Test Boss within 15% of your 120.0 s. You log in to Warcraft Logs once. It is asked for the boss and those kills; nothing from your log is sent.'],
+      text: ['See this pull next to the 5 best-ranked Subtlety kills of Test Boss within 15% of your 120.0 s. You log in to Warcraft Logs once. It is asked for the boss and those kills; nothing else from your log is sent.'],
       buttons: ['Compare with similar kills'],
     })
     expect(html).toContain('Opens the Warcraft Logs login and comes back here.')
