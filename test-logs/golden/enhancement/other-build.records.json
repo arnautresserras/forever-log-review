@@ -52,6 +52,7 @@
    "duration_s": 30,
    "encounter": "Chillhowl",
    "encounter_id": "3491",
+   "item_level": null,
    "kill": false,
    "lateness_s": {
     "Blackhand's Breadth": [],
@@ -113,7 +114,7 @@
    }
   },
   "savedAt": "2026-01-01T00:00:00.000Z",
-  "schema": 8,
+  "schema": 9,
   "spec": "enhancement",
   "start": 1797278410,
   "timeline": {
@@ -225,6 +226,7 @@
    "duration_s": 30,
    "encounter": "Chillhowl",
    "encounter_id": "3491",
+   "item_level": null,
    "kill": true,
    "lateness_s": {
     "Blackhand's Breadth": [],
@@ -255,7 +257,7 @@
    }
   },
   "savedAt": "2026-01-01T00:00:00.000Z",
-  "schema": 8,
+  "schema": 9,
   "spec": "enhancement",
   "start": 1797278500
  }

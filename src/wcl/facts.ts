@@ -1,4 +1,4 @@
-import type { Encounter, Ev, Facts } from '../core/parse.ts'
+import type { Encounter, Ev, Facts, GearSlot } from '../core/parse.ts'
 import type { Actor, Kill, WclEvent } from './api.ts'
 
 const ENERGY = 3
@@ -109,7 +109,10 @@ export function toFacts(kill: Kill, until?: number): { facts: Facts; guid: strin
     if (e.type === 'combatantinfo') {
       const tree = e.talentTree as { nodeID: number; rank: number }[] | undefined
       if (!tree) bad(e, 'no talentTree')
-      events.push({ ...base, kind: 'COMBATANT_INFO', talents: tree.map((n) => ({ node: n.nodeID, rank: n.rank })) })
+      events.push({
+        ...base, kind: 'COMBATANT_INFO', talents: tree.map((n) => ({ node: n.nodeID, rank: n.rank })),
+        gear: (e.gear as GearSlot[] | undefined)?.map(({ id, itemLevel }) => ({ id, itemLevel })),
+      })
       continue
     }
     if (e.type === 'death') {

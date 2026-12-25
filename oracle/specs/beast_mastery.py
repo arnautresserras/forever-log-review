@@ -6,7 +6,8 @@ from shared import BOSS_DAMAGE_AT, SPELL_ADV, SWING_ADV, aura_spans, is_creature
 RULES_PATH = Path(__file__).resolve().parents[2] / 'src' / 'specs' / 'beast-mastery' / 'rules.json'
 
 KEY_ORDER = (
-    'pull', 'encounter', 'encounter_id', 'kill', 'duration_s', 'alive_s', 'alive_segments', 'boss_s', 'add_segments',
+    'pull', 'encounter', 'encounter_id', 'kill', 'duration_s', 'item_level', 'alive_s', 'alive_segments', 'boss_s',
+    'add_segments',
     'add_units', 'died_at_s', 'deaths', 'tank_hits', 'boss_dps_alive', 'damage_share', 'uptime_pct', 'casts',
     'casts_on_boss', 'cast_ids', 'possible', 'lateness_s', 'auto_shot_gaps', 'sting', 'cooldown_holds', 'hawk_idle_s',
     'aimed_idle_s', 'aimed', 'pet', 'support', 'mana', 'mana_items', 'avoidable_hits', 'raid_rank',

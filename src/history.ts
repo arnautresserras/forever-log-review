@@ -11,7 +11,7 @@ import type { Spec, Tier } from './specs/spec.ts'
 
 // Plan 006 D3, plan 007 D3, plan 010 D2, plan 011 D12, plan 013 D1: bump with a migration whenever the
 // keys of `Pull` or of its Death Mark waits, the `Timeline` shape or the fields of `PullRecord` change.
-export const HISTORY_SCHEMA = 8
+export const HISTORY_SCHEMA = 9
 export const HISTORY_FORMAT = 'forever-log-review/history'
 
 export interface PullRecord {
@@ -216,15 +216,17 @@ export const exportFile = (records: PullRecord[], exportedAt: string): ExportFil
 export function migrate(record: PullRecord): PullRecord {
   if (record.schema > HISTORY_SCHEMA) throw new HistoryError('newer-schema', record.key)
   if (record.schema >= HISTORY_SCHEMA) return record
+  // Below schema 9 a pull had no item level, in any build (plan 015 D11).
+  const leveled: PullRecord = { ...record, pull: { ...record.pull, item_level: null } }
   const old: PullRecord = {
-    ...record,
-    ...(record.schema < 5 && toSchema5(record)),
+    ...leveled,
+    ...(record.schema < 5 && toSchema5(leveled)),
     // Every record below schema 6 is Deep Sub (plan 013 D1).
     ...(record.schema < 6 && { spec: 'deep-sub', build: { class: 'Rogue', tree: 'Subtlety' } }),
     schema: HISTORY_SCHEMA,
   }
   // A pull in another build has the shared keys only.
-  if (old.spec !== 'deep-sub' || !('energy_capped_s' in old.pull)) return old
+  if (record.schema >= 8 || old.spec !== 'deep-sub' || !('energy_capped_s' in old.pull)) return old
   const seven = { ...old, ...(record.schema < 7 && toSchema7(old)) }
   return { ...seven, pull: toSchema8(seven) }
 }

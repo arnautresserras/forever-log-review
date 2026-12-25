@@ -2,6 +2,7 @@ import { uptimeMetrics } from './auras.ts'
 import type { Build } from './build.ts'
 import { castMetrics, playerCasts, type Cast } from './casts.ts'
 import { damageMetrics, tankMetrics } from './damage.ts'
+import { itemLevel } from './gear.ts'
 import { lives } from './lives.ts'
 import { round1 } from './num.ts'
 import type { Encounter, Ev, Facts } from './parse.ts'
@@ -58,6 +59,7 @@ export function buildShared(facts: Facts, enc: Encounter, n: number, guid: strin
     encounter_id: enc.id,
     kill: enc.success,
     duration_s: round1(enc.end - enc.start),
+    item_level: itemLevel(events, guid),
     ...lives(ctx),
     boss_s: round1(ctx.bossTime),
     add_segments: adds.map(([a, b]) => [round1(a - enc.start), round1(b - enc.start)]),

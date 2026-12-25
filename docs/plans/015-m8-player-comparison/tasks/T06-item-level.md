@@ -1,7 +1,7 @@
 ---
 id: T06
 title: Own item level
-status: todo
+status: done
 size: M
 depends_on: [T05]
 verifier: opus
@@ -53,4 +53,8 @@ none
 
 ## As built
 
+- The shared rule is `itemLevel` in the new `src/core/gear.ts`. Kill levels are now rounded to 0.1 before the median, as the pull's own is.
+
 ## Verification log
+
+2026-12-25 PASS (opus), 1 gap fixed

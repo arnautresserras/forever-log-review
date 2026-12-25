@@ -73,6 +73,16 @@ def talents_of(r):
     group = re.search(r'\[([^\]]*)\]', ','.join(r))
     return [(int(n), int(rank)) for n, rank in re.findall(r'\((\d+),\d+,(\d+)\)', group[1])] if group else []
 
+# Gear positions that carry no power: the shirt and the tabard.
+COSMETIC = (3, 18)
+
+def item_level(r):
+    # COMBATANT_INFO's second [...] group: (item,level,(...),(...),(...)) per slot, item 0 for an empty one.
+    group = re.search(r'\[[^\]]*\],\([^)]*\),\[([^\]]*)\]', ','.join(r))
+    slots = re.findall(r'\((\d+),(\d+),\([^)]*\),\([^)]*\),\([^)]*\)\)', group[1]) if group else []
+    worn = [int(level) for i, (item, level) in enumerate(slots) if item != '0' and i not in COSMETIC]
+    return round(sum(worn) / len(worn), 1) if worn else None
+
 def build_of(talents):
     # Plan 013 D2: the tree with the most points; the first one wins a tie. A node no range holds is ignored.
     best, most = None, 0
@@ -82,8 +92,8 @@ def build_of(talents):
             if points > most: best, most = {'class': c['class'], 'tree': tree}, points
     return best
 
-def pull_build(p):
-    return build_of(talents_of(next(r for t, r in p.ev if r[0] == 'COMBATANT_INFO' and r[1] == p.me)))
+def own_info(p): return next(r for t, r in p.ev if r[0] == 'COMBATANT_INFO' and r[1] == p.me)
+def pull_build(p): return build_of(talents_of(own_info(p)))
 
 NOBODY = '0000000000000000'
 def is_creature(guid): return guid.startswith(('Creature-', 'Vehicle-'))
@@ -276,7 +286,7 @@ def pull_keys(p, spec):
 
     count = Counter(c['spell'] for c in casts)
     return dict(
-        pull=p.n, encounter=p.name, encounter_id=p.id, kill=p.kill, duration_s=round(en - st, 1),
+        pull=p.n, encounter=p.name, encounter_id=p.id, kill=p.kill, duration_s=round(en - st, 1), item_level=item_level(own_info(p)),
         alive_s=round(p.alive, 1), alive_segments=[[round(a - st, 1), round(b - st, 1)] for a, b in p.segs],
         boss_s=round(p.boss_t, 1), add_segments=[[round(a - st, 1), round(b - st, 1)] for a, b in p.adds], add_units=p.add_units,
         died_at_s=round(first_death - st, 1) if first_death else None, deaths=deaths,

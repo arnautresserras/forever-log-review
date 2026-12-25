@@ -69,6 +69,12 @@ const S = {
   testSurge: { id: 1399906, name: 'Test Surge' },
 } satisfies Record<string, Spell>
 
+// A shirt in position 3, a tabard in 18, no off hand, and an enchanted chest: item level 60.6.
+const GEAR: [item: number, level: number, enchant?: string][] = [
+  [1, 62], [2, 60], [3, 60], [4, 1], [5, 63, '803,1643,0'], [6, 60], [7, 60], [8, 60], [9, 60], [10, 60],
+  [11, 60], [12, 60], [13, 60], [14, 60], [15, 60], [16, 65], [0, 0], [17, 60], [18, 1],
+]
+
 const FINISHER = (cp: number, energy = 100) => ({ types: '3|4', cur: `${energy - 25}|0`, cost: `25|${cp}` })
 
 // Lines in time order (stable for equal times), so a scenario can be written per mechanic.
@@ -154,7 +160,7 @@ const scenarios: Record<string, string[]> = {
   basic: [
     header(0),
     encounterStart(10),
-    combatant(10, ROGUE, SUBTLETY),
+    combatant(10, ROGUE, SUBTLETY, GEAR),
     combatant(10, MAGE),
     cast(11, ROGUE, BOSS, S.garrote),
     damage(11.5, ROGUE, BOSS, S.garrote, 300, 'SPELL_PERIODIC_DAMAGE'),

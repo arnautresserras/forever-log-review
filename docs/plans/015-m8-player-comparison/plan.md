@@ -56,7 +56,7 @@ Links: [ROADMAP](../ROADMAP.md) M8 · [WCL API facts](reference/wcl-api.md)
 | T03 | [Pick the kills and compute the gaps](tasks/T03-compare.md) | M | done | T02 | no |
 | T04 | [Gap table, mock and gate](tasks/T04-gate.md) | S | done | T03 | human (gate): Arnau |
 | T05 | [Softer Rupture line and Death Mark holds](tasks/T05-softer-verdicts.md) | M | done | — | no |
-| T06 | [Own item level](tasks/T06-item-level.md) | M | todo | T05 | no |
+| T06 | [Own item level](tasks/T06-item-level.md) | M | done | T05 | no |
 | T07 | [Rows and notes as approved](tasks/T07-rows-and-notes.md) | M | todo | T06 | no |
 | T08 | [Warcraft Logs login](tasks/T08-login.md) | M | todo | — | live |
 | T09 | [Fetch and keep a comparison for the session](tasks/T09-session.md) | M | todo | T07, T08 | no |

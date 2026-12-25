@@ -20,6 +20,8 @@ export class LogError extends Error {
 }
 
 export interface Talent { node: number; rank: number }
+// One gear slot, by its position in the list; `id` is 0 when it is empty.
+export interface GearSlot { id: number; itemLevel: number }
 
 export interface Ev {
   t: number
@@ -43,6 +45,7 @@ export interface Ev {
   stacks?: number
   // On COMBATANT_INFO.
   talents?: Talent[]
+  gear?: GearSlot[]
 }
 
 export interface Encounter {
@@ -94,10 +97,17 @@ function talentsOf(f: string[]): Talent[] {
   return [...group.matchAll(/\((\d+),\d+,(\d+)\)/g)].map(([, node, rank]) => ({ node: Number(node), rank: Number(rank) }))
 }
 
+// Its second [...] group: (item,level,(…),(…),(…)) per slot. The inner groups can hold numbers.
+function gearOf(f: string[]): GearSlot[] {
+  const group = /\[[^\]]*\],\([^)]*\),\[([^\]]*)\]/.exec(f.join(','))?.[1] ?? ''
+  return [...group.matchAll(/\((\d+),(\d+),\([^)]*\),\([^)]*\),\([^)]*\)\)/g)]
+    .map(([, id, level]) => ({ id: Number(id), itemLevel: Number(level) }))
+}
+
 function toEvent(t: number, f: string[]): Ev | undefined {
   const kind = f[0]
   if (kind === 'ENCOUNTER_START' || kind === 'ENCOUNTER_END') return { t, kind, src: '', srcName: '', dst: '', dstName: '' }
-  if (kind === 'COMBATANT_INFO') return { t, kind, src: f[1], srcName: '', dst: '', dstName: '', talents: talentsOf(f) }
+  if (kind === 'COMBATANT_INFO') return { t, kind, src: f[1], srcName: '', dst: '', dstName: '', talents: talentsOf(f), gear: gearOf(f) }
   if (!BASE.has(kind)) return undefined
   const ev: Ev = { t, kind, src: f[1], srcName: f[2], dst: f[5], dstName: f[6] }
   if (kind.startsWith('SWING')) {

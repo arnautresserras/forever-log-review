@@ -94,6 +94,7 @@
    "duration_s": 181.3,
    "encounter": "Sim target",
    "encounter_id": "90001",
+   "item_level": null,
    "kill": true,
    "lateness_s": {
     "Blackhand's Breadth": [],
@@ -348,7 +349,7 @@
    }
   },
   "savedAt": "2026-01-01T00:00:00.000Z",
-  "schema": 8,
+  "schema": 9,
   "spec": "enhancement",
   "start": 1797278400,
   "timeline": {

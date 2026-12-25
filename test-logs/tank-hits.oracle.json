@@ -8,6 +8,7 @@
    "encounter_id": "3491",
    "kill": false,
    "duration_s": 20.0,
+   "item_level": null,
    "alive_s": 20.0,
    "alive_segments": [
     [
@@ -102,6 +103,7 @@
    "encounter_id": "3491",
    "kill": true,
    "duration_s": 10.0,
+   "item_level": null,
    "alive_s": 10.0,
    "alive_segments": [
     [

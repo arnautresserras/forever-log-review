@@ -22,9 +22,9 @@ def slam(dst): return damage('SPELL_DAMAGE', BOSS, dst, 7, 'Slam', 50)
 def died(unit): return f'{base("UNIT_DIED", unit, unit)},0'
 def feigned(unit): return f'{base("UNIT_DIED", unit, unit)},1'
 
-def pull_keys(events, length=60):
-    """The shared keys of one pull of `length` s; `events` are (seconds from pull start, line)."""
-    lines = [(0, 'ENCOUNTER_START,test,"Test Boss",1,10,1'), (0, f'COMBATANT_INFO,{ME}'), (0, f'COMBATANT_INFO,{TANK}'),
+def pull_keys(events, length=60, info=''):
+    """The shared keys of one pull of `length` s; `events` are (seconds from pull start, line), `info` ends my roster line."""
+    lines = [(0, 'ENCOUNTER_START,test,"Test Boss",1,10,1'), (0, f'COMBATANT_INFO,{ME}{info}'), (0, f'COMBATANT_INFO,{TANK}'),
              (1, cast()), *events, (length, 'ENCOUNTER_END,test,"Test Boss",1,10,1,1')]
     text = ''.join(f'{(START + timedelta(seconds=s)).strftime("%m/%d/%Y %H:%M:%S.%f")}  {line}\n' for s, line in lines)
     fd, path = tempfile.mkstemp(suffix='.txt')
@@ -60,7 +60,22 @@ def auto_shot_is_boss_damage():
     k = pull_keys([(2, damage('RANGE_DAMAGE', ME, BOSS, 75, 'Auto Shot', 450)), (3, damage('SPELL_DAMAGE', ME, BOSS, 1, 'Arcane Shot', 150))])
     equal([k['boss_dps_alive'], k['damage_share']], [10, {'Auto Shot': 75, 'Arcane Shot': 25}])
 
+def slot(item, level, enchant=''): return f'({item},{level},({enchant}),(),())'
+def item_level(*slots): return pull_keys([], info=f",[(1,2,3)],(0,0,0,0),[{','.join(slots)}],[{BOSS},9,1]")['item_level']
+
+def item_level_leaves_out_shirt_tabard_and_empty_slots():
+    slots = [slot(0, 0)] * 19
+    slots[0], slots[3], slots[15], slots[18] = slot(1, 60), slot(2, 1), slot(3, 71), slot(4, 1)
+    equal(item_level(*slots), 65.5)
+
+def item_level_of_an_enchanted_item():
+    equal(item_level(slot(1, 60, '803,1643,0'), slot(2, 61), slot(3, 61)), 60.7)
+
+def no_gear_has_no_item_level():
+    equal([pull_keys([])['item_level'], pull_keys([], info=',[(1,2,3)]')['item_level'], item_level(), item_level(slot(0, 0))], [None] * 4)
+
 TESTS = [feign_then_cast, feign_until_the_end, death_while_feigned, death_without_the_last_field,
-         feigning_tank_is_alive, auto_shot_is_boss_damage]
+         feigning_tank_is_alive, auto_shot_is_boss_damage,
+         item_level_leaves_out_shirt_tabard_and_empty_slots, item_level_of_an_enchanted_item, no_gear_has_no_item_level]
 for test in TESTS: test()
 print(f'{len(TESTS)} passed')

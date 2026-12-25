@@ -9,7 +9,8 @@ from shared import SPELL_ADV, SWING_ADV, overlap, without
 RULES_PATH = Path(__file__).resolve().parents[2] / 'src' / 'specs' / 'deep-sub' / 'rules.json'
 
 KEY_ORDER = (
-    'pull', 'encounter', 'encounter_id', 'kill', 'duration_s', 'alive_s', 'alive_segments', 'boss_s', 'add_segments',
+    'pull', 'encounter', 'encounter_id', 'kill', 'duration_s', 'item_level', 'alive_s', 'alive_segments', 'boss_s',
+    'add_segments',
     'add_units', 'crippling_only', 'died_at_s', 'deaths', 'tank_hits', 'boss_dps_alive', 'damage_share', 'uptime_pct',
     'casts', 'casts_on_boss', 'cast_ids', 'possible', 'lateness_s', 'finisher_cp', 'death_mark_bleed_ctx',
     'death_mark_waits', 'cp_check', 'first_death_mark_s', 'energy_capped_s', 'free_casts_s', 'energy_wasted', 'cp_wasted',

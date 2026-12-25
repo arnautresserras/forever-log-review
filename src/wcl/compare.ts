@@ -4,7 +4,6 @@ import { median } from '../core/damage.ts'
 import { inWindow } from '../core/pull.ts'
 import type { Rules } from '../core/rules.ts'
 import type { SharedPull } from '../core/shared.ts'
-import { mean } from '../format.ts'
 import { shownDamage, type BaseRules, type SharedTimeline, type Spec } from '../specs/spec.ts'
 import type { Kill } from './api.ts'
 import { toFacts } from './facts.ts'
@@ -41,17 +40,6 @@ export interface Comparison {
   dropped: { index: number; reason: string }[]
 }
 
-// Gear positions that carry no power: the shirt and the tabard.
-const COSMETIC = [3, 18]
-
-/** The mean item level of the player's worn gear, or null when the kill doesn't have it. */
-function itemLevel(kill: Kill): number | null {
-  const gear = kill.events.find((e) => e.type === 'combatantinfo' && e.sourceID === kill.player)?.gear as
-    { id: number; itemLevel: number }[] | undefined
-  const worn = (gear ?? []).filter((g, slot) => g.id !== 0 && !COSMETIC.includes(slot))
-  return worn.length ? mean(worn.map((g) => g.itemLevel)) : null
-}
-
 type Values = Map<string, number | null>
 
 // The value of each score item, null where it doesn't apply to the pull.
@@ -86,7 +74,6 @@ export function compare(ours: Side, kills: Kill[], spec: ComparableSpec): Compar
   const used: Comparison['used'] = []
   const dropped: Comparison['dropped'] = []
   const sides: Side[] = []
-  const levels: (number | null)[] = []
   kills.forEach((kill, index) => {
     let converted: ReturnType<typeof toFacts>
     try {
@@ -107,7 +94,6 @@ export function compare(ours: Side, kills: Kill[], spec: ComparableSpec): Compar
     }
     const timeline = spec.buildTimelines(facts, guid, rules)[0] as CastTimeline
     sides.push({ pull: report.pulls[0], timeline })
-    levels.push(itemLevel(kill))
     used.push({ index, timeline })
   })
 
@@ -129,8 +115,7 @@ export function compare(ours: Side, kills: Kill[], spec: ComparableSpec): Compar
       ...cast.filter((s) => !consumables.includes(s) && !items.includes(s)).map((s) =>
         row('casts', s, perMinute(ours, s), sides.map((side) => perMinute(side, s)), null, casters(s))),
       row('boss_dps', '', shownDamage(ours.pull, spec).dps, sides.map((s) => shownDamage(s.pull, spec).dps), 'up'),
-      // The combat log's gear is not read yet, so the pull's own level is unknown.
-      row('item_level', '', null, levels, 'up'),
+      row('item_level', '', ours.pull.item_level, sides.map((s) => s.pull.item_level), 'up'),
       ...usage('consumable', consumables),
       ...usage('item', items),
     ],

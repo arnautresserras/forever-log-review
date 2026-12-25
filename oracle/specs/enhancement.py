@@ -6,7 +6,8 @@ from shared import aura_spans, mana_samples, overlap
 RULES_PATH = Path(__file__).resolve().parents[2] / 'src' / 'specs' / 'enhancement' / 'rules.json'
 
 KEY_ORDER = (
-    'pull', 'encounter', 'encounter_id', 'kill', 'duration_s', 'alive_s', 'alive_segments', 'boss_s', 'add_segments',
+    'pull', 'encounter', 'encounter_id', 'kill', 'duration_s', 'item_level', 'alive_s', 'alive_segments', 'boss_s',
+    'add_segments',
     'add_units', 'died_at_s', 'deaths', 'tank_hits', 'boss_dps_alive', 'damage_share', 'uptime_pct', 'casts',
     'casts_on_boss', 'cast_ids', 'possible', 'lateness_s', 'stormstrike_holds', 'maelstrom_holds', 'shocks',
     'shock_idle_s', 'windfury', 'totems', 'mana', 'self_uptime_pct', 'avoidable_hits', 'raid_rank',

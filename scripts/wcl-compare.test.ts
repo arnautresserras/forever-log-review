@@ -103,13 +103,14 @@ describe('rows', () => {
     expect(c.rows.filter((r) => r.kind === 'casts')).toEqual([])
   })
 
-  it('averages item level without shirt, tabard and empty slots', () => {
+  it('compares item level without shirt, tabard and empty slots, on both sides', () => {
     const gear = Array.from({ length: 19 }, () => ({ id: 0, itemLevel: 0 }))
     gear[0] = { id: 1, itemLevel: 60 }
     gear[15] = { id: 2, itemLevel: 70 }
     gear[3] = { id: 3, itemLevel: 1 }
     gear[18] = { id: 4, itemLevel: 1 }
-    expect(find(run({}, { gear }), 'item_level')).toMatchObject({ pull: null, median: 65, kills: 1 })
+    expect(find(run({ gear: gear.slice(0, 1) }, { gear }), 'item_level')).toMatchObject({ pull: 60, median: 65, kills: 1 })
+    expect(find(run({}, { gear }), 'item_level')).toMatchObject({ pull: null, median: 65 })
   })
 })
 

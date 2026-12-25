@@ -22,7 +22,7 @@ import { buildFindings } from '../src/specs/deep-sub/findings.ts'
 import { buildReport, type Pull, type Report } from '../src/specs/deep-sub/report.ts'
 import { buildTimelines, type Timeline } from '../src/specs/deep-sub/timeline.ts'
 import { buildSummary, type Summary } from '../src/summary.ts'
-import { loadRules, loadSpec } from './rules.ts'
+import { loadBeastMasterySpec, loadEnhancementSpec, loadRules, loadSpec } from './rules.ts'
 
 const rules = loadRules()
 const spec = loadSpec(rules)
@@ -59,8 +59,16 @@ function withoutCastIds(r: PullRecord) {
   return pull as PullRecord['pull']
 }
 
+// A record as stored under schema 8: its pull has no item level.
+function schema8(r: PullRecord): PullRecord {
+  const pull: Partial<PullRecord['pull']> = { ...r.pull }
+  delete pull.item_level
+  return { ...r, schema: 8, pull: pull as PullRecord['pull'] }
+}
+
 // A record as stored under schema 7: its waits have no seconds at 5 CP.
-function schema7(r: PullRecord): PullRecord {
+function schema7(record: PullRecord): PullRecord {
+  const r = schema8(record)
   const death_mark_waits = (r.pull as Pull).death_mark_waits.map((w) => {
     const old: Partial<typeof w> = { ...w }
     delete old.ready_5cp_s
@@ -214,35 +222,35 @@ describe('export and import', () => {
     expect(parseImport(JSON.stringify(exportFile(recordsA, t)))).toEqual(recordsA)
   })
 
-  it('imports a schema-1 file as schema 8 without timelines or cast IDs', () => {
+  it('imports a schema-1 file as schema 9 without timelines or cast IDs', () => {
     const pulls = recordsA.map((r) => ({ ...unnamed(r), schema: 1, timeline: undefined, pull: withoutCastIds(r) }))
     const got = parseImport(file({ schema: 1, pulls }))
-    expect(got.map((r) => r.schema)).toEqual(recordsA.map(() => 8))
+    expect(got.map((r) => r.schema)).toEqual(recordsA.map(() => 9))
     expect(got.every((r) => r.timeline === undefined && r.pull.cast_ids === null)).toBe(true)
     const waits = (r: PullRecord) => (r.pull as Pull).death_mark_waits.map((w) => ({ ...w, ready_5cp_s: null }))
     expect(got).toEqual(recordsA.map((r) => ({ ...r, timeline: undefined, pull: { ...r.pull, cast_ids: null, death_mark_waits: waits(r) } })))
   })
 
-  it('imports a schema-3 file as schema 8 with no zone', () => {
+  it('imports a schema-3 file as schema 9 with no zone', () => {
     const pulls = recordsA.map((r) => ({ ...unnamed(r), schema: 3 }))
     const got = parseImport(file({ schema: 3, pulls }))
     expect(got).toEqual(recordsA)
-    expect(got.every((r) => r.schema === 8 && !('zone' in r))).toBe(true)
+    expect(got.every((r) => r.schema === 9 && !('zone' in r))).toBe(true)
   })
 
-  it('imports a schema-4 file as schema 8 with no add time', () => {
+  it('imports a schema-4 file as schema 9 with no add time', () => {
     const got = parseImport(file({ schema: 4, pulls: recordsA.map(schema4) }))
     expect(got).toEqual(recordsA)
     expect(got.every((r) => r.pull.add_segments.length === 0 && (r.timeline as Timeline).adds.length === 0)).toBe(true)
   })
 
-  it('imports a schema-5 file as schema 8, Deep Sub and Subtlety, keeping its add time', () => {
+  it('imports a schema-5 file as schema 9, Deep Sub and Subtlety, keeping its add time', () => {
     const swap = review('add-swap')
     const now = toRecords(swap.report, swap.starts, swap.zones, meta, swap.timelines, spec.id)
     const got = parseImport(file({ schema: 5, pulls: now.map((r) => ({ ...unnamed(r), schema: 5 })) }))
     expect(got).toEqual(now)
     expect(got[0].pull.add_segments).not.toEqual([])
-    expect(got[0]).toMatchObject({ schema: 8, spec: 'deep-sub', build: { class: 'Rogue', tree: 'Subtlety' } })
+    expect(got[0]).toMatchObject({ schema: 9, spec: 'deep-sub', build: { class: 'Rogue', tree: 'Subtlety' } })
   })
 
   it('refuses a schema-6 record with an unknown spec or a malformed build, and takes a null build', () => {
@@ -342,7 +350,7 @@ describe('mergeImport', () => {
   })
 })
 
-describe('schema 8 pin', () => {
+describe('schema 9 pin', () => {
   // A change to these lists changes the stored record shape (plan 006 D3, plan 007 D3): bump
   // HISTORY_SCHEMA, add a migration in src/history.ts, then update the list.
   it('pins the keys of Timeline', () => {
@@ -350,25 +358,25 @@ describe('schema 8 pin', () => {
     expect([...spec.timelineKeys, 'adds', 'alive'].sort()).toEqual(Object.keys(a.timelines[0]!).sort())
   })
 
-  it('migrates a schema-1 record to schema 8 with no timeline and null cast IDs', () => {
+  it('migrates a schema-1 record to schema 9 with no timeline and null cast IDs', () => {
     const old: PullRecord = { ...unnamed(recordsA[0]), schema: 1, pull: withoutCastIds(recordsA[0]) }
     delete old.timeline
     const got = migrate(old)
-    expect(got.schema).toBe(8)
+    expect(got.schema).toBe(9)
     expect(got).not.toHaveProperty('timeline')
     expect(got.pull.cast_ids).toBeNull()
   })
 
-  it('migrates a schema-3 record to schema 8 with no zone, changing nothing else', () => {
+  it('migrates a schema-3 record to schema 9 with no zone, changing nothing else', () => {
     const got = migrate({ ...unnamed(recordsA[0]), schema: 3 })
-    expect(got).toEqual({ ...recordsA[0], schema: 8 })
+    expect(got).toEqual({ ...recordsA[0], schema: 9 })
     expect(got).not.toHaveProperty('zone')
   })
 
-  it('migrates a schema-2 record to schema 8 with null cast IDs, keeping its timeline', () => {
+  it('migrates a schema-2 record to schema 9 with null cast IDs, keeping its timeline', () => {
     const old: PullRecord = { ...unnamed(recordsA[0]), schema: 2, pull: withoutCastIds(recordsA[0]) }
     const got = migrate(old)
-    expect(got.schema).toBe(8)
+    expect(got.schema).toBe(9)
     expect(got.pull.cast_ids === null).toBe(true)
     expect(got.timeline).toEqual(recordsA[0].timeline)
     expect({ ...got.pull, cast_ids: undefined }).toEqual({ ...recordsA[0].pull, cast_ids: undefined })
@@ -380,7 +388,7 @@ describe('schema 8 pin', () => {
     const now = toRecords(swap.report, swap.starts, swap.zones, meta, swap.timelines, spec.id)[0]
     const old = schema4(now)
     const got = migrate(old)
-    expect(got.schema).toBe(8)
+    expect(got.schema).toBe(9)
     expect(got.pull).toEqual({
       ...old.pull,
       boss_s: 40,
@@ -389,6 +397,7 @@ describe('schema 8 pin', () => {
       casts_on_boss: { 'Death Mark': 2, Shank: 2, 'Ghostly Strike': 0 },
       crippling_only: false,
       free_casts_s: 0,
+      item_level: null,
       // On adds or not, the whole wait: the old code did not know add time.
       death_mark_waits: [{ ...(old.pull as Pull).death_mark_waits[0], ready_5cp_s: 12 }],
     })
@@ -408,7 +417,7 @@ describe('schema 8 pin', () => {
     delete shared.free_casts_s
     delete shared.energy_capped_s
     const other = { ...recordsA[0], schema: 6, pull: shared as PullRecord['pull'], timeline: undefined }
-    expect(migrate(other)).toEqual({ ...other, schema: 8 })
+    expect(migrate(other)).toEqual({ ...other, schema: 9 })
     expect(migrate({ ...recordsA[0], schema: 6, spec: 'enhancement' })).toEqual({ ...recordsA[0], spec: 'enhancement' })
   })
 
@@ -439,8 +448,33 @@ describe('schema 8 pin', () => {
     expect((got.pull as Pull).death_mark_waits.map((w) => w.ready_5cp_s)).toEqual((old.pull as Pull).death_mark_waits.map(() => null))
   })
 
+  it.each([
+    ['deep-sub', loadSpec(), 'basic', 'Testrogue-Realm-EU'],
+    ['enhancement', loadEnhancementSpec(), 'enhancement/other-build', 'Testshaman-Realm-EU'],
+    ['beast-mastery', loadBeastMasterySpec(), 'beast-mastery/other-build', 'Testhunter-Realm-EU'],
+  ])('migrates a schema-8 %s pull in any build with no item level, changing nothing else', (id, s, name, player) => {
+    const parser = createParser()
+    parser.push(readFileSync(`test-logs/${name}.txt`, 'utf8'))
+    const facts = parser.finish()
+    const guid = findPlayer(facts, player)
+    const report = s.buildReport(facts, guid, s.rules)
+    const now = toRecords(report, facts.encounters.map((e) => e.start), [], meta, s.buildTimelines(facts, guid, s.rules), id)
+    expect(now.length).toBeGreaterThan(0)
+    for (const r of now) {
+      const want = { ...r, pull: { ...r.pull, item_level: null } }
+      expect(migrate(schema8(r))).toEqual(want)
+      expect(parseImport(JSON.stringify(exportFile([schema8(r)], meta.savedAt)))).toEqual([want])
+    }
+  })
+
+  it('keeps the unknown seconds at 5 CP of a schema-8 pull', () => {
+    const waits = (recordsA[0].pull as Pull).death_mark_waits.map((w) => ({ ...w, ready_5cp_s: null }))
+    const old = schema8({ ...recordsA[0], pull: { ...recordsA[0].pull, death_mark_waits: waits } as PullRecord['pull'] })
+    expect((migrate(old).pull as Pull).death_mark_waits).toEqual(waits)
+  })
+
   it('pins the keys of Pull and of its Death Mark waits', () => {
-    expect(HISTORY_SCHEMA).toBe(8)
+    expect(HISTORY_SCHEMA).toBe(9)
     expect(Object.keys((a.report.pulls[0] as Pull).death_mark_waits[0]).sort()).toEqual([
       'casts_while_ready', 'cp_when_ready', 'ready_4cp_s', 'ready_5cp_s', 'rupture_while_ready', 'wait_s',
     ])
@@ -472,6 +506,7 @@ describe('schema 8 pin', () => {
       'finisher_cp',
       'first_death_mark_s',
       'free_casts_s',
+      'item_level',
       'kill',
       'lateness_s',
       'possible',
