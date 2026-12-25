@@ -2,10 +2,12 @@ import { Fragment } from 'preact'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Article, Card, Cell, Part, Table, Text } from './card.ts'
 import { Icon, iconUrl, Spell, TierChip } from './icon.tsx'
-import type { AuraRow, Lane, TimelineView } from './timeline.ts'
+import { ticksOf, timelineView, type AuraRow, type Lane, type TimelineView } from './timeline.ts'
 import { f1 } from './format.ts'
-import { Similar, type SimilarPull } from './similar.tsx'
+import { Similar, useSession, type SimilarPull } from './similar.tsx'
+import type { Spec } from './specs/spec.ts'
 import { TIERS } from './summary.ts'
+import type { ComparedKill } from './wcl/session.ts'
 
 const part = (x: Part, i: number) =>
   typeof x === 'string' ? x : 'spell' in x ? <Spell key={i} name={x.spell} /> : <strong key={i} class={x.bad ? 'bad' : undefined}>{x.strong}</strong>
@@ -23,7 +25,8 @@ const CHART = 40
 const CHART_ROW = 60
 const AURA = 20
 
-function TimelineChart({ view }: { view: TimelineView }) {
+// `longest` is the length in seconds that fills the card, when several charts share one time scale.
+function TimelineChart({ view, longest }: { view: TimelineView; longest?: number }) {
   const box = useRef<HTMLDivElement>(null)
   const [room, setRoom] = useState(0)
   useLayoutEffect(() => {
@@ -86,7 +89,7 @@ function TimelineChart({ view }: { view: TimelineView }) {
   const anchor = (px: number) => (px - NAMES < 20 ? 'start' : width - px < 20 ? 'end' : 'middle')
 
   return (
-    <div class="tl-scroll" ref={box}>
+    <div class="tl-scroll" ref={box} style={longest === undefined ? undefined : { width: `calc(${NAMES}px + (100% - ${NAMES}px) * ${d / longest})` }}>
       <svg class="tl" width={width} height={bottom + 22} role="img" aria-label={`Pull timeline over ${f1(d)} s`}>
         {view.missing ? (
           <rect class="tl-track" x={NAMES} y={top + 8} width={plot} height={10} rx={2} />
@@ -219,7 +222,7 @@ function TimelineChart({ view }: { view: TimelineView }) {
             </g>
           )
         })}
-        {view.ticks.map((t) => (
+        {(longest === undefined ? view.ticks : ticksOf(d, longest)).map((t) => (
           <Fragment key={t}>
             <line class="tl-axis" x1={x(t)} x2={x(t)} y1={bottom} y2={bottom + 5} />
             <text class="tl-tick num" x={x(t)} y={bottom + 18} text-anchor={anchor(x(t))}>{t} s</text>
@@ -240,6 +243,51 @@ const Legend = ({ entries }: { entries: TimelineView['legend'] }) => (
     ))}
   </div>
 )
+
+interface TheirProps { kills: ComparedKill[]; spec: Spec; longest: number }
+
+function TheirTimeline(props: TheirProps) {
+  const [at, setAt] = useState(0)
+  return <TheirTimelineView {...props} at={at} onPick={setAt} />
+}
+
+export function TheirTimelineView({ kills, spec, longest, at, onPick }: TheirProps & { at: number; onPick: (at: number) => void }) {
+  const { pick, pull, timeline } = kills[at]
+  return (
+    <div class="theirs">
+      <div class="timeline-head">
+        <strong>Best similar kills: their timeline</strong>
+        <span class="num small">rank {pick.rank} · {f1(pull.duration_s)} s</span>
+      </div>
+      <div class="seg" role="group" aria-label="Whose timeline">
+        {kills.map((k, i) => (
+          <button type="button" key={k.pick.rank} aria-pressed={i === at} onClick={() => onPick(i)}>
+            {k.pick.name} <span class="num">#{k.pick.rank}</span>
+          </button>
+        ))}
+      </div>
+      <TimelineChart view={timelineView(pull, timeline, spec)} longest={longest} />
+    </div>
+  )
+}
+
+function Timeline({ card: { timeline, aliveNote }, similar }: { card: Card; similar?: SimilarPull }) {
+  const state = useSession(similar?.key)
+  const kills = state?.step === 'done' ? state.kills : undefined
+  const longest = kills && Math.max(timeline.duration, ...kills.map((k) => k.pull.duration_s))
+  return (
+    <div class="card timeline">
+      <div class="timeline-head">
+        <strong>Timeline</strong>
+        <span class="num small">{aliveNote}</span>
+      </div>
+      {!timeline.missing && <Legend entries={timeline.legend} />}
+      <TimelineChart view={timeline} longest={longest} />
+      {timeline.missing && <p class="hint">Drop this night's log to see the timeline.</p>}
+      {similar && kills && longest && <TheirTimeline key={similar.key} kills={kills} spec={similar.spec as Spec} longest={longest} />}
+    </div>
+  )
+}
 
 function cellContent(c: Cell) {
   if ('chip' in c) return <TierChip tier={c.chip} text={c.text} />
@@ -548,15 +596,7 @@ export function PullCard({ card, prefix, similar }: { card: Card; prefix: string
           </div>
         ))}
       </div>
-      <div class="card timeline">
-        <div class="timeline-head">
-          <strong>Timeline</strong>
-          <span class="num small">{card.aliveNote}</span>
-        </div>
-        {!card.timeline.missing && <Legend entries={card.timeline.legend} />}
-        <TimelineChart view={card.timeline} />
-        {card.timeline.missing && <p class="hint">Drop this night's log to see the timeline.</p>}
-      </div>
+      <Timeline card={card} similar={similar} />
       <div class="card-body">
         <div class="articles">
           {card.articles.length === 0 && <p class="hint">No finding fired in this pull.</p>}

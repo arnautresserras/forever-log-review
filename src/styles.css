@@ -418,6 +418,14 @@ code { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
 /* No room for them beside four columns on a phone. */
 @media (max-width: 480px) { .score-items .icon { display: none; } }
 
+/* A similar kill's timeline, under the pull's own. */
+.theirs { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--edge); }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button { min-height: 36px; padding: 6px 12px; border: 1px solid var(--edge); border-radius: 6px; background: transparent; color: var(--soft); font: 500 13px/1.2 Inter, sans-serif; cursor: pointer; }
+.seg button[aria-pressed=true] { border-color: var(--accent); background: var(--line); color: var(--strong); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.seg .num { color: var(--muted); }
+
 /* Best similar kills (plan 015 reference/design-similar-kills.html). Set apart from the findings by its own top edge. */
 .similar { gap: 16px; margin-top: 12px; padding: 20px 24px; border-top: 3px solid var(--info); }
 .similar h3 { margin-top: 8px; font: 600 15px/1.3 Inter, sans-serif; }

@@ -34,12 +34,18 @@ const failedStep = (e: LoginError): LoginStep => {
   return e.code === 'state' || e.code === 'exchange' ? 'refused' : e.code
 }
 
+/** The state of the pull's comparison, redrawing on every change. */
+export function useSession(key: string | undefined): SessionState | undefined {
+  const [, redraw] = useState(0)
+  useLayoutEffect(() => session.subscribe(() => redraw((n) => n + 1)), [])
+  return key === undefined ? undefined : session.state(key)
+}
+
 /** Draw it with the pull's key, so that another pull starts without this one's login step. */
 export function Similar({ of }: { of: SimilarPull }) {
   const [step, setStep] = useState<LoginStep>('idle')
-  const [, redraw] = useState(0)
+  const state = useSession(of.key)!
   const waiting = useRef<AbortController>(undefined)
-  useLayoutEffect(() => session.subscribe(() => redraw((n) => n + 1)), [])
   useEffect(() => () => waiting.current?.abort(), [])
 
   const { timeline, pull, ...rest } = of
@@ -63,7 +69,7 @@ export function Similar({ of }: { of: SimilarPull }) {
       of={of}
       loggedIn={client() !== null}
       login={step}
-      state={session.state(of.key)}
+      state={state}
       onCompare={() => {
         setStep('idle')
         if (client()) start()

@@ -35,8 +35,12 @@ History for this plan. Agents add to it; nobody reads it to do a task.
   hand-damaged file, nothing is stored, and an import checks no other key of the pull but `cast_ids`.
 - (T08, won't fix) Two tabs of the app logging in at the same moment: the first answer ends the other tab's login as a wrong `state`. Trying
   again works.
+- (T11, won't fix) A compared pull reopened in the same tab without its timeline shows the kill's chart without a legend: the legend is
+  drawn with the pull's own timeline.
 
 ## Changes
+
+- 2026-12-25 (T11): the two charts were to pick their tick labels each on its own. Arnau asked for the same labels on both.
 
 - 2026-12-25 (T05): criterion 4 said no "other spec's file changed". Every stored record carries the schema number, so the bump to 8 changes that
   line in the other specs' `.records.json` files.

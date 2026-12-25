@@ -1,25 +1,26 @@
+import type { VNode } from 'preact'
 import { renderToString } from 'preact-render-to-string'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { buildCard } from '../src/card.ts'
-import { PullCard } from '../src/pull.tsx'
+import { PullCard, TheirTimelineView } from '../src/pull.tsx'
 import { specs } from '../src/rules.ts'
 import { similarPull, SimilarView, type LoginStep, type SimilarPull } from '../src/similar.tsx'
 import type { Client, Kill } from '../src/wcl/api.ts'
 import type { CastTimeline, ComparableSpec, Row } from '../src/wcl/compare.ts'
 import { toFacts } from '../src/wcl/facts.ts'
-import { createSession, type SessionState } from '../src/wcl/session.ts'
+import { createSession, session, type SessionState } from '../src/wcl/session.ts'
 
 const spec = specs['deep-sub'] as ComparableSpec
 const SPELLS: Record<string, number> = { Hemorrhage: 16511, 'Blood Fury': 20572, 'Restore Energy': 9512, Premeditation: 14183 }
 const SUBTLETY = 105740
 const none = () => {}
 
-/** A two-minute kill by `name` with these casts, one a second. */
-function madeKill(name: string, casts: string[], damage = 6000): Kill {
+/** A kill by `name` with these casts, one a second. */
+function madeKill(name: string, casts: string[], damage = 6000, seconds = 120): Kill {
   const on = { sourceID: 1, targetID: 2 }
   return {
     reportStart: 0,
-    fight: { id: 7, encounterID: 9001, name: 'Test Boss', startTime: 100_000, endTime: 220_000, kill: true, friendlyPlayers: [1, 11, 12, 13, 14, 15] },
+    fight: { id: 7, encounterID: 9001, name: 'Test Boss', startTime: 100_000, endTime: 100_000 + seconds * 1000, kill: true, friendlyPlayers: [1, 11, 12, 13, 14, 15] },
     actors: [{ id: 1, name, type: 'Player', subType: '', server: null, petOwner: null }, { id: 2, name: 'Test Boss', type: 'NPC', subType: '', server: null, petOwner: null }],
     abilities: Object.entries(SPELLS).map(([spell, gameID]) => ({ gameID, name: spell })),
     player: 1,
@@ -250,5 +251,91 @@ describe('on the pull card', () => {
     expect(renderToString(<PullCard card={card} prefix="" similar={similar} />)).toMatch(/<\/aside><\/div><section class="card similar".*<\/section><\/div>$/)
     expect(similarPull({ ...night, spec: specs.enhancement })).toBeUndefined()
     expect(similarPull({ ...night, spec: specs['beast-mastery'] })).toBeUndefined()
+  })
+})
+
+describe('their timeline', () => {
+  type Done = Extract<SessionState, { step: 'done' }>
+  afterEach(() => void vi.restoreAllMocks())
+
+  const { facts, guid } = toFacts(madeKill('Test Rogue', hemos(4)))
+  const report = spec.buildReport(facts, guid, spec.rules)
+  const night = { report, starts: [0], timelines: spec.buildTimelines(facts, guid, spec.rules), pull: 1 }
+
+  /** The pull card's timeline card, with the pull's comparison in `state`. */
+  function timelineCard(state: SessionState, pull: Partial<SimilarPull['pull']> = {}): string {
+    vi.spyOn(session, 'state').mockReturnValue(state)
+    const shown = { ...night, report: { ...report, pulls: [{ ...report.pulls[0], ...pull }] } }
+    const card = buildCard({ ...shown, spec, findings: [] })!
+    const html = renderToString(<PullCard card={card} prefix="" similar={similarPull({ ...shown, spec })} />)
+    expect(html).not.toMatch(/NaN|undefined|Infinity/)
+    return html.slice(html.indexOf('<div class="card timeline">'), html.indexOf('<div class="card-body">'))
+  }
+  const lengths = (html: string) => [...html.matchAll(/aria-label="Pull timeline over ([\d.]+) s"/g)].map((m) => m[1])
+  const shares = (html: string) => [...html.matchAll(/class="tl-scroll" style="width:\s*calc\(144px \+ \(100% - 144px\) \* ([\d.]+)\)/g)].map((m) => Number(m[1]))
+  const ticks = (html: string) => html.split('<div class="theirs">').map((chart) => [...chart.matchAll(/<text class="tl-tick num"[^>]*>(\d+) s</g)].map((m) => Number(m[1])))
+  const buttons = (html: string) => [...html.matchAll(/<button type="button" aria-pressed="(\w+)">(.*?)<\/button>/g)].map((m) => [decode(m[2]), m[1]])
+  const heading = (html: string) => decode(html.slice(html.indexOf('<div class="theirs">'), html.indexOf('<div class="seg"')))
+
+  it.each([5, 3])('with %i kills offers each, the best-ranked first', async (n) => {
+    const html = timelineCard(await compared(reviewed(), others(n)))
+    expect(heading(html)).toBe('Best similar kills: their timelinerank 1 · 120.0 s')
+    expect(buttons(html)).toEqual(Array.from({ length: n }, (_, i) => [`Other ${i + 1} #${i + 1}`, String(i === 0)]))
+    expect(lengths(html)).toEqual(['120.0', '120.0'])
+  })
+
+  it('switches to the kill picked', async () => {
+    const { kills } = await compared(reviewed(), others(3)) as Done
+    const picked: number[] = []
+    const props = { kills, spec: specs['deep-sub'], longest: 120, onPick: (i: number) => void picked.push(i) }
+    const [first, second] = [0, 1].map((at) => renderToString(<TheirTimelineView {...props} at={at} />))
+    expect(heading(second)).toContain('rank 2 · ')
+    expect(buttons(second).map(([, pressed]) => pressed)).toEqual(['false', 'true', 'false'])
+    const hemorrhages = (html: string) => html.match(/<title>Hemorrhage/g)?.length
+    expect([first, second].map(hemorrhages)).toEqual([2, 30])
+
+    const seg = (TheirTimelineView({ ...props, at: 0 }).props.children as VNode<{ children: VNode<{ onClick: () => void }>[] }>[])[1]
+    for (const button of seg.props.children) button.props.onClick()
+    expect(picked).toEqual([0, 1, 2])
+  })
+
+  it('draws a longer and a shorter kill on one scale, set by the longest', async () => {
+    const state = await compared(reviewed(), [madeKill('Short', hemos(9), 6000, 105), madeKill('Long', hemos(9), 6000, 135)]) as Done
+    const html = timelineCard(state)
+    expect(lengths(html)).toEqual(['120.0', '105.0'])
+    expect(shares(html)).toEqual([120 / 135, 105 / 135])
+    const long = renderToString(<TheirTimelineView kills={state.kills} spec={specs['deep-sub']} longest={135} at={1} onPick={none} />)
+    expect(shares(long)).toEqual([1])
+  })
+
+  it('labels the same seconds on both charts, whichever kill is shown', async () => {
+    // Alone, 104 s is labelled every 15 s and 120 s every 30 s.
+    const short = await compared(reviewed(), [madeKill('Short', hemos(9), 6000, 104)])
+    expect(ticks(timelineCard(short))).toEqual([[0, 30, 60, 90, 120], [0, 30, 60, 90]])
+    // Alone, 105 s is labelled every 15 s and 110 s every 30 s.
+    const pull = { duration_s: 105 }
+    const long = await compared(reviewed(pull), [madeKill('Long', hemos(9), 6000, 110)])
+    expect(ticks(timelineCard(long, pull))).toEqual([[0, 30, 60, 90], [0, 30, 60, 90]])
+    expect(ticks(timelineCard(IDLE, pull))).toEqual([[0, 15, 30, 45, 60, 75, 90, 105]])
+  })
+
+  it('fills the card with the pull when it is the longest', async () => {
+    const html = timelineCard(await compared(reviewed(), [madeKill('Short', hemos(9), 6000, 105)]))
+    expect(shares(html)).toEqual([1, 105 / 120])
+  })
+
+  it("ends a wipe's kills at the wipe's length", async () => {
+    const wiped = { kill: false, duration_s: 90 }
+    const html = timelineCard(await compared(reviewed(wiped), others(5)), wiped)
+    expect(lengths(html)).toEqual(['90.0', '90.0'])
+    expect(shares(html)).toEqual([1, 1])
+    expect(heading(html)).toContain('rank 1 · 90.0 s')
+  })
+
+  it.each<SessionState>([IDLE, { step: 'kills', n: 1, of: 5 }, { step: 'none', read: 2000 }])('draws no second chart, nor changes the first, when $step', (state) => {
+    const html = timelineCard(state)
+    expect(lengths(html)).toEqual(['120.0'])
+    expect(html).toContain('<div class="tl-scroll"><svg')
+    expect(html).not.toContain('theirs')
   })
 })

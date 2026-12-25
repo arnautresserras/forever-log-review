@@ -101,9 +101,14 @@ function markers(p: SharedPull, alive: [number, number][], feigns: Span[], { new
   return out
 }
 
+/** The labelled seconds of a chart, spaced to suit the longest of the charts it is read against. */
+export function ticksOf(duration: number, longest = duration): number[] {
+  const step = [10, 15, 30, 60, 120].find((s) => longest / s <= 7) ?? 300
+  return Array.from({ length: Math.floor(duration / step) + 1 }, (_, i) => i * step)
+}
+
 export function timelineView(p: SharedPull, tl: SharedTimeline | undefined, spec: Spec): TimelineView {
   const duration = p.duration_s
-  const step = [10, 15, 30, 60, 120].find((s) => duration / s <= 7) ?? 300
   // The report infers its segments as number[][]; each is a [from, to] pair.
   const alive = tl?.alive ?? (p.alive_segments as [number, number][])
   const feigns = feignSpans(p, alive)
@@ -124,7 +129,7 @@ export function timelineView(p: SharedPull, tl: SharedTimeline | undefined, spec
   return {
     ...content,
     duration,
-    ticks: Array.from({ length: Math.floor(duration / step) + 1 }, (_, i) => i * step),
+    ticks: ticksOf(duration),
     minWidth: duration * PX_PER_S_MIN,
     dead,
     feigns,
