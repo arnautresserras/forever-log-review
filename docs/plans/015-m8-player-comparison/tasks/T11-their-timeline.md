@@ -1,7 +1,7 @@
 ---
 id: T11
 title: Their timeline under the pull's own
-status: agent-verified
+status: done
 size: S
 depends_on: [T10]
 verifier: default
@@ -52,4 +52,5 @@ After a comparison, the timeline card shows one similar kill's timeline under th
 
 ## Verification log
 
-- 2026-12-25 PASS (default model), 0 gaps fixed. The human check waits for Arnau.
+- 2026-12-25 PASS (default model), 0 gaps fixed.
+- 2026-12-25 human check passed (Arnau)
