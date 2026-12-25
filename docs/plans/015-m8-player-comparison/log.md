@@ -28,8 +28,16 @@ History for this plan. Agents add to it; nobody reads it to do a task.
   minute. Raised at the gate.
 - (T04, open) The kills' median Rupture uptime is below 90% on all six gate pulls, so the "Low bleed uptime" FIX would fire for most of them.
   The threshold is not this plan's. Raised at the gate.
+- (T04, moved to T05) Arnau wants a lower Rupture line in "Low bleed uptime", and a Death Mark hold at 4 CP judged less harshly than one at 5. Of the 27
+  gate kills, 19 are under 90% Rupture uptime and 9 under 85%; 20 hold Death Mark 3 s or more at 4+ CP and 8 at 5 CP. Both change the
+  spec's rules, not this comparison: moved to T05.
 
 ## Changes
+
+- 2026-12-25 (after T04): D6 was a versioned IndexedDB store keyed by pull key, and D7 also stored and exported names and ranks. The API terms
+  bar stored copies, so comparisons stay in memory. D1 gained the build-time client ID.
+- 2026-12-24 (T04 gate): gaps were to add a line to the finding that covers them, or show as a WATCH among the findings, under the name "Top
+  players". Arnau ruled for a card of their own, INFO by default, named "Best similar kills" (D8, D9).
 
 - 2026-12-24 (T02): a swing was to get empty `powerTypes`, on the belief that WCL gives a swing no energy. Its melee `cast` event has it,
   and capped energy equals the log's on all 14 pulls. T03 no longer needs a casts-only measure.
