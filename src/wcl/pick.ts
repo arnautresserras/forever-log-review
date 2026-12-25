@@ -1,7 +1,7 @@
 // Which ranked kills a pull is compared with (plan 015 D3, D4).
 import type { Ranking, RankingsPage } from './api.ts'
 
-const WANTED = 5
+export const WANTED = 5
 const MAX_RANK = 2000
 // How far a kill's length may be from the pull's, as a % of the pull's.
 const LENGTH_PCT = 15

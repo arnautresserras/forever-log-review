@@ -418,6 +418,33 @@ code { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
 /* No room for them beside four columns on a phone. */
 @media (max-width: 480px) { .score-items .icon { display: none; } }
 
+/* Best similar kills (plan 015 reference/design-similar-kills.html). Set apart from the findings by its own top edge. */
+.similar { gap: 16px; margin-top: 12px; padding: 20px 24px; border-top: 3px solid var(--info); }
+.similar h3 { margin-top: 8px; font: 600 15px/1.3 Inter, sans-serif; }
+.similar p { margin: 0; max-width: 72ch; font-size: 13px; line-height: 1.55; color: var(--soft); }
+.similar p.hint { color: var(--muted); }
+.similar .actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.similar-foot { display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+.t.kills, .t.gaps { min-width: 640px; }
+.t.kills th, .t.kills td, .t.gaps th, .t.gaps td { vertical-align: middle; }
+.t.gaps th[scope=rowgroup] { padding-top: 18px; text-align: left; font-weight: 600; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.t.gaps th[scope=row] { width: 34%; }
+.t.gaps .plot { width: 150px; }
+.gap-track { stroke: #5e8fc7; stroke-width: 6; stroke-linecap: round; }
+.gap-line { stroke: var(--line); stroke-width: 2; }
+.gap-median { stroke: var(--strong); stroke-width: 2; }
+.gap-you { fill: var(--bg); stroke: var(--watch); stroke-width: 2.5; }
+.gap-key { display: flex; gap: 16px; flex-wrap: wrap; font: 500 12px/1 Inter, sans-serif; color: var(--soft); }
+.gap-key > span { display: inline-flex; align-items: center; gap: 6px; }
+.notes { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; color: var(--soft); }
+.notes li { display: grid; grid-template-columns: 80px minmax(0, 330px) minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+.notes li:last-child { border-bottom: 0; }
+.notes strong { color: var(--strong); }
+@media (max-width: 640px) {
+  .notes li { grid-template-columns: 80px minmax(0, 1fr); }
+  .notes .note-text { grid-column: 2; }
+}
+
 footer { padding: 16px 32px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); }
 
 /* Left-out pulls of a log holding several runs (plan 009 D7). */

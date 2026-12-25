@@ -4,6 +4,7 @@ import type { Article, Card, Cell, Part, Table, Text } from './card.ts'
 import { Icon, iconUrl, Spell, TierChip } from './icon.tsx'
 import type { AuraRow, Lane, TimelineView } from './timeline.ts'
 import { f1 } from './format.ts'
+import { Similar, type SimilarPull } from './similar.tsx'
 import { TIERS } from './summary.ts'
 
 const part = (x: Part, i: number) =>
@@ -515,7 +516,8 @@ function Side({ card }: { card: Card }) {
   )
 }
 
-export function PullCard({ card, prefix }: { card: Card; prefix: string }) {
+// `similar` is undefined for a spec without a comparison.
+export function PullCard({ card, prefix, similar }: { card: Card; prefix: string; similar?: SimilarPull }) {
   return (
     <div class="pullcard">
       <div class="nav-row">
@@ -564,6 +566,7 @@ export function PullCard({ card, prefix }: { card: Card; prefix: string }) {
         </div>
         <Side card={card} />
       </div>
+      {similar && <Similar key={similar.key} of={similar} />}
     </div>
   )
 }

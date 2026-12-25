@@ -1,7 +1,7 @@
 ---
 id: T10
 title: The "Best similar kills" card
-status: todo
+status: agent-verified
 size: M
 depends_on: [T09]
 verifier: default
@@ -63,4 +63,12 @@ A Deep Sub pull card ends with the approved "Best similar kills" card, working f
 
 ## As built
 
+- A build without a client ID says "The Warcraft Logs login is not set up in this build." when the button is clicked.
+- The credit line shows in every state: "Rankings and kills come from Warcraft Logs, which has no part in this app."
+- A median between two whole uses is rounded, so with 2 or 4 kills 0.5 reads as 1.
+- `PullCard` takes the pull to compare as `similar`, from `similarPull` in `src/similar.tsx`; T11 can read its state with `session.state(similar.key)`.
+
 ## Verification log
+
+- 2026-12-25 PASS (default model), 2 gaps fixed. The live and human checks wait for Arnau. The flow ran in a headless browser on the Chillhowl kill with a
+  simulated login and cached answers: 5 kills, 30 rows, 9 notes.

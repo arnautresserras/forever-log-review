@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import type { VNode } from 'preact'
 import { renderToString } from 'preact-render-to-string'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { buildCard } from '../src/card.ts'
 import { isOwnBuild } from '../src/core/build.ts'
 import { createParser, findPlayer } from '../src/core/parse.ts'
@@ -14,12 +14,16 @@ import { Night } from '../src/night.tsx'
 import { PullCard } from '../src/pull.tsx'
 import { buildReview, nightReview, reviewNights } from '../src/review.ts'
 import { encounterSource, specs } from '../src/rules.ts'
+import { similarPull } from '../src/similar.tsx'
 import type { Spec } from '../src/specs/spec.ts'
 import { buildSummary } from '../src/summary.ts'
 
 const FIXTURE = 'fixtures/WoWCombatLog-121426_211114.txt'
 const ORACLE = 'fixtures/oracle.json'
 const none = () => {}
+// What the similar kills card looks for a login in: there is none.
+vi.stubGlobal('location', { href: 'http://localhost/' })
+vi.stubGlobal('localStorage', { getItem: () => null })
 const spec = specs['deep-sub']
 
 const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 12)
@@ -56,7 +60,7 @@ function pages({ file, records }: ReturnType<typeof review>, stored: PullRecord[
       const card = buildCard({ ...shown, spec, pull })
       // A pull in another build has none (plan 013 D12).
       if ((card !== undefined) !== isOwnBuild(shown.report.builds[i], spec.rules.spec)) throw new Error(`pull ${pull} ${card ? 'has a' : 'has no'} card`)
-      if (card) out.push(html(<PullCard card={card} prefix="" />))
+      if (card) out.push(html(<PullCard card={card} prefix="" similar={similarPull({ ...shown, spec, pull })} />))
     })
   }
   out.push(html(<HistoryView grid={historyGrid(stored, guid, spec)} player={player} spec={spec} />))
@@ -132,7 +136,7 @@ describe('pages and records match their golden files', () => {
     for (const { pull } of shown.report.pulls) {
       const card = buildCard({ ...shown, spec, pull })
       if (!card) throw new Error(`no card for pull ${pull}`)
-      out.push(html(<PullCard card={card} prefix="" />))
+      out.push(html(<PullCard card={card} prefix="" similar={similarPull({ ...shown, spec, pull })} />))
     }
     await expect(`${out.join('\n\n')}\n`).toMatchFileSnapshot('../test-logs/golden/compared/night-a-bare.html')
   })

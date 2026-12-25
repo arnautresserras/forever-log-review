@@ -27,6 +27,7 @@ import { LeftOutTable, Night, type Folds } from './night.tsx'
 import { PullCard } from './pull.tsx'
 import { nightReview, reviewNights, type LeftOutPull } from './review.ts'
 import { encounterSource, specs } from './rules.ts'
+import { similarPull } from './similar.tsx'
 import { buildSummary, leftOutRows, nightName } from './summary.ts'
 import type { FromWorker, ToWorker } from './worker.ts'
 
@@ -131,6 +132,10 @@ export function App() {
     () => (shown && spec && pullNo !== undefined ? buildCard({ ...shown, spec, pull: Number(pullNo) }) : undefined),
     [shown, spec, pullNo],
   )
+  const similar = useMemo(
+    () => (shown && spec && pullNo !== undefined ? similarPull({ ...shown, spec, pull: Number(pullNo) }) : undefined),
+    [shown, spec, pullNo],
+  )
 
   const rememberedGuid = useMemo(() => {
     const newest = (rs: PullRecord[]) => rs.reduce<PullRecord | undefined>((a, r) => (a && a.start >= r.start ? a : r), undefined)
@@ -150,7 +155,8 @@ export function App() {
     const previous = lastNight(records, report.guid, nightOf(startedAt), spec)
     const zones = storedNight.records.map((r) => r.zone)
     const summary = buildSummary({ report, findings, unclassified: [], spec, source: encounterSource, startedAt, previous, zones })
-    return { prefix, spec, report, findings, summary, timelines: nightTimelines(storedNight) }
+    const starts = storedNight.records.map((r) => r.start)
+    return { prefix, spec, report, findings, summary, starts, timelines: nightTimelines(storedNight) }
   }, [storedNight, records])
   // Plan 006 D4: the picked player when a log is reviewed, otherwise the remembered one.
   const historyGuid = hash === '#history' ? (review?.report.guid ?? rememberedGuid) : undefined
@@ -164,6 +170,10 @@ export function App() {
   const storedPull = route?.[2]
   const storedCard = useMemo(
     () => (stored && storedPull !== undefined ? buildCard({ ...stored, pull: Number(storedPull) }) : undefined),
+    [stored, storedPull],
+  )
+  const storedSimilar = useMemo(
+    () => (stored && storedPull !== undefined ? similarPull({ ...stored, pull: Number(storedPull) }) : undefined),
     [stored, storedPull],
   )
   const cardBoss = card
@@ -409,7 +419,7 @@ export function App() {
 
         {stored &&
           (storedCard ? (
-            <PullCard card={storedCard} prefix={stored.prefix} />
+            <PullCard card={storedCard} prefix={stored.prefix} similar={storedSimilar} />
           ) : (
             <Night summary={stored.summary} prefix={stored.prefix} {...folds} />
           ))}
@@ -553,7 +563,7 @@ export function App() {
           </p>
         )}
 
-        {step === 'reviewed' && !overlay && (card ? <PullCard card={card} prefix="" /> : summary && <Night summary={summary} prefix="" {...folds} />)}
+        {step === 'reviewed' && !overlay && (card ? <PullCard card={card} prefix="" similar={similar} /> : summary && <Night summary={summary} prefix="" {...folds} />)}
 
         {step === 'error' && !overlay && failure && <div class="card error">{messages[failure.code](failure, player?.name)}</div>}
       </main>

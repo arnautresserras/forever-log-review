@@ -60,7 +60,7 @@ Links: [ROADMAP](../ROADMAP.md) M8 · [WCL API facts](reference/wcl-api.md)
 | T07 | [Rows and notes as approved](tasks/T07-rows-and-notes.md) | M | done | T06 | no |
 | T08 | [Warcraft Logs login](tasks/T08-login.md) | M | agent-verified | — | live |
 | T09 | [Fetch and keep a comparison for the session](tasks/T09-session.md) | M | done | T07, T08 | no |
-| T10 | [The "Best similar kills" card](tasks/T10-card.md) | M | todo | T09 | live, human: Arnau |
+| T10 | [The "Best similar kills" card](tasks/T10-card.md) | M | agent-verified | T09 | live, human: Arnau |
 | T11 | [Their timeline under the pull's own](tasks/T11-their-timeline.md) | S | todo | T10 | human: Arnau |
 | T12 | [Privacy page, docs, live check and close-out](tasks/T12-close-out.md) | S | todo | T05, T10, T11 | live, human: Arnau |
 
