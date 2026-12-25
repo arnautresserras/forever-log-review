@@ -26,6 +26,8 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     needs: check
     runs-on: ubuntu-latest
+    env:
+      VITE_WCL_CLIENT_ID: ${{ vars.WCL_CLIENT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,6 +35,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Check the Warcraft Logs client ID is set
+        run: test -n "$VITE_WCL_CLIENT_ID" || { echo '::error::The repository variable WCL_CLIENT_ID is empty'; exit 1; }
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

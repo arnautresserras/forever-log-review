@@ -1,7 +1,7 @@
 ---
 id: T08
 title: Warcraft Logs login
-status: todo
+status: agent-verified
 size: M
 depends_on: []
 verifier: opus
@@ -56,4 +56,11 @@ none
 
 ## As built
 
+- Cancelling is the caller's: `login` takes an `AbortSignal`, because a closed popup can't be seen from the page.
+- `client()` returns an `api.ts` client whose `fetch` deletes the login on a 401, so `api.ts` is unchanged.
+- If the browser refuses to close the popup, it shows "You can close this window."
+- Nothing draws a login button before T10, so the live check calls `login` from the console.
+
 ## Verification log
+
+- 2026-12-25 PASS (opus), 0 gaps fixed; the live check waits for Arnau

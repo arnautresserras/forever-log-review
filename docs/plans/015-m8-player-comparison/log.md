@@ -33,6 +33,8 @@ History for this plan. Agents add to it; nobody reads it to do a task.
   spec's rules, not this comparison: moved to T05.
 - (T05, won't fix) Importing a schema 7 Deep Sub record without `pull.death_mark_waits` throws a plain `TypeError`, not `bad-record`. It takes a
   hand-damaged file, nothing is stored, and an import checks no other key of the pull but `cast_ids`.
+- (T08, won't fix) Two tabs of the app logging in at the same moment: the first answer ends the other tab's login as a wrong `state`. Trying
+  again works.
 
 ## Changes
 
