@@ -58,9 +58,9 @@ Links: [ROADMAP](../ROADMAP.md) M8 · [WCL API facts](reference/wcl-api.md)
 | T05 | [Softer Rupture line and Death Mark holds](tasks/T05-softer-verdicts.md) | M | done | — | no |
 | T06 | [Own item level](tasks/T06-item-level.md) | M | done | T05 | no |
 | T07 | [Rows and notes as approved](tasks/T07-rows-and-notes.md) | M | done | T06 | no |
-| T08 | [Warcraft Logs login](tasks/T08-login.md) | M | agent-verified | — | live |
+| T08 | [Warcraft Logs login](tasks/T08-login.md) | M | done | — | live |
 | T09 | [Fetch and keep a comparison for the session](tasks/T09-session.md) | M | done | T07, T08 | no |
-| T10 | [The "Best similar kills" card](tasks/T10-card.md) | M | agent-verified | T09 | live, human: Arnau |
+| T10 | [The "Best similar kills" card](tasks/T10-card.md) | M | done | T09 | live, human: Arnau |
 | T11 | [Their timeline under the pull's own](tasks/T11-their-timeline.md) | S | todo | T10 | human: Arnau |
 | T12 | [Privacy page, docs, live check and close-out](tasks/T12-close-out.md) | S | todo | T05, T10, T11 | live, human: Arnau |
 
@@ -75,4 +75,3 @@ Links: [ROADMAP](../ROADMAP.md) M8 · [WCL API facts](reference/wcl-api.md)
 | Question | Owner | Needed by |
 |---|---|---|
 | May the app show names, timelines and medians from public ranked kills? May it save a comparison in the user's browser? Until they permit it, [the terms](reference/wcl-api-terms.md) forbid saving | Arnau asked support@rpglogs.com on 2026-12-25 | no task waits for it; checked in T12 |
-| Register `http://localhost:5173/forever-log-review/`, the dev server's address, on the public client. It holds several URLs; the Pages one is registered, and `http://localhost:8765/` does not match the dev server | Arnau | T08's live check |

@@ -1,7 +1,7 @@
 ---
 id: T08
 title: Warcraft Logs login
-status: agent-verified
+status: done
 size: M
 depends_on: []
 verifier: opus
@@ -64,3 +64,4 @@ none
 ## Verification log
 
 - 2026-12-25 PASS (opus), 0 gaps fixed; the live check waits for Arnau
+- 2026-12-25 live check passed (Arnau), with T10's card

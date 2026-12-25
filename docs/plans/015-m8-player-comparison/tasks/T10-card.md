@@ -1,7 +1,7 @@
 ---
 id: T10
 title: The "Best similar kills" card
-status: agent-verified
+status: done
 size: M
 depends_on: [T09]
 verifier: default
@@ -72,3 +72,4 @@ A Deep Sub pull card ends with the approved "Best similar kills" card, working f
 
 - 2026-12-25 PASS (default model), 2 gaps fixed. The live and human checks wait for Arnau. The flow ran in a headless browser on the Chillhowl kill with a
   simulated login and cached answers: 5 kills, 30 rows, 9 notes.
+- 2026-12-25 live and human checks passed (Arnau)
