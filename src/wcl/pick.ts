@@ -30,8 +30,11 @@ function reviewedKey(player: string): string {
   return who(parts.slice(0, -2).join(' '), server, region)
 }
 
-/** Reads ranking pages, from 1, until it has 5 kills, reaches rank 2,000 or runs out. `read` is how many ranks it looked at. */
-export async function pickKills(nextPage: (page: number) => Promise<RankingsPage>, pull: Reviewed): Promise<{ picks: Pick[]; read: number }> {
+/** Reads ranking pages, from 1, until it has 5 kills, reaches rank 2,000 or runs out. `read` is how many ranks it looked at.
+ *  `onPage` hears the ranks read and kills found so far, before each page but the first. */
+export async function pickKills(
+  nextPage: (page: number) => Promise<RankingsPage>, pull: Reviewed, onPage?: (read: number, found: number) => void,
+): Promise<{ picks: Pick[]; read: number }> {
   // Whole milliseconds, so a kill exactly 15% off matches.
   const length = Math.round(pull.duration_s * 1000)
   const matches = (r: Ranking) =>
@@ -59,5 +62,6 @@ export async function pickKills(nextPage: (page: number) => Promise<RankingsPage
       if (picks.length === WANTED || read === MAX_RANK) return { picks, read }
     }
     if (!hasMorePages) return { picks, read }
+    onPage?.(read, picks.length)
   }
 }

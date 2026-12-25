@@ -3,6 +3,7 @@
   "encounters": {
     "Onyxia": {
       "name": "Onyxia",
+      "wcl_id": 251084,
       "abilities": {},
       "guide": {
         "Flame Breath": { "tag": "tank", "source": "https://wowforeverprogress.com/en/raids/onyxias-lair/onyxia" },

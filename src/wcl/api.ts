@@ -87,6 +87,20 @@ export interface Kill {
   events: WclEvent[]
 }
 
+/** What `kill` has read of a kill. Given back to it after a failure, it asks only for the rest. */
+export interface KillProgress {
+  report?: KillReport
+  events: WclEvent[]
+  /** Where the next page of events starts; null when all are read. */
+  next: number | null
+}
+
+interface KillReport {
+  startTime: number
+  fights: Fight[]
+  masterData: { actors: Actor[]; abilities: Ability[] }
+}
+
 const RANKINGS = `query ($encounter: Int!, $page: Int!) {
   worldData { encounter(id: $encounter) { characterRankings(className: "Rogue", specName: "Subtlety", page: $page) } }
 }`
@@ -120,6 +134,7 @@ async function query<T>({ fetch, token }: Client, text: string, variables: Recor
       method: 'POST',
       headers: { accept: 'application/json', 'content-type': 'application/json', authorization: `Bearer ${token}` },
       body: JSON.stringify({ query: text, variables }),
+      cache: 'no-store',
     })
     status = res.status
     if (status === 401) throw new WclError('auth', 'Warcraft Logs refused the login')
@@ -130,50 +145,94 @@ async function query<T>({ fetch, token }: Client, text: string, variables: Recor
     if (e instanceof WclError) throw e
     throw new WclError('unavailable', 'Warcraft Logs is not answering')
   }
-  if (body?.errors?.length) throw new WclError('refused', body.errors.map((e) => e.message).join('; '))
+  const errors = body?.errors
+  if (errors?.length) throw new WclError('refused', read(() => errors.map((e) => e.message).join('; ')))
   if (!body?.data) throw new WclError('unavailable', `Warcraft Logs answered HTTP ${status} without data`)
   return body.data
 }
+
+// Runs the code that reads an answer: an unexpected null or type in it is Warcraft Logs failing, not a bug here.
+function read<T>(reader: () => T): T {
+  try {
+    return reader()
+  } catch (e) {
+    if (e instanceof TypeError) throw new WclError('unavailable', `Warcraft Logs gave an unexpected answer: ${e.message}`)
+    throw e
+  }
+}
+
+function must(ok: boolean, what: string): void {
+  if (!ok) throw new TypeError(what)
+}
+
+const isNumber = (v: unknown) => typeof v === 'number'
+const isText = (v: unknown) => typeof v === 'string'
+
+// A hidden entry or one without a server is never picked, so the rest of it doesn't matter.
+const isRanking = (r: Ranking) => Boolean(r.hidden || !r.server ||
+  (isText(r.name) && isText(r.server.name) && isText(r.server.region) && isNumber(r.duration) && isNumber(r.startTime) &&
+    isText(r.report.code) && isNumber(r.report.fightID)))
 
 /** One page of Subtlety Rogue rankings, 100 entries, best first. */
 export async function rankings(client: Client, encounterId: number, page: number): Promise<RankingsPage> {
   const data = await query<{ worldData: { encounter: { characterRankings: RankingsPage | { error: string } } | null } }>(
     client, RANKINGS, { encounter: encounterId, page })
-  const answer = data.worldData.encounter?.characterRankings
-  if (!answer) throw new WclError('refused', `Warcraft Logs has no encounter ${encounterId}`)
-  if ('error' in answer) throw new WclError('refused', answer.error)
-  return answer
+  return read(() => {
+    const { encounter } = data.worldData
+    if (!encounter) throw new WclError('refused', `Warcraft Logs has no encounter ${encounterId}`)
+    const answer = encounter.characterRankings
+    if ('error' in answer) throw new WclError('refused', answer.error)
+    must(answer.rankings.every(isRanking) && typeof answer.hasMorePages === 'boolean', 'a ranking page without its fields')
+    return answer
+  })
 }
 
 /** Every fight of a report; trash has encounterID 0. */
 export async function fights(client: Client, code: string): Promise<Fight[]> {
-  const { reportData: { report } } = await query<{ reportData: { report: { fights: Fight[] } | null } }>(client, FIGHTS, { code })
-  if (!report) throw new WclError('refused', 'Warcraft Logs has no such report')
-  return report.fights
+  const data = await query<{ reportData: { report: { fights: Fight[] } | null } }>(client, FIGHTS, { code })
+  return read(() => {
+    const { report } = data.reportData
+    if (!report) throw new WclError('refused', 'Warcraft Logs has no such report')
+    must(Array.isArray(report.fights), 'no list of fights')
+    return report.fights
+  })
 }
 
 /** One player's events in one fight. `actor` is a player name or a report actor ID. */
-export async function kill(client: Client, code: string, fightID: number, actor: string | number): Promise<Kill> {
-  const { reportData: { report } } = await query<{ reportData: { report: {
-    startTime: number
-    fights: Fight[]
-    masterData: { actors: Actor[]; abilities: Ability[] }
-  } | null } }>(client, FIGHT, { code, fight: fightID })
-  const fight = report?.fights[0]
-  if (!report || !fight) throw new WclError('refused', `The report has no fight ${fightID}`)
-  const { actors, abilities } = report.masterData
+export async function kill(
+  client: Client, code: string, fightID: number, actor: string | number, progress: KillProgress = { events: [], next: null },
+): Promise<Kill> {
+  if (!progress.report) {
+    const data = await query<{ reportData: { report: KillReport | null } }>(client, FIGHT, { code, fight: fightID })
+    read(() => {
+      const { report } = data.reportData
+      const fight = report?.fights[0]
+      if (!report || !fight) throw new WclError('refused', `The report has no fight ${fightID}`)
+      must([report.startTime, fight.startTime, fight.endTime].every(isNumber), 'a fight without its times')
+      must(report.masterData.abilities.every((a) => isText(a.name)), 'an ability without a name')
+      must(report.masterData.actors.every((a) => isText(a.name)), 'an actor without a name')
+      playerId(report.masterData.actors, fight, actor)
+      progress.report = report
+      progress.next = fight.startTime
+    })
+  }
+  const { startTime, fights: [fight], masterData: { actors, abilities } } = progress.report as KillReport
   const player = playerId(actors, fight, actor)
 
-  const events: WclEvent[] = []
-  let start: number | null = fight.startTime
-  while (start !== null) {
-    const page: { reportData: { report: { events: { data: WclEvent[]; nextPageTimestamp: number | null } } } } =
-      await query(client, EVENTS, { code, fight: fightID, start, end: fight.endTime, source: player })
-    const { data, nextPageTimestamp } = page.reportData.report.events
-    for (const e of data) events.push(e)
-    start = nextPageTimestamp
+  while (progress.next !== null) {
+    const page = await query<{ reportData: { report: { events: { data: WclEvent[]; nextPageTimestamp: number | null } } | null } }>(
+      client, EVENTS, { code, fight: fightID, start: progress.next, end: fight.endTime, source: player })
+    read(() => {
+      const { report } = page.reportData
+      if (!report) throw new WclError('refused', 'Warcraft Logs has no such report')
+      const { data, nextPageTimestamp } = report.events
+      must(Array.isArray(data) && !data.includes(null as never), 'no list of events')
+      must(nextPageTimestamp === null || isNumber(nextPageTimestamp), 'no next page')
+      for (const e of data) progress.events.push(e)
+      progress.next = nextPageTimestamp
+    })
   }
-  return { reportStart: report.startTime, fight, actors, abilities, player, events }
+  return { reportStart: startTime, fight, actors, abilities, player, events: progress.events }
 }
 
 function playerId(actors: Actor[], fight: Fight, actor: string | number): number {
@@ -187,5 +246,5 @@ function playerId(actors: Actor[], fight: Fight, actor: string | number): number
 export async function pointsSpent(client: Client): Promise<number> {
   const data = await query<{ rateLimitData: { pointsSpentThisHour: number } }>(
     client, '{ rateLimitData { pointsSpentThisHour } }', {})
-  return data.rateLimitData.pointsSpentThisHour
+  return read(() => data.rateLimitData.pointsSpentThisHour)
 }

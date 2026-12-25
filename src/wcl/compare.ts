@@ -46,7 +46,7 @@ export interface Row {
 export interface Comparison {
   rows: Row[]
   /** The kills compared; `index` is the position in the kills given. */
-  used: { index: number; timeline: CastTimeline }[]
+  used: ({ index: number } & Side)[]
   /** The kills left out, with why. */
   dropped: { index: number; reason: string }[]
 }
@@ -86,7 +86,6 @@ export function compare(ours: Side, kills: Kill[], spec: ComparableSpec): Compar
   const until = ours.pull.kill ? undefined : ours.pull.duration_s
   const used: Comparison['used'] = []
   const dropped: Comparison['dropped'] = []
-  const sides: Side[] = []
   kills.forEach((kill, index) => {
     let converted: ReturnType<typeof toFacts>
     try {
@@ -106,10 +105,10 @@ export function compare(ours: Side, kills: Kill[], spec: ComparableSpec): Compar
       return
     }
     const timeline = spec.buildTimelines(facts, guid, rules)[0] as CastTimeline
-    sides.push({ pull: report.pulls[0], timeline })
-    used.push({ index, timeline })
+    used.push({ index, pull: report.pulls[0], timeline })
   })
 
+  const sides: Side[] = used
   const ourScore = scoreValues(ours, spec)
   const theirScores = sides.map((s) => scoreValues(s, spec))
   const score = Object.values(rules.spec.score.groups).flatMap((g) => Object.entries(g.items)).map(([item, r]) =>

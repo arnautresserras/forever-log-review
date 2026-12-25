@@ -1,7 +1,7 @@
 ---
 id: T09
 title: Fetch and keep a comparison for the session
-status: todo
+status: done
 size: M
 depends_on: [T07, T08]
 verifier: default
@@ -49,4 +49,12 @@ none
 
 ## As built
 
+- Starting another pull stops the running comparison, whose pull goes back to `idle`. What it had read is kept.
+- `kill` takes a progress object, so a retry goes on inside a half-read kill too. The events are let go once the comparison is done.
+- Refused rankings end as `failed` with `unavailable`, not `none`: they don't say that no kill matches.
+- `none` and `done` also hold the ranks read. `Comparison.used` in `compare.ts` now holds each kill's pull.
+- `session.logout()` also deletes the login, so T10 calls only that.
+
 ## Verification log
+
+- 2026-12-25 PASS (default model), 2 gaps fixed

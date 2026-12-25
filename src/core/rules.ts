@@ -10,6 +10,8 @@ export interface SharedRules {
 
 export interface EncounterRules {
   name: string
+  // Its ID on Warcraft Logs, when that is not the combat log's (plan 015 T09).
+  wcl_id?: number
   // The names of its boss units; the encounter's own name when absent (plan 011 D1).
   bosses?: string[]
   // Units whose time counts as add time, not boss time (plan 011 D3).
