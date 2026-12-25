@@ -1,7 +1,7 @@
 ---
 id: T04
 title: Gap table, mock and gate
-status: agent-verified
+status: done
 size: S
 depends_on: [T03]
 verifier: default
@@ -57,8 +57,9 @@ Arnau has seen real gaps on his own pulls and a mock of the card section, and ha
   own `PullCard`.
 - After the first ruling the mock was redone: a card of its own with INFO and WATCH notes. Arnau approved it on 2026-12-24.
 - The committed copy, `reference/design-similar-kills.html`, uses the synthetic sim log and invented kills, not the Chillhowl numbers: the API
-  terms do not allow publishing them. The remaining task files wait for RPGLogs' answer.
+  terms do not allow publishing them. The remaining tasks are T05–T12.
 
 ## Verification log
 
 2026-12-24 PASS (default model), 0 gaps fixed; human check pending
+2026-12-25 human check passed: Arnau ruled on all five points

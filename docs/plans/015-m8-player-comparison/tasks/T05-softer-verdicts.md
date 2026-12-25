@@ -4,7 +4,7 @@ title: Softer Rupture line and Death Mark holds
 status: todo
 size: M
 depends_on: []
-verifier: default
+verifier: opus
 ---
 
 # T05 — Softer Rupture line and Death Mark holds

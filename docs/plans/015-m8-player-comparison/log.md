@@ -8,7 +8,7 @@ History for this plan. Agents add to it; nobody reads it to do a task.
   `rules/classes/rogue.json` starts Assassination at 105709. Those points are not counted, so a build near a tie could be named
   wrongly. Not this plan's to fix.
 
-- (T01, open) A 200 answer with an unexpected null inside `data` throws a plain `TypeError`, not a `WclError`. The login task's
+- (T01, moved to T09) A 200 answer with an unexpected null inside `data` throws a plain `TypeError`, not a `WclError`. The login task's
   failure states must cover it.
 
 - (T02, checked) WCL gives a cast without a target, such as Sprint, the player's current target, and leaves out other units' deaths.
@@ -22,9 +22,9 @@ History for this plan. Agents add to it; nobody reads it to do a task.
   (Arnau): 70.7% became 4.9%, on both the log and WCL. Pulls saved before history schema 7 keep the old number until their log is dropped again.
 - (T02, open) The other metrics do not know free casts: `energy_wasted` still counts them, and so would Beast Mastery's affordable time,
   which reads mana.
-- (T03, open) Onyxia is 251084 on WCL and has another ID in the combat log, so its rankings need the ID mapped, and `toFacts` gives the
+- (T03, moved to T09) Onyxia is 251084 on WCL and has another ID in the combat log, so its rankings need the ID mapped, and `toFacts` gives the
   WCL one. Added to the after-gate list.
-- (T04, open) `compare` in `rules.json` lacks Greater Frenzy Potion, Superior Frenzy Potion and Ez-Thro Dynamite, so they show as casts per
+- (T04, moved to T07) `compare` in `rules.json` lacks Greater Frenzy Potion, Superior Frenzy Potion and Ez-Thro Dynamite, so they show as casts per
   minute. Raised at the gate.
 - (T04, open) The kills' median Rupture uptime is below 90% on all six gate pulls, so the "Low bleed uptime" FIX would fire for most of them.
   The threshold is not this plan's. Raised at the gate.

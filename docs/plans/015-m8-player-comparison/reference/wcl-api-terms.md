@@ -16,4 +16,8 @@ an agent, not legal advice. Section numbers are theirs.
 | 2a | Commercial use needs approval | Fine: the app earns nothing |
 | 2e | Respect the request limits | Fine: each user spends their own |
 
+Display (D7) goes ahead without waiting: 3a says the APIs are for enhancing websites and 6b asks for attribution, so 5d reads as a ban on cloning the
+site. Arnau accepted that risk on 2026-12-25. `no-cache` alone means "check before reusing", not "never store"; the ban on permanent copies is what
+keeps comparisons in memory.
+
 They invite questions about data use at support@rpglogs.com.
