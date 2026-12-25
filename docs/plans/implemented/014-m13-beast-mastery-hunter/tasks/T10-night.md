@@ -1,7 +1,7 @@
 ---
 id: T10
 title: Night summary and History
-status: agent-verified
+status: done
 size: S
 depends_on: [T09]
 verifier: default
@@ -56,3 +56,4 @@ number without a finding.
 ## Verification log
 
 - 2026-12-24 PASS (default model), 1 gap fixed
+- 2026-12-25 closed by Arnau; no separate result of the open checks was given

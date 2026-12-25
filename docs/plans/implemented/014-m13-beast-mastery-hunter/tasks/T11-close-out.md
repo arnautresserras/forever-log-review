@@ -1,7 +1,7 @@
 ---
 id: T11
 title: Start page, docs and close-out
-status: agent-verified
+status: done
 size: S
 depends_on: [T10]
 verifier: default
@@ -58,3 +58,4 @@ The app and its docs name all three specs, and the hunter has reviewed a log on 
 
 - 2026-12-24 FAIL (default model): criterion 2, `src/timeline.ts` named Feign Death in shared code
 - 2026-12-24 PASS (default model), 1 gap fixed
+- 2026-12-25 closed by Arnau; no separate result of the open checks was given

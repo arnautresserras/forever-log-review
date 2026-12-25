@@ -1,6 +1,6 @@
 # 015 Player comparison — see where the best similar kills beat your pull
 
-Links: [ROADMAP](../ROADMAP.md) M8 · [WCL API facts](reference/wcl-api.md)
+Links: [ROADMAP](../../ROADMAP.md) M8 · [WCL API facts](reference/wcl-api.md)
 
 ## Goal and done means
 
@@ -28,7 +28,7 @@ Links: [ROADMAP](../ROADMAP.md) M8 · [WCL API facts](reference/wcl-api.md)
 - `fixtures/` and `.env.local` exist only on Arnau's PC: T01–T07 run there, and every live check. Raw WCL answers are cached in `fixtures/wcl/`.
 - The repo is public: no player name, report code, token or client secret in code, tests, docs or commits.
 - WCL allows 1,000 points an hour per account. Scripts read the cache first.
-- [014](../014-m13-beast-mastery-hunter/) also changed the pull card. Its code is in; some of its human checks are open.
+- [014](../014-m13-beast-mastery-hunter/) also changed the pull card. It closed together with this plan.
 
 ## Decisions
 
@@ -62,7 +62,7 @@ Links: [ROADMAP](../ROADMAP.md) M8 · [WCL API facts](reference/wcl-api.md)
 | T09 | [Fetch and keep a comparison for the session](tasks/T09-session.md) | M | done | T07, T08 | no |
 | T10 | [The "Best similar kills" card](tasks/T10-card.md) | M | done | T09 | live, human: Arnau |
 | T11 | [Their timeline under the pull's own](tasks/T11-their-timeline.md) | S | done | T10 | human: Arnau |
-| T12 | [Privacy page, docs, live check and close-out](tasks/T12-close-out.md) | S | agent-verified | T05, T10, T11 | live, human: Arnau |
+| T12 | [Privacy page, docs, live check and close-out](tasks/T12-close-out.md) | S | done | T05, T10, T11 | live, human: Arnau |
 
 ## Risks to watch
 
@@ -74,4 +74,4 @@ Links: [ROADMAP](../ROADMAP.md) M8 · [WCL API facts](reference/wcl-api.md)
 
 | Question | Owner | Needed by |
 |---|---|---|
-| May the app show names, timelines and medians from public ranked kills? May it save a comparison in the user's browser? Until they permit it, [the terms](reference/wcl-api-terms.md) forbid saving | Arnau asked support@rpglogs.com on 2026-12-25 | no task waits for it; checked in T12 |
+| May the app show names, timelines and medians from public ranked kills? May it save a comparison in the user's browser? Until they permit it, [the terms](reference/wcl-api-terms.md) forbid saving | Arnau asked support@rpglogs.com on 2026-12-25 | no reply when this plan closed; now an open question in the roadmap |

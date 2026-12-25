@@ -143,12 +143,15 @@ History for the roadmap. Nobody reads it to do a task.
 - 2026-12-23: M12 done; [013](implemented/013-m12-enhancement-shaman/) moved to `implemented/`, after Arnau reported the live
   check passed. D8 now also stores each pull's spec and build (history schema 6). M12's outline is deleted; the scripts that still
   know one spec are named in `CLAUDE.md`.
-- 2026-12-24: M13 (Beast Mastery Hunter) added before M8 and planned as [014](014-m13-beast-mastery-hunter/): a guildmate asked for
+- 2026-12-24: M13 (Beast Mastery Hunter) added before M8 and planned as [014](implemented/014-m13-beast-mastery-hunter/): a guildmate asked for
   it, and M8 still waits on what the Warcraft Logs API offers.
-- 2026-12-24: M8 planned as [015](015-m8-player-comparison/), to be built after M13. Its open questions are answered: the Forever API
+- 2026-12-24: M8 planned as [015](implemented/015-m8-player-comparison/), to be built after M13. Its open questions are answered: the Forever API
   gives rankings and full events, a public client logs in from the browser without a secret, the reference is the 5 best-ranked
   Subtlety kills of similar length, wipes included, gaps are a WATCH outside the score, and names are shown, stored and exported. The
   "light version" from WCL's totals was dropped: events cost about 3 points a kill and let the app's own metrics measure both
   sides, which also gives M7 its base. M8's outline is deleted.
-- 2026-12-24: M13 in progress: [014](014-m13-beast-mastery-hunter/) is built, and waits for Arnau's check of the pages and the hunter's
+- 2026-12-24: M13 in progress: [014](implemented/014-m13-beast-mastery-hunter/) is built, and waits for Arnau's check of the pages and the hunter's
   review of a log on the live site.
+- 2026-12-25: M13 done; [014](implemented/014-m13-beast-mastery-hunter/) moved to `implemented/`. Arnau closed it.
+- 2026-12-25: M8 done; [015](implemented/015-m8-player-comparison/) moved to `implemented/`, after Arnau reported the live checks passed.
+  RPGLogs had not replied on showing or storing its data, so that is now an open question. D12 names what a comparison sends.

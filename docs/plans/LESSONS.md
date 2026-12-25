@@ -23,12 +23,19 @@
 - Moving metrics between modules reorders a stored pull's keys: promise the same keys and values, not the same bytes (012).
 - Reincarnation has no event in the log: the player just casts again after the death (013).
 - An aura can be up before the log starts: its first event is then a refresh, a stack change or a removal (013).
+- Read a service's terms before planning what to store or show: the ban on stored copies came after the gate and rewrote two decisions (015).
+- A boss can have another name in the log than in the guides, or another encounter ID on Warcraft Logs. Its rules then silently don't apply (015).
+- An aura can make abilities free, so resource metrics read as waste. Only "Energy capped" knows this; `energy_wasted` and Beast
+  Mastery's affordable time do not (015).
+- The rogue talent node 105708 is not counted in any tree, so a build near a tie could be named wrongly (015).
 
 ## What the verifier keeps finding
 
 - Regex criteria fail on their own wording: a pattern matched a field the task itself required (007, 008).
 - A close-out criterion that says "every task is done" includes the close-out itself (007).
 - A pull that is left out needs a test for each place it must not appear, such as the unclassified panel (009).
+- "The other specs' goldens do not change" fails on a schema bump: every stored record carries the schema number (015).
+- A privacy sentence that says "nothing is sent" when one field is: name the exception (015).
 
 ## What the owner sends back
 

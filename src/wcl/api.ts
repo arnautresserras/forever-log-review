@@ -1,5 +1,5 @@
 // The Warcraft Logs queries. Runs in the browser and in Node, so it uses neither's own APIs.
-// Measured facts about the API: docs/plans/015-m8-player-comparison/reference/wcl-api.md.
+// Measured facts about the API: docs/plans/implemented/015-m8-player-comparison/reference/wcl-api.md.
 export const WCL_HOST = 'https://forever.warcraftlogs.com'
 
 export type WclErrorCode = 'auth' | 'limit' | 'unavailable' | 'refused'

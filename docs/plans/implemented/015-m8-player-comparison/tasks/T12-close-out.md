@@ -1,7 +1,7 @@
 ---
 id: T12
 title: Privacy page, docs, live check and close-out
-status: agent-verified
+status: done
 size: S
 depends_on: [T05, T10, T11]
 verifier: opus
@@ -58,4 +58,5 @@ After Arnau has set the repository variable `WCL_CLIENT_ID`, registered the Page
 
 ## Verification log
 
-- 2026-12-25 PASS (opus), 3 gaps fixed. Live and human checks open.
+- 2026-12-25 PASS (opus), 3 gaps fixed
+- 2026-12-25 live checks pass (Arnau), and Arnau closed the task

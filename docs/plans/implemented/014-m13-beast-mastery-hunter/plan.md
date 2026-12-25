@@ -1,6 +1,6 @@
 # 014 Beast Mastery Hunter — a guildmate gets a scored review of their ranged pulls
 
-Links: [ROADMAP](../ROADMAP.md) M13 · follows the pattern of [013](../implemented/013-m12-enhancement-shaman/)
+Links: [ROADMAP](../../ROADMAP.md) M13 · follows the pattern of [013](../013-m12-enhancement-shaman/)
 
 ## Goal and done means
 
@@ -64,9 +64,9 @@ Links: [ROADMAP](../ROADMAP.md) M13 · follows the pattern of [013](../implement
 | T06 | [Findings and score](tasks/T06-findings-score.md) | M | done | T05 | no |
 | T07 | [Feigns in the shared views](tasks/T07-feign-views.md) | S | done | T02 | no |
 | T08 | [Hunter timeline](tasks/T08-timeline.md) | M | done | T06, T07 | no |
-| T09 | [Pull card and registration](tasks/T09-card.md) | M | agent-verified | T08 | human: Arnau, before any push |
-| T10 | [Night summary and History](tasks/T10-night.md) | S | agent-verified | T09 | human: Arnau |
-| T11 | [Start page, docs and close-out](tasks/T11-close-out.md) | S | agent-verified | T10 | live: the hunter, on the site |
+| T09 | [Pull card and registration](tasks/T09-card.md) | M | done | T08 | human: Arnau, before any push |
+| T10 | [Night summary and History](tasks/T10-night.md) | S | done | T09 | human: Arnau |
+| T11 | [Start page, docs and close-out](tasks/T11-close-out.md) | S | done | T10 | live: the hunter, on the site |
 
 ## Risks to watch
 

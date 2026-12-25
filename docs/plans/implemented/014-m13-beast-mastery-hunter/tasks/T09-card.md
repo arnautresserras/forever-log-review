@@ -1,7 +1,7 @@
 ---
 id: T09
 title: Pull card and registration
-status: agent-verified
+status: done
 size: M
 depends_on: [T08]
 verifier: default
@@ -80,3 +80,4 @@ Dropping the hunter's log in the app reviews, saves and shows the Beast Mastery 
 ## Verification log
 
 - 2026-12-24 PASS (default model), 0 gaps
+- 2026-12-25 closed by Arnau; no separate result of the open checks was given
