@@ -71,10 +71,11 @@ wrong the review produces confident false findings.
 | M12 | Enhancement Shaman | Gebe drops a log and gets a scored review of the pulls played as Enhancement | done | [013](implemented/013-m12-enhancement-shaman/) | M11 |
 | M13 | Beast Mastery Hunter | A guildmate drops a log and gets a scored review of their ranged hunter pulls | done | [014](implemented/014-m13-beast-mastery-hunter/) | M11 |
 | M8 | Player comparison | A pull is compared against top rogues on the same fight, showing where they did better | done | [015](implemented/015-m8-player-comparison/) | M9, M13 |
+| M14 | Comparison for Enhancement and Beast Mastery | The "Best similar kills" card works on Enhancement and Beast Mastery pulls | planned | [016](016-m14-comparison-other-specs/) | M8, M12, M13 |
 | M10 | Encounter mechanics | Pulls are also judged on interrupts, avoidable debuffs and damage into immunity | outline | — | M9 |
 | M7 | WCL report import | A public Warcraft Logs report link reviews like a dropped log | outline | — | M8 |
 
-Rows are in the order they are planned: M10, M7.
+Rows are in the order they are planned: M14, M10, M7.
 
 Status values: `outline`, `planned`, `in-progress`, `done`, `cut`.
 

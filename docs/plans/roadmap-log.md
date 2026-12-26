@@ -155,3 +155,5 @@ History for the roadmap. Nobody reads it to do a task.
 - 2026-12-25: M13 done; [014](implemented/014-m13-beast-mastery-hunter/) moved to `implemented/`. Arnau closed it.
 - 2026-12-25: M8 done; [015](implemented/015-m8-player-comparison/) moved to `implemented/`, after Arnau reported the live checks passed.
   RPGLogs had not replied on showing or storing its data, so that is now an open question. D12 names what a comparison sends.
+- 2026-12-26: M14 added and planned as [016](016-m14-comparison-other-specs/), ahead of M10 and M7: the comparison of M8 for the other
+  two specs, which plan 015 had left to a later milestone.
