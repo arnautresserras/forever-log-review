@@ -126,6 +126,9 @@ export interface SpecModule<P extends SharedPull = SharedPull, S extends BaseRul
   findings: FindingDefs<P, S>
   // The damage shown, when it is more than the player's own hits: DPS while alive, and each source's % of it.
   damage?: (p: P) => { dps: number; share: Record<string, number> }
+  // The value of each of its rules' `compare.extras`, null when unknown. A `kill` comes from Warcraft Logs, which can lack
+  // what the player's `own` log has.
+  extras?: (p: P, rules: Rules<S>, side: 'own' | 'kill') => Record<string, number | null>
   summary: SummaryContent<P, S>
   card: CardContent<P, S>
   timeline: (p: P, tl: T, rules: Rules<S>) => TimelineContent

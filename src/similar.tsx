@@ -2,7 +2,7 @@
 import type { ComponentChildren } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Report, SharedPull } from './core/shared.ts'
-import { and, f1, plural } from './format.ts'
+import { and, f1, pct1, plural } from './format.ts'
 import { pullKey } from './history.ts'
 import { Spell, TierChip } from './icon.tsx'
 import type { Spec } from './specs/spec.ts'
@@ -219,12 +219,15 @@ const Kills = ({ kills }: { kills: ComparedKill[] }) => (
   </div>
 )
 
+const extraOf = (r: Row, { rules }: ComparableSpec) => (r.kind === 'extra' ? rules.spec.compare.extras[r.key] : undefined)
 const isUse = (r: Row) => r.kind === 'consumable' || r.kind === 'item'
 
 // How a row's values read; a null is "—".
-function formatOf(row: Row, { rules, card }: ComparableSpec): (v: number | null) => string {
+function formatOf(row: Row, spec: ComparableSpec): (v: number | null) => string {
+  const { rules, card } = spec
   const group = Object.entries(rules.spec.score.groups).find(([, g]) => row.kind === 'score' && row.key in g.items)?.[0]
-  const format = group !== undefined ? card.scoreFormats[group][row.key] : isUse(row) ? (v: number) => v.toFixed(0) : f1
+  const format = group !== undefined ? card.scoreFormats[group][row.key]
+    : extraOf(row, spec)?.unit === '%' ? pct1 : isUse(row) ? (v: number) => v.toFixed(0) : f1
   return (v) => (v === null ? '—' : format(v))
 }
 
@@ -233,7 +236,11 @@ function rangeOf(row: Row, spec: ComparableSpec): string {
   return min === max ? min : `${min}–${max}`
 }
 
-function nameOf(row: Row, { rules }: ComparableSpec): { label: string; icon: string } {
+function nameOf(row: Row, spec: ComparableSpec): { label: string; icon: string } {
+  const { rules } = spec
+  const extra = extraOf(row, spec)
+  // As the score items' labels: a % is on the value, any other unit in the label.
+  if (extra) return { label: extra.unit === '%' ? extra.label : `${extra.label}, ${extra.unit}`, icon: extra.icon }
   if (row.kind === 'boss_dps') return { label: 'Boss DPS', icon: 'Melee' }
   if (row.kind === 'item_level') return { label: 'Item level', icon: rules.spec.class }
   if (row.kind === 'score') return Object.values(rules.spec.score.groups).flatMap((g) => Object.entries(g.items)).find(([key]) => key === row.key)![1]
@@ -268,16 +275,17 @@ function Notes({ notes, n, spec }: { notes: Note[]; n: number; spec: ComparableS
   )
 }
 
-const GROUPS: { title: string; kinds: RowKind[] }[] = [
-  { title: 'Gameplay', kinds: ['score'] },
+// An extra's group depends on whether it is judged.
+const GROUPS: { title: string; kinds: RowKind[]; extras?: 'judged' | 'context' }[] = [
+  { title: 'Gameplay', kinds: ['score'], extras: 'judged' },
   { title: 'Casts per minute', kinds: ['casts'] },
   { title: 'Cooldowns, times used', kinds: ['item'] },
   { title: 'Consumables, times used', kinds: ['consumable'] },
-  { title: 'Context, not judged', kinds: ['boss_dps', 'item_level'] },
+  { title: 'Context, not judged', kinds: ['boss_dps', 'item_level'], extras: 'context' },
 ]
 
-const worseThanAll = ({ kind, pull, min, max, better }: Row) =>
-  kind === 'score' && pull !== null && min !== null && max !== null && (better === 'up' ? pull < min : pull > max)
+const worseThanAll = ({ kind, pull, min, max, better }: Row, extra: ReturnType<typeof extraOf>) =>
+  (kind === 'score' || extra?.judged) && pull !== null && min !== null && max !== null && (better === 'up' ? pull < min : pull > max)
 
 function Rows({ rows, n, spec }: { rows: Row[]; n: number; spec: ComparableSpec }) {
   // A slot that does not show in its own name what it counts.
@@ -302,21 +310,25 @@ function Rows({ rows, n, spec }: { rows: Row[]; n: number; spec: ComparableSpec 
               <th scope="col" class="plot" aria-label="Chart" />
             </tr>
           </thead>
-          {GROUPS.map(({ title, kinds }) => {
-            const own = rows.filter((r) => kinds.includes(r.kind))
+          {GROUPS.map(({ title, kinds, extras }) => {
+            const own = rows.filter((r) => {
+              const extra = extraOf(r, spec)
+              return extra ? extras === (extra.judged ? 'judged' : 'context') : kinds.includes(r.kind)
+            })
             return own.length > 0 && (
               <tbody key={title}>
                 <tr><th scope="rowgroup" colSpan={6}>{title}</th></tr>
                 {own.map((r) => {
                   const { label, icon } = nameOf(r, spec)
                   const format = formatOf(r, spec)
+                  const extra = extraOf(r, spec)
                   return (
                     <tr key={r.kind + r.key}>
                       <th scope="row" class="left"><Spell name={icon}>{label}</Spell></th>
-                      <td class={`num${worseThanAll(r) ? ' bad' : ''}`}>{format(r.pull)}</td>
+                      <td class={`num${worseThanAll(r, extra) ? ' bad' : ''}`}>{format(r.pull)}</td>
                       <td class="num">{format(r.median)}</td>
                       <td class="num muted nowrap">{rangeOf(r, spec)}</td>
-                      <td class="num muted nowrap">{(r.kind === 'casts' || isUse(r)) && `${r.kills} of ${n}`}</td>
+                      <td class="num muted nowrap">{(r.kind === 'casts' || isUse(r) || (extra && r.kills < n)) && `${r.kills} of ${n}`}</td>
                       <td class="plot"><Plot row={r} spec={spec} /></td>
                     </tr>
                   )

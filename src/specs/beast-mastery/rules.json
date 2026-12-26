@@ -51,7 +51,13 @@
     "slots": {
       "Racial": { "icon": "Blood Fury", "casts": ["Blood Fury", "Eureka!", "Elune's Light"] }
     },
-    "steps": { "score": {}, "casts": {} },
+    "extras": {
+      "pet_idle_per_min": { "label": "Pet idle", "icon": "Pet", "unit": "s per minute", "better": "down", "judged": true },
+      "aimed_idle_per_min": { "label": "Aimed Shot unused", "icon": "Aimed Shot", "unit": "s per minute", "better": "down", "judged": true },
+      "pet_hawk_damage_pct": { "label": "Pet and hawk damage", "icon": "Pet", "unit": "%", "better": "up", "judged": false },
+      "hunters_mark_uptime": { "label": "Hunter's Mark uptime", "icon": "Hunter's Mark", "unit": "%", "better": "up", "judged": false }
+    },
+    "steps": { "score": {}, "casts": {}, "extra": {} },
     "cast_at_all": [],
     "used_at_all": []
   },

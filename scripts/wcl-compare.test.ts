@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import type { Kill, WclEvent } from '../src/wcl/api.ts'
 import { compare, notes, type CastTimeline, type ComparableSpec, type Comparison, type Row, type RowKind, type Side } from '../src/wcl/compare.ts'
 import { toFacts } from '../src/wcl/facts.ts'
-import { loadRules, loadSpec } from './rules.ts'
+import {
+  loadBeastMasteryRules, loadBeastMasterySpec, loadEnhancementRules, loadEnhancementSpec, loadRules, loadSpec,
+} from './rules.ts'
 
 const ME = 1
 const BOSS = 2
@@ -47,11 +49,11 @@ function kill({ seconds = 120, casts = [], debuffs = [], damage = 1000, node = S
   }
 }
 
-function side(k: Kill): Side {
-  const { facts, guid } = toFacts(k, rules.spec.compare.wcl)
+function side(k: Kill, of = spec): Side {
+  const { facts, guid } = toFacts(k, of.rules.spec.compare.wcl)
   return {
-    pull: spec.buildReport(facts, guid, rules).pulls[0],
-    timeline: spec.buildTimelines(facts, guid, rules)[0] as CastTimeline,
+    pull: of.buildReport(facts, guid, of.rules).pulls[0],
+    timeline: of.buildTimelines(facts, guid, of.rules)[0] as CastTimeline,
   }
 }
 const run = (ours: Shape, ...theirs: Shape[]) => compare(side(kill(ours)), theirs.map(kill), spec)
@@ -220,6 +222,106 @@ describe('notes', () => {
     const c = run({ casts: hemos(4) }, { casts: [...hemos(10), [60, 'Premeditation'], [70, 'Restore Energy']] })
     expect(notes(c, spec).filter((n) => n.row.kind !== 'score').map((n) => [n.tier, n.row.key]))
       .toEqual([['WATCH', 'Hemorrhage'], ['WATCH', 'Premeditation'], ['INFO', 'Restore Energy']])
+  })
+})
+
+describe('extras', () => {
+  const PET = 30
+  const HAWK = 31
+  const MATE = 11
+  const enhancementRules = loadEnhancementRules()
+  const beastMasteryRules = loadBeastMasteryRules()
+  const enhancement: ComparableSpec = { ...loadEnhancementSpec(enhancementRules), rules: enhancementRules }
+  const beastMastery: ComparableSpec = { ...loadBeastMasterySpec(beastMasteryRules), rules: beastMasteryRules }
+  const IDS: Record<string, number> = {
+    Stormstrike: 17364, Flurry: 16280, 'Windfury Attack': 10610, 'Aimed Shot': 20904, 'Summon Hawk': 1293248, "Hunter's Mark": 14325, 'Auto Shot': 75,
+  }
+
+  type Event = [t: number, type: string, spell: string | null, fields?: object]
+  /** A two-minute kill in the spec's build, in which the player hits for 1000 at the pull. A null spell is Melee. */
+  function made(node: number, events: Event[], raid: Event[] = []): Kill {
+    const k = kill({ node })
+    const event = ([t, type, spell, fields]: Event): WclEvent =>
+      ({ timestamp: 100_000 + t * 1000, type, sourceID: ME, targetID: BOSS, abilityGameID: spell === null ? 1 : IDS[spell], ...fields })
+    const owned = { subType: '', server: null, petOwner: ME, type: 'Pet' }
+    k.actors.push({ ...owned, id: PET, name: 'Testpet' }, { ...owned, id: HAWK, name: 'Hawk' }, { ...owned, id: MATE, name: 'Testmate', type: 'Player', petOwner: null })
+    k.abilities.push(...Object.entries(IDS).map(([name, gameID]) => ({ gameID, name })))
+    return { ...k, events: [...k.events, ...events.map(event)].sort((a, b) => a.timestamp - b.timestamp), raidEvents: raid.map(event) }
+  }
+  const cast = (t: number, spell: string, mana = 500): Event => [t, 'cast', spell, { resourceActor: 1, classResources: [{ type: 0, amount: mana, max: 1000 }] }]
+  const shaman = (...args: [Event[], Event[]?]) => made(104740, ...args)
+  const hunter = (...args: [Event[], Event[]?]) => made(104960, ...args)
+  const extra = (of: ComparableSpec, key: string, ours: Kill, ...theirs: Kill[]) => find(compare(side(ours, of), theirs, of), 'extra', key)
+
+  it('has the longest Stormstrike hold, unknown without two casts', () => {
+    const cd = enhancementRules.spec.cooldowns_s.Stormstrike
+    const held = (...holds: number[]) => shaman(holds.reduce<Event[]>((all, h) => [...all, cast(all.at(-1)![0] + cd + h, 'Stormstrike')], [cast(1, 'Stormstrike')]))
+    expect(extra(enhancement, 'stormstrike_longest_hold_s', held(3, 9, 1), held(2), held(4, 1), held()))
+      .toEqual({ kind: 'extra', key: 'stormstrike_longest_hold_s', pull: 9, median: 3, min: 2, max: 4, kills: 2, better: 'down' })
+  })
+
+  it("has the longest Windfury gap, without the kills that had no procs but with the pull's own (D4)", () => {
+    const procs = (...ts: number[]) => shaman([], ts.map((t) => [t, 'damage', 'Windfury Attack', { sourceID: MATE, amount: 90 }]))
+    const theirs = [procs(30, 60), procs(), procs(40, 80)]
+    expect(extra(enhancement, 'windfury_longest_gap_s', procs(), ...theirs)).toMatchObject({ pull: 120, median: 50, min: 40, max: 60, kills: 2 })
+    expect(extra(enhancement, 'windfury_longest_gap_s', procs(50), procs())).toMatchObject({ pull: 70, median: null, kills: 0 })
+  })
+
+  it('has Flurry uptime and the mana at the end', () => {
+    const flurry = (t: number) => shaman([[t, 'applybuff', 'Flurry', { targetID: ME }]])
+    expect(extra(enhancement, 'flurry_uptime', flurry(60), flurry(30), flurry(90))).toMatchObject({ pull: 50, median: 50, min: 25, max: 75, better: 'up' })
+    const mana = (end: number) => shaman([cast(1, 'Stormstrike', 900), cast(60, 'Stormstrike', end)])
+    expect(extra(enhancement, 'mana_end_pct', mana(100), mana(300), shaman([]))).toMatchObject({ pull: 10, median: 30, kills: 1 })
+  })
+
+  // The first swing does all the damage; the others miss, every 2 s until `to`.
+  const pet = (to: number, amount = 2000): Event[] =>
+    Array.from({ length: to / 2 + 1 }, (_, i) => [i * 2, 'damage', null, { sourceID: PET, amount: i ? 0 : amount }])
+
+  it('has pet idle time per minute, unknown without a pet', () => {
+    expect(extra(beastMastery, 'pet_idle_per_min', hunter(pet(60)), hunter(pet(120)), hunter(pet(100)), hunter([])))
+      .toMatchObject({ pull: 30, median: 5, min: 0, max: 10, kills: 2, better: 'down' })
+  })
+
+  it('has Aimed Shot unused per minute, as its finding measures it', () => {
+    const { cooldowns_s, aimed_shot } = beastMasteryRules.spec
+    const shots = (...ts: number[]) => hunter([[0, 'cast', 'Auto Shot', { resourceActor: 1, classResources: [{ type: 0, amount: aimed_shot.top_mana, max: 5000 }] }],
+      ...ts.map((t): Event => [t, 'cast', 'Aimed Shot', { resourceActor: 1, classResources: [{ type: 0, amount: aimed_shot.top_mana, max: 5000 }] }])])
+    expect(extra(beastMastery, 'aimed_idle_per_min', shots(), shots(0))).toMatchObject({ pull: 60, median: (120 - cooldowns_s['Aimed Shot']) / 2, better: 'down' })
+    const { pull } = side(shots(), beastMastery)
+    const report = { ...beastMastery.buildReport(...Object.values(toFacts(shots(), beastMasteryRules.spec.compare.wcl)) as [never, never], beastMasteryRules), pulls: [pull] }
+    expect(beastMastery.buildFindings(report, beastMasteryRules).find((f) => f.kind === 'aimed-idle')?.value).toBe(60)
+  })
+
+  it("has the pet's and the hawks' damage together", () => {
+    const hawk: Event[] = [[5, 'summon', 'Summon Hawk', { targetID: HAWK }], [6, 'damage', null, { sourceID: HAWK, amount: 1000 }]]
+    expect(extra(beastMastery, 'pet_hawk_damage_pct', hunter([...pet(120), ...hawk]), hunter(pet(120, 1000)))).toMatchObject({ pull: 75, median: 50 })
+  })
+
+  it("has Hunter's Mark uptime, unknown for a kill without an event of it", () => {
+    const marked = (...ts: number[]) => hunter([], ts.map((t) => [t, 'applydebuff', "Hunter's Mark", { sourceID: MATE }]))
+    expect(extra(beastMastery, 'hunters_mark_uptime', marked(60), marked(30), marked())).toMatchObject({ pull: 50, median: 75, kills: 1 })
+    expect(extra(beastMastery, 'hunters_mark_uptime', marked(), marked())).toMatchObject({ pull: 0, median: null, kills: 0 })
+  })
+
+  it.each([['enhancement', enhancement], ['beast-mastery', beastMastery]])('come judged after the score and the rest last, and only judged ones give a note: %s', (_, of) => {
+    const { extras } = of.rules.spec.compare
+    const c = compare(side(of === enhancement ? shaman([]) : hunter([]), of), [], of)
+    const judged = Object.keys(extras).filter((k) => extras[k].judged)
+    const context = Object.keys(extras).filter((k) => !extras[k].judged)
+    expect([judged.length, context.length]).toEqual([2, 2])
+    const order = c.rows.filter((r) => r.kind !== 'score')
+    expect(order.map((r) => r.key || r.kind)).toEqual([...judged, 'boss_dps', 'item_level', ...context])
+
+    const rows = order.filter((r) => r.kind === 'extra').map((r) => ({ ...r, ...(r.better === 'down' ? { pull: 90, median: 1 } : { pull: 1, median: 90 }), kills: 5 }))
+    const steps = { ...of.rules.spec.compare.steps, extra: Object.fromEntries(judged.map((k) => [k, [5, 10]])) }
+    const stepped = { ...of, rules: { ...of.rules, spec: { ...of.rules.spec, compare: { ...of.rules.spec.compare, steps } } } }
+    expect(notes({ ...c, rows }, stepped).map((n) => [n.tier, n.row.key])).toEqual(judged.map((k) => ['WATCH', k]))
+    expect(notes({ ...c, rows }, of)).toEqual([])
+  })
+
+  it.each([spec, enhancement, beastMastery])('have steps only when judged: $id', ({ rules: { spec: { compare: { extras, steps } } } }) => {
+    expect(Object.keys(steps.extra).filter((k) => !extras[k]?.judged)).toEqual([])
   })
 })
 

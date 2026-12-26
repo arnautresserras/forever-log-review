@@ -17,8 +17,10 @@ export interface CompareRules {
   items: string[]
   /** Casts that count as one row. */
   slots: Record<string, { icon: string; casts: string[] }>
-  /** How far behind the median a row gives an INFO and a WATCH, `[info, watch]` by row key. */
-  steps: { score: Record<string, number[]>; casts: Record<string, number[]> }
+  /** The spec's own rows besides its score items, valued by its `extras` hook. One not judged is context. */
+  extras: Record<string, { label: string; icon: string; unit: string; better: 'up' | 'down'; judged: boolean }>
+  /** How far behind the median a row gives an INFO and a WATCH, `[info, watch]` by row key. Only a judged extra may have one. */
+  steps: { score: Record<string, number[]>; casts: Record<string, number[]>; extra: Record<string, number[]> }
   /** Casts noted when most kills cast them and the pull did at most half as often. */
   cast_at_all: string[]
   /** Consumables and items noted when most kills used them and the pull did not. */
@@ -29,11 +31,11 @@ export type ComparableSpec = Omit<Spec, 'rules'> & { rules: Rules<BaseRules & { 
 export interface CastTimeline extends SharedTimeline { casts: { t: number; spell: string }[] }
 export interface Side<T extends CastTimeline = CastTimeline> { pull: SharedPull; timeline: T }
 
-export type RowKind = 'score' | 'casts' | 'boss_dps' | 'item_level' | 'consumable' | 'item'
+export type RowKind = 'score' | 'extra' | 'casts' | 'boss_dps' | 'item_level' | 'consumable' | 'item'
 
 export interface Row {
   kind: RowKind
-  /** A score item's key, a spell name or a slot's; '' where the kind has one row. */
+  /** A score item's or an extra's key, a spell name or a slot's; '' where the kind has one row. */
   key: string
   /** Null when it can't be known, or doesn't apply. */
   pull: number | null
@@ -117,7 +119,12 @@ export function compare(ours: Side, kills: Kill[], spec: ComparableSpec): Compar
   const score = Object.values(rules.spec.score.groups).flatMap((g) => Object.entries(g.items)).map(([item, r]) =>
     row('score', item, ourScore.get(item) ?? null, theirScores.map((s) => s.get(item) ?? null), r.baseline > r.zero ? 'up' : 'down'))
 
-  const { consumables, items, slots } = rules.spec.compare
+  const { consumables, items, slots, extras } = rules.spec.compare
+  const ourExtras = spec.extras?.(ours.pull, rules, 'own') ?? {}
+  const theirExtras = sides.map((s) => spec.extras?.(s.pull, rules, 'kill') ?? {})
+  const extraRows = (judged: boolean) => Object.entries(extras).filter(([, e]) => e.judged === judged).map(([key, e]) =>
+    row('extra', key, ourExtras[key] ?? null, theirExtras.map((v) => v[key] ?? null), e.better))
+
   const castsOf = (name: string) => slots[name]?.casts ?? [name]
   const byUse = new Set([...consumables, ...items].flatMap(castsOf))
   const cast = [...new Set([ours, ...sides].flatMap((s) => Object.keys(s.pull.casts)))]
@@ -129,6 +136,7 @@ export function compare(ours: Side, kills: Kill[], spec: ComparableSpec): Compar
   return {
     rows: [
       ...score,
+      ...extraRows(true),
       ...cast.filter((s) => !byUse.has(s)).map((s) =>
         row('casts', s, perMinute(ours, s), sides.map((side) => perMinute(side, s)), null, casters(s)))
         // A spell neither the pull nor most of the kills cast says nothing.
@@ -137,6 +145,7 @@ export function compare(ours: Side, kills: Kill[], spec: ComparableSpec): Compar
       ...usage('consumable', consumables),
       row('boss_dps', '', shownDamage(ours.pull, spec).dps, sides.map((s) => shownDamage(s.pull, spec).dps), 'up'),
       row('item_level', '', ours.pull.item_level, sides.map((s) => s.pull.item_level), 'up'),
+      ...extraRows(false),
     ],
     used,
     dropped,
@@ -152,7 +161,7 @@ function tierOf(row: Row, kills: number, rules: CompareRules): Note['tier'] | nu
     return pull === 0 ? 'WATCH' : 'INFO'
   }
   if (kind === 'consumable' || kind === 'item') return rules.used_at_all.includes(key) && most && pull === 0 ? 'INFO' : null
-  const steps = kind === 'score' || kind === 'casts' ? rules.steps[kind][key] : undefined
+  const steps = kind === 'score' || kind === 'casts' || kind === 'extra' ? rules.steps[kind][key] : undefined
   if (!steps) return null
   // 0.8 - 0.7 is just under 0.1, and a step is reached at exactly its value.
   const behind = (row.better === 'down' ? pull - median : median - pull) + 1e-9

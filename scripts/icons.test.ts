@@ -34,11 +34,11 @@ test.each([
   ['deep-sub', loadRules().spec.compare],
   ['enhancement', enhancement.compare],
   ['beast-mastery', beastMastery.compare],
-])('every name the %s comparison counts or shows has one', (_id, { consumables, items, slots, steps, cast_at_all, used_at_all }) => {
+])('every name the %s comparison counts or shows has one', (_id, { consumables, items, slots, extras, steps, cast_at_all, used_at_all }) => {
   const names = [
     ...Object.values(slots).flatMap((s) => [s.icon, ...s.casts]),
     ...[...consumables, ...items, ...used_at_all].filter((n) => !(n in slots)),
-    ...Object.keys(steps.casts), ...cast_at_all,
+    ...Object.keys(steps.casts), ...cast_at_all, ...Object.values(extras).map((e) => e.icon),
   ]
   expect(names.filter((n) => !(n in icons))).toEqual([])
 })

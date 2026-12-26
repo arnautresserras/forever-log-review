@@ -18,6 +18,13 @@ export const enhancement: SpecModule<OwnPull, SpecRules, Timeline> = {
   buildFindings,
   scorePull,
   findings,
+  extras: (p, _rules, side) => ({
+    stormstrike_longest_hold_s: p.stormstrike_holds.length ? Math.max(...p.stormstrike_holds.map((h) => h.held_s)) : null,
+    // A kill whose raid had no Windfury Totem would stretch the range to its whole length (plan 016 D4).
+    windfury_longest_gap_s: p.boss_s > 0 && (side === 'own' || p.windfury.procs > 0) ? p.windfury.longest_gap_s : null,
+    flurry_uptime: p.boss_s > 0 ? p.self_uptime_pct.Flurry : null,
+    mana_end_pct: p.mana.end_pct,
+  }),
   summary: {
     kpis: (pulls) => {
       const holds = pulls.flatMap((p) => p.maelstrom_holds.map((h) => h.held_s))

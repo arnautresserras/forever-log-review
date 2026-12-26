@@ -44,7 +44,7 @@ export async function cached<T>(name: string, get: (client: Client) => Promise<T
 export interface CacheSpec { id: string; wcl: CompareRules['wcl'] }
 
 // Deep Sub's names have no spec: they are those of the answers cached before there were others.
-const prefix = (spec: CacheSpec) => (spec.id === 'deep-sub' ? '' : `${spec.id}-`)
+export const prefix = (spec: CacheSpec) => (spec.id === 'deep-sub' ? '' : `${spec.id}-`)
 
 export const cachedRankings = (spec: CacheSpec, encounter: number, page: number): Promise<RankingsPage> =>
   cached(`rankings-${prefix(spec)}${encounter}-${page}`, (client) => rankings(client, spec.wcl, encounter, page))

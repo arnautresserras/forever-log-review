@@ -1,14 +1,17 @@
-// Compares one Deep Sub pull of a local log with the best similar kills on Warcraft Logs (plan 015 T03).
+// Compares one pull of a local log with the best similar kills on Warcraft Logs (plan 015 T03).
 //   npm run wcl-gaps -- <log> <player> <pull>
-// Local only: it needs .env.local. Writes fixtures/wcl/gaps-<encounter>-<pull>.json, which holds names; prints none.
+// `SPEC` is deep-sub (default), enhancement or beast-mastery.
+// Local only: it needs .env.local. Writes fixtures/wcl/gaps-<encounter>-<pull>.json, with the spec after `gaps-` for all but Deep Sub, which holds names; prints none.
 import { createReadStream, writeFileSync } from 'node:fs'
 import { isOwnBuild } from '../src/core/build.ts'
 import { createParser, findPlayer } from '../src/core/parse.ts'
 import { WclError } from '../src/wcl/api.ts'
 import { compare, notes, type CastTimeline, type ComparableSpec } from '../src/wcl/compare.ts'
 import { pickKills } from '../src/wcl/pick.ts'
-import { loadRules, loadSpec } from './rules.ts'
-import { cachedKill, cachedRankings, printPoints } from './wcl-cache.ts'
+import {
+  loadBeastMasteryRules, loadBeastMasterySpec, loadEnhancementRules, loadEnhancementSpec, loadRules, loadSpec,
+} from './rules.ts'
+import { cachedKill, cachedRankings, prefix, printPoints } from './wcl-cache.ts'
 
 const [log, player, n] = process.argv.slice(2).filter((a) => a !== '--fresh')
 if (!log || !player || !Number.isInteger(Number(n))) {
@@ -16,11 +19,25 @@ if (!log || !player || !Number.isInteger(Number(n))) {
   process.exit(2)
 }
 
+const rules = loadRules()
+const enhancementRules = loadEnhancementRules()
+const beastMasteryRules = loadBeastMasteryRules()
+const SPECS: Record<string, ComparableSpec> = {
+  'deep-sub': { ...loadSpec(rules), rules },
+  enhancement: { ...loadEnhancementSpec(enhancementRules), rules: enhancementRules },
+  'beast-mastery': { ...loadBeastMasterySpec(beastMasteryRules), rules: beastMasteryRules },
+}
+const specID = process.env.SPEC ?? 'deep-sub'
+if (!Object.hasOwn(SPECS, specID)) {
+  console.error(`Unknown SPEC '${specID}'; known specs: ${Object.keys(SPECS).join(', ')}`)
+  process.exit(2)
+}
+
 const fmt = (v: number | null) => (v === null ? '-' : String(+v.toFixed(2)))
 
 async function main() {
-  const rules = loadRules()
-  const spec: ComparableSpec = { ...loadSpec(rules), rules }
+  const spec = SPECS[specID]
+  const { rules } = spec
   const source = { id: spec.id, wcl: rules.spec.compare.wcl }
   const parser = createParser()
   for await (const chunk of createReadStream(log, 'utf8')) parser.push(chunk)
@@ -43,7 +60,7 @@ async function main() {
   const { rows, used, dropped } = comparison
   const tiers = new Map(notes(comparison, spec).map((note) => [note.row, note.tier]))
 
-  const path = `fixtures/wcl/gaps-${id}-${n}.json`
+  const path = `fixtures/wcl/gaps-${prefix(source)}${id}-${n}.json`
   writeFileSync(path, JSON.stringify({
     encounter: pull.encounter, pull: pull.pull, kill: pull.kill, duration_s: pull.duration_s, read, picks, rows, used, dropped,
   }, null, 1))

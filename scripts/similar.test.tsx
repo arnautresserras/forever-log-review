@@ -69,7 +69,8 @@ async function compared(of: SimilarPull, kills: Kill[]): Promise<SessionState> {
 
 function draw(state: SessionState, { of = reviewed(), loggedIn = true, login = 'idle' as LoginStep } = {}): string {
   const html = renderToString(<SimilarView of={of} loggedIn={loggedIn} login={login} state={state} onCompare={none} onLogin={none} onCancel={none} onLogout={none} />)
-  expect(html).not.toMatch(/NaN|undefined|Infinity|null/)
+  // An icon's data can hold any of these letters.
+  expect(html.replace(/ src="data:[^"]*"/g, '')).not.toMatch(/NaN|undefined|Infinity|null/)
   return html
 }
 const decode = (s: string) => s.replace(/<[^>]*>/g, '').replaceAll('&amp;', '&').replaceAll('&#39;', "'")
@@ -237,6 +238,25 @@ describe('a comparison', () => {
     expect(drawn[6][1].text).toBe('—')
     expect(html.match(/<circle class="gap-you" cx="[\d.]+" cy="9"/g)).toHaveLength(5)
     expect(body(html).text).toContain('Nothing stands out: you are close to these kills on every row.')
+  })
+
+  it.each([
+    ['enhancement', ['Longest Stormstrike hold, s', 'Longest Windfury gap, s'], ['Flurry uptime', 'Mana at the end']],
+    ['beast-mastery', ['Pet idle, s per minute', 'Aimed Shot unused, s per minute'], ['Pet and hawk damage', "Hunter's Mark uptime"]],
+  ] as const)('shows the extra rows of %s in their groups, and how many kills they rest on', (id, judged, context) => {
+    const other = specs[id] as ComparableSpec
+    // Far behind on every row; the second of each pair rests on fewer kills.
+    const rows = Object.entries(other.rules.spec.compare.extras).map(([key, { better }], i): Row =>
+      ({ kind: 'extra', key, better, ...(better === 'down' ? { pull: 90, median: 2, min: 1, max: 3 } : { pull: 1, median: 80, min: 70, max: 90 }), kills: i % 2 ? 3 : 5 }))
+    const dps = five.rows.find((r) => r.kind === 'boss_dps')!
+    const drawn = cells(draw({ ...five, rows: [...rows, dps], notes: [{ tier: 'WATCH', row: rows[0] }] }, { of: { ...reviewed(), spec: other } }), 'gaps').slice(1)
+    const text = drawn.map((r) => r.slice(0, 5).map((c) => c.text))
+    expect(text).toEqual([
+      ['Gameplay'], [judged[0], '90.0', '2.0', '1.0–3.0', ''], [judged[1], '90.0', '2.0', '1.0–3.0', '3 of 5'],
+      ['Context, not judged'], [context[0], '1.0%', '80.0%', '70.0%–90.0%', ''], [context[1], '1.0%', '80.0%', '70.0%–90.0%', '3 of 5'],
+      ['Boss DPS', '25.0', '50.0', '50.0', ''],
+    ])
+    expect(drawn.filter((r) => r[1]?.bad).map((r) => r[0].text)).toEqual(judged)
   })
 })
 

@@ -1,7 +1,7 @@
 ---
 id: T04
 title: Extra rows
-status: todo
+status: done
 size: M
 depends_on: [T03]
 verifier: default
@@ -62,4 +62,10 @@ The comparison of an Enhancement or Beast Mastery pull has its four extra rows (
 
 ## As built
 
+- A Beast Mastery pull with no pet out has no idle gaps, so Pet idle is unknown there, not 0. Its own pull shows "—" too.
+- A unit other than % is in the row's label, as for the score items; % is on the value.
+- `gaps-*.json` names the spec for all but Deep Sub, so two specs do not overwrite each other.
+
 ## Verification log
+
+- 2026-12-26 PASS (default), 0 gaps fixed

@@ -20,9 +20,14 @@ export function judgedStingPct(p: OwnPull): number | undefined {
   return p.boss_s > 0 && judged > 0 ? round1((up / judged) * 100) : undefined
 }
 
-// Seconds per boss minute, at the rule's limit or over. A pull with no boss time has no rate.
-const rateFinding = (seconds: Seconds): FindingDef<OwnPull, FindingRule & { min_s_per_min: number }, SpecRules> => {
-  const rate = (p: OwnPull, rules: Rules) => (p.boss_s > 0 ? round1(perMin(p, seconds(p, rules))) : undefined)
+// Seconds per boss minute. A pull with no boss time has no rate.
+const rateOf = (seconds: Seconds) => (p: OwnPull, rules: Rules) => (p.boss_s > 0 ? round1(perMin(p, seconds(p, rules))) : undefined)
+
+export const aimedIdlePerMin = rateOf((p, { spec }) => p.aimed_idle_s[spec.aimed_shot.top_mana])
+export const petIdlePerMin = rateOf((p) => sum(p.pet.idle_gaps.map((g) => g.gap_s)))
+
+// At the rule's limit or over.
+const rateFinding = (rate: ReturnType<typeof rateOf>): FindingDef<OwnPull, FindingRule & { min_s_per_min: number }, SpecRules> => {
   return {
     check: (p, r, rules) => {
       const s = rate(p, rules)
@@ -82,9 +87,9 @@ export const findings: FindingDefs<OwnPull, SpecRules> = {
     },
     trend: { of: (p) => p.pet.deaths.length, unit: '' },
   },
-  'auto-shot-gaps': rateFinding(autoShotGapS),
-  'hawk-idle': rateFinding((p) => p.hawk_idle_s),
-  'aimed-idle': rateFinding((p, { spec }) => p.aimed_idle_s[spec.aimed_shot.top_mana]),
+  'auto-shot-gaps': rateFinding(rateOf(autoShotGapS)),
+  'hawk-idle': rateFinding(rateOf((p) => p.hawk_idle_s)),
+  'aimed-idle': rateFinding(aimedIdlePerMin),
   'pet-idle': longFinding('gap', (p) => p.pet.idle_gaps.map((g) => g.gap_s)),
   'aimed-mana': {
     check: (p) => (p.aimed.top ? { count: p.aimed.top, value: p.aimed.top_mana } : undefined),

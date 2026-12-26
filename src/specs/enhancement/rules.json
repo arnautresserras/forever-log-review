@@ -47,7 +47,13 @@
     "slots": {
       "Racial": { "icon": "Blood Fury", "casts": ["Blood Fury", "Eureka!", "Elune's Light"] }
     },
-    "steps": { "score": {}, "casts": {} },
+    "extras": {
+      "stormstrike_longest_hold_s": { "label": "Longest Stormstrike hold", "icon": "Stormstrike", "unit": "s", "better": "down", "judged": true },
+      "windfury_longest_gap_s": { "label": "Longest Windfury gap", "icon": "Windfury Totem", "unit": "s", "better": "down", "judged": true },
+      "flurry_uptime": { "label": "Flurry uptime", "icon": "Flurry", "unit": "%", "better": "up", "judged": false },
+      "mana_end_pct": { "label": "Mana at the end", "icon": "Mana", "unit": "%", "better": "up", "judged": false }
+    },
+    "steps": { "score": {}, "casts": {}, "extra": {} },
     "cast_at_all": [],
     "used_at_all": []
   },

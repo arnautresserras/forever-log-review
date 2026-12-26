@@ -53,7 +53,9 @@
         "casts": ["Frenzy Potion", "Major Frenzy Potion", "Greater Frenzy Potion", "Superior Frenzy Potion"]
       }
     },
+    "extras": {},
     "steps": {
+      "extra": {},
       "score": {
         "garrote_uptime": [5, 10],
         "rupture_uptime": [5, 10],
