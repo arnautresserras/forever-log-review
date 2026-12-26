@@ -4,10 +4,12 @@ import { buildReport } from '../src/specs/deep-sub/report.ts'
 import { cpSpent } from '../src/specs/deep-sub/casts.ts'
 import type { Kill, WclEvent } from '../src/wcl/api.ts'
 import { toFacts } from '../src/wcl/facts.ts'
+import type { OwnPull as BeastMasteryPull } from '../src/specs/beast-mastery/report.ts'
+import { buildReport as beastMasteryReport } from '../src/specs/beast-mastery/report.ts'
 import type { OwnPull as EnhancementPull } from '../src/specs/enhancement/report.ts'
 import { buildReport as enhancementReport } from '../src/specs/enhancement/report.ts'
 import { buildTimelines as enhancementTimelines } from '../src/specs/enhancement/timeline.ts'
-import { loadEnhancementRules, loadRules } from './rules.ts'
+import { loadBeastMasteryRules, loadEnhancementRules, loadRules } from './rules.ts'
 
 const ME = 1
 const BOSS = 2
@@ -34,11 +36,12 @@ function kill(events: [t: number, type: string, fields?: Record<string, unknown>
 }
 const energy = (amount: number, cost?: number) => ({ type: 3, amount, max: 100, ...(cost && { cost }) })
 const own = (...classResources: object[]) => ({ resourceActor: 1, classResources })
-const of = (k: Kill, until?: number) => toFacts(k, until).facts.events.filter((e) => !/ENCOUNTER|COMBATANT/.test(e.kind))
+const ROGUE = loadRules().spec.compare.wcl
+const of = (k: Kill, until?: number, wcl = ROGUE) => toFacts(k, wcl, until).facts.events.filter((e) => !/ENCOUNTER|COMBATANT/.test(e.kind))
 
 describe('toFacts', () => {
   it('gives one encounter with the player in its roster', () => {
-    const { facts, guid } = toFacts(kill([]))
+    const { facts, guid } = toFacts(kill([]), ROGUE)
     expect(facts.encounters).toMatchObject([{ id: '9001', name: 'Test Boss', size: 6, start: 100, end: 160, success: true, first: 0, last: 7 }])
     expect(facts.events[6]).toMatchObject({ kind: 'COMBATANT_INFO', src: guid, talents: [{ node: 105740, rank: 3 }] })
     expect(facts.players.get(guid)).toBe('Testrogue Realm')
@@ -78,7 +81,7 @@ describe('toFacts', () => {
     const { facts, guid } = toFacts(kill([
       [0, 'applydebuff', { abilityGameID: 11354 }],
       [30, 'applydebuffstack', { abilityGameID: 11354, stack: 5 }],
-    ]))
+    ]), ROGUE)
     const pull = buildReport(facts, guid, loadRules()).pulls[0] as Pull
     expect(pull.deadly).toMatchObject({ pct_at_5: 50, avg_stacks: 3 })
   })
@@ -142,7 +145,7 @@ describe('an Enhancement kill', () => {
     return { ...k, raidEvents }
   }
   const pullOf = (k: Kill) => {
-    const { facts, guid } = toFacts(k)
+    const { facts, guid } = toFacts(k, rules.spec.compare.wcl)
     return enhancementReport(facts, guid, rules).pulls[0] as EnhancementPull
   }
   const listed = (ability: number, name: string, more?: object) => ({ source: ME, ability, name, stacks: 1, ...more })
@@ -165,7 +168,7 @@ describe('an Enhancement kill', () => {
       [2, 'damage', { abilityGameID: 1, amount: 200 }],
     ])
     expect(pullOf(k).mana).toEqual({ min_pct: 50, end_pct: 50 })
-    const { facts, guid } = toFacts(k)
+    const { facts, guid } = toFacts(k, rules.spec.compare.wcl)
     expect(enhancementTimelines(facts, guid, rules)[0]?.mana).toEqual([
       { t: 1, mana: 900, max: 1000, cost: 100 }, { t: 2, mana: 500, max: 1000, cost: 0 },
     ])
@@ -199,6 +202,106 @@ describe('an Enhancement kill', () => {
   })
 })
 
+describe('a Beast Mastery kill', () => {
+  const PET = 30
+  const HAWK = 31
+  const MATE = 11
+  const MARK = 14325
+  const rules = loadBeastMasteryRules()
+  const { wcl } = rules.spec.compare
+  function hunter(events: Parameters<typeof kill>[0], raidEvents: Kill['raidEvents'] = []): Kill {
+    const k = kill(events)
+    k.actors.push(
+      { ...actor(PET, 'Testpet', 'Pet'), petOwner: ME }, { ...actor(HAWK, 'Hawk', 'Pet'), petOwner: ME }, actor(MATE, 'Testmate Realm', 'Player'),
+    )
+    k.abilities.push(
+      { gameID: 1293248, name: 'Summon Hawk' }, { gameID: 883, name: 'Call Pet' }, { gameID: 982, name: 'Revive Pet' },
+      { gameID: 3009, name: 'Claw (Rank 8)' }, { gameID: MARK, name: "Hunter's Mark (Rank 4)" }, { gameID: 13555, name: 'Serpent Sting (Rank 8)' },
+    )
+    Object.assign(k.events[0], { talentTree: [] })
+    return { ...k, raidEvents }
+  }
+  const pullOf = (k: Kill, until?: number) => {
+    const { facts, guid } = toFacts(k, wcl, until)
+    return beastMasteryReport(facts, guid, rules).pulls[0] as BeastMasteryPull
+  }
+  const swing = (t: number, sourceID: number, amount = 100, more?: object): [number, string, Record<string, unknown>] =>
+    [t, 'damage', { abilityGameID: 1, sourceID, amount, ...more }]
+  const swings = (from: number, to: number) => Array.from({ length: (to - from) / 2 + 1 }, (_, i) => swing(from + i * 2, PET))
+
+  it('reads a hawk as no pet', () => {
+    const k = hunter([
+      swing(1, PET, 300),
+      [5, 'summon', { abilityGameID: 1293248, targetID: HAWK, targetInstance: 1 }],
+      swing(6, HAWK, 100, { sourceInstance: 1 }),
+    ])
+    const [pet, summon, hawk] = of(k, undefined, wcl)
+    expect(pet.src).toMatch(/^Pet-/)
+    expect(summon).toMatchObject({ kind: 'SPELL_SUMMON', dst: hawk.src })
+    expect(hawk.src).toMatch(/^Creature-/)
+    expect(pullOf(k).pet).toMatchObject({ damage_pct: 75, hawk_damage_pct: 25 })
+  })
+
+  it('reads a hawk that acts before its first summon in the fight as no pet', () => {
+    const k = hunter([swing(1, HAWK), [5, 'summon', { abilityGameID: 1293248, targetID: HAWK }]])
+    expect(of(k, undefined, wcl)[0].src).toMatch(/^Creature-/)
+    // Also when the pull is cut before that summon.
+    expect(of(k, 3, wcl)[0].src).toMatch(/^Creature-/)
+  })
+
+  it('counts a pet out since before the pull from its start', () => {
+    expect(pullOf(hunter(swings(10, 60))).pet).toMatchObject({ damage_pct: 100, deaths: [], idle_gaps: [{ from_s: 0, gap_s: 10 }] })
+  })
+
+  it('reads a pet that dies and is called back', () => {
+    const { pet } = pullOf(hunter([
+      ...swings(0, 20),
+      [21, 'death', { sourceID: -1, targetID: PET, abilityGameID: 0 }],
+      [40, 'summon', { abilityGameID: 982, targetID: PET }],
+      ...swings(40, 60),
+    ]))
+    expect(pet.deaths).toMatchObject([{ at_s: 21, back_s: 40 }])
+    expect(pet.idle_gaps).toEqual([])
+  })
+
+  it("gives a pet's swings and casts their owner", () => {
+    const k = hunter([swing(1, PET), [2, 'cast', { abilityGameID: 3009, sourceID: PET }]])
+    const { guid } = toFacts(k, wcl)
+    expect(of(k, undefined, wcl)).toMatchObject([{ kind: 'SWING_DAMAGE', owner: guid }, { kind: 'SPELL_CAST_SUCCESS', owner: guid }])
+  })
+
+  describe("a Hunter's Mark", () => {
+    const mark = (t: number, type: string, sourceID = MATE) =>
+      ({ timestamp: 100_000 + t * 1000, type, sourceID, targetID: BOSS, abilityGameID: MARK })
+    const pct = (...events: Kill['raidEvents']) => pullOf(hunter([swing(0, ME)], events)).support.hunters_mark_pct
+
+    it('from before the pull counts from its start when its first event needs it up', () => {
+      expect(pct(mark(30, 'removedebuff'))).toBe(50)
+      expect(pct(mark(15, 'refreshdebuff'), mark(45, 'removedebuff'))).toBe(75)
+      expect(pct({ ...mark(15, 'applydebuffstack'), stack: 2 })).toBe(100)
+    })
+
+    it('put up in the fight counts from then', () => {
+      expect(pct(mark(30, 'applydebuff'))).toBe(50)
+      expect(pct(mark(15, 'applydebuff'), mark(30, 'removedebuff'))).toBe(25)
+    })
+
+    it("by one hunter does not start another's", () => {
+      expect(pct(mark(30, 'applydebuff'), mark(45, 'removedebuff', ME))).toBe(100)
+      expect(pct(mark(30, 'applydebuff'), mark(45, 'applydebuff', ME))).toBe(50)
+    })
+
+    it('from before the pull counts though the pull is cut before its first event', () => {
+      expect(pullOf(hunter([swing(0, ME)], [mark(50, 'removedebuff')]), 30).support.hunters_mark_pct).toBe(100)
+    })
+  })
+
+  it("leaves the player's other debuffs from before the pull out, as the log's boss auras do", () => {
+    const k = hunter([swing(0, ME), [30, 'removedebuff', { abilityGameID: 13555 }]])
+    expect(of(k, undefined, wcl).map((e) => e.kind)).toEqual(['SWING_DAMAGE', 'SPELL_AURA_REMOVED'])
+  })
+})
+
 describe('until', () => {
   it('drops later events and ends the pull there, not as a kill', () => {
     const k = kill([
@@ -206,7 +309,7 @@ describe('until', () => {
       [30, 'removedebuff', { abilityGameID: 16511 }],
       [30.001, 'applydebuff', { abilityGameID: 16511 }],
     ])
-    const { facts } = toFacts(k, 30)
+    const { facts } = toFacts(k, ROGUE, 30)
     expect(of(k, 30)).toHaveLength(2)
     expect(facts.encounters[0]).toMatchObject({ end: 130, success: false })
     expect(facts.events.at(-1)).toMatchObject({ kind: 'ENCOUNTER_END', t: 130 })
@@ -225,7 +328,7 @@ describe('what it does not know throws', () => {
     ['damage without an amount', 'damage', { abilityGameID: 16511 }],
     ['a stack without its count', 'applydebuffstack', { abilityGameID: 11354 }],
   ])('%s', (_, type, fields) => {
-    expect(() => toFacts(kill([[1, type, fields]]))).toThrow(/Warcraft Logs event/)
+    expect(() => toFacts(kill([[1, type, fields]]), ROGUE)).toThrow(/Warcraft Logs event/)
   })
 
   it('but skips types no metric reads', () => {

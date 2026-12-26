@@ -1,4 +1,5 @@
 import type { Rules as CoreRules } from '../../core/rules.ts'
+import type { CompareRules } from '../../wcl/compare.ts'
 import type { BaseScoreRules, ScoreItemRule } from '../score.ts'
 import type { SharedFindingRules } from '../shared-findings.ts'
 import type { BaseRules, FindingRule } from '../spec.ts'
@@ -19,6 +20,8 @@ export interface SpecRules extends BaseRules {
   mana_items: string[]
   // The timeline's buff rows, besides the aspects: the ones on the player, and the ones the log puts on the pet.
   timeline: { self_buffs: string[]; pet_buffs: string[] }
+  // The comparison with the best similar kills (plan 016).
+  compare: CompareRules
   findings: FindingRules
   score: ScoreRules
 }

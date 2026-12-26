@@ -1,5 +1,6 @@
 import type { Encounter, Ev, Facts, GearSlot } from '../core/parse.ts'
 import type { Actor, Kill, WclEvent } from './api.ts'
+import type { CompareRules } from './compare.ts'
 
 const ENERGY = 3
 const COMBO_POINTS = 4
@@ -20,10 +21,10 @@ const AURAS: Record<string, string> = {
 // Types no metric reads. Any other unknown type throws: it might hold something one needs.
 const IGNORED = new Set([
   'begincast', 'heal', 'healabsorbed', 'absorbed', 'extraattacks', 'aurabroken', 'removedebuffstack', 'removebuffstack',
-  'interrupt', 'dispel', 'steal', 'create', 'destroy',
+  'interrupt', 'dispel', 'steal', 'create', 'destroy', 'drain',
 ])
 
-// Totems are actors of type `Pet` too, and the combat log gives them a `Creature-` GUID.
+// Of the actors of type `Pet`, `realPets` tells which get a `Pet-` GUID: the combat log gives totems and hawks a `Creature-` one.
 const GUID_PREFIX: Record<string, string> = { Player: 'Player', NPC: 'Creature', Pet: 'Creature' }
 
 // A buff up at the pull; `source` is who cast it.
@@ -34,6 +35,7 @@ interface Resource { type: number; amount: number; max: number; cost?: number }
 type Powers = Pick<Ev, 'powerTypes' | 'curPower' | 'maxPower' | 'powerCost'>
 
 const BUFF_EVENT = /^(apply|refresh|remove)buff(stack)?$/
+const DEBUFF_EVENT = /^(apply|refresh|remove)debuff(stack)?$/
 
 const NO_POWERS: Powers = { powerTypes: [], curPower: [], maxPower: [] }
 
@@ -102,17 +104,39 @@ function buffsAtPull({ events, player }: Kill, listed: PullAura[] | undefined, s
   return up
 }
 
+// The owned actors that no spell but `pet_summons` summons in the fight. One out since before the pull has no summon.
+function realPets({ actors, events }: Kill, petSummons: string[], spells: Map<number, string>): Set<number> {
+  const pets = new Set(actors.filter((a) => a.type === 'Pet' && a.petOwner !== null).map((a) => a.id))
+  for (const e of events) {
+    if (e.type === 'summon' && !petSummons.includes(spells.get(e.abilityGameID as number) ?? '')) pets.delete(e.targetID as number)
+  }
+  return pets
+}
+
+// The raid spells' debuffs on NPCs whose first event needs them up: nothing in the fight's events applies them.
+function debuffsAtPull(inOrder: WclEvent[], raidSpells: number[], actors: Map<number, Actor>): WclEvent[] {
+  const seen = new Set<string>()
+  return inOrder.filter((e) => {
+    if (!DEBUFF_EVENT.test(e.type) || !raidSpells.includes(e.abilityGameID as number) || actors.get(e.targetID as number)?.type !== 'NPC') return false
+    const key = [e.abilityGameID, e.sourceID, e.targetID, e.targetInstance].join(' ')
+    if (seen.has(key)) return false
+    seen.add(key)
+    return e.type !== 'applydebuff'
+  })
+}
+
 /** One player's kill as the Facts a combat log would give (plan 015 D2), holding only what that player did or took,
  *  the raid-wide spells of the spec's rules (plan 016 D6) and the roster.
  *  With `until`, seconds from the pull's start, the pull ends there and is no kill (D4). */
-export function toFacts(kill: Kill, until?: number): { facts: Facts; guid: string } {
+export function toFacts(kill: Kill, wcl: CompareRules['wcl'], until?: number): { facts: Facts; guid: string } {
   const { fight, player } = kill
   const actors = new Map(kill.actors.map((a) => [a.id, a]))
   const spells = new Map(kill.abilities.map((a) => [a.gameID, withoutRank(a.name)]))
   const start = fight.startTime / 1000
   const end = Math.min(fight.endTime / 1000, until === undefined ? Infinity : start + until)
 
-  const guidOf = (a: Actor, instance: unknown) => `${GUID_PREFIX[a.type]}-${a.id}${instance ? `-${instance}` : ''}`
+  const pets = realPets(kill, wcl.pet_summons, spells)
+  const guidOf = (a: Actor, instance: unknown) => `${pets.has(a.id) ? 'Pet' : GUID_PREFIX[a.type]}-${a.id}${instance ? `-${instance}` : ''}`
   function unit(e: WclEvent, side: 'source' | 'target'): [guid: string, name: string] {
     const id = e[`${side}ID`]
     if (id === undefined || id === -1) return [NOBODY, '']
@@ -130,7 +154,14 @@ export function toFacts(kill: Kill, until?: number): { facts: Facts; guid: strin
   const paired = new Set(swings.values())
 
   // Neither list repeats an event of the other, and the sort is stable.
-  for (const e of [...kill.events, ...kill.raidEvents].sort((a, b) => a.timestamp - b.timestamp)) {
+  const inOrder = [...kill.events, ...kill.raidEvents].sort((a, b) => a.timestamp - b.timestamp)
+  for (const e of debuffsAtPull(inOrder, wcl.raid_spells, actors)) {
+    const [src, srcName] = unit(e, 'source')
+    const [dst, dstName] = unit(e, 'target')
+    const spellId = num(e, 'abilityGameID')
+    events.push({ t: start, kind: 'SPELL_AURA_APPLIED', src, srcName, dst, dstName, spellId, spell: spells.get(spellId) })
+  }
+  for (const e of inOrder) {
     const t = e.timestamp / 1000
     if (t > end) break
     if (IGNORED.has(e.type)) continue
@@ -138,6 +169,8 @@ export function toFacts(kill: Kill, until?: number): { facts: Facts; guid: strin
     const [dst, dstName] = unit(e, 'target')
     const base = { t, src, srcName, dst, dstName }
     const own = e.sourceID === player
+    const petOwner = actors.get(e.sourceID as number)?.petOwner
+    const owner = petOwner ? { owner: `${GUID_PREFIX.Player}-${petOwner}` } : {}
 
     if (e.type === 'combatantinfo') {
       const tree = e.talentTree as { nodeID: number; rank: number }[] | undefined
@@ -165,7 +198,7 @@ export function toFacts(kill: Kill, until?: number): { facts: Facts; guid: strin
       if (!hit) continue
       const amount = num(hit, 'amount')
       if (amount === 0) events.push({ ...base, kind: 'SWING_MISSED' })
-      else events.push({ ...base, kind: 'SWING_DAMAGE', ...(e.classResources && e !== hit ? ownPowers(e) : NO_POWERS), amount })
+      else events.push({ ...base, ...owner, kind: 'SWING_DAMAGE', ...(e.classResources && e !== hit ? ownPowers(e) : NO_POWERS), amount })
       continue
     }
 
@@ -173,7 +206,7 @@ export function toFacts(kill: Kill, until?: number): { facts: Facts; guid: strin
     if (spell === undefined) bad(e, `unknown ability ${spellId}`)
     const ev = { ...base, spellId, spell }
     if (e.type === 'cast') {
-      events.push({ ...ev, kind: 'SPELL_CAST_SUCCESS', ...(own ? ownPowers(e) : { ...NO_POWERS, powerCost: [] }) })
+      events.push({ ...ev, ...owner, kind: 'SPELL_CAST_SUCCESS', ...(own ? ownPowers(e) : { ...NO_POWERS, powerCost: [] }) })
     } else if (e.type === 'damage') {
       const amount = num(e, 'amount')
       if (amount > 0) events.push({ ...ev, kind: e.tick ? 'SPELL_PERIODIC_DAMAGE' : 'SPELL_DAMAGE', amount })

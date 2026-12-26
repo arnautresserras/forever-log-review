@@ -9,8 +9,9 @@ import type { Kill, WclSpec } from './api.ts'
 import { toFacts } from './facts.ts'
 
 export interface CompareRules {
-  /** The spec's rankings, and the spells whose events are read for the whole raid (plan 016 D6). */
-  wcl: WclSpec & { raid_spells: number[] }
+  /** The spec's rankings, the spells whose events are read for the whole raid (plan 016 D6), and the casts that summon a real pet:
+   *  what any other spell summons is a totem or a guardian. */
+  wcl: WclSpec & { raid_spells: number[]; pet_summons: string[] }
   /** Compared by times used instead of per minute; `items` are those with a cooldown. A cast name, or a key of `slots`. */
   consumables: string[]
   items: string[]
@@ -91,7 +92,7 @@ export function compare(ours: Side, kills: Kill[], spec: ComparableSpec): Compar
   kills.forEach((kill, index) => {
     let converted: ReturnType<typeof toFacts>
     try {
-      converted = toFacts(kill, until)
+      converted = toFacts(kill, rules.spec.compare.wcl, until)
     } catch (e) {
       dropped.push({ index, reason: (e as Error).message })
       return

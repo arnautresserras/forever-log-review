@@ -44,6 +44,17 @@
     "Aimed Shot": [20904, 19434],
     "Serpent Sting": [13555, 13551]
   },
+  "compare": {
+    "wcl": { "class": "Hunter", "spec": "BeastMastery", "raid_spells": [1130, 14323, 14324, 14325], "pet_summons": ["Call Pet", "Revive Pet"] },
+    "consumables": [],
+    "items": ["Blackhand's Breadth", "Racial"],
+    "slots": {
+      "Racial": { "icon": "Blood Fury", "casts": ["Blood Fury", "Eureka!", "Elune's Light"] }
+    },
+    "steps": { "score": {}, "casts": {} },
+    "cast_at_all": [],
+    "used_at_all": []
+  },
   "findings": {
     "sting-uptime": { "tier": "FIX", "label": "Low Serpent Sting uptime", "icon": "Serpent Sting", "min_pct": 80 },
     "cooldown-held": { "tier": "FIX", "label": "Bestial Wrath or Rapid Fire held", "icon": "Bestial Wrath", "min_s": 20 },

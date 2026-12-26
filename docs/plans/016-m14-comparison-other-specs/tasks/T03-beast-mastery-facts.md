@@ -1,7 +1,7 @@
 ---
 id: T03
 title: Beast Mastery events to Facts, checked against the log
-status: todo
+status: done
 size: M
 depends_on: [T02]
 verifier: default
@@ -54,4 +54,12 @@ difference.
 
 ## As built
 
+- The spells that summon a real pet are `compare.wcl.pet_summons` in the rules, and `toFacts` takes `compare.wcl`: shared code may not name a spec's spells.
+- WCL's `drain` event (`Dismiss Pet` taking happiness) is ignored: no metric reads it.
+- Every metric that needs the last known mana differs by the time to the first cast. Its `EXPLAINED` entry recomputes the log's value from the fight's
+  events alone and wants WCL's value, to 0.1.
+- The three Beast Mastery golden pages gained the comparison card, now that the rules have `compare`.
+
 ## Verification log
+
+- 2026-12-26 PASS (default), 0 gaps fixed

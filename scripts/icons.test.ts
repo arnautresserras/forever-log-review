@@ -33,6 +33,7 @@ test.each([
 test.each([
   ['deep-sub', loadRules().spec.compare],
   ['enhancement', enhancement.compare],
+  ['beast-mastery', beastMastery.compare],
 ])('every name the %s comparison counts or shows has one', (_id, { consumables, items, slots, steps, cast_at_all, used_at_all }) => {
   const names = [
     ...Object.values(slots).flatMap((s) => [s.icon, ...s.casts]),

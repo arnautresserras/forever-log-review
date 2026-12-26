@@ -39,7 +39,7 @@ function madeKill(name: string, casts: string[], damage = 6000, seconds = 120): 
 const hemos = (n: number) => Array<string>(n).fill('Hemorrhage')
 
 function reviewed(pull: Partial<SimilarPull['pull']> = {}): SimilarPull {
-  const { facts, guid } = toFacts(madeKill('Test Rogue', hemos(4), 3000))
+  const { facts, guid } = toFacts(madeKill('Test Rogue', hemos(4), 3000), spec.rules.spec.compare.wcl)
   const report = spec.buildReport(facts, guid, spec.rules)
   const of = similarPull({
     report: { ...report, player: 'Test-Rogue-Realm-EU' }, starts: [1_700_000_000], timelines: spec.buildTimelines(facts, guid, spec.rules), spec, pull: 1,
@@ -245,14 +245,17 @@ describe('on the pull card', () => {
   vi.stubGlobal('localStorage', { getItem: () => null })
 
   it('comes last, and only for a spec with a comparison', () => {
-    const { facts, guid } = toFacts(madeKill('Test Rogue', hemos(4)))
+    const { facts, guid } = toFacts(madeKill('Test Rogue', hemos(4)), spec.rules.spec.compare.wcl)
     const report = spec.buildReport(facts, guid, spec.rules)
     const night = { report, starts: [0], timelines: spec.buildTimelines(facts, guid, spec.rules), pull: 1 }
     const card = buildCard({ ...night, spec, findings: [] })!
     const similar = similarPull({ ...night, spec })
     expect(renderToString(<PullCard card={card} prefix="" similar={similar} />)).toMatch(/<\/aside><\/div><section class="card similar".*<\/section><\/div>$/)
     expect(similarPull({ ...night, spec: specs.enhancement })).toBeDefined()
-    expect(similarPull({ ...night, spec: specs['beast-mastery'] })).toBeUndefined()
+    expect(similarPull({ ...night, spec: specs['beast-mastery'] })).toBeDefined()
+    const without: Partial<ComparableSpec['rules']['spec']> = { ...spec.rules.spec }
+    delete without.compare
+    expect(similarPull({ ...night, spec: { ...spec, rules: { ...spec.rules, spec: without as typeof spec.rules.spec } } })).toBeUndefined()
   })
 })
 
@@ -283,7 +286,7 @@ describe('their timeline', () => {
   type Done = Extract<SessionState, { step: 'done' }>
   afterEach(() => void vi.restoreAllMocks())
 
-  const { facts, guid } = toFacts(madeKill('Test Rogue', hemos(4)))
+  const { facts, guid } = toFacts(madeKill('Test Rogue', hemos(4)), spec.rules.spec.compare.wcl)
   const report = spec.buildReport(facts, guid, spec.rules)
   const night = { report, starts: [0], timelines: spec.buildTimelines(facts, guid, spec.rules), pull: 1 }
 

@@ -43,7 +43,7 @@ Changing a finding's threshold is **not** a non-goal: Arnau left it open, and th
 | D3 | Extra rows. Judged: longest Stormstrike hold, longest Windfury gap; pet idle, Aimed Shot unused. Context, never judged: Flurry uptime, mana at the end; pet and hawk damage %, Hunter's Mark uptime (Arnau) | Judge only what the player controls; not all eight, not none | Yes |
 | D4 | A kill without Windfury procs is left out of the Windfury row, and the row says how many kills it rests on. The pull's own gap still shows (Arnau) | One such kill would stretch the range to its whole length | Yes |
 | D5 | Both specs go live together, after one gate that Arnau reads alone (Arnau) | Not two gates and two live checks | Yes |
-| D6 | A spec's `compare` rules name its WCL class and spec, and the raid-wide spell IDs it needs. Those come from one more request per kill | Not the whole raid's events; not spec names in shared code | Yes |
+| D6 | A spec's `compare` rules name its WCL class and spec, the raid-wide spell IDs it needs, and the casts that summon a real pet. The raid-wide events come from one more request per kill | Not the whole raid's events; not spec names in shared code | Yes |
 | D7 | Everything read from WCL is cached per spec and encounter | Keyed by encounter alone, two specs would share rankings | Yes |
 
 ## Tasks
@@ -52,7 +52,7 @@ Changing a finding's threshold is **not** a non-goal: Arnau left it open, and th
 |---|---|---|---|---|---|
 | T01 | [Rankings and raid-wide events per spec](tasks/T01-queries-per-spec.md) | M | done | — | no |
 | T02 | [Enhancement events to Facts, checked against the log](tasks/T02-enhancement-facts.md) | M | done | T01 | no |
-| T03 | [Beast Mastery events to Facts, checked against the log](tasks/T03-beast-mastery-facts.md) | M | todo | T02 | no |
+| T03 | [Beast Mastery events to Facts, checked against the log](tasks/T03-beast-mastery-facts.md) | M | done | T02 | no |
 | T04 | [Extra rows](tasks/T04-extra-rows.md) | M | todo | T03 | no |
 | T05 | [Gap tables and gate](tasks/T05-gate.md) | S | todo | T04 | human (gate): Arnau |
 

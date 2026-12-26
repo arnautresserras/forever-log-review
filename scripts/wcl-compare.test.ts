@@ -48,7 +48,7 @@ function kill({ seconds = 120, casts = [], debuffs = [], damage = 1000, node = S
 }
 
 function side(k: Kill): Side {
-  const { facts, guid } = toFacts(k)
+  const { facts, guid } = toFacts(k, rules.spec.compare.wcl)
   return {
     pull: spec.buildReport(facts, guid, rules).pulls[0],
     timeline: spec.buildTimelines(facts, guid, rules)[0] as CastTimeline,

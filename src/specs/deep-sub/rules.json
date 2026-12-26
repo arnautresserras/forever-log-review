@@ -40,7 +40,7 @@
     "Blackhand's Breadth": [1318944]
   },
   "compare": {
-    "wcl": { "class": "Rogue", "spec": "Subtlety", "raid_spells": [] },
+    "wcl": { "class": "Rogue", "spec": "Subtlety", "raid_spells": [], "pet_summons": [] },
     "consumables": [
       "Restore Energy", "First Aid", "Frenzy Potion", "Potion of Beast Slaying", "Nature Protection",
       "Healing Potion", "Major Healthstone", "Goblin Sapper Charge", "Dense Dynamite", "Ez-Thro Dynamite"

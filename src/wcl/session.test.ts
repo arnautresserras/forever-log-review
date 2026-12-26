@@ -34,7 +34,7 @@ function madeKill(name: string, casts = 4, node = SUBTLETY): Kill {
 }
 
 function target(key = 'pull-1', pull: Partial<Side['pull']> = {}): Target {
-  const { facts, guid } = toFacts(madeKill('Test Rogue', 2))
+  const { facts, guid } = toFacts(madeKill('Test Rogue', 2), spec.rules.spec.compare.wcl)
   const side = {
     pull: { ...spec.buildReport(facts, guid, spec.rules).pulls[0], ...pull },
     timeline: spec.buildTimelines(facts, guid, spec.rules)[0] as CastTimeline,

@@ -11,5 +11,10 @@ History for this plan. Agents add to it; nobody reads it to do a task.
 - Warcraft Logs answered once that a report has no fight N, for a fight it has; the same request worked a minute later (T02, won't fix).
 - A passive talent listed at the pull is told from the buff of the same name only by that buff's events. In a kill where Improved Stormstrike never
   procs, its uptime would read 100% instead of 0%; not seen in the 11 cached kills (T02, won't fix).
+- On a hunter kill from Warcraft Logs, the rows that need mana leave out the time to the first cast, so the kills look slightly better than the pull:
+  up to 2 s per minute of hawk slot idle, up to 5.1 s on a hold, up to 3.3 points of Serpent Sting on the 24 pulls checked (T03, moved to T05).
+- An owned unit that no spell summons in the fight reads as a real pet, even a hawk whose summon is missing; not seen in the 24 pulls checked (T03, won't fix).
 
 ## Changes
+
+- 2026-12-26: D6 also names the casts that summon a real pet, `pet_summons`: `facts.ts` needs them and may not name a spec's spells (T03).

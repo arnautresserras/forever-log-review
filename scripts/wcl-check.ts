@@ -1,11 +1,15 @@
-// Compares a spec's metrics on one night's pulls between Warcraft Logs and the combat log (plan 015 T02, plan 016 T02).
-// `SPEC` is deep-sub (default) or enhancement; `PLAYER` is the log's name of who to compare, by default the oracle's player.
+// Compares a spec's metrics on one night's pulls between Warcraft Logs and the combat log (plan 015 T02, plan 016 T02, T03).
+// `SPEC` is deep-sub (default), enhancement or beast-mastery; `PLAYER` is the log's name of who to compare, by default the oracle's player.
 // Local only: it needs fixtures/ and `WCL_REPORT`, set in .env.local or the environment; `FIXTURE` is that night's log. Exits 1 on a difference EXPLAINED does not cover.
 import { createReadStream, existsSync, readFileSync } from 'node:fs'
 import { createParser, findPlayer, type Encounter, type Facts } from '../src/core/parse.ts'
 import { isOwnBuild } from '../src/core/build.ts'
 import { overlap, selectPulls, without } from '../src/core/pull.ts'
 import type { SharedPull } from '../src/core/shared.ts'
+import { damage } from '../src/specs/beast-mastery/card.ts'
+import type { OwnPull as BeastMasteryPull } from '../src/specs/beast-mastery/report.ts'
+import { scoreItems as beastMasteryScoreItems } from '../src/specs/beast-mastery/score.ts'
+import type { Timeline as BeastMasteryTimeline } from '../src/specs/beast-mastery/timeline.ts'
 import type { Pull } from '../src/specs/deep-sub/report.ts'
 import { scoreItems } from '../src/specs/deep-sub/score.ts'
 import type { Timeline } from '../src/specs/deep-sub/timeline.ts'
@@ -15,14 +19,15 @@ import type { Timeline as EnhancementTimeline } from '../src/specs/enhancement/t
 import { fights } from '../src/wcl/api.ts'
 import type { ComparableSpec } from '../src/wcl/compare.ts'
 import { toFacts } from '../src/wcl/facts.ts'
-import { loadEnhancementRules, loadEnhancementSpec, loadRules, loadSpec } from './rules.ts'
+import { loadBeastMasteryRules, loadBeastMasterySpec, loadEnhancementRules, loadEnhancementSpec, loadRules, loadSpec } from './rules.ts'
 import { cached, cachedKill, printPoints } from './wcl-cache.ts'
 
 const LOG = process.env.FIXTURE ?? 'fixtures/WoWCombatLog-121426_211114.txt'
 // The oracle's output names the player, so no script has to.
 const ORACLE = 'fixtures/oracle.json'
 
-interface Side<P = SharedPull, T = unknown> { pull: P; timeline: T }
+// `alone` is the pull computed from the fight's events only, without what the log holds from before it.
+interface Side<P = SharedPull, T = unknown> { pull: P; timeline: T; alone: P }
 type Metrics = Map<string, number | string>
 
 // `holds` checks the cause against the pull's own data, so an entry cannot cover another difference.
@@ -45,6 +50,7 @@ const DEEP_SUB_EXPLAINED: Explained<Side<Pull, Timeline>>[] = [
 
 const rules = loadRules()
 const enhancementRules = loadEnhancementRules()
+const beastMasteryRules = loadBeastMasteryRules()
 
 const ENHANCEMENT_EXPLAINED: Explained<Side<EnhancementPull, EnhancementTimeline>>[] = [
   {
@@ -68,6 +74,29 @@ const ENHANCEMENT_EXPLAINED: Explained<Side<EnhancementPull, EnhancementTimeline
       const during = log.timeline.totems.filter((t) => t.t >= 0)
       return during.length < log.timeline.totems.length && during.length === wcl.timeline.totems.length &&
         during.every((t, i) => t.spell === wcl.timeline.totems[i].spell && Math.abs(t.t - wcl.timeline.totems[i].t) <= 0.1)
+    },
+  },
+]
+
+const BEAST_MASTERY_EXPLAINED: Explained<Side<BeastMasteryPull, BeastMasteryTimeline>>[] = [
+  ...[
+    'serpent_sting_uptime', 'bestial_wrath_hold_s', 'rapid_fire_hold_s', 'hawk_idle_per_min', 'hawk_idle_s',
+    ...[beastMasteryRules.spec.aimed_shot.low_mana, beastMasteryRules.spec.aimed_shot.top_mana].map((cost) => `aimed_idle_s ${cost}`),
+  ].map((metric): Explained<Side<BeastMasteryPull, BeastMasteryTimeline>> => ({
+    metric,
+    cause: "mana and casts from before the pull are not in the fight's events",
+    holds: (log, wcl) => {
+      const [a, b] = [log.alone, wcl.pull].map((p) => beastMasteryMetrics(p).get(metric))
+      // Both are rounded to 0.1.
+      return typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= 0.11
+    },
+  })),
+  {
+    metric: 'hunters_mark_pct',
+    cause: 'a mark up all pull and never refreshed has no event in the report',
+    holds: (log, wcl) => {
+      const { mark } = beastMasteryRules.spec.support
+      return !wcl.timeline.auras.some((a) => a.aura === mark) && [0, 100].includes(log.pull.support.hunters_mark_pct)
     },
   },
 ]
@@ -116,11 +145,40 @@ function enhancementMetrics(p: EnhancementPull): Metrics {
   return out
 }
 
+function beastMasteryMetrics(p: BeastMasteryPull): Metrics {
+  const out: Metrics = new Map()
+  for (const items of Object.values(beastMasteryScoreItems(p))) for (const [k, v] of Object.entries(items)) if (v !== undefined) out.set(k, v)
+  for (const [spell, n] of Object.entries(p.casts)) out.set(`casts ${spell}`, n)
+  const { dps, share } = damage(p)
+  out.set('shown dps', dps)
+  for (const [source, pct] of Object.entries(share)) out.set(`shown damage_pct ${source}`, pct)
+  out.set('pet damage_pct', p.pet.damage_pct)
+  out.set('pet hawk_damage_pct', p.pet.hawk_damage_pct)
+  out.set('pet deaths count', p.pet.deaths.length)
+  p.pet.deaths.forEach((d, i) => {
+    out.set(`pet death ${i + 1} at_s`, d.at_s)
+    out.set(`pet death ${i + 1} back_s`, d.back_s ?? 'never')
+  })
+  out.set('pet idle_gaps count', p.pet.idle_gaps.length)
+  p.pet.idle_gaps.forEach((g, i) => {
+    out.set(`pet idle_gap ${i + 1} from_s`, g.from_s)
+    out.set(`pet idle_gap ${i + 1} gap_s`, g.gap_s)
+  })
+  for (const [mana, s] of Object.entries(p.aimed_idle_s)) out.set(`aimed_idle_s ${mana}`, s)
+  out.set('hawk_idle_s', p.hawk_idle_s)
+  if (p.mana.end_pct !== null) out.set('mana end_pct', p.mana.end_pct)
+  out.set('hunters_mark_pct', p.support.hunters_mark_pct)
+  return out
+}
+
 const CHECKS: Record<string, Check<Side>> = {
   'deep-sub': { spec: { ...loadSpec(rules), rules }, metrics: deepSubMetrics, explained: DEEP_SUB_EXPLAINED } satisfies Check<Side<Pull, Timeline>>,
   enhancement: {
     spec: { ...loadEnhancementSpec(enhancementRules), rules: enhancementRules }, metrics: enhancementMetrics, explained: ENHANCEMENT_EXPLAINED,
   } satisfies Check<Side<EnhancementPull, EnhancementTimeline>>,
+  'beast-mastery': {
+    spec: { ...loadBeastMasterySpec(beastMasteryRules), rules: beastMasteryRules }, metrics: beastMasteryMetrics, explained: BEAST_MASTERY_EXPLAINED,
+  } satisfies Check<Side<BeastMasteryPull, BeastMasteryTimeline>>,
 }
 
 const id = process.env.SPEC ?? 'deep-sub'
@@ -139,7 +197,7 @@ const COUNT = /^(casts |cp_check|deadly drops$)| count$/
 function same(metric: string, a: number | string | undefined, b: number | string | undefined): boolean {
   if (typeof a !== 'number' || typeof b !== 'number') return a === b
   if (COUNT.test(metric)) return a === b
-  return Math.abs(a - b) <= (metric === 'boss_dps_alive' ? Math.abs(a) * 0.01 : 0.5)
+  return Math.abs(a - b) <= (/dps/.test(metric) ? Math.abs(a) * 0.01 : 0.5)
 }
 
 // As resourceMetrics, over the casts alone.
@@ -190,10 +248,13 @@ for (const boss of new Set(logEncs.map((enc) => enc.id))) {
   }).filter(({ i }) => isOwnBuild(builds[i], spec.rules.spec))
   const kills = await Promise.all(matches.map(({ fight }) => cachedKill({ id, wcl: spec.rules.spec.compare.wcl }, code, fight.id, name)))
   for (const [k, { enc, i }] of matches.entries()) {
-    const wcl = toFacts(kills[k])
+    const wcl = toFacts(kills[k], spec.rules.spec.compare.wcl)
     const pull = spec.buildReport(wcl.facts, wcl.guid, spec.rules).pulls[0]
-    const ours: Side = { pull: logPulls[i], timeline: logTimelines[i] }
-    const theirs: Side = { pull, timeline: spec.buildTimelines(wcl.facts, wcl.guid, spec.rules)[0] }
+    const fight: Facts = {
+      ...log, start: enc.start, events: log.events.slice(enc.first, enc.last + 1), encounters: [{ ...enc, first: 0, last: enc.last - enc.first }],
+    }
+    const ours: Side = { pull: logPulls[i], timeline: logTimelines[i], alone: spec.buildReport(fight, guid, spec.rules).pulls[0] }
+    const theirs: Side = { pull, alone: pull, timeline: spec.buildTimelines(wcl.facts, wcl.guid, spec.rules)[0] }
     pulls++
     const a = metrics(logPulls[i])
     const b = metrics(pull)

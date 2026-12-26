@@ -41,7 +41,7 @@
     "Magma Totem": [10587]
   },
   "compare": {
-    "wcl": { "class": "Shaman", "spec": "Enhancement", "raid_spells": [10610] },
+    "wcl": { "class": "Shaman", "spec": "Enhancement", "raid_spells": [10610], "pet_summons": [] },
     "consumables": [],
     "items": ["Blackhand's Breadth", "Lucky Shovelnose Snout", "Racial"],
     "slots": {
