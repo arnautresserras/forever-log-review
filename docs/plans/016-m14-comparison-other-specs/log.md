@@ -14,6 +14,9 @@ History for this plan. Agents add to it; nobody reads it to do a task.
 - On a hunter kill from Warcraft Logs, the rows that need mana leave out the time to the first cast, so the kills look slightly better than the pull:
   up to 2 s per minute of hawk slot idle, up to 5.1 s on a hold, up to 3.3 points of Serpent Sting on the 24 pulls checked (T03, moved to T05).
 - An owned unit that no spell summons in the fight reads as a real pet, even a hawk whose summon is missing; not seen in the 24 pulls checked (T03, won't fix).
+- Enhancement's mana at the end can read below 0% (down to -2.9% on 2 of 28 kills; the combat log does it too): the log lists a spell's base cost, not the
+  lower one paid. Showing at least 0% is proposed at the gate (T05, open).
+- "EZ-Thro Thorium Grenade" has no icon in `icons.json`: run `npm run icons` if the gate makes it a consumable (T05, open).
 
 ## Changes
 

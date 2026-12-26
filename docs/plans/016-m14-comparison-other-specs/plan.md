@@ -54,7 +54,7 @@ Changing a finding's threshold is **not** a non-goal: Arnau left it open, and th
 | T02 | [Enhancement events to Facts, checked against the log](tasks/T02-enhancement-facts.md) | M | done | T01 | no |
 | T03 | [Beast Mastery events to Facts, checked against the log](tasks/T03-beast-mastery-facts.md) | M | done | T02 | no |
 | T04 | [Extra rows](tasks/T04-extra-rows.md) | M | done | T03 | no |
-| T05 | [Gap tables and gate](tasks/T05-gate.md) | S | todo | T04 | human (gate): Arnau |
+| T05 | [Gap tables and gate](tasks/T05-gate.md) | S | agent-verified | T04 | human (gate): Arnau |
 
 ## After the gate
 
