@@ -251,7 +251,7 @@ describe('on the pull card', () => {
     const card = buildCard({ ...night, spec, findings: [] })!
     const similar = similarPull({ ...night, spec })
     expect(renderToString(<PullCard card={card} prefix="" similar={similar} />)).toMatch(/<\/aside><\/div><section class="card similar".*<\/section><\/div>$/)
-    expect(similarPull({ ...night, spec: specs.enhancement })).toBeUndefined()
+    expect(similarPull({ ...night, spec: specs.enhancement })).toBeDefined()
     expect(similarPull({ ...night, spec: specs['beast-mastery'] })).toBeUndefined()
   })
 })

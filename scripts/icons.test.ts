@@ -30,8 +30,10 @@ test.each([
   expect(names.filter((n) => !(n in icons))).toEqual([])
 })
 
-test('every name the comparison counts or shows has one', () => {
-  const { consumables, items, slots, steps, cast_at_all, used_at_all } = loadRules().spec.compare
+test.each([
+  ['deep-sub', loadRules().spec.compare],
+  ['enhancement', enhancement.compare],
+])('every name the %s comparison counts or shows has one', (_id, { consumables, items, slots, steps, cast_at_all, used_at_all }) => {
   const names = [
     ...Object.values(slots).flatMap((s) => [s.icon, ...s.casts]),
     ...[...consumables, ...items, ...used_at_all].filter((n) => !(n in slots)),

@@ -1,7 +1,7 @@
 ---
 id: T02
 title: Enhancement events to Facts, checked against the log
-status: todo
+status: done
 size: M
 depends_on: [T01]
 verifier: default
@@ -58,4 +58,10 @@ An Enhancement kill from Warcraft Logs gives the same metrics as the combat log 
 
 ## As built
 
+- `combatantinfo.auras` also lists passive talents, two with the name of the buff they give: those are left out. It misses Lightning Shield: a buff whose
+  first event needs it up (a refresh or a stack change) counts as up from the pull.
+- The three Enhancement golden pages gained the comparison card, now that the rules have `compare`.
+
 ## Verification log
+
+- 2026-12-26 PASS (default), 0 gaps fixed, 1 logged as won't fix

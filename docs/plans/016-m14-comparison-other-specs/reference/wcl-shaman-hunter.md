@@ -25,7 +25,9 @@ Measured on 2026-12-26 with live calls, on the guild's 14 and 23 December report
   `Creature-…-264850-…`. In three local logs every `SPELL_SUMMON` of a `Pet-` unit was `Call Pet` or `Revive Pet`.
 - `summon` events: the totem spells, `Totemic Call`, and for a hawk `Summon Hawk` (1293248 or 1312637; the cast is 1293527).
 - Maelstrom comes as in the log: 408505 for the stacks, 408501 for "Maelstrom Ready!", which is also a `cast`.
-- `combatantinfo.auras` lists the buffs up at the pull.
+- `combatantinfo.auras` lists the buffs up at the pull: `{ source, ability, stacks, icon, name }`, `source` being the caster. It lists passive talents too, some
+  with the name of the buff they give: `Improved Stormstrike` 1223031 (the buff is 1238931), `Maelstrom Weapon` 408498 (the stacks are 408505).
+  It never listed Lightning Shield (11 kills): one from before the pull shows only as `removebuffstack`, `applybuffstack` or `removebuff`.
 
 ## Raid-wide events
 

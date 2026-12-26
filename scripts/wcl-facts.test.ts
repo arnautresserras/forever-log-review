@@ -4,7 +4,10 @@ import { buildReport } from '../src/specs/deep-sub/report.ts'
 import { cpSpent } from '../src/specs/deep-sub/casts.ts'
 import type { Kill, WclEvent } from '../src/wcl/api.ts'
 import { toFacts } from '../src/wcl/facts.ts'
-import { loadRules } from './rules.ts'
+import type { OwnPull as EnhancementPull } from '../src/specs/enhancement/report.ts'
+import { buildReport as enhancementReport } from '../src/specs/enhancement/report.ts'
+import { buildTimelines as enhancementTimelines } from '../src/specs/enhancement/timeline.ts'
+import { loadEnhancementRules, loadRules } from './rules.ts'
 
 const ME = 1
 const BOSS = 2
@@ -36,8 +39,8 @@ const of = (k: Kill, until?: number) => toFacts(k, until).facts.events.filter((e
 describe('toFacts', () => {
   it('gives one encounter with the player in its roster', () => {
     const { facts, guid } = toFacts(kill([]))
-    expect(facts.encounters).toMatchObject([{ id: '9001', name: 'Test Boss', size: 6, start: 100, end: 160, success: true, first: 0, last: 2 }])
-    expect(facts.events[1]).toMatchObject({ kind: 'COMBATANT_INFO', src: guid, talents: [{ node: 105740, rank: 3 }] })
+    expect(facts.encounters).toMatchObject([{ id: '9001', name: 'Test Boss', size: 6, start: 100, end: 160, success: true, first: 0, last: 7 }])
+    expect(facts.events[6]).toMatchObject({ kind: 'COMBATANT_INFO', src: guid, talents: [{ node: 105740, rank: 3 }] })
     expect(facts.players.get(guid)).toBe('Testrogue Realm')
     expect(buildReport(facts, guid, loadRules()).pulls).toHaveLength(1)
   })
@@ -119,6 +122,80 @@ describe('swings', () => {
 
   it('gives a swing from before the pull no energy', () => {
     expect(of(kill([hit(0, 200)]))).toMatchObject([{ kind: 'SWING_DAMAGE', powerTypes: [], amount: 200 }])
+  })
+})
+
+describe('an Enhancement kill', () => {
+  const TOTEM = 20
+  const MATE = 11
+  const rules = loadEnhancementRules()
+  const mana = (amount: number, cost?: number) => own({ type: 0, amount, max: 1000, ...(cost && { cost }) })
+  const onMe = (abilityGameID: number, more?: object) => ({ abilityGameID, targetID: ME, ...more })
+  function shaman(events: Parameters<typeof kill>[0], auras: object[] = [], raidEvents: Kill['raidEvents'] = []): Kill {
+    const k = kill(events)
+    k.actors.push({ ...actor(TOTEM, 'Magma Totem IV', 'Pet'), petOwner: ME }, actor(MATE, 'Testwarrior Realm', 'Player'))
+    k.abilities.push(
+      { gameID: 10587, name: 'Magma Totem (Rank 4)' }, { gameID: 10414, name: 'Earth Shock (Rank 7)' }, { gameID: 10610, name: 'Windfury Attack' },
+      { gameID: 1238931, name: 'Improved Stormstrike' }, { gameID: 10432, name: 'Lightning Shield (Rank 7)' }, { gameID: 408505, name: 'Maelstrom Weapon' },
+    )
+    Object.assign(k.events[0], { talentTree: [], auras })
+    return { ...k, raidEvents }
+  }
+  const pullOf = (k: Kill) => {
+    const { facts, guid } = toFacts(k)
+    return enhancementReport(facts, guid, rules).pulls[0] as EnhancementPull
+  }
+  const listed = (ability: number, name: string, more?: object) => ({ source: ME, ability, name, stacks: 1, ...more })
+
+  it("reads a totem's summon, and the totem as no pet", () => {
+    const k = shaman([
+      [5, 'summon', { abilityGameID: 10587, targetID: TOTEM, targetInstance: 1 }],
+      [7, 'damage', { abilityGameID: 10587, sourceID: TOTEM, sourceInstance: 1, amount: 50 }],
+    ])
+    expect(pullOf(k).totems).toEqual([{ at_s: 5, spell: 'Magma Totem' }])
+    const [summon, hit] = of(k)
+    expect(summon).toMatchObject({ kind: 'SPELL_SUMMON', dst: hit.src })
+    expect(hit.src).toMatch(/^Creature-/)
+  })
+
+  it('reads mana on a cast and on a swing', () => {
+    const k = shaman([
+      [1, 'cast', { abilityGameID: 10414, ...mana(900, 100) }],
+      [2, 'cast', { abilityGameID: 1, melee: true, ...mana(500) }],
+      [2, 'damage', { abilityGameID: 1, amount: 200 }],
+    ])
+    expect(pullOf(k).mana).toEqual({ min_pct: 50, end_pct: 50 })
+    const { facts, guid } = toFacts(k)
+    expect(enhancementTimelines(facts, guid, rules)[0]?.mana).toEqual([
+      { t: 1, mana: 900, max: 1000, cost: 100 }, { t: 2, mana: 500, max: 1000, cost: 0 },
+    ])
+  })
+
+  it("counts another raid member's Windfury procs, in time order with the player's own", () => {
+    const proc = (t: number, sourceID: number) => ({ timestamp: 100_000 + t * 1000, type: 'damage', sourceID, targetID: BOSS, abilityGameID: 10610, amount: 90 })
+    const k = shaman([[30, 'damage', { abilityGameID: 10610, amount: 90 }]], [], [proc(10, MATE), proc(50, MATE)])
+    expect(of(k).map((e) => e.t)).toEqual([110, 130, 150])
+    expect(pullOf(k).windfury).toEqual({ procs: 3, longest_gap_s: 20 })
+  })
+
+  it("keeps the player's buffs from the pull that are never removed, with their stacks", () => {
+    const k = shaman([], [
+      listed(10432, 'Lightning Shield (Rank 7)', { stacks: 3 }), listed(16280, 'Flurry (Rank 5)', { source: MATE }),
+    ])
+    expect(pullOf(k).self_uptime_pct).toMatchObject({ 'Lightning Shield': 100, Flurry: 0 })
+    expect(of(k)).toMatchObject([
+      { kind: 'SPELL_AURA_APPLIED', t: 100, spell: 'Lightning Shield' }, { kind: 'SPELL_AURA_APPLIED_DOSE', t: 100, stacks: 3 },
+    ])
+  })
+
+  it('counts a buff the pull does not list as up when its first event needs it to be', () => {
+    expect(pullOf(shaman([[30, 'removebuffstack', onMe(10432, { stack: 2 })]])).self_uptime_pct['Lightning Shield']).toBe(100)
+    expect(pullOf(shaman([[30, 'applybuff', onMe(10432)]])).self_uptime_pct['Lightning Shield']).toBe(50)
+  })
+
+  it('leaves out a passive talent with the name of the buff it gives', () => {
+    const k = shaman([[30, 'applybuff', onMe(1238931)], [45, 'removebuff', onMe(1238931)]], [listed(1223031, 'Improved Stormstrike')])
+    expect(pullOf(k).self_uptime_pct['Improved Stormstrike']).toBe(25)
   })
 })
 

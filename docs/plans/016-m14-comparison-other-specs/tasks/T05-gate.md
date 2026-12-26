@@ -28,6 +28,7 @@ Arnau has read real gap tables for both specs and ruled on rows, thresholds and 
   - one table per pull, with every row;
   - casts to move to consumables, cooldowns or a slot, and rows that say nothing: "Maelstrom Ready!" is cast with each Lightning Bolt spent on it;
   - an INFO and a WATCH step proposed for each score item and judged extra, and casts worth noting, with how often each would fire on the six pulls;
+    Enhancement's shock idle step must allow for a bias: a kill leaves out the time to its first cast or swing, 0-2.6 s per minute;
   - how often the best kills would themselves trigger each of the spec's findings, which shows a threshold that is too strict;
   - kills dropped with their reason, ranks read and points spent.
 - After the ruling, record it in `plan.md` and write the remaining task files.

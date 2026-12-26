@@ -1,4 +1,5 @@
 import type { Rules as CoreRules } from '../../core/rules.ts'
+import type { CompareRules } from '../../wcl/compare.ts'
 import type { BaseScoreRules, ScoreItemRule } from '../score.ts'
 import type { SharedFindingRules } from '../shared-findings.ts'
 import type { BaseRules, FindingRule } from '../spec.ts'
@@ -15,6 +16,8 @@ export interface SpecRules extends BaseRules {
   totems: { before_pull_s: number; recall: string }
   self_auras: string[]
   timeline: { lanes: string[] }
+  // The comparison with the best similar kills (plan 016).
+  compare: CompareRules
   findings: FindingRules
   score: ScoreRules
 }

@@ -40,6 +40,17 @@
     "Lightning Bolt": [15208],
     "Magma Totem": [10587]
   },
+  "compare": {
+    "wcl": { "class": "Shaman", "spec": "Enhancement", "raid_spells": [10610] },
+    "consumables": [],
+    "items": ["Blackhand's Breadth", "Lucky Shovelnose Snout", "Racial"],
+    "slots": {
+      "Racial": { "icon": "Blood Fury", "casts": ["Blood Fury", "Eureka!", "Elune's Light"] }
+    },
+    "steps": { "score": {}, "casts": {} },
+    "cast_at_all": [],
+    "used_at_all": []
+  },
   "findings": {
     "stormstrike-held": { "tier": "FIX", "label": "Stormstrike held", "icon": "Stormstrike", "min_s": 5 },
     "maelstrom-held": { "tier": "FIX", "label": "Maelstrom held", "icon": "Maelstrom", "min_s": 5 },

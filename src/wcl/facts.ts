@@ -20,16 +20,24 @@ const AURAS: Record<string, string> = {
 // Types no metric reads. Any other unknown type throws: it might hold something one needs.
 const IGNORED = new Set([
   'begincast', 'heal', 'healabsorbed', 'absorbed', 'extraattacks', 'aurabroken', 'removedebuffstack', 'removebuffstack',
-  'interrupt', 'dispel', 'steal', 'summon', 'create', 'destroy',
+  'interrupt', 'dispel', 'steal', 'create', 'destroy',
 ])
 
-const GUID_PREFIX: Record<string, string> = { Player: 'Player', NPC: 'Creature', Pet: 'Pet' }
+// Totems are actors of type `Pet` too, and the combat log gives them a `Creature-` GUID.
+const GUID_PREFIX: Record<string, string> = { Player: 'Player', NPC: 'Creature', Pet: 'Creature' }
+
+// A buff up at the pull; `source` is who cast it.
+interface PullAura { source: number; ability: number; stacks: number; name: string }
 
 // `cost` is absent on a spell that costs nothing.
 interface Resource { type: number; amount: number; max: number; cost?: number }
 type Powers = Pick<Ev, 'powerTypes' | 'curPower' | 'maxPower' | 'powerCost'>
 
+const BUFF_EVENT = /^(apply|refresh|remove)buff(stack)?$/
+
 const NO_POWERS: Powers = { powerTypes: [], curPower: [], maxPower: [] }
+
+const withoutRank = (name: string) => name.replace(/ \(Rank \d+\)$/, '')
 
 function bad(e: WclEvent, what: string): never {
   throw new Error(`Warcraft Logs event ${e.type} at ${e.timestamp}: ${what}`)
@@ -74,12 +82,33 @@ function pairSwings(kill: Kill): Map<WclEvent, WclEvent> {
   return hits
 }
 
-/** One player's kill as the Facts a combat log would give (plan 015 D2), holding only what that player did or took.
+// The player's own buffs up at the pull, with their stacks: nothing in the fight's events applies them.
+function buffsAtPull({ events, player }: Kill, listed: PullAura[] | undefined, spells: Map<number, string>): Map<number, number> {
+  const first = new Map<number, string>()
+  for (const e of events) {
+    const id = e.abilityGameID as number
+    if (BUFF_EVENT.test(e.type) && e.sourceID === player && e.targetID === player && !first.has(id)) first.set(id, e.type)
+  }
+  const up = new Map<number, number>()
+  for (const { source, ability, stacks, name } of listed ?? []) {
+    if (source !== player) continue
+    spells.set(ability, withoutRank(name))
+    // Passive talents are listed too, and one can have the name of the buff it gives, which has another ID.
+    const passive = !first.has(ability) && [...first.keys()].some((id) => spells.get(id) === spells.get(ability))
+    if (!passive) up.set(ability, stacks)
+  }
+  // The list misses some, as Lightning Shield. One that is only removed, the metrics already count from the pull.
+  for (const [id, type] of first) if (!up.has(id) && type !== 'applybuff' && type !== 'removebuff') up.set(id, 1)
+  return up
+}
+
+/** One player's kill as the Facts a combat log would give (plan 015 D2), holding only what that player did or took,
+ *  the raid-wide spells of the spec's rules (plan 016 D6) and the roster.
  *  With `until`, seconds from the pull's start, the pull ends there and is no kill (D4). */
 export function toFacts(kill: Kill, until?: number): { facts: Facts; guid: string } {
   const { fight, player } = kill
   const actors = new Map(kill.actors.map((a) => [a.id, a]))
-  const spells = new Map(kill.abilities.map((a) => [a.gameID, a.name.replace(/ \(Rank \d+\)$/, '')]))
+  const spells = new Map(kill.abilities.map((a) => [a.gameID, withoutRank(a.name)]))
   const start = fight.startTime / 1000
   const end = Math.min(fight.endTime / 1000, until === undefined ? Infinity : start + until)
 
@@ -94,10 +123,14 @@ export function toFacts(kill: Kill, until?: number): { facts: Facts; guid: strin
 
   const mark = (kind: string, t: number): Ev => ({ t, kind, src: '', srcName: '', dst: '', dstName: '' })
   const events: Ev[] = [mark('ENCOUNTER_START', start)]
+  for (const id of fight.friendlyPlayers) {
+    if (id !== player) events.push({ ...mark('COMBATANT_INFO', start), src: `${GUID_PREFIX.Player}-${id}`, srcName: actors.get(id)?.name ?? '' })
+  }
   const swings = pairSwings(kill)
   const paired = new Set(swings.values())
 
-  for (const e of kill.events) {
+  // Neither list repeats an event of the other, and the sort is stable.
+  for (const e of [...kill.events, ...kill.raidEvents].sort((a, b) => a.timestamp - b.timestamp)) {
     const t = e.timestamp / 1000
     if (t > end) break
     if (IGNORED.has(e.type)) continue
@@ -113,6 +146,11 @@ export function toFacts(kill: Kill, until?: number): { facts: Facts; guid: strin
         ...base, kind: 'COMBATANT_INFO', talents: tree.map((n) => ({ node: n.nodeID, rank: n.rank })),
         gear: (e.gear as GearSlot[] | undefined)?.map(({ id, itemLevel }) => ({ id, itemLevel })),
       })
+      for (const [spellId, stacks] of buffsAtPull(kill, e.auras as PullAura[] | undefined, spells)) {
+        const up = { t: start, src, srcName, dst: src, dstName: srcName, spellId, spell: spells.get(spellId) }
+        events.push({ ...up, kind: 'SPELL_AURA_APPLIED' })
+        if (stacks > 1) events.push({ ...up, kind: 'SPELL_AURA_APPLIED_DOSE', stacks })
+      }
       continue
     }
     if (e.type === 'death') {
@@ -145,6 +183,8 @@ export function toFacts(kill: Kill, until?: number): { facts: Facts; guid: strin
         ...ev, kind: 'SPELL_ENERGIZE',
         amount: num(e, 'resourceChange'), over: num(e, 'waste'), powerType: num(e, 'resourceChangeType'),
       })
+    } else if (e.type === 'summon') {
+      events.push({ ...ev, kind: 'SPELL_SUMMON' })
     } else if (e.type === 'resurrect') {
       events.push({ ...ev, kind: 'SPELL_RESURRECT' })
     } else if (AURAS[e.type]) {

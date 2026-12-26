@@ -51,7 +51,7 @@ Changing a finding's threshold is **not** a non-goal: Arnau left it open, and th
 | ID | Task | Size | Status | Depends on | Live / human check |
 |---|---|---|---|---|---|
 | T01 | [Rankings and raid-wide events per spec](tasks/T01-queries-per-spec.md) | M | done | — | no |
-| T02 | [Enhancement events to Facts, checked against the log](tasks/T02-enhancement-facts.md) | M | todo | T01 | no |
+| T02 | [Enhancement events to Facts, checked against the log](tasks/T02-enhancement-facts.md) | M | done | T01 | no |
 | T03 | [Beast Mastery events to Facts, checked against the log](tasks/T03-beast-mastery-facts.md) | M | todo | T02 | no |
 | T04 | [Extra rows](tasks/T04-extra-rows.md) | M | todo | T03 | no |
 | T05 | [Gap tables and gate](tasks/T05-gate.md) | S | todo | T04 | human (gate): Arnau |

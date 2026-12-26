@@ -4,13 +4,13 @@
 // SPEC is deep-sub (default), enhancement or beast-mastery. `--fresh` refetches. Never prints a player name, a secret or the token.
 import { WclError } from '../src/wcl/api.ts'
 import type { CompareRules } from '../src/wcl/compare.ts'
-import { loadRules } from './rules.ts'
+import { loadEnhancementRules, loadRules } from './rules.ts'
 import { cachedKill, cachedRankings, printPoints } from './wcl-cache.ts'
 
-// Enhancement's and Beast Mastery's stay here until their rules have `compare` (plan 016 T02, T03).
+// Beast Mastery's stays here until its rules have `compare` (plan 016 T03).
 const WCL: Record<string, CompareRules['wcl']> = {
   'deep-sub': loadRules().spec.compare.wcl,
-  enhancement: { class: 'Shaman', spec: 'Enhancement', raid_spells: [10610] },
+  enhancement: loadEnhancementRules().spec.compare.wcl,
   'beast-mastery': { class: 'Hunter', spec: 'BeastMastery', raid_spells: [14325] },
 }
 
