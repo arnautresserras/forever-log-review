@@ -22,6 +22,7 @@ function kill(events: [t: number, type: string, fields?: Record<string, unknown>
       { gameID: 11354, name: 'Deadly Poison IV' }, { gameID: 700, name: 'Fire Pool (Outer)' },
     ],
     player: ME,
+    raidEvents: [],
     events: [
       { timestamp: 100_000, type: 'combatantinfo', sourceID: ME, talentTree: [{ id: 5, nodeID: 105740, rank: 3 }] },
       ...events.map(([t, type, fields]): WclEvent => ({ timestamp: 100_000 + Math.round(t * 1000), type, sourceID: ME, targetID: BOSS, ...fields })),

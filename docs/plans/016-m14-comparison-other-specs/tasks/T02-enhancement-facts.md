@@ -26,13 +26,15 @@ An Enhancement kill from Warcraft Logs gives the same metrics as the combat log 
 - `toFacts`:
   - `summon` becomes `SPELL_SUMMON`. It is in `IGNORED` today, and totems are read from it.
   - An actor of type `Pet` gets a `Creature-` GUID, unless it is a real pet: T03 settles those. A totem must not count as a pet.
-  - `raidEvents` are merged with `events` in time order.
+  - `raidEvents` are merged with `events` in time order. Check that no raid spell comes from or lands on the player's own pets or totems: such an event
+    would be in both, as `kill` leaves out only those by and on the player.
   - The fight's other `friendlyPlayers` get a `COMBATANT_INFO` with no talents or gear. `windfuryProcs` counts only procs of roster members, and today the
     roster is the player alone.
   - The player's own auras in `combatantinfo.auras` become `SPELL_AURA_APPLIED` at the pull's start, with their stacks. Check on a cached kill which field
     tells who cast it.
 - Enhancement's `rules.json` and `rules.ts` get `compare`: `wcl` is `Shaman`, `Enhancement`, `[10610]`; `consumables`, `items`, `slots`, `steps`,
-  `cast_at_all` and `used_at_all` start empty, but `items` has the two trinkets and `Racial`, a slot as Deep Sub's (015 D10). T05 fills the rest.
+  `cast_at_all` and `used_at_all` start empty, but `items` has the two trinkets and `Racial`, a slot as Deep Sub's (015 D10). T05 fills the rest. `scripts/wcl.ts`
+  takes Enhancement's `wcl` from these rules instead of its own table.
 - `wcl-check.ts` takes `SPEC` and `PLAYER` as `npm run oracle` does, and leaves out pulls in another build. For Enhancement it compares the score items, casts,
   boss DPS, `stormstrike_holds`, `maelstrom_holds`, `self_uptime_pct`, `mana.end_pct`, `windfury` and the number of `totems`. Tolerances as today: counts exact,
   DPS 1%, else 0.5. Deep Sub's checks stay as they are.

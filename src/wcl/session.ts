@@ -1,6 +1,6 @@
 // The comparisons of this tab, by pull. In memory only: Warcraft Logs' terms bar stored copies (plan 015 D6).
 import { encounterRules } from '../core/rules.ts'
-import { kill, rankings, WclError, type Client, type Kill, type KillProgress, type RankingsPage } from './api.ts'
+import { kill, noProgress, rankings, WclError, type Client, type Kill, type KillProgress, type RankingsPage } from './api.ts'
 import * as auth from './auth.ts'
 import { compare, notes, type ComparableSpec, type Note, type Row, type Side } from './compare.ts'
 import { pickKills, type Pick } from './pick.ts'
@@ -28,8 +28,8 @@ const IDLE: SessionState = { step: 'idle' }
 export function createSession(login: { client: () => Client | null; logout: () => void } = auth) {
   const states = new Map<string, SessionState>()
   const listeners = new Set<() => void>()
-  // Ranking pages read, by Warcraft Logs encounter ID.
-  const pages = new Map<number, RankingsPage[]>()
+  // Ranking pages read, by Warcraft Logs class, spec and encounter ID.
+  const pages = new Map<string, RankingsPage[]>()
   // What an unfinished comparison has read of each kill, in pick order; null for a refused one.
   const unfinished = new Map<string, (KillProgress | null)[]>()
   let running: { key: string; abort: AbortController } | null = null
@@ -64,11 +64,13 @@ export function createSession(login: { client: () => Client | null; logout: () =
 
     const { pull } = side
     const id = encounterRules(spec.rules, pull.encounter_id, pull.encounter)?.wcl_id ?? Number(pull.encounter_id)
-    const known = pages.get(id) ?? []
-    pages.set(id, known)
+    const { wcl } = spec.rules.spec.compare
+    const ranked = `${wcl.class} ${wcl.spec} ${id}`
+    const known = pages.get(ranked) ?? []
+    pages.set(ranked, known)
     update({ step: 'ranks', read: 0, found: 0 })
     const { picks, read } = await pickKills(
-      async (page) => (known[page - 1] ??= await rankings(client, id, page)),
+      async (page) => (known[page - 1] ??= await rankings(client, wcl, id, page)),
       { player, duration_s: pull.duration_s, kill: pull.kill },
       (read, found) => update({ step: 'ranks', read, found }))
 
@@ -78,10 +80,10 @@ export function createSession(login: { client: () => Client | null; logout: () =
     const fetched: { pick: Pick; kill: Kill }[] = []
     for (const [i, pick] of picks.entries()) {
       update({ step: 'kills', n: i + 1, of: picks.length })
-      const soFar = progress[i] === undefined ? (progress[i] = { events: [], next: null }) : progress[i]
+      const soFar = progress[i] === undefined ? (progress[i] = noProgress()) : progress[i]
       if (!soFar) continue
       try {
-        fetched.push({ pick, kill: await kill(client, pick.code, pick.fightID, pick.name, soFar) })
+        fetched.push({ pick, kill: await kill(client, pick.code, pick.fightID, pick.name, wcl.raid_spells, soFar) })
       } catch (e) {
         if (!(e instanceof WclError) || e.code !== 'refused') throw e
         progress[i] = null

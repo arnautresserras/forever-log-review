@@ -22,6 +22,7 @@ function madeKill(name: string, casts = 4, node = SUBTLETY): Kill {
       ({ id: id as number, name: actor as string, type: type as string, subType: '', server: null, petOwner: null })),
     abilities: [{ gameID: HEMORRHAGE, name: 'Hemorrhage' }],
     player: ME,
+    raidEvents: [],
     events: [
       { timestamp: 100_000, type: 'combatantinfo', sourceID: ME, talentTree: [{ id: 5, nodeID: node, rank: 3 }] },
       { timestamp: 100_000, type: 'damage', ...on, amount: 1000 },
@@ -48,7 +49,7 @@ const entry = (n: number, seconds = 120) => ({
 const five = [1, 2, 3, 4, 5].map((n) => entry(n))
 const short = Array.from({ length: 100 }, (_, i) => entry(100 + i, 30))
 
-interface Sent { encounter?: number; page?: number; code?: string; start?: number }
+interface Sent { encounter?: number; class?: string; spec?: string; page?: number; code?: string; start?: number }
 type Answer = () => Response | Promise<Response>
 const ok = (data: unknown) => Response.json({ data })
 const status = (code: number): Answer => () => Response.json({}, { status: code })
@@ -241,6 +242,20 @@ describe('the session', () => {
     await session.start(target('pull-2'))
     expect(done(session.state('pull-2')).read).toBe(105)
     expect(names().filter((n) => n.startsWith('page'))).toEqual(['page 1', 'page 2'])
+  })
+
+  it('reads the rankings of each spec on one boss', async () => {
+    const { session, sent } = fake([five])
+    const { compare } = spec.rules.spec
+    const wcl = { ...compare.wcl, class: 'Testclass', spec: 'Testspec' }
+    const other: ComparableSpec = { ...spec, rules: { ...spec.rules, spec: { ...spec.rules.spec, compare: { ...compare, wcl } } } }
+    await session.start(target('pull-1'))
+    await session.start({ ...target('pull-2'), spec: other })
+    done(session.state('pull-2'))
+    expect(sent.filter((s) => s.page !== undefined)).toEqual([
+      { encounter: 9001, class: 'Rogue', spec: 'Subtlety', page: 1 },
+      { encounter: 9001, class: 'Testclass', spec: 'Testspec', page: 1 },
+    ])
   })
 
   it('stops the running comparison when another pull starts', async () => {

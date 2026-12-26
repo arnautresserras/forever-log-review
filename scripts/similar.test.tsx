@@ -25,6 +25,7 @@ function madeKill(name: string, casts: string[], damage = 6000, seconds = 120): 
     actors: [{ id: 1, name, type: 'Player', subType: '', server: null, petOwner: null }, { id: 2, name: 'Test Boss', type: 'NPC', subType: '', server: null, petOwner: null }],
     abilities: Object.entries(SPELLS).map(([spell, gameID]) => ({ gameID, name: spell })),
     player: 1,
+    raidEvents: [],
     events: [
       { timestamp: 100_000, type: 'combatantinfo', sourceID: 1, talentTree: [{ id: 5, nodeID: SUBTLETY, rank: 3 }] },
       { timestamp: 100_000, type: 'damage', ...on, abilityGameID: SPELLS.Hemorrhage, amount: damage },

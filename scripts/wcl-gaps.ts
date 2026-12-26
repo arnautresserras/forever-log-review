@@ -4,11 +4,11 @@
 import { createReadStream, writeFileSync } from 'node:fs'
 import { isOwnBuild } from '../src/core/build.ts'
 import { createParser, findPlayer } from '../src/core/parse.ts'
-import { rankings, WclError } from '../src/wcl/api.ts'
+import { WclError } from '../src/wcl/api.ts'
 import { compare, notes, type CastTimeline, type ComparableSpec } from '../src/wcl/compare.ts'
 import { pickKills } from '../src/wcl/pick.ts'
 import { loadRules, loadSpec } from './rules.ts'
-import { cached, cachedKill, printPoints } from './wcl-cache.ts'
+import { cachedKill, cachedRankings, printPoints } from './wcl-cache.ts'
 
 const [log, player, n] = process.argv.slice(2).filter((a) => a !== '--fresh')
 if (!log || !player || !Number.isInteger(Number(n))) {
@@ -21,6 +21,7 @@ const fmt = (v: number | null) => (v === null ? '-' : String(+v.toFixed(2)))
 async function main() {
   const rules = loadRules()
   const spec: ComparableSpec = { ...loadSpec(rules), rules }
+  const source = { id: spec.id, wcl: rules.spec.compare.wcl }
   const parser = createParser()
   for await (const chunk of createReadStream(log, 'utf8')) parser.push(chunk)
   const facts = parser.finish()
@@ -34,10 +35,10 @@ async function main() {
 
   const id = Number(pull.encounter_id)
   const { picks, read } = await pickKills(
-    (page) => cached(`rankings-${id}-${page}`, (client) => rankings(client, id, page)),
+    (page) => cachedRankings(source, id, page),
     { player, duration_s: pull.duration_s, kill: pull.kill })
   const kills = []
-  for (const p of picks) kills.push(await cachedKill(p.code, p.fightID, p.name))
+  for (const p of picks) kills.push(await cachedKill(source, p.code, p.fightID, p.name))
   const comparison = compare({ pull, timeline }, kills, spec)
   const { rows, used, dropped } = comparison
   const tiers = new Map(notes(comparison, spec).map((note) => [note.row, note.tier]))

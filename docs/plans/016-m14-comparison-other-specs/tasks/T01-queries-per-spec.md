@@ -1,7 +1,7 @@
 ---
 id: T01
 title: Rankings and raid-wide events per spec
-status: todo
+status: done
 size: M
 depends_on: []
 verifier: default
@@ -55,4 +55,10 @@ verifier: default
 
 ## As built
 
+- Cache names hold the spec except Deep Sub's, which keep their old form: with a spec in them, no answer cached before would be read again.
+- `scripts/wcl.ts` holds the other two specs' `wcl` values, with only the top rank of Hunter's Mark. T02 and T03 replace them with the rules'.
+- `src/wcl/auth.test.ts` also calls `rankings`, so it changed too.
+
 ## Verification log
+
+- 2026-12-26 PASS (default), 0 gaps fixed; one passed on to T02

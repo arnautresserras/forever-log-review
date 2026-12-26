@@ -109,7 +109,7 @@ for (const id of new Set(logEncs.map((enc) => enc.id))) {
     if (at < 0) unmatched.push(`${i + 1} ${enc.name} (${(enc.end - enc.start).toFixed(1)} s)`)
     return at < 0 ? [] : [{ enc, i, fight: theirFights.splice(0, at + 1)[at] }]
   })
-  const kills = await Promise.all(matches.map(({ fight }) => cachedKill(code, fight.id, name)))
+  const kills = await Promise.all(matches.map(({ fight }) => cachedKill({ id: 'deep-sub', wcl: rules.spec.compare.wcl }, code, fight.id, name)))
   for (const [k, { enc, i }] of matches.entries()) {
     const wcl = toFacts(kills[k])
     const pull = buildReport(wcl.facts, wcl.guid, rules).pulls[0] as Pull

@@ -155,7 +155,7 @@ describe('the stored login', () => {
     const f = fake(() => answer())
     await loggedIn(f)
     answer = () => new Response('', { status: 401 })
-    await expect(rankings(client(f.page)!, 9001, 1)).rejects.toMatchObject({ code: 'auth' })
+    await expect(rankings(client(f.page)!, { class: 'Testclass', spec: 'Testspec' }, 9001, 1)).rejects.toMatchObject({ code: 'auth' })
     expect(f.stored.size).toBe(0)
   })
 
@@ -164,7 +164,7 @@ describe('the stored login', () => {
     f.stored.set('flr.wcl', JSON.stringify({ token: 'old', expires: Date.now() + 1e6 }))
     const old = client(f.page)!
     f.stored.set('flr.wcl', JSON.stringify({ token: 'new', expires: Date.now() + 1e6 }))
-    await expect(rankings(old, 9001, 1)).rejects.toMatchObject({ code: 'auth' })
+    await expect(rankings(old, { class: 'Testclass', spec: 'Testspec' }, 9001, 1)).rejects.toMatchObject({ code: 'auth' })
     expect(client(f.page)?.token).toBe('new')
   })
 

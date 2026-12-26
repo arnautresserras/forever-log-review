@@ -5,10 +5,12 @@ import { inWindow } from '../core/pull.ts'
 import type { Rules } from '../core/rules.ts'
 import type { SharedPull } from '../core/shared.ts'
 import { shownDamage, type BaseRules, type SharedTimeline, type Spec } from '../specs/spec.ts'
-import type { Kill } from './api.ts'
+import type { Kill, WclSpec } from './api.ts'
 import { toFacts } from './facts.ts'
 
 export interface CompareRules {
+  /** The spec's rankings, and the spells whose events are read for the whole raid (plan 016 D6). */
+  wcl: WclSpec & { raid_spells: number[] }
   /** Compared by times used instead of per minute; `items` are those with a cooldown. A cast name, or a key of `slots`. */
   consumables: string[]
   items: string[]

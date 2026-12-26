@@ -85,6 +85,8 @@ export interface Kill {
   /** The report actor ID the events belong to. */
   player: number
   events: WclEvent[]
+  /** The raid spells' events by and on everyone but the player, whose own are in `events`. */
+  raidEvents: WclEvent[]
 }
 
 /** What `kill` has read of a kill. Given back to it after a failure, it asks only for the rest. */
@@ -93,7 +95,14 @@ export interface KillProgress {
   events: WclEvent[]
   /** Where the next page of events starts; null when all are read. */
   next: number | null
+  raidEvents: WclEvent[]
+  raidNext: number | null
 }
+
+export const noProgress = (): KillProgress => ({ events: [], next: null, raidEvents: [], raidNext: null })
+
+/** How the rankings name a class and spec. */
+export interface WclSpec { class: string; spec: string }
 
 interface KillReport {
   startTime: number
@@ -101,8 +110,8 @@ interface KillReport {
   masterData: { actors: Actor[]; abilities: Ability[] }
 }
 
-const RANKINGS = `query ($encounter: Int!, $page: Int!) {
-  worldData { encounter(id: $encounter) { characterRankings(className: "Rogue", specName: "Subtlety", page: $page) } }
+const RANKINGS = `query ($encounter: Int!, $class: String!, $spec: String!, $page: Int!) {
+  worldData { encounter(id: $encounter) { characterRankings(className: $class, specName: $spec, page: $page) } }
 }`
 
 const FIGHT_FIELDS = 'id encounterID name startTime endTime kill friendlyPlayers'
@@ -123,6 +132,13 @@ const EVENTS = `query ($code: String!, $fight: Int!, $start: Float!, $end: Float
   reportData { report(code: $code) {
     events(fightIDs: [$fight], startTime: $start, endTime: $end, sourceID: $source, dataType: All,
       includeResources: true, limit: 10000) { data nextPageTimestamp }
+  } }
+}`
+
+const RAID_EVENTS = `query ($code: String!, $fight: Int!, $start: Float!, $end: Float!, $filter: String!) {
+  reportData { report(code: $code) {
+    events(fightIDs: [$fight], startTime: $start, endTime: $end, filterExpression: $filter, dataType: All,
+      limit: 10000) { data nextPageTimestamp }
   } }
 }`
 
@@ -173,10 +189,10 @@ const isRanking = (r: Ranking) => Boolean(r.hidden || !r.server ||
   (isText(r.name) && isText(r.server.name) && isText(r.server.region) && isNumber(r.duration) && isNumber(r.startTime) &&
     isText(r.report.code) && isNumber(r.report.fightID)))
 
-/** One page of Subtlety Rogue rankings, 100 entries, best first. */
-export async function rankings(client: Client, encounterId: number, page: number): Promise<RankingsPage> {
+/** One page of a spec's rankings, 100 entries, best first. */
+export async function rankings(client: Client, { class: className, spec }: WclSpec, encounterId: number, page: number): Promise<RankingsPage> {
   const data = await query<{ worldData: { encounter: { characterRankings: RankingsPage | { error: string } } | null } }>(
-    client, RANKINGS, { encounter: encounterId, page })
+    client, RANKINGS, { encounter: encounterId, class: className, spec, page })
   return read(() => {
     const { encounter } = data.worldData
     if (!encounter) throw new WclError('refused', `Warcraft Logs has no encounter ${encounterId}`)
@@ -198,9 +214,23 @@ export async function fights(client: Client, code: string): Promise<Fight[]> {
   })
 }
 
-/** One player's events in one fight. `actor` is a player name or a report actor ID. */
+interface EventsPage { data: WclEvent[]; nextPageTimestamp: number | null }
+
+async function eventsPage(client: Client, text: string, variables: Record<string, unknown>): Promise<EventsPage> {
+  const page = await query<{ reportData: { report: { events: EventsPage } | null } }>(client, text, variables)
+  return read(() => {
+    const { report } = page.reportData
+    if (!report) throw new WclError('refused', 'Warcraft Logs has no such report')
+    const { data, nextPageTimestamp } = report.events
+    must(Array.isArray(data) && !data.includes(null as never), 'no list of events')
+    must(nextPageTimestamp === null || isNumber(nextPageTimestamp), 'no next page')
+    return report.events
+  })
+}
+
+/** One player's events in one fight, and the whole raid's of `raidSpells`. `actor` is a player name or a report actor ID. */
 export async function kill(
-  client: Client, code: string, fightID: number, actor: string | number, progress: KillProgress = { events: [], next: null },
+  client: Client, code: string, fightID: number, actor: string | number, raidSpells: number[], progress = noProgress(),
 ): Promise<Kill> {
   if (!progress.report) {
     const data = await query<{ reportData: { report: KillReport | null } }>(client, FIGHT, { code, fight: fightID })
@@ -214,25 +244,25 @@ export async function kill(
       playerId(report.masterData.actors, fight, actor)
       progress.report = report
       progress.next = fight.startTime
+      if (raidSpells.length) progress.raidNext = fight.startTime
     })
   }
   const { startTime, fights: [fight], masterData: { actors, abilities } } = progress.report as KillReport
   const player = playerId(actors, fight, actor)
 
   while (progress.next !== null) {
-    const page = await query<{ reportData: { report: { events: { data: WclEvent[]; nextPageTimestamp: number | null } } | null } }>(
-      client, EVENTS, { code, fight: fightID, start: progress.next, end: fight.endTime, source: player })
-    read(() => {
-      const { report } = page.reportData
-      if (!report) throw new WclError('refused', 'Warcraft Logs has no such report')
-      const { data, nextPageTimestamp } = report.events
-      must(Array.isArray(data) && !data.includes(null as never), 'no list of events')
-      must(nextPageTimestamp === null || isNumber(nextPageTimestamp), 'no next page')
-      for (const e of data) progress.events.push(e)
-      progress.next = nextPageTimestamp
-    })
+    const page = await eventsPage(client, EVENTS, { code, fight: fightID, start: progress.next, end: fight.endTime, source: player })
+    for (const e of page.data) progress.events.push(e)
+    progress.next = page.nextPageTimestamp
   }
-  return { reportStart: startTime, fight, actors, abilities, player, events: progress.events }
+  while (progress.raidNext !== null) {
+    const page = await eventsPage(client, RAID_EVENTS, {
+      code, fight: fightID, start: progress.raidNext, end: fight.endTime, filter: `ability.id IN (${raidSpells.join(', ')})`,
+    })
+    for (const e of page.data) if (e.sourceID !== player && e.targetID !== player) progress.raidEvents.push(e)
+    progress.raidNext = page.nextPageTimestamp
+  }
+  return { reportStart: startTime, fight, actors, abilities, player, events: progress.events, raidEvents: progress.raidEvents }
 }
 
 function playerId(actors: Actor[], fight: Fight, actor: string | number): number {

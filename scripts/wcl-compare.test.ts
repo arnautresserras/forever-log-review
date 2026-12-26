@@ -39,6 +39,7 @@ function kill({ seconds = 120, casts = [], debuffs = [], damage = 1000, node = S
       ({ id: id as number, name: name as string, type: type as string, subType: '', server: null, petOwner: null })),
     abilities: Object.entries(SPELLS).map(([name, gameID]) => ({ gameID, name })),
     player: ME,
+    raidEvents: [],
     events: [
       { timestamp: at(0), type: 'combatantinfo', sourceID: ME, talentTree: [{ id: 5, nodeID: node, rank: 3 }], gear },
       ...events.sort((a, b) => a.timestamp - b.timestamp),
