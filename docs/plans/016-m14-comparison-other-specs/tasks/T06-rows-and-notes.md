@@ -1,7 +1,7 @@
 ---
 id: T06
 title: Rows and notes as ruled
-status: in-progress
+status: done
 size: M
 depends_on: [T05]
 verifier: default
@@ -74,3 +74,4 @@ Enhancement and Beast Mastery comparisons show the approved rows, and each appro
 ## Verification log
 
 - 2026-12-27 BLOCKED (default): criterion 5, `fixtures/` and `.env.local` are only on Arnau's PC. The other six pass
+- 2026-12-27 criterion 5 passed: Arnau ran it on his PC

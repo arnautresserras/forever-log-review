@@ -56,7 +56,7 @@ Links: [ROADMAP](../ROADMAP.md) M14 · pattern: [015](../implemented/015-m8-play
 | T03 | [Beast Mastery events to Facts, checked against the log](tasks/T03-beast-mastery-facts.md) | M | done | T02 | no |
 | T04 | [Extra rows](tasks/T04-extra-rows.md) | M | done | T03 | no |
 | T05 | [Gap tables and gate](tasks/T05-gate.md) | S | done | T04 | human (gate): Arnau |
-| T06 | [Rows and notes as ruled](tasks/T06-rows-and-notes.md) | M | in-progress | T05 | no |
+| T06 | [Rows and notes as ruled](tasks/T06-rows-and-notes.md) | M | done | T05 | no |
 | T07 | [Looser finding limits, and mana never below 0%](tasks/T07-finding-limits.md) | S | todo | T06 | no |
 | T08 | [Docs, release, live check and close-out](tasks/T08-release.md) | S | todo | T06, T07 | live + human: Arnau |
 
