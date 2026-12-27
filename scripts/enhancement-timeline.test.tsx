@@ -151,7 +151,7 @@ describe('Enhancement timeline view', () => {
       casts: [0, cd + min, 2 * (cd + min) - 0.1, 3 * cd + 2 * min - 0.1].map((t) => ({ t, spell: 'Stormstrike' })),
     }))
     // The third was cast on cooldown, so there is no window to draw.
-    expect(view.windows.map((w) => [w.tier, w.label])).toEqual([['FIX', '5.0 s'], [undefined, '']])
+    expect(view.windows.map((w) => [w.tier, w.label])).toEqual([['FIX', `${min}.0 s`], [undefined, '']])
   })
 
   it('edges.txt holds count boss time in one life', () => {

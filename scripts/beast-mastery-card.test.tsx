@@ -101,9 +101,9 @@ describe('the Beast Mastery card', () => {
   })
 
   it('gives the idle seconds with the mana for it, of the boss time', () => {
-    const [c] = cards(() => ({ boss_s: 60, hawk_idle_s: 31, aimed_idle_s: { 75: 40, 310: 35 } }))
+    const [c] = cards(() => ({ boss_s: 60, hawk_idle_s: 31, aimed_idle_s: { 75: 50, 310: 41 } }))
     expect(text(article(c, 'hawk-idle').body)).toBe('31.0 s off cooldown with the mana for it, of 60.0 s on the boss.')
-    expect(text(article(c, 'aimed-idle').body)).toBe('35.0 s off cooldown with 310 mana or more, of 60.0 s on the boss.')
+    expect(text(article(c, 'aimed-idle').body)).toBe('41.0 s off cooldown with 310 mana or more, of 60.0 s on the boss.')
   })
 
   it('lists each pet death with its killing hit, and the gaps at or over the limit', () => {

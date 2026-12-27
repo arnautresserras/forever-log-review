@@ -34,8 +34,8 @@ describe('Enhancement findings', () => {
   })
 
   it.each<[Own, 'FIX' | 'WATCH', number, number]>([
-    ['stormstrike-held', 'FIX', 5, 4.9],
-    ['maelstrom-held', 'FIX', 5, 4.9],
+    ['stormstrike-held', 'FIX', 10, 9.9],
+    ['maelstrom-held', 'FIX', 8, 7.9],
     ['flame-shock-uptime', 'FIX', 69.9, 70],
     ['shock-idle', 'WATCH', 15, 14.9],
     ['windfury-gap', 'WATCH', 60, 59.9],
@@ -46,8 +46,8 @@ describe('Enhancement findings', () => {
   })
 
   it('counts every long hold and gives the longest', () => {
-    const r = edited((p) => { p.stormstrike_holds[0].held_s = 6; p.stormstrike_holds[1].held_s = 9 })
-    expect(buildFindings(r, rules)[0]).toEqual({ kind: 'stormstrike-held', tier: 'FIX', pull: 1, count: 2, value: 9 })
+    const r = edited((p) => { p.stormstrike_holds[0].held_s = 11; p.stormstrike_holds[1].held_s = 14 })
+    expect(buildFindings(r, rules)[0]).toEqual({ kind: 'stormstrike-held', tier: 'FIX', pull: 1, count: 2, value: 14 })
   })
 
   it('with no boss time, the uptime, idle and gap kinds do not fire', () => {

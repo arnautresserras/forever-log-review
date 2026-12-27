@@ -1,7 +1,7 @@
 ---
 id: T07
 title: Looser finding limits, and mana never below 0%
-status: todo
+status: in-progress
 size: S
 depends_on: [T06]
 verifier: default
@@ -56,4 +56,9 @@ Three findings stop firing on what many of the best kills do too, and no mana % 
 
 ## As built
 
+- The card already showed at least 0% (plan 013 T10), so only the comparison's `mana_end_pct` changed; the card got the missing test.
+
 ## Verification log
+
+- 2026-12-27 BLOCKED (default): criterion 4, `npm run oracle` needs the log in `fixtures/`, only on Arnau's PC. The other five pass
+- 2026-12-27 criterion 4 in part: with a copy of a test log as `FIXTURE`, all test logs give 0 mismatches. The private log is pending

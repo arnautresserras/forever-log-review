@@ -86,7 +86,7 @@
     "pet-death": { "tier": "FIX", "label": "Pet died", "icon": "Pet" },
     "auto-shot-gaps": { "tier": "WATCH", "label": "Auto Shot gaps", "icon": "Auto Shot", "min_s_per_min": 15 },
     "hawk-idle": { "tier": "WATCH", "label": "Summon Hawk or Arcane Shot unused", "icon": "Summon Hawk", "min_s_per_min": 30 },
-    "aimed-idle": { "tier": "WATCH", "label": "Aimed Shot unused", "icon": "Aimed Shot", "min_s_per_min": 30 },
+    "aimed-idle": { "tier": "WATCH", "label": "Aimed Shot unused", "icon": "Aimed Shot", "min_s_per_min": 40 },
     "pet-idle": { "tier": "WATCH", "label": "Pet idle", "icon": "Pet", "min_s": 10 },
     "aimed-mana": { "tier": "INFO", "label": "Mana spent on Aimed Shot", "icon": "Aimed Shot", "tip_min_s": 5 },
     "avoidable-death": { "tier": "FIX", "label": "Death to an avoidable ability", "icon": "Death" },

@@ -23,7 +23,8 @@ export const enhancement: SpecModule<OwnPull, SpecRules, Timeline> = {
     // A kill whose raid had no Windfury Totem would stretch the range to its whole length (plan 016 D4).
     windfury_longest_gap_s: p.boss_s > 0 && (side === 'own' || p.windfury.procs > 0) ? p.windfury.longest_gap_s : null,
     flurry_uptime: p.boss_s > 0 ? p.self_uptime_pct.Flurry : null,
-    mana_end_pct: p.mana.end_pct,
+    // The log lists a spell's base cost, not the lower one paid, so the stored value can dip below 0 (plan 016 D10).
+    mana_end_pct: p.mana.end_pct === null ? null : Math.max(0, p.mana.end_pct),
   }),
   summary: {
     kpis: (pulls) => {

@@ -309,6 +309,14 @@ describe('extras', () => {
     expect(extra(enhancement, 'mana_end_pct', mana(100), mana(300), shaman([]))).toMatchObject({ pull: 10, median: 30, kills: 1 })
   })
 
+  it('has no mana below 0% on either side, and leaves out one not known', () => {
+    // The last cast costs 30 more than the 100 of 1000 left, which the stored metric keeps as -3%.
+    const spent = shaman([[60, 'cast', 'Stormstrike', { resourceActor: 1, classResources: [{ type: 0, amount: 100, max: 1000, cost: 130 }] }]])
+    expect(side(spent, enhancement).pull).toMatchObject({ mana: { end_pct: -3 } })
+    expect(extra(enhancement, 'mana_end_pct', spent, spent, shaman([]))).toMatchObject({ pull: 0, median: 0, min: 0, kills: 1 })
+    expect(extra(enhancement, 'mana_end_pct', shaman([]), spent)).toMatchObject({ pull: null, median: 0 })
+  })
+
   // The first swing does all the damage; the others miss, every 2 s until `to`.
   const pet = (to: number, amount = 2000): Event[] =>
     Array.from({ length: to / 2 + 1 }, (_, i) => [i * 2, 'damage', null, { sourceID: PET, amount: i ? 0 : amount }])

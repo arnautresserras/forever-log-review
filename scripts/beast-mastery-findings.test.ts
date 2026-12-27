@@ -43,7 +43,7 @@ describe('Beast Mastery findings', () => {
     ['cooldown-held', 'FIX', 20, 19.9],
     ['auto-shot-gaps', 'WATCH', 15, 14.9],
     ['hawk-idle', 'WATCH', 30, 29.9],
-    ['aimed-idle', 'WATCH', 30, 29.9],
+    ['aimed-idle', 'WATCH', 40, 39.9],
     ['pet-idle', 'WATCH', 10, 9.9],
   ])('%s is %s at %d, not at %d', (kind, tier, at, inside) => {
     const hit = buildFindings(edited((p) => set[kind](p, at)), rules).find((f) => f.kind === kind)

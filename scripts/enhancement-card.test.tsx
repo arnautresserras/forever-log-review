@@ -45,12 +45,12 @@ describe('the Enhancement card', () => {
 
   it('lists the holds at or over the limit only, and whether Lightning Bolt spent the Maelstrom', () => {
     const [c] = cards(() => ({
-      stormstrike_holds: [{ ready_s: 8, held_s: 4.9 }, { ready_s: 20, held_s: 5 }, { ready_s: 40, held_s: 9.5 }],
-      maelstrom_holds: [{ from_s: -2, held_s: 6, used: true }, { from_s: 30, held_s: 1, used: true }, { from_s: 60, held_s: 7.5, used: false }],
+      stormstrike_holds: [{ ready_s: 8, held_s: 9.9 }, { ready_s: 20, held_s: 10 }, { ready_s: 40, held_s: 14.5 }],
+      maelstrom_holds: [{ from_s: -2, held_s: 8, used: true }, { from_s: 30, held_s: 7.9, used: true }, { from_s: 60, held_s: 9.5, used: false }],
     }))
-    expect(article(c, 'stormstrike-held').title).toBe('Stormstrike held 9.5 s')
-    expect(texts(c, 'stormstrike-held')).toEqual([['20.0 s', '5.0 s'], ['40.0 s', '9.5 s']])
-    expect(texts(c, 'maelstrom-held')).toEqual([['before the pull', '6.0 s', 'yes'], ['60.0 s', '7.5 s', 'no']])
+    expect(article(c, 'stormstrike-held').title).toBe('Stormstrike held 14.5 s')
+    expect(texts(c, 'stormstrike-held')).toEqual([['20.0 s', '10.0 s'], ['40.0 s', '14.5 s']])
+    expect(texts(c, 'maelstrom-held')).toEqual([['before the pull', '8.0 s', 'yes'], ['60.0 s', '9.5 s', 'no']])
   })
 
   it('has an article for each finding of its own', () => {
@@ -71,6 +71,12 @@ describe('the Enhancement card', () => {
     expect(facts(plain, 'Mana')).toEqual({ Lowest: '0.0%', 'At the end': expect.stringMatching(/^\d+\.\d%$/) })
     expect(facts(plain, 'Totems')).toMatchObject({ 'Magma Totem': '3', 'Windfury Totem': '1' })
     expect(facts(plain, 'Buffs on you')).toMatchObject({ Flurry: '75.5%' })
+  })
+
+  it('shows no mana below 0%, and "—" when it is not known', () => {
+    const [below, unknown] = cards(() => ({ mana: { min_pct: -2.9, end_pct: -1.2 } }), () => ({ mana: { min_pct: null, end_pct: null } }))
+    expect(facts(below, 'Mana')).toEqual({ Lowest: '0.0%', 'At the end': '0.0%' })
+    expect(facts(unknown, 'Mana')).toEqual({ Lowest: '—', 'At the end': '—' })
   })
 
   it('shows a trinket only on a night with a use', () => {
