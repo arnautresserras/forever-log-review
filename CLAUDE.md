@@ -34,9 +34,10 @@ Domain facts (game rules, log format, metric definitions, caveats): [docs/HANDOF
 - `npm run wcl -- rankings <encounterId> [pages]` or `-- kill <code> <fightID> <player>` — reads Warcraft Logs (WCL)
   into `fixtures/wcl/`, and from there the next time (`--fresh` refetches). The three `wcl` scripts are local only:
   they need the script client's credentials in `.env.local`.
-- `npm run wcl-check` — compares the Deep Sub metrics of one night between WCL and its combat log; needs
-  `WCL_REPORT`, and `FIXTURE` for the log.
-- `npm run wcl-gaps -- <log> <player> <pull>` — compares one Deep Sub pull with its best similar kills.
+- `npm run wcl-check` — compares one spec's metrics of one night between WCL and its combat log; needs `WCL_REPORT`.
+  `FIXTURE` is that night's log, by default the 14 December one. `PLAYER` is the log's name of who to compare: by default the oracle's player for Deep Sub, required for the others.
+- `npm run wcl-gaps -- <log> <player> <pull>` — compares one pull with its best similar kills.
+- The three `wcl` scripts take `SPEC`: `deep-sub` (default), `enhancement` or `beast-mastery`.
 - `npm run dev` — Vite dev server. The WCL login needs `VITE_WCL_CLIENT_ID`, the browser client's ID, in `.env.local`;
   the live build takes it from the repository variable `WCL_CLIENT_ID`. Never commit it.
 
@@ -56,6 +57,7 @@ deploys `main` to GitHub Pages.
   the spell icon and tier badge every view shares, with the icons inlined into the bundle.
 - `src/wcl/` — the player comparison (plan 015): `api.ts` the WCL queries, `auth.ts` the PKCE login, `pick.ts` the
   similar kills, `facts.ts` WCL events to Facts, `compare.ts` the rows and notes, `session.ts` the comparisons of the open tab.
+  A spec gets the card once its `rules.json` has `compare` (plan 016).
 - `src/similar.tsx` — the pull card's "Best similar kills" card. `src/privacy.tsx` — the `#privacy` page.
 - `src/icons/`, `src/icons.json` — Blizzard's icons, and spell name → icon file. A rule's `icon` in
   `rules.json` is a name in `icons.json`; a name with no icon shows the question mark.

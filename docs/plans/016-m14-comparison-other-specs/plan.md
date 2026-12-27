@@ -58,7 +58,7 @@ Links: [ROADMAP](../ROADMAP.md) M14 · pattern: [015](../implemented/015-m8-play
 | T05 | [Gap tables and gate](tasks/T05-gate.md) | S | done | T04 | human (gate): Arnau |
 | T06 | [Rows and notes as ruled](tasks/T06-rows-and-notes.md) | M | done | T05 | no |
 | T07 | [Looser finding limits, and mana never below 0%](tasks/T07-finding-limits.md) | S | in-progress | T06 | no |
-| T08 | [Docs, release, live check and close-out](tasks/T08-release.md) | S | todo | T06, T07 | live + human: Arnau |
+| T08 | [Docs, release, live check and close-out](tasks/T08-release.md) | S | in-progress | T06, T07 | live + human: Arnau |
 
 ## Risks to watch
 
@@ -69,4 +69,4 @@ Links: [ROADMAP](../ROADMAP.md) M14 · pattern: [015](../implemented/015-m8-play
 | Question | Owner | Needed by |
 |---|---|---|
 | Is there a WCL report of a night with other bosses where the shaman played Enhancement? It would widen T02's check beyond Chillhowl | Arnau | not blocking |
-| May the app show names, ranks and timelines of public kills? Asked on 2026-12-25, no reply yet (roadmap) | Arnau | release |
+| May the app show names, ranks and timelines of public kills? Asked on 2026-12-25, no reply yet. Arnau releases without it: only his guild has the link (2026-12-27) | Arnau | when they reply |
