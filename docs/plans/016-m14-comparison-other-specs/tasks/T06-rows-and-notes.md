@@ -1,7 +1,7 @@
 ---
 id: T06
 title: Rows and notes as ruled
-status: todo
+status: in-progress
 size: M
 depends_on: [T05]
 verifier: default
@@ -68,4 +68,9 @@ Enhancement and Beast Mastery comparisons show the approved rows, and each appro
 
 ## As built
 
+- `EXTRA` also gets Berserking, 20554: every cast of a slot needs an icon.
+- `npm run icons` also brought new art for Fire Nova, which changes the Enhancement goldens. The committed icon was kept.
+
 ## Verification log
+
+- 2026-12-27 BLOCKED (default): criterion 5, `fixtures/` and `.env.local` are only on Arnau's PC. The other six pass

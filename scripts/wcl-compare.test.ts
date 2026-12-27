@@ -60,6 +60,34 @@ const run = (ours: Shape, ...theirs: Shape[]) => compare(side(kill(ours)), their
 const find = (c: ReturnType<typeof compare>, kind: RowKind, key = '') => c.rows.find((r) => r.kind === kind && r.key === key)
 const hemos = (n: number): Timed[] => Array.from({ length: n }, (_, i) => [i + 1, 'Hemorrhage'])
 
+const PET = 30
+const HAWK = 31
+const MATE = 11
+const enhancementRules = loadEnhancementRules()
+const beastMasteryRules = loadBeastMasteryRules()
+const enhancement: ComparableSpec = { ...loadEnhancementSpec(enhancementRules), rules: enhancementRules }
+const beastMastery: ComparableSpec = { ...loadBeastMasterySpec(beastMasteryRules), rules: beastMasteryRules }
+const IDS: Record<string, number> = {
+  Stormstrike: 17364, Flurry: 16280, 'Windfury Attack': 10610, 'Aimed Shot': 20904, 'Summon Hawk': 1293248, "Hunter's Mark": 14325, 'Auto Shot': 75,
+  'Maelstrom Ready!': 408501, 'Totemic Call': 437009, 'Totemic Recall': 36936, 'Call of the Elements': 66842, 'Magma Totem': 10587, 'Multi-Shot': 2643,
+  'Demonic Rune': 16666, 'Dark Rune': 27869, Berserking: 20554, 'Blood Fury': 20572,
+}
+
+type Event = [t: number, type: string, spell: string | null, fields?: object]
+/** A two-minute kill in the spec's build, in which the player hits for 1000 at the pull. A null spell is Melee. */
+function made(node: number, events: Event[], raid: Event[] = []): Kill {
+  const k = kill({ node })
+  const event = ([t, type, spell, fields]: Event): WclEvent =>
+    ({ timestamp: 100_000 + t * 1000, type, sourceID: ME, targetID: BOSS, abilityGameID: spell === null ? 1 : IDS[spell], ...fields })
+  const owned = { subType: '', server: null, petOwner: ME, type: 'Pet' }
+  k.actors.push({ ...owned, id: PET, name: 'Testpet' }, { ...owned, id: HAWK, name: 'Hawk' }, { ...owned, id: MATE, name: 'Testmate', type: 'Player', petOwner: null })
+  k.abilities.push(...Object.entries(IDS).map(([name, gameID]) => ({ gameID, name })))
+  return { ...k, events: [...k.events, ...events.map(event)].sort((a, b) => a.timestamp - b.timestamp), raidEvents: raid.map(event) }
+}
+const cast = (t: number, spell: string, mana = 500): Event => [t, 'cast', spell, { resourceActor: 1, classResources: [{ type: 0, amount: mana, max: 1000 }] }]
+const shaman = (...args: [Event[], Event[]?]) => made(104740, ...args)
+const hunter = (...args: [Event[], Event[]?]) => made(104960, ...args)
+
 describe('median and range', () => {
   const dps = (damages: number[]) => find(run({ damage: 600 }, ...damages.map((damage) => ({ damage }))), 'boss_dps')
 
@@ -119,6 +147,21 @@ describe('rows', () => {
     expect(c.rows.filter((r) => r.key === 'Major Frenzy Potion')).toEqual([])
   })
 
+  it.each([['enhancement', enhancement, shaman], ['beast-mastery', beastMastery, hunter]])('leave out the casts that say nothing, though both sides cast them: %s', (_, of, make) => {
+    const { hidden } = of.rules.spec.compare
+    const casts = make([...hidden, 'Berserking', 'Magma Totem'].map((s, i) => cast(i + 1, s)))
+    expect(Object.keys(side(casts, of).pull.casts)).toEqual(expect.arrayContaining(hidden))
+    expect(compare(side(casts, of), [casts], of).rows.filter((r) => r.kind === 'casts').map((r) => r.key)).toEqual(['Magma Totem'])
+  })
+
+  it.each([['enhancement', enhancement, shaman], ['beast-mastery', beastMastery, hunter]])('count both mana runes in one slot, and Berserking as a racial: %s', (_, of, make) => {
+    const c = compare(side(make([cast(5, 'Demonic Rune'), cast(6, 'Berserking')]), of),
+      [make([cast(5, 'Dark Rune'), cast(90, 'Demonic Rune'), cast(95, 'Blood Fury')]), make([cast(5, 'Dark Rune')])], of)
+    expect(find(c, 'consumable', 'Mana rune')).toMatchObject({ pull: 1, median: 1.5, min: 1, max: 2, kills: 2 })
+    expect(find(c, 'item', 'Racial')).toMatchObject({ pull: 1, max: 1, kills: 1 })
+    expect(c.rows.filter((r) => r.kind === 'casts')).toEqual([])
+  })
+
   it('come in the approved order', () => {
     const c = run({ casts: [[5, 'Restore Energy'], [6, 'Blood Fury'], [7, 'Hemorrhage']] }, {})
     expect([...new Set(c.rows.map((r) => r.kind))]).toEqual(['score', 'casts', 'item', 'consumable', 'boss_dps', 'item_level'])
@@ -156,14 +199,16 @@ describe('a value that is not known', () => {
 
 describe('notes', () => {
   const N = 4
-  const given = (...rows: Partial<Row>[]) => notes({
+  const givenOf = (of: ComparableSpec, ...rows: Partial<Row>[]) => notes({
     rows: rows.map((r) => ({ kind: 'score', key: '', pull: 0, median: 0, min: 0, max: 0, kills: N, better: null, ...r })),
     used: Array.from({ length: N }, (_, index) => ({ index })), dropped: [],
-  } as unknown as Comparison, spec)
-  const tier = (r: Partial<Row>) => given(r)[0]?.tier
+  } as unknown as Comparison, of)
+  const given = (...rows: Partial<Row>[]) => givenOf(spec, ...rows)
+  const tier = (r: Partial<Row>, of = spec) => givenOf(of, r)[0]?.tier
 
-  it('have steps for every score item', () => {
-    expect(Object.keys(rules.spec.compare.steps.score)).toEqual(Object.values(rules.spec.score.groups).flatMap((g) => Object.keys(g.items)))
+  it.each([spec, enhancement, beastMastery])('have steps for every score item and judged extra, and for no other: $id', ({ rules: { spec: { compare, score } } }) => {
+    expect(Object.keys(compare.steps.score)).toEqual(Object.values(score.groups).flatMap((g) => Object.keys(g.items)))
+    expect(Object.keys(compare.steps.extra)).toEqual(Object.keys(compare.extras).filter((k) => compare.extras[k].judged))
   })
 
   it('reach INFO and WATCH at exactly the step', () => {
@@ -179,6 +224,13 @@ describe('notes', () => {
     expect([0, 4.9, 5, 8].map(first)).toEqual([undefined, undefined, 'INFO', 'WATCH'])
   })
 
+  it('cover an extra, at exactly its step', () => {
+    const hold = (pull: number) => tier({ kind: 'extra', key: 'stormstrike_longest_hold_s', pull, median: 3, better: 'down' }, enhancement)
+    expect([7.9, 8, 14.9, 15].map(hold)).toEqual([undefined, 'INFO', 'INFO', 'WATCH'])
+    const pet = (pull: number) => tier({ kind: 'extra', key: 'pet_idle_per_min', pull, median: 1, better: 'down' }, beastMastery)
+    expect([2.9, 3, 5.9, 6].map(pet)).toEqual([undefined, 'INFO', 'INFO', 'WATCH'])
+  })
+
   it('cover casts per minute with a step', () => {
     const cast = (key: string, pull: number) => tier({ kind: 'casts', key, pull, median: 12 })
     expect(cast('Hemorrhage', 10.5)).toBe('INFO')
@@ -190,6 +242,14 @@ describe('notes', () => {
     const cast = (pull: number, kills = 3) => tier({ kind: 'casts', key: 'Premeditation', pull, median: 1, kills })
     expect([0.51, 0.5, 0.1, 0].map((p) => cast(p))).toEqual([undefined, 'INFO', 'INFO', 'WATCH'])
     expect([cast(0.5, 2), cast(0, 2)]).toEqual([undefined, undefined])
+  })
+
+  it.each([['Magma Totem', enhancement, shaman], ['Multi-Shot', beastMastery, hunter]])('give a WATCH for %s never cast', (spell, of, make) => {
+    const casts = make([cast(5, spell), cast(65, spell)])
+    const noted = (ours: Kill) => notes(compare(side(ours, of), [casts, casts], of), of).filter((n) => n.row.key === spell).map((n) => n.tier)
+    expect(noted(make([]))).toEqual(['WATCH'])
+    expect(noted(make([cast(5, spell)]))).toEqual(['INFO'])
+    expect(noted(casts)).toEqual([])
   })
 
   it('note a consumable that more than half of the kills used and the pull did not', () => {
@@ -226,31 +286,6 @@ describe('notes', () => {
 })
 
 describe('extras', () => {
-  const PET = 30
-  const HAWK = 31
-  const MATE = 11
-  const enhancementRules = loadEnhancementRules()
-  const beastMasteryRules = loadBeastMasteryRules()
-  const enhancement: ComparableSpec = { ...loadEnhancementSpec(enhancementRules), rules: enhancementRules }
-  const beastMastery: ComparableSpec = { ...loadBeastMasterySpec(beastMasteryRules), rules: beastMasteryRules }
-  const IDS: Record<string, number> = {
-    Stormstrike: 17364, Flurry: 16280, 'Windfury Attack': 10610, 'Aimed Shot': 20904, 'Summon Hawk': 1293248, "Hunter's Mark": 14325, 'Auto Shot': 75,
-  }
-
-  type Event = [t: number, type: string, spell: string | null, fields?: object]
-  /** A two-minute kill in the spec's build, in which the player hits for 1000 at the pull. A null spell is Melee. */
-  function made(node: number, events: Event[], raid: Event[] = []): Kill {
-    const k = kill({ node })
-    const event = ([t, type, spell, fields]: Event): WclEvent =>
-      ({ timestamp: 100_000 + t * 1000, type, sourceID: ME, targetID: BOSS, abilityGameID: spell === null ? 1 : IDS[spell], ...fields })
-    const owned = { subType: '', server: null, petOwner: ME, type: 'Pet' }
-    k.actors.push({ ...owned, id: PET, name: 'Testpet' }, { ...owned, id: HAWK, name: 'Hawk' }, { ...owned, id: MATE, name: 'Testmate', type: 'Player', petOwner: null })
-    k.abilities.push(...Object.entries(IDS).map(([name, gameID]) => ({ gameID, name })))
-    return { ...k, events: [...k.events, ...events.map(event)].sort((a, b) => a.timestamp - b.timestamp), raidEvents: raid.map(event) }
-  }
-  const cast = (t: number, spell: string, mana = 500): Event => [t, 'cast', spell, { resourceActor: 1, classResources: [{ type: 0, amount: mana, max: 1000 }] }]
-  const shaman = (...args: [Event[], Event[]?]) => made(104740, ...args)
-  const hunter = (...args: [Event[], Event[]?]) => made(104960, ...args)
   const extra = (of: ComparableSpec, key: string, ours: Kill, ...theirs: Kill[]) => find(compare(side(ours, of), theirs, of), 'extra', key)
 
   it('has the longest Stormstrike hold, unknown without two casts', () => {
@@ -314,14 +349,7 @@ describe('extras', () => {
     expect(order.map((r) => r.key || r.kind)).toEqual([...judged, 'boss_dps', 'item_level', ...context])
 
     const rows = order.filter((r) => r.kind === 'extra').map((r) => ({ ...r, ...(r.better === 'down' ? { pull: 90, median: 1 } : { pull: 1, median: 90 }), kills: 5 }))
-    const steps = { ...of.rules.spec.compare.steps, extra: Object.fromEntries(judged.map((k) => [k, [5, 10]])) }
-    const stepped = { ...of, rules: { ...of.rules, spec: { ...of.rules.spec, compare: { ...of.rules.spec.compare, steps } } } }
-    expect(notes({ ...c, rows }, stepped).map((n) => [n.tier, n.row.key])).toEqual(judged.map((k) => ['WATCH', k]))
-    expect(notes({ ...c, rows }, of)).toEqual([])
-  })
-
-  it.each([spec, enhancement, beastMastery])('have steps only when judged: $id', ({ rules: { spec: { compare: { extras, steps } } } }) => {
-    expect(Object.keys(steps.extra).filter((k) => !extras[k]?.judged)).toEqual([])
+    expect(notes({ ...c, rows }, of).map((n) => [n.tier, n.row.key])).toEqual(judged.map((k) => ['WATCH', k]))
   })
 })
 

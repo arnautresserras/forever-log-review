@@ -53,6 +53,7 @@
         "casts": ["Frenzy Potion", "Major Frenzy Potion", "Greater Frenzy Potion", "Superior Frenzy Potion"]
       }
     },
+    "hidden": [],
     "extras": {},
     "steps": {
       "extra": {},

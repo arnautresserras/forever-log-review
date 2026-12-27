@@ -42,20 +42,38 @@
   },
   "compare": {
     "wcl": { "class": "Shaman", "spec": "Enhancement", "raid_spells": [10610], "pet_summons": [] },
-    "consumables": [],
-    "items": ["Blackhand's Breadth", "Lucky Shovelnose Snout", "Racial"],
+    "consumables": [
+      "Restore Mana", "Mana rune", "Frenzy Potion", "Potion of Beast Slaying", "Healing Potion", "Major Healthstone", "First Aid",
+      "Goblin Sapper Charge", "Dense Dynamite", "EZ-Thro Thorium Grenade", "Powerful Anti-Venom", "Behemoth Bone"
+    ],
+    "items": ["Rage of the Farseer", "Blackhand's Breadth", "Lucky Shovelnose Snout", "Racial"],
     "slots": {
-      "Racial": { "icon": "Blood Fury", "casts": ["Blood Fury", "Eureka!", "Elune's Light"] }
+      "Racial": { "icon": "Blood Fury", "casts": ["Blood Fury", "Eureka!", "Elune's Light", "Berserking"] },
+      "Mana rune": { "icon": "Demonic Rune", "casts": ["Demonic Rune", "Dark Rune"] },
+      "Frenzy Potion": {
+        "icon": "Frenzy Potion",
+        "casts": ["Frenzy Potion", "Major Frenzy Potion", "Greater Frenzy Potion", "Superior Frenzy Potion"]
+      }
     },
+    "hidden": ["Maelstrom Ready!", "Totemic Call", "Totemic Recall", "Call of the Elements"],
     "extras": {
       "stormstrike_longest_hold_s": { "label": "Longest Stormstrike hold", "icon": "Stormstrike", "unit": "s", "better": "down", "judged": true },
       "windfury_longest_gap_s": { "label": "Longest Windfury gap", "icon": "Windfury Totem", "unit": "s", "better": "down", "judged": true },
       "flurry_uptime": { "label": "Flurry uptime", "icon": "Flurry", "unit": "%", "better": "up", "judged": false },
       "mana_end_pct": { "label": "Mana at the end", "icon": "Mana", "unit": "%", "better": "up", "judged": false }
     },
-    "steps": { "score": {}, "casts": {}, "extra": {} },
-    "cast_at_all": [],
-    "used_at_all": []
+    "steps": {
+      "score": {
+        "stormstrike_use": [0.05, 0.15],
+        "maelstrom_mean_hold_s": [0.5, 1.5],
+        "flame_shock_uptime": [10, 20],
+        "shock_idle_per_min": [5, 10]
+      },
+      "casts": { "Fire Nova": [1.5, 3] },
+      "extra": { "stormstrike_longest_hold_s": [5, 12], "windfury_longest_gap_s": [10, 30] }
+    },
+    "cast_at_all": ["Magma Totem"],
+    "used_at_all": ["Restore Mana", "Mana rune", "Goblin Sapper Charge", "Frenzy Potion"]
   },
   "findings": {
     "stormstrike-held": { "tier": "FIX", "label": "Stormstrike held", "icon": "Stormstrike", "min_s": 5 },

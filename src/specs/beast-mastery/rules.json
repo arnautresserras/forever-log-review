@@ -46,20 +46,39 @@
   },
   "compare": {
     "wcl": { "class": "Hunter", "spec": "BeastMastery", "raid_spells": [1130, 14323, 14324, 14325], "pet_summons": ["Call Pet", "Revive Pet"] },
-    "consumables": [],
-    "items": ["Blackhand's Breadth", "Racial"],
+    "consumables": [
+      "Restore Mana", "Mana rune", "Frenzy Potion", "Potion of Beast Slaying", "Healing Potion", "Major Healthstone", "First Aid",
+      "Goblin Sapper Charge", "Dense Dynamite", "EZ-Thro Thorium Grenade", "Powerful Anti-Venom", "Behemoth Bone"
+    ],
+    "items": ["Bestial Wrath", "Rapid Fire", "Intimidation", "Blackhand's Breadth", "Racial"],
     "slots": {
-      "Racial": { "icon": "Blood Fury", "casts": ["Blood Fury", "Eureka!", "Elune's Light"] }
+      "Racial": { "icon": "Blood Fury", "casts": ["Blood Fury", "Eureka!", "Elune's Light", "Berserking"] },
+      "Mana rune": { "icon": "Demonic Rune", "casts": ["Demonic Rune", "Dark Rune"] },
+      "Frenzy Potion": {
+        "icon": "Frenzy Potion",
+        "casts": ["Frenzy Potion", "Major Frenzy Potion", "Greater Frenzy Potion", "Superior Frenzy Potion"]
+      }
     },
+    "hidden": ["Auto Shot"],
     "extras": {
       "pet_idle_per_min": { "label": "Pet idle", "icon": "Pet", "unit": "s per minute", "better": "down", "judged": true },
       "aimed_idle_per_min": { "label": "Aimed Shot unused", "icon": "Aimed Shot", "unit": "s per minute", "better": "down", "judged": true },
       "pet_hawk_damage_pct": { "label": "Pet and hawk damage", "icon": "Pet", "unit": "%", "better": "up", "judged": false },
       "hunters_mark_uptime": { "label": "Hunter's Mark uptime", "icon": "Hunter's Mark", "unit": "%", "better": "up", "judged": false }
     },
-    "steps": { "score": {}, "casts": {}, "extra": {} },
-    "cast_at_all": [],
-    "used_at_all": []
+    "steps": {
+      "score": {
+        "auto_shot_gap_per_min": [5, 10],
+        "serpent_sting_uptime": [7, 15],
+        "bestial_wrath_hold_s": [10, 20],
+        "rapid_fire_hold_s": [10, 20],
+        "hawk_idle_per_min": [7, 14]
+      },
+      "casts": { "Aimed Shot": [1.5, 3] },
+      "extra": { "pet_idle_per_min": [2, 5], "aimed_idle_per_min": [7, 14] }
+    },
+    "cast_at_all": ["Multi-Shot"],
+    "used_at_all": ["Restore Mana", "Mana rune", "Goblin Sapper Charge", "Frenzy Potion"]
   },
   "findings": {
     "sting-uptime": { "tier": "FIX", "label": "Low Serpent Sting uptime", "icon": "Serpent Sting", "min_pct": 80 },

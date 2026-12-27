@@ -17,6 +17,8 @@ export interface CompareRules {
   items: string[]
   /** Casts that count as one row. */
   slots: Record<string, { icon: string; casts: string[] }>
+  /** Casts that never get a casts-per-minute row: they follow another cast or the weapon's speed (plan 016 D8). */
+  hidden: string[]
   /** The spec's own rows besides its score items, valued by its `extras` hook. One not judged is context. */
   extras: Record<string, { label: string; icon: string; unit: string; better: 'up' | 'down'; judged: boolean }>
   /** How far behind the median a row gives an INFO and a WATCH, `[info, watch]` by row key. Only a judged extra may have one. */
@@ -119,7 +121,7 @@ export function compare(ours: Side, kills: Kill[], spec: ComparableSpec): Compar
   const score = Object.values(rules.spec.score.groups).flatMap((g) => Object.entries(g.items)).map(([item, r]) =>
     row('score', item, ourScore.get(item) ?? null, theirScores.map((s) => s.get(item) ?? null), r.baseline > r.zero ? 'up' : 'down'))
 
-  const { consumables, items, slots, extras } = rules.spec.compare
+  const { consumables, items, slots, hidden, extras } = rules.spec.compare
   const ourExtras = spec.extras?.(ours.pull, rules, 'own') ?? {}
   const theirExtras = sides.map((s) => spec.extras?.(s.pull, rules, 'kill') ?? {})
   const extraRows = (judged: boolean) => Object.entries(extras).filter(([, e]) => e.judged === judged).map(([key, e]) =>
@@ -137,7 +139,7 @@ export function compare(ours: Side, kills: Kill[], spec: ComparableSpec): Compar
     rows: [
       ...score,
       ...extraRows(true),
-      ...cast.filter((s) => !byUse.has(s)).map((s) =>
+      ...cast.filter((s) => !byUse.has(s) && !hidden.includes(s)).map((s) =>
         row('casts', s, perMinute(ours, s), sides.map((side) => perMinute(side, s)), null, casters(s)))
         // A spell neither the pull nor most of the kills cast says nothing.
         .filter((r) => r.pull || r.median),

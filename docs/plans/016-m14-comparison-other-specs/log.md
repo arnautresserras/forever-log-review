@@ -17,6 +17,10 @@ History for this plan. Agents add to it; nobody reads it to do a task.
 - Enhancement's mana at the end can read below 0% (down to -2.9% on 2 of 28 kills; the combat log does it too): the log lists a spell's base cost, not the
   lower one paid. Showing at least 0% was accepted at the gate (T05, moved to T07).
 - "EZ-Thro Thorium Grenade" has no icon in `icons.json`: run `npm run icons` when it becomes a consumable (T05, moved to T06).
+- Blizzard has redrawn `spell_fire_sealoffire`, Fire Nova's icon. The next `npm run icons` brings it again and changes the three Enhancement goldens, which
+  hash the icons: either keep the old file or accept it as an intended change (T06, won't fix).
+- Casts per minute leave out casts made on adds, so a pull whose only Magma Totem or Multi-Shot fell on adds shows 0 and gets the WATCH for never casting
+  it, if most kills cast it on the boss. Read in the code, not seen on a pull (T06, open).
 
 ## Changes
 
