@@ -1,7 +1,7 @@
 ---
 id: T08
 title: Docs, release, live check and close-out
-status: in-progress
+status: agent-verified
 size: S
 depends_on: [T06, T07]
 verifier: opus
@@ -61,3 +61,4 @@ After Arnau has approved the push and GitHub Pages has deployed it:
 ## Verification log
 
 - 2026-12-27 BLOCKED (opus): criterion 4 needs `fixtures/wcl/`, only on Arnau's PC. The other four pass, 1 gap fixed
+- 2026-12-27 criterion 4 passed: Arnau ran it on his PC, and approved the push of `main`. Live and human checks pending

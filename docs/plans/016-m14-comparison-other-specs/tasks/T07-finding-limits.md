@@ -1,7 +1,7 @@
 ---
 id: T07
 title: Looser finding limits, and mana never below 0%
-status: in-progress
+status: done
 size: S
 depends_on: [T06]
 verifier: default
@@ -62,3 +62,4 @@ Three findings stop firing on what many of the best kills do too, and no mana % 
 
 - 2026-12-27 BLOCKED (default): criterion 4, `npm run oracle` needs the log in `fixtures/`, only on Arnau's PC. The other five pass
 - 2026-12-27 criterion 4 in part: with a copy of a test log as `FIXTURE`, all test logs give 0 mismatches. The private log is pending
+- 2026-12-27 criterion 4 passed: Arnau ran it on his PC
