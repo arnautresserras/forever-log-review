@@ -1,7 +1,7 @@
 ---
 id: T05
 title: Gap tables and gate
-status: agent-verified
+status: done
 size: S
 depends_on: [T04]
 verifier: default
@@ -57,3 +57,4 @@ Arnau has read real gap tables for both specs and ruled on rows, thresholds and 
 ## Verification log
 
 - 2026-12-26 PASS (default), 1 gap fixed; human check pending
+- 2026-12-27 human check passed: Arnau accepted all seven recommendations of `gate-016.md`

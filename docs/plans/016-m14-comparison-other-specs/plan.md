@@ -17,8 +17,6 @@ Links: [ROADMAP](../ROADMAP.md) M14 · pattern: [015](../implemented/015-m8-play
 - Confirming the two specs' provisional sim baselines (Arnau).
 - Specs the app does not review (Arnau).
 
-Changing a finding's threshold is **not** a non-goal: Arnau left it open, and the gate decides.
-
 ## Current state
 
 - At `042214c`: tests, typecheck and lint pass. `npm run wcl-check` for Deep Sub on 14 December: 14 pulls, 550 values, 0 not explained.
@@ -45,6 +43,9 @@ Changing a finding's threshold is **not** a non-goal: Arnau left it open, and th
 | D5 | Both specs go live together, after one gate that Arnau reads alone (Arnau) | Not two gates and two live checks | Yes |
 | D6 | A spec's `compare` rules name its WCL class and spec, the raid-wide spell IDs it needs, and the casts that summon a real pet. The raid-wide events come from one more request per kill | Not the whole raid's events; not spec names in shared code | Yes |
 | D7 | Everything read from WCL is cached per spec and encounter | Keyed by encounter alone, two specs would share rankings | Yes |
+| D8 | Rows that say nothing are hidden by the rules; consumables and long cooldowns compare by times used, not per minute (Arnau) | A cast that follows another, or weapon speed, is no gap | Yes |
+| D9 | Looser limits: Stormstrike held 10 s, Maelstrom held 8 s, Aimed Shot unused 40 s a minute. The other findings stay (Arnau) | Today's fire on 13 of 28, 7 of 28 and 11 of 30 of the best kills | Yes |
+| D10 | A mana % never shows below 0; the stored metric stays (Arnau) | The log lists the base cost, not the one paid; not a change to stored data | Yes |
 
 ## Tasks
 
@@ -54,24 +55,18 @@ Changing a finding's threshold is **not** a non-goal: Arnau left it open, and th
 | T02 | [Enhancement events to Facts, checked against the log](tasks/T02-enhancement-facts.md) | M | done | T01 | no |
 | T03 | [Beast Mastery events to Facts, checked against the log](tasks/T03-beast-mastery-facts.md) | M | done | T02 | no |
 | T04 | [Extra rows](tasks/T04-extra-rows.md) | M | done | T03 | no |
-| T05 | [Gap tables and gate](tasks/T05-gate.md) | S | agent-verified | T04 | human (gate): Arnau |
-
-## After the gate
-
-Written as task files once Arnau has ruled:
-
-- Rows, consumables, slots and note thresholds as ruled, for both specs.
-- Findings whose threshold the ruling changes, if any. A change to stored data needs a `HISTORY_SCHEMA` bump.
-- Release: goldens, `CLAUDE.md`, privacy page if what is sent changed, push, live check on one pull of each spec, close-out.
+| T05 | [Gap tables and gate](tasks/T05-gate.md) | S | done | T04 | human (gate): Arnau |
+| T06 | [Rows and notes as ruled](tasks/T06-rows-and-notes.md) | M | todo | T05 | no |
+| T07 | [Looser finding limits, and mana never below 0%](tasks/T07-finding-limits.md) | S | todo | T06 | no |
+| T08 | [Docs, release, live check and close-out](tasks/T08-release.md) | S | todo | T06, T07 | live + human: Arnau |
 
 ## Risks to watch
 
 - RPGLogs answers "no" on showing the data: stop and ask Arnau what the card keeps, for all three specs.
-- Many kills "dropped" in `wcl-gaps` output: the conversion throws on something these classes do. Fix it before the gate; do not let the median rest on 2 kills.
 
 ## Open questions
 
 | Question | Owner | Needed by |
 |---|---|---|
-| Is there a WCL report of a night with other bosses where the shaman played Enhancement? It would widen T02's check beyond Chillhowl | Arnau | T05, not blocking |
+| Is there a WCL report of a night with other bosses where the shaman played Enhancement? It would widen T02's check beyond Chillhowl | Arnau | not blocking |
 | May the app show names, ranks and timelines of public kills? Asked on 2026-12-25, no reply yet (roadmap) | Arnau | release |
